@@ -2,7 +2,7 @@
 // game state and never changes story, mission, input or save state.
 
 const MISSION_TITLES=['','The Ball','A Familiar Car','Following the Trail','Grand Theft Audi','The Sting'];
-const TITLE_SECONDS=4.6,DIP_SECONDS=.5,METER_SECONDS=5.2;
+const TITLE_SECONDS=4.6,DIP_SECONDS=.5,BAR_RELEASE_SECONDS=1,METER_SECONDS=5.2;
 // Five missions (10+5+20+15+25) and three odd jobs (5 each). Display scale only.
 export const RESPECT_MAX=90,RESPECT_MILESTONE=15;
 
@@ -28,12 +28,13 @@ export class Presentation{
   this.meter=make('v2-respect','<span>RESPECT</span><div class="v2-respect-track"><div class="v2-respect-fill"></div><i title="Whilton Mill"></i></div><b></b><small></small>');
   this.meter.querySelector('i').style.left=(100*RESPECT_MILESTONE/RESPECT_MAX)+'%';
   this.respect=null;this.meterQueue=null;this.meterAge=-1;
-  this.game=null;this.bar=0;this.mission=0;this.pending=0;this.cardAge=-1;this.dipLeft=0;this.reduced=false;
+  this.game=null;this.bar=0;this.barTarget=0;this.barRelease=0;this.mission=0;this.pending=0;this.cardAge=-1;this.dipLeft=0;this.reduced=false;
   this.render(0,0);
  }
  // A new or loaded game re-baselines silently, so loading a save mid-mission
  // never replays a title card.
- adopt(g){this.game=g;this.mission=runningMission(g);this.pending=this.mission===1&&["opening","opening-dialog"].includes(g.story.phase)?1:0;this.cardAge=-1;this.dipLeft=0;this.respect=respectOf(g);this.meterQueue=null;this.meterAge=-1;this.render(0,0);}
+ adopt(g){this.game=g;this.mission=runningMission(g);this.pending=this.mission===1&&["opening","opening-dialog"].includes(g.story.phase)?1:0;this.cardAge=-1;this.dipLeft=0;this.bar=0;this.barTarget=0;this.barRelease=0;this.respect=respectOf(g);this.meterQueue=null;this.meterAge=-1;this.render(0,0);}
+ hide(){this.bar=0;this.barTarget=0;this.cardAge=-1;this.dipLeft=0;if(this.meterAge>=0)this.meterAge=-1;this.render(0,0);}
  sceneChanged(){if(!this.reduced)this.dipLeft=DIP_SECONDS;}
  step(dt,{g,playing,clear,reduced,audio,cutscene=false}){
   this.reduced=reduced;
@@ -55,7 +56,12 @@ export class Presentation{
   if(this.dipLeft>0)this.dipLeft=Math.max(0,this.dipLeft-dt);
   const t=this.cardAge,card=t<0?0:Math.min(ease(t/.45),ease((TITLE_SECONDS-t)/.6));
   // Scripted scenes (camera pans, staged walks) ease letterbox bars in and out.
-  const want=cutscene?1:0;this.bar+=Math.sign(want-this.bar)*Math.min(Math.abs(want-this.bar),dt/.55);
+  // cutscene: true/false, or null to hold through in-between screens (portrait
+  // loading, tutorials, phone, laptop). Bars only retract once control has been
+  // back for a full second, so short gaps between beats never rubber-band them.
+  if(cutscene===true){this.barTarget=1;this.barRelease=0;}
+  else if(cutscene===false&&this.barTarget){this.barRelease+=dt;if(this.barRelease>=BAR_RELEASE_SECONDS)this.barTarget=0;}
+  const want=this.barTarget||0;this.bar+=Math.sign(want-this.bar)*Math.min(Math.abs(want-this.bar),dt/.55);
   this.render(card,this.dipLeft/DIP_SECONDS);
  }
  meterStep(audio){

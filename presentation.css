@@ -19,3 +19,5 @@
 @keyframes v2-respect-pulse{50%{box-shadow:0 0 0 3px #ff90bf88,0 6px 22px #ff90bf66}}
 @media(orientation:portrait){.v2-respect{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 190px)}}
 @media(prefers-reduced-motion:reduce){.v2-respect[data-state=max]{animation:none}}
+.legend.blue{background:#8fb8ff}
+@media(max-width:380px){.map-legend-items{gap:8px}.map-legend-pair{gap:4px;font-size:10px}}
