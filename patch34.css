@@ -1,0 +1,15 @@
+#oddJobComplete{position:absolute;z-index:55;left:50%;top:27%;transform:translateX(-50%) rotate(-3deg);width:min(90vw,760px);text-align:center;pointer-events:none;filter:drop-shadow(0 4px 0 #17243a) drop-shadow(0 8px 14px #111b35aa)}
+#oddJobComplete>strong{display:block;font:900 italic clamp(32px,7vw,76px)/1.02 Impact,'Arial Black',Arial,sans-serif;letter-spacing:1px;color:#ffad68;-webkit-text-stroke:1px #3c233e;text-shadow:2px 2px 0 #f65fa0}
+#oddJobComplete h2{font:700 clamp(38px,8vw,78px)/1.2 'Village Hand',cursive;color:#ff90bf;margin:6px 0 2px;text-shadow:2px 3px 0 #512644;letter-spacing:0}
+#oddJobComplete p{font:900 italic clamp(22px,4.2vw,39px)/1.15 Impact,'Arial Black',Arial,sans-serif;letter-spacing:3px;color:#82efe0;margin:2px 0 8px}
+#oddJobComplete small{font:700 12px/1.4 'Courier New',monospace;letter-spacing:1px;color:#fff1e5}
+#oddJobComplete{transform:translateX(-50%) rotate(-1deg)}#oddJobComplete>strong{letter-spacing:2px}#oddJobComplete h2{margin-top:14px}
+@media(max-height:500px) and (orientation:landscape){#oddJobComplete{top:24%;width:65vw}#oddJobComplete>strong{font-size:42px}#oddJobComplete h2{font-size:44px;margin:0}#oddJobComplete p{font-size:25px}}
+body.ios-standalone.touch-mode .touch-actions,
+body.ios-standalone.touch-mode :is(#drsButton,#wheelieButton,#boostButton){transform:translateY(calc(-1 * (env(safe-area-inset-bottom,0px) + 6vh)))}
+body.ios-standalone.touch-mode #joystickZone{bottom:calc(env(safe-area-inset-bottom,0px) + 6vh)}
+
+body.ios-standalone.touch-mode #carInfo{transform:translateY(calc(-1 * (env(safe-area-inset-bottom,0px) + 6vh)))}
+
+/* Keep the original rounded status badge as the single lunch retry action. */
+.odd-jobs .journal-card button.medal[data-extra="lunch-retry"]{appearance:none;background:transparent;color:inherit;border:1px solid #b8acbd55;border-radius:20px;padding:6px 8px;min-height:0}

@@ -1,0 +1,2 @@
+export function isIOSStandalone(nav,standalone){return /iPhone|iPad|iPod/.test(nav.userAgent)||(nav.platform==='MacIntel'&&nav.maxTouchPoints>1)?!!(nav.standalone||standalone):false;}
+export function installStandaloneControls(){const mode=matchMedia('(display-mode: standalone)'),sync=()=>document.body.classList.toggle('ios-standalone',isIOSStandalone(navigator,mode.matches));sync();mode.addEventListener?.('change',sync);window.addEventListener('pageshow',sync);}

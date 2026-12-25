@@ -1,0 +1,19 @@
+#recoveryScreen{position:absolute;inset:0;z-index:90;display:grid;place-items:center;overflow:hidden;touch-action:none}
+#recoveryScreen>div{position:relative;overflow:hidden;width:min(72vw,95vh,660px);filter:drop-shadow(0 4px 5px #09060db0)}
+#recoveryScreen img{position:absolute;max-width:none;height:auto}
+#recoveryScreen::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--black)}
+.recovery-locked #touchControls,.recovery-locked #controlsHint,.recovery-splash #app>:not(#game,#recoveryScreen){visibility:hidden!important}
+.recovery-locked #hud,.recovery-locked #touchControls{pointer-events:none}
+.recovery-splash #game{transition:none;animation:none}
+#recoveryScreen[hidden],#recoveryScreen>div[hidden]{display:none!important}
+#policeTutorial .modal{max-width:min(460px,94vw);max-height:92dvh;overflow:auto}
+#policeTutorial h2{margin:.15em 0}
+#policeTutorial p{margin:.6em 0;line-height:1.36}
+#policeTutorial canvas{float:right;width:min(30vw,132px);height:auto;transform:rotate(-9deg);margin:0 0 .3em .5em}
+#policeTutorial .primary{width:100%;margin-top:.4em}
+@media(prefers-reduced-motion:no-preference){
+ #wanted.losing{animation:losing-police .8s ease-in-out infinite}
+ @keyframes losing-police{0%,100%{opacity:1}50%,65%{opacity:.26}}
+}
+@media(prefers-reduced-motion:reduce){#wanted.losing{text-decoration:underline}}
+.recovery-splash #app>:not(#game,#recoveryScreen){display:none!important}

@@ -1,0 +1,13 @@
+// Original, code-native interpretation of Tom’s reference, in the borough palette.
+export const GLOBO_SVG='<path d="M37 88Q30 59 44 38L61 11Q69-3 77 12l22 46q14 30 0 49-30 21-60-2Z" fill="#c49976" stroke="#876a5b" stroke-width="2"/><path d="M43 43q25-13 43 0M38 59q28-14 57 1M36 76q29-14 65 1M39 94q29 16 59 0M47 108q22 10 43-1" fill="none" stroke="#a77d64" stroke-width="6"/><path d="m40 72-18 9-10 20m83-29 22 10 11 20" fill="none" stroke="#c79a76" stroke-width="15" stroke-linecap="round"/><path d="m11 96-7 7m9-5-3 11m6-10 2 9m110-12 7 7m-9-5 3 11m-6-10-2 9" stroke="#c79a76" stroke-width="5" stroke-linecap="round"/><ellipse cx="70" cy="77" rx="21" ry="29" fill="#d6ab85" stroke="#99735b" stroke-width="2"/><path d="M51 65q-3-25 17-26 24-1 22 28L79 58l-9 7-9-7Z" fill="#d8d8c8"/><path d="m49 68-7-10 1 18m47-9 8-10-2 20" fill="#d6ab85"/><ellipse cx="61" cy="74" rx="7" ry="9" fill="#f0e6d5"/><ellipse cx="80" cy="74" rx="7" ry="9" fill="#f0e6d5"/><ellipse cx="63" cy="77" rx="4" ry="5" fill="#343b42"/><ellipse cx="78" cy="77" rx="4" ry="5" fill="#343b42"/><path d="M68 76q-11 26 3 25 13-1 3-25" fill="#e0b58c" stroke="#a47b61" stroke-width="1.8"/><path d="M59 98q11 11 23-1" stroke="#8b6254" stroke-width="2" fill="none"/>';
+const ellipse=(c,x,y,rx,ry,fill,stroke=null)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.5;c.stroke();}};
+export function drawGlobglogabgalab(c,p,time=0){
+ c.save();c.translate(p.x,p.y);ellipse(c,3,8,40,31,'#263b3c40');c.rotate((p.a||Math.PI/2)-Math.PI/2);const wobble=Math.sin(time*24);c.rotate(wobble*.09);c.scale(1+wobble*.07,1-wobble*.05);
+ // Tapering, overlapping folds form the conical body, with the point facing back.
+ for(let i=0;i<6;i++){const r=8+i*5.3,y=-44+i*11;ellipse(c,0,y,r,13+i*1.9,i%2?'#c39a79':'#d0aa87','#9b7d65');ellipse(c,-r*.15,y-3,r*.79,7+i*1.3,'#d2b18e');}
+ c.strokeStyle='#c99f7b';c.lineWidth=10;c.lineCap='round';for(const side of [-1,1]){c.beginPath();c.moveTo(side*26,8);c.quadraticCurveTo(side*(42+wobble*2),11,side*47,28+(p.grab?8:0));c.stroke();for(let i=0;i<3;i++){c.lineWidth=3.5;c.beginPath();c.moveTo(side*47,28);c.lineTo(side*(43+i*4),36+i%2*3);c.stroke();}c.lineWidth=10;}
+ ellipse(c,0,14,16,23,'#d9b18a','#a47a60');ellipse(c,-17,6,4,8,'#d3a780');ellipse(c,17,6,4,8,'#d3a780');
+ c.fillStyle='#d9dbcd';c.beginPath();c.moveTo(-15,9);c.bezierCurveTo(-23,-24,23,-25,15,9);c.lineTo(8,2);c.lineTo(0,8);c.lineTo(-8,2);c.closePath();c.fill();
+ for(const side of [-1,1]){ellipse(c,side*7,13,5.5,7,'#f4ebdd');ellipse(c,side*5.7,15,3,4,'#343e46');}
+ ellipse(c,0,24,6,11,'#e1b68d','#ac8265');c.strokeStyle='#8d6658';c.lineWidth=1.8;c.beginPath();c.moveTo(-7,32);c.quadraticCurveTo(0,39,9,31);c.stroke();c.restore();
+}

@@ -1,0 +1,1 @@
+export function dialoguePageCounter(lines,index){const meta=lines[index]?.[3],offset=Math.max(0,meta?.pageOffset||0),total=Math.max(offset+lines.length,meta?.pageTotal||0);return `${offset+index+1} / ${total}`;}

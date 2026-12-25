@@ -1,0 +1,61 @@
+/* Share the app's exact footprint, including compact landscape and safe areas. */
+#phoneScreen.lifting{overflow:hidden;touch-action:none;animation:phone-shade .83s ease both}
+#phoneScreen.lifting>.message-phone,#phoneScreen>.phone-device{grid-area:1/1}
+@keyframes phone-shade{from{background-color:transparent;backdrop-filter:blur(0)}to{background-color:#101526b8;backdrop-filter:blur(8px)}}
+#phoneScreen>.phone-device{
+ --corner:34px;position:relative;z-index:2;align-self:center;justify-self:center;
+ min-inline-size:0;max-inline-size:100%;pointer-events:none;overflow:visible;
+ border:0;padding:0;background:none;box-shadow:none;transform-origin:50% 65%;
+ transform-style:preserve-3d;isolation:auto;
+}
+.phone-rail{
+ position:absolute;inset:-11px;border-radius:calc(var(--corner) + 11px);
+ box-shadow:inset 0 0 0 11px #070709,1px 2px #34353c,2px 4px #757680,3px 6px #33343b,6px 18px 32px #03050b77;
+ transform:translateZ(-1px);
+}
+.phone-rail:before{content:"";position:absolute;inset:0;padding:4px;border-radius:inherit;background:linear-gradient(122deg,#25252a,#adb0b6 5%,#61626b 22%,#d4d5d7 48%,#53545c 74%,#adaeb3 93%,#32343b);
+ -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.phone-rail i{position:absolute;left:-3px;top:18%;width:4px;height:4%;border-radius:2px;background:linear-gradient(#bbbcc2,#575962 8%,#83858d 95%,#403f44);box-shadow:0 1px 1px #0009}
+.phone-rail i:nth-child(2){top:27%;height:8%}
+.phone-rail i:nth-child(3){top:37%;height:8%}
+.phone-rail i:last-child{top:30%;height:13%;left:auto;right:-3px}
+.phone-glass,.phone-off,.lock-sheet,.lock-sheet img,.lock-sheet:after{position:absolute;inset:0}
+.phone-glass{overflow:hidden;container-type:size;border-radius:var(--corner);transform:translateZ(0);isolation:isolate}
+.phone-off{background:linear-gradient(128deg,#08090d 5%,#1c2027 33%,#0a0c10 55%,#030405 81%)}
+.phone-island{position:absolute;top:max(10px,env(safe-area-inset-top,0px) * .26);left:50%;transform:translateX(-50%);width:28%;height:clamp(21px,3.8cqh,32px);border-radius:32px;background:#030305;box-shadow:0 1px 1px #ffffff18}
+.phone-island:after{content:"";position:absolute;height:38%;aspect-ratio:1;right:10%;top:31%;border-radius:50%;background:radial-gradient(circle at 65% 38%,#566591,#151932 26%,#080913 65%);box-shadow:0 0 0 2px #111116}
+.lock-sheet{background:#f9dfbe;color:#382221;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;overflow:hidden;isolation:isolate}
+.lock-sheet img{width:100%;height:100%;object-fit:cover;object-position:center 45%;z-index:-2}
+.lock-sheet:after{content:"";z-index:-1;background:linear-gradient(#fff0da99,transparent 34%,transparent 75%,#210f1944)}
+.lock-status,.lock-tools{position:absolute;display:flex;align-items:center;justify-content:space-between}
+.lock-status{top:max(10px,env(safe-area-inset-top,0px) * .26);height:clamp(21px,3.8cqh,32px);inset-inline:9% 6%;fill:currentColor}
+.lock-status svg:first-child{width:16px;height:16px}
+.lock-info{position:absolute;top:max(9%,env(safe-area-inset-top,0px) + 7px);left:0;width:100%;text-align:center;text-shadow:0 1px 10px #fff4e469}
+.lock-date{font-size:min(5cqw,2.6cqh);font-weight:600;letter-spacing:-.025em}
+.lock-info time{display:block;font-weight:650;line-height:.98;font-size:min(23cqw,11.7cqh);letter-spacing:-.065em;font-variant-numeric:tabular-nums;padding-right:.06em}
+.lock-tools{inset-inline:10%;bottom:max(7%,env(safe-area-inset-bottom,0px) + 12px)}
+.lock-tools svg{width:clamp(39px,13cqw,54px);aspect-ratio:1;padding:3.2cqw;border-radius:50%;background:#16141b91;fill:white;box-shadow:inset 0 1px 1px #ffffff40}
+.lock-tools:after{content:"";position:absolute;left:28%;right:28%;bottom:calc(12px - max(7cqh,env(safe-area-inset-bottom,0px) + 12px));height:5px;background:white;border-radius:4px}
+@media (orientation:portrait) and (max-width:650px){
+ #phoneScreen>.phone-device{--corner:43px}
+ .phone-glass{animation:phone-fit .22s .7s ease both}
+ @keyframes phone-fit{to{border-radius:0}}
+}
+@media (orientation:landscape) and (max-height:500px){#phoneScreen>.phone-device{--corner:17px}}
+@container (min-aspect-ratio: 4/5){
+ .lock-sheet img{left:auto;width:53%;object-position:center 50%;mask-image:linear-gradient(to right,transparent,#000 24%)}
+ .lock-sheet:after{background:linear-gradient(#fff2dd88,transparent 26%,transparent 77%,#41231a40)}
+ .lock-info{top:31%;width:53%}
+ .lock-date{font-size:min(3cqw,4.4cqh)}
+ .lock-info time{font-size:min(14cqw,18cqh)}
+ .lock-tools{inset-inline:6%}
+ .lock-tools svg{width:clamp(34px,12cqh,49px);padding:2.9cqh}
+ .phone-island{height:6cqh;width:17%}
+}
+#phoneScreen.lifting.lowering{animation-direction:reverse;animation-delay:.25s}
+#phoneScreen.lowering .phone-glass{animation-direction:reverse;animation-delay:.16s}
+
+.lock-sheet{background:#153653;color:#fff}
+.lock-sheet:after{background:linear-gradient(#081125af,transparent 46%,transparent 76%,#06132266)}
+.lock-info{text-shadow:0 2px 12px #061122aa}
+@container (min-aspect-ratio:4/5){.lock-sheet:after{background:linear-gradient(100deg,#0c294077,transparent 80%)}}

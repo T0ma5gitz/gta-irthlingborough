@@ -1,0 +1,1 @@
+export function cleanCelebration(raw){return {phase:['idle','pending','phone','complete'].includes(raw?.phase)?raw.phase:'idle',turn:raw?.turn===1?1:0,message:raw?.message&&typeof raw.message==='object'?{...raw.message}:null,history:Array.isArray(raw?.history)?raw.history.filter(p=>p&&['Dad','Charlie'].includes(p.sender)&&typeof p.text==='string').slice(0,14):null};}
