@@ -1,7 +1,7 @@
 import {evade} from './pedestrian-hop.mjs?v=96';
 import {clearChipShot} from './chips-easter-egg.mjs?v=39';
 import {sayAmbient,ageAmbient} from './speech.mjs?v=97';
-import {SportsGames,SPORTS} from './sports.mjs?v=97';
+import {SportsGames,SPORTS,HOOPS} from './sports.mjs?v=101';
 export {SPORTS};
 import {REC_PITCH} from './borough-layout.mjs?v=71';
 import {COURT} from './outskirts-plan.mjs?v=71';
@@ -15,6 +15,9 @@ export function flourishBlocked(x,y,r=10){return Math.hypot(x-PLAZA.fountain.x,y
 function player(id,x,y,color,extra={}){return {id,x,y,a:0,color,phase:0,kickCooldown:0,bark:'',barkTime:0,...extra};}
 function spectatorGroup(t,count){const p=trackPoint(t),candidates=[1,-1].map(side=>Array.from({length:count},(_,i)=>({x:p.x-Math.sin(p.a)*side*175+Math.cos(p.a)*(i-(count-1)/2)*30,y:p.y+Math.cos(p.a)*side*175+Math.sin(p.a)*(i-(count-1)/2)*30,a:p.a-side*Math.PI/2}))),group=candidates.find(g=>g.every(q=>q.x>135&&q.x<2460&&q.y>135&&q.y<1650&&!circuitBlocked(q.x,q.y,14)&&nearestTrack(q).d>TRACK_EDGE+55));return (group||[]).map((q,i)=>player('fan-'+t+'-'+i,q.x,q.y,['#db9cae','#78b9b1','#e3c4a0','#91a9cf','#c0a4cd'][i%5],{...q,role:'fan',bark:'',barkTime:0}));}
 const SPECTATORS=[...spectatorGroup(.12,3),...spectatorGroup(.44,5),...spectatorGroup(.68,2),...spectatorGroup(.90,2)];
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// Unhurried pottering: walk to a spot, pause, pick another.
+const potter=(time,i,period)=>{const n=Math.floor(time/period+i*.37)+i*17;return n*2.399;};
 export class LivingWorld {
  constructor(){
   this.sports=new SportsGames();
@@ -36,15 +39,14 @@ export class LivingWorld {
   for(const p of [...this.footballers,...this.basketballers])ageAmbient(p,dt,g);
   this.sports.update(dt,g,this);
   if(g.interior){this.actorPose=null;return;}
-  if(g.circuit.active){this.actorPose=null;this.cheerClock-=dt;for(const p of this.spectators)ageAmbient(p,dt,g);if(this.cheer)this.cheer.remaining-=dt;
+  if(g.circuit.active){this.actorPose=null;this.cheerClock-=dt;for(const [i,p] of this.spectators.entries()){ageAmbient(p,dt,g);this.watchRace(p,i,dt,g);}if(this.cheer)this.cheer.remaining-=dt;
    if(this.cheerClock<=0&&g.riding&&!g.speech?.blocked){const near=this.spectators.filter(p=>distance(p,g.actor)<760);if(near.length){const p=near[this.cheerIndex%near.length],lines=g.circuit.running?(g.circuit.valid?['Go on, Charlie!','Looking quick through here!','Keep it tidy!','That’s the line!','Come on, one more lap!']:['Shake it off. Next lap!','Keep going, Charlie!']):['Let’s see a lap!','Go on, Charlie!'];sayAmbient(p,lines[this.cheerIndex++%lines.length]);this.cheer={text:p.bark,remaining:3};this.cheerClock=14+this.cheerIndex%3*3;}else this.cheerClock=2;}return;
   }
   this.cheer=null;const previous=this.actorPose||{x:g.actor.x,y:g.actor.y};this.actorPose={x:g.actor.x,y:g.actor.y};
-  for(const p of this.locals)if(p.role==='stroll'&&distance(p,g.actor)<1500&&!evade(g,p,dt,()=>true))this.walkTo(p,{x:3460+Math.cos(g.time*.12)*40,y:2120+Math.sin(g.time*.12)*65},24,dt,g);
-  for(const [i,p] of this.workers.entries())if(distance(p,g.actor)<1500&&!evade(g,p,dt,()=>true))this.walkTo(p,{x:p.home.x+Math.cos(g.time*.13+i)*26,y:p.home.y+Math.sin(g.time*.11+i)*21},13,dt,g);
+  for(const p of this.locals)if(p.role==='stroll'&&distance(p,g.actor)<1500&&!evade(g,p,dt,()=>true))this.walkTo(p,{x:3460+Math.cos(potter(g.time,1,6.5))*40,y:2120+Math.sin(potter(g.time,1,6.5))*65},27,dt,g);
+  for(const [i,p] of this.workers.entries())if(distance(p,g.actor)<1500&&!evade(g,p,dt,()=>true))this.walkTo(p,{x:p.home.x+Math.cos(potter(g.time,i,5.5))*28,y:p.home.y+Math.sin(potter(g.time,i,5.5))*23},19,dt,g);
   for(const ball of this.balls){if(distance(ball,g.actor)>1500)continue;const f=SPORTS[ball.kind],players=ball.kind==='football'?this.footballers:this.basketballers;ball.resetWait=Math.max(0,ball.resetWait-dt);ball.npcTouchWait=Math.max(0,(ball.npcTouchWait||0)-dt);
-   for(const [i,p] of players.entries()){p.kickCooldown=Math.max(0,p.kickCooldown-dt);const target={x:clamp(ball.x+(p.team?20:-20),f.x+30,f.x+f.w-30),y:clamp(ball.y+(ball.kind==='football'&&i%2?60:-8),f.y+26,f.y+f.h-26)};if(ball.kind==='football'){const left=p.team===0;target.x=clamp(target.x,left?f.x+28:f.x+f.w*.5,left?f.x+f.w*.5:f.x+f.w-28);if(i%2)target.x=f.x+f.w*(left?.28:.72);}
-    this.walkTo(p,target,ball.kind==='football'?45:51,dt,g);this.npcBall(ball,p,g);}
+   for(const [i,p] of players.entries()){p.kickCooldown=Math.max(0,p.kickCooldown-dt);this.play(p,this.sportsTarget(ball,p,i,players,f,g),ball,ball.kind==='football'?i%2?47:52:54,dt,g);this.npcBall(ball,p,g);}
    if(!ball.resetWait)this.actorBall(ball,g,previous,dt);
    this.sports.moveBall(ball,dt,g,b=>this.resetBall(b));
   }
@@ -54,6 +56,33 @@ export class LivingWorld {
   clearChipShot(ball);const shot=g.rng()<.1;ball.npcTouchWait=.35;p.kickCooldown=shot?1.4:.85;
   if(shot)return this.sports.shoot(ball,p,this,p.team);
   const f=SPORTS[ball.kind],target={x:clamp(ball.x+(p.team?-70:70),f.x+45,f.x+f.w-45),y:clamp(ball.y+Math.sin(g.time*1.6+p.number)*10,f.y+42,f.y+f.h-42)},a=Math.atan2(target.y-ball.y,target.x-ball.x),speed=ball.kind==='football'?64:59;ball.vx=Math.cos(a)*speed;ball.vy=Math.sin(a)*speed;ball.lastTeam=p.team;return true;
+ }
+ // Where a player wants to be. The nearest of each side goes for the ball, right up
+ // to the line, so it can never settle out of everybody's reach; the others find
+ // space. With Charlie on the ball they jockey around him instead of freezing.
+ sportsTarget(ball,p,i,players,f,g){
+  const inside=(x,y)=>({x:clamp(x,f.x+6,f.x+f.w-6),y:clamp(y,f.y+6,f.y+f.h-6)}),side=p.team?1:-1;
+  const held=!g.riding&&distance(g.player,ball)<80,mates=players.filter(q=>q.team===p.team),chaser=!mates.some(q=>q!==p&&distance(q,ball)<distance(p,ball)-12);
+  if(chaser&&held){const a=(p.team?0:Math.PI)+Math.sin(g.time*.55+i*1.9)*1.15;return inside(ball.x+Math.cos(a)*68,ball.y+Math.sin(a)*68);}
+  const hoop=ball.shot&&HOOPS[ball.shot.hoop];if(hoop)return inside(hoop.x+(hoop.x<f.x+f.w/2?34:-34),hoop.y+side*24);
+  if(chaser)return inside(ball.x+side*16,ball.y-4);
+  const cx=f.x+f.w/2,cy=f.y+f.h/2,flank=ball.y>cy?-1:1;
+  return inside(cx+side*f.w*.2+(ball.x-cx)*.4+Math.sin(g.time*.5+i*2.1)*42,cy+flank*f.h*.2+Math.cos(g.time*.43+i*1.7)*46);
+ }
+ play(p,t,ball,speed,dt,g){
+  const d=distance(p,t);if(d>13)p.going=true;else if(d<4)p.going=false;
+  const a=p.a;if(p.going)this.walkTo(p,t,speed,dt,g);
+  const to=p.going&&distance(p,ball)>70?p.a:Math.atan2(ball.y-p.y,ball.x-p.x);p.a=a+wrap(to-a)*Math.min(1,dt*7);
+ }
+ // The trackside crowd follow Charlie's car, shuffle about, and hop as it flies past.
+ watchRace(p,i,dt,g){
+  p.home??={x:p.x,y:p.y,a:p.a};
+  const car=g.actor,d=distance(p.home,car);if(d>1500){p.lift=0;return;}
+  const seed=i*1.7,look=clamp(wrap(Math.atan2(car.y-p.home.y,car.x-p.home.x)-p.home.a),-1,1)*(d<1000?1:.3);
+  p.a+=wrap(p.home.a+look+Math.sin(g.time*.8+seed)*.12-p.a)*Math.min(1,dt*5);
+  const x=p.home.x+Math.sin(g.time*.45+seed)*5,y=p.home.y+Math.cos(g.time*.38+seed*1.3)*4;p.walk=(p.walk||0)+Math.hypot(x-p.x,y-p.y)/4;p.x=x;p.y=y;
+  p.excited=clamp((p.excited||0)+(d<430&&Math.abs(car.speed||0)>60||p.barkTime>0?dt*3:-dt*.9),0,1);
+  p.lift=p.excited*Math.abs(Math.sin(g.time*(5.2+i%3*.5)+seed))*7;
  }
  walkTo(p,t,speed,dt,g){const dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy);if(d<2)return;const step=Math.min(d,speed*dt),x=p.x+dx/d*step,y=p.y+dy/d*step;if(!g.isBlocked(x,y,10)&&(!onRoad(x,y,5)||p.number)){p.x=x;p.y=y;p.a=Math.atan2(dy,dx);p.phase+=step/11;}}
  actorBall(b,g,previous,dt){if(b.shot)return;const actor=g.actor,dx=actor.x-previous.x,dy=actor.y-previous.y,len=dx*dx+dy*dy,t=clamp(((b.x-previous.x)*dx+(b.y-previous.y)*dy)/(len||1),0,1),q={x:previous.x+dx*t,y:previous.y+dy*t},r=b.r+(g.riding?24:12);if(distance(b,q)>r||Math.hypot(dx,dy)>100)return;let nx=b.x-actor.x,ny=b.y-actor.y,n=Math.hypot(nx,ny);if(n<.1){nx=Math.cos(actor.a);ny=Math.sin(actor.a);n=1;}nx/=n;ny/=n;const impulse=clamp(Math.hypot(dx,dy)/Math.max(dt,.001)*1.35,60,480);b.vx=nx*impulse;b.vy=ny*impulse;b.x=actor.x+nx*(r+1);b.y=actor.y+ny*(r+1);}

@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-build="2.0.11">
+<html lang="en" data-build="2.0.12">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#20192e"><meta name="description" content="Explore Irthlingborough with the Ward brothers. Five story missions, side activities and free roam.">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=38"><meta name="apple-mobile-web-app-title" content="GTA:I"><link rel="manifest" href="manifest.webmanifest">
 <title>Grand Theft Auto: Irthlingborough</title><meta name="claude:search" content="A top-down open-world browser game set in a small English town. Walk, cycle and drive around the map, complete five story missions, race, and collect vehicles. Canvas-drawn world with character portraits and dialogue."><link rel="icon" href="assets/wardstar.png" type="image/png"><link rel="stylesheet" href="style.css?v=93"><link rel="stylesheet" href="patch34.css?v=38"><link rel="stylesheet" href="phone.css?v=98"><link rel="stylesheet" href="phone-alert.css?v=98"><link rel="stylesheet" href="handset.css?v=98"><link rel="stylesheet" href="phone-lift.css?v=98"><link rel="preload" as="image" href="assets/gertrude-miami.png" fetchpriority="low"><link rel="stylesheet" href="laptop.css?v=71"><link rel="stylesheet" href="sting.css?v=71"><link rel="stylesheet" href="cinematic.css?v=2"><link rel="stylesheet" href="recovery.css?v=97">
-<link rel="stylesheet" href="presentation.css?v=100">
+<link rel="stylesheet" href="presentation.css?v=101">
 </head>
 <body>
 <main id="app">
@@ -14,7 +14,7 @@
 <section id="introScreen" class="screen intro-screen" aria-label="Opening titles">
  <div id="studioIntro" class="intro-stage" hidden><img src="assets/wardstar.png" alt="Wardstar logo" width="112" height="105"><p>Wardstar games presents</p></div>
  <div id="gameIntro" class="intro-stage" hidden><img class="intro-game-logo" src="assets/game-logo.png" alt="Grand Theft Auto: Irthlingborough"></div>
- <small id="gameVersion" class="intro-version">Version 2.0.11</small><button id="beginIntro" class="intro-begin">TAP TO BEGIN</button>
+ <small id="gameVersion" class="intro-version">Version 2.0.12</small><button id="beginIntro" class="intro-begin">TAP TO BEGIN</button>
 </section>
 <section id="titleScreen" class="screen title-screen" hidden>
  <picture class="title-art" aria-hidden="true"><source media="(orientation: portrait)" srcset="assets/menu-portrait.jpg"><img src="assets/menu-landscape.jpg" alt="" width="1536" height="1024" fetchpriority="high"></picture><div class="title-wash" aria-hidden="true"></div>
@@ -87,5 +87,5 @@
 // Retain an early tap while the ES-module graph is loading. Pointer release
 // tolerates ordinary finger movement inside the button; keyboard clicks work too.
 (function(){const intro=document.getElementById('introScreen');function intent(event){const target=event.target.closest?.('#beginIntro');if(!target||intro.hidden||event.button>0)return;const p=event.changedTouches?.[0]||event,r=target.getBoundingClientRect();if(event.type!=='click'&&!(p.clientX>=r.left&&p.clientX<=r.right&&p.clientY>=r.top&&p.clientY<=r.bottom))return;intro.dataset.launchIntent='begin';intro.dispatchEvent(new CustomEvent('launch-intent'));}for(const type of ['pointerup','touchend','click'])intro.addEventListener(type,intent,{capture:true,passive:true});})();
-</script><script type="module" src="game.mjs?v=100"></script>
+</script><script type="module" src="game.mjs?v=101"></script>
 </body></html>

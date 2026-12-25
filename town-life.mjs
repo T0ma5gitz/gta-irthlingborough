@@ -1,12 +1,17 @@
-// Version 2.0.11 town life. Paint only: nothing here is solid, saved, counted,
-// spoken or seen by missions, police, traffic or Pookie.
-import {PLAZA} from './living-world.mjs?v=97';
-import {PARK_BENCHES} from './outskirts-plan.mjs?v=71';
+// Version 2.0 town life. Nothing here is solid, saved, counted, spoken or seen
+// by missions, police, traffic or Pookie. The one thing it moves is the handful
+// of named regulars, who used to stand frozen on their spots.
+import {PLAZA} from './living-world.mjs?v=101';
+import {PARK_BENCHES,OUTSKIRT_NPCS} from './outskirts-plan.mjs?v=71';
 import {NATURE} from './borough-layout.mjs?v=71';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=97';
-import {surfaceAt} from './terrain.mjs?v=71';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=101';
+import {surfaceAt,onRoad} from './terrain.mjs?v=71';
+import {evade} from './pedestrian-hop.mjs?v=96';
+import {withinVehicle} from './walk-clearance.mjs?v=96';
+import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=101';
 import {inArea} from './frame-space.mjs?v=90';
 import {umbrella} from './rain-art.mjs?v=96';
+import {contentActors} from './optional-content.mjs?v=101';
 
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -23,6 +28,9 @@ export const VISITORS={
  subshop:[
   {color:'#a7a0c4',speed:38,route:[[322,184,9,UP],[372,214,6,LEFT]]},
   {color:'#c7a27e',speed:38,route:[[132,184,11,UP],[136,232,5,LEFT]]}
+ ],
+ school:[
+  {color:'#b7a3c9',speed:42,route:[[325,232,5,LEFT],[325,395,4,DOWN],[415,395,5,RIGHT],[415,232,4,UP]]}
  ],
  church:[
   {color:'#8fa9a5',speed:28,route:[[470,196,9,UP],[405,196,7,LEFT],[540,196,8,RIGHT]]}
@@ -124,16 +132,75 @@ function stepBench(g,b,s,dt,area){
  }
 }
 
+// ---- Regulars -----------------------------------------------------------------
+// Mick, Terry, Sid and the farm gardener potter around the spot they've always
+// had, never more than ROAM away, so their remarks still land where they belong.
+export const ROAM=62;
+const PARTNER={mick:'terry',terry:'mick'};
+const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const groundClear=(g,x,y)=>!g.isBlocked(x,y,12)&&!onRoad(x,y,14)&&!HIGH_STREET_BEDS.some(b=>Math.hypot(b.x-x,b.y-y)<28);
+function pickSpot(p,s,others,clear){
+ for(let i=0;i<14;i++){
+  const a=Math.random()*Math.PI*2,d=ROAM*Math.sqrt(Math.random()),q={x:s.home.x+Math.cos(a)*d,y:s.home.y+Math.sin(a)*d},n=Math.ceil(gap(p,q)/8);
+  if(gap(p,q)<20||others.some(o=>gap(o,q)<34))continue;
+  let ok=true;
+  for(let k=1;k<=n&&ok;k++)ok=clear(p.x+(q.x-p.x)*k/n,p.y+(q.y-p.y)*k/n);
+  if(ok)return q;
+ }
+ return null;
+}
+function stepRegular(g,p,s,dt,all,clear){
+ if(!g.interior&&evade(g,p,dt,()=>true)){s.goal=null;s.wait=1.5;return;}
+ const gait='walk' in p?'walk':'phase',partner=all.find(o=>o.id&&o.id===PARTNER[p.id]),others=[...all.filter(o=>o!==p),...(g.riding?[]:[g.player])];
+ if(s.goal&&!(p.barkTime>0)){
+  const d=gap(p,s.goal),step=Math.min(d,s.speed*dt),dx=(s.goal.x-p.x)/(d||1),dy=(s.goal.y-p.y)/(d||1),x=p.x+dx*step,y=p.y+dy*step;
+  const inWay=others.some(o=>Math.hypot(o.x-x,o.y-y)<25&&Math.hypot(o.x-x,o.y-y)<gap(o,p))||!g.interior&&[...g.vehicles,...g.bikes,...g.traffic,...g.cops].some(v=>v.visible!==false&&Math.abs(v.x-x)<90&&Math.abs(v.y-y)<90&&withinVehicle(v,x,y,12));
+  if(d<1||inWay){s.goal=null;s.wait=d<1?2.5+Math.random()*4.5:.6;return;}
+  p.a+=wrap(Math.atan2(dy,dx)-p.a)*Math.min(1,dt*8);p.x=x;p.y=y;p[gait]=(p[gait]||0)+step/8;
+  return;
+ }
+ // Standing: turn to whoever they're chatting with, or have a look around.
+ s.look+=dt;const rest=partner&&gap(partner,p)<150?Math.atan2(partner.y-p.y,partner.x-p.x)+Math.sin(s.look*.8)*.16:s.rest+Math.sin(s.look*.55)*.65;
+ p.a+=wrap(rest-p.a)*Math.min(1,dt*4);p[gait]=(p[gait]||0)*Math.max(0,1-dt*8);
+ if(p.barkTime>0)return;
+ s.wait-=dt;
+ if(s.wait<=0){s.goal=pickSpot(p,s,others,clear);s.wait=1;s.speed=24+Math.random()*10;if(s.goal)s.rest=Math.random()*Math.PI*2;}
+}
+
+const SHOPPERS={'cod-disorder':[1,2,3],'borough-bakery':[1,2],'ward-workshop':[1,2],'public-library':[3],'mot-shop':[1,2],'nene-metalworks':[1,2,3]};
+
 export class TownLife{
+ regulars=new Map();
+ outskirts=OUTSKIRT_NPCS.map(p=>({...p}));
+ stepRegulars(g,dt){
+  const all=[...g.adventure.npcs,...this.outskirts];
+  for(const p of all){
+   let s=this.regulars.get(p);
+   if(!s)this.regulars.set(p,s={home:{x:p.x,y:p.y},goal:null,wait:Math.random()*3,speed:28,look:Math.random()*9,rest:p.a||0});
+   if(gap(p,g.actor)<1500)stepRegular(g,p,s,dt,all,(x,y)=>groundClear(g,x,y));
+  }
+ }
+ // Customers and workers on their feet in the smaller shops. Whoever serves or
+ // talks to Charlie, and anyone in a chair, keeps their place.
+ stepShoppers(g,dt){
+  const room=INTERIORS[g.interior],all=contentActors(g);if(!room||!SHOPPERS[g.interior])return;
+  const keep=[room.exit,room.entry,...room.spots],clear=(x,y)=>!interiorBlocked(g.interior,x,y,13)&&!keep.some(k=>Math.hypot(k.x-x,k.y-y)<46);
+  for(const i of SHOPPERS[g.interior]){
+   const p=all[i];if(!p)continue;let s=this.regulars.get(p);
+   if(!s)this.regulars.set(p,s={home:{x:p.x,y:p.y},goal:null,wait:Math.random()*3,speed:28,look:Math.random()*9,rest:p.a||0});
+   stepRegular(g,p,s,dt,all,clear);
+  }
+ }
  constructor(){this.game=null;this.room=null;this.visitors=[];this.benches=BENCHES.map(()=>({people:null}));}
  step(g,dt,area){
-  if(g!==this.game){this.game=g;this.room=null;this.visitors=[];this.benches.forEach(s=>s.people=null);}
+  if(g!==this.game){this.game=g;this.regulars.clear();this.outskirts=OUTSKIRT_NPCS.map(p=>({...p}));this.room=null;this.visitors=[];this.benches.forEach(s=>s.people=null);}
   const room=g.interior||null;
   if(room!==this.room){this.room=room;this.visitors=room?enterRoom(room):[];}
   if(room){
    const others=[g.player,...(g.pookie?.following?[g.pookie]:[]),...this.visitors];
    for(const v of this.visitors)stepVisitor(room,v,dt,others);
-  }else if(!g.circuit.active)BENCHES.forEach((b,i)=>stepBench(g,b,this.benches[i],dt,area));
+   this.stepShoppers(g,dt);
+  }else if(!g.circuit.active){this.stepRegulars(g,dt);BENCHES.forEach((b,i)=>stepBench(g,b,this.benches[i],dt,area));}
  }
  drawBenches(c,g,area,person){
   this.benches.forEach(s=>{for(const p of s.people||[])if(inArea(area,p)){person(c,p,p.color,.88);if(g.clock.light.canopy)umbrella(c,p,1);}});

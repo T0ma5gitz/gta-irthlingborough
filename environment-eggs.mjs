@@ -1,3 +1,4 @@
+import {crowdOffset} from './crowd-hop.mjs?v=101';
 import {chipsLost,drawChipsFlight,chipsDialogue,chipsDialoguePending} from './chips-easter-egg.mjs?v=39';
 import {REC_PITCH} from './borough-layout.mjs?v=71';
 import {sayAmbient,drawAmbientSpeech,AMBIENT_SECONDS} from './speech.mjs?v=97';
@@ -28,7 +29,9 @@ export function drawEnvironmentEggs(c,g,person,camera,width,height,trees,bushes,
  const s=state(g),near=p=>Math.abs(p.x-camera.x)<width/2/camera.zoom+80&&Math.abs(p.y-camera.y)<height/2/camera.zoom+80;
  if(near(s.loner))person(c,s.loner,s.loner.color,1);
  for(const [i,p]of s.fans.entries())if(near(p)){
-  person(c,p,p.color,1);c.save();c.translate(p.x,p.y);
+  // They follow the match. Only the drawing sways, so the chips stay put.
+  const ball=g.living.balls[0],q={...p,x:p.x+Math.sin((g.time||0)*.6+i*2)*2.6,a:p.a+Math.max(-.75,Math.min(.75,Math.atan2(ball.y-p.y,ball.x-p.x)-p.a))};
+  person(c,q,p.color,1);const o=crowdOffset(q);c.save();c.translate(q.x+o.x,q.y+o.y-o.lift);
   if(i===0){box(c,-8,-9,16,4,'#c9b699');box(c,-5,-13,10,5,'#b9a386');}
   if(i===2&&!chipsLost(g)){line(c,[[-8,0],[8,0]],'#ddc29f',3);box(c,-10,4,21,14,'#fcf3dc');box(c,-9,1,20,5,'#dddacb');box(c,-9,2,19,2,'#fffbed');for(let j=0;j<7;j++){c.save();c.translate(-7+j*2.6,8+(j%2)*3);c.rotate((j%3-1)*.2);box(c,0,-3,2,8,'#dab15c');box(c,0,-3,1,7,'#f3d083');c.restore();}line(c,[[-10,6],[-10,18],[11,18],[11,6]],'#c8c7bb',1);}
   if(i===3){box(c,-7,-9,14,3,'#564c5e');box(c,-5,-12,10,4,'#c6b7a0');}c.restore();

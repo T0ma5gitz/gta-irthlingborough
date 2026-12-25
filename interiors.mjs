@@ -2,7 +2,7 @@ import {OPTIONAL_INTERIORS} from './optional-interiors.mjs?v=33';
 import {FARM_OFFICE_DOOR} from './farm-plan.mjs?v=71';
 import {CELL_DOOR} from './custody.mjs?v=71';
 import {HOME,GRANDMA_DOOR,SCHOOL_DOOR,CHURCH_DOOR,SUB_DOOR,MARKET_DOOR,WILDWARD_DOOR,CROSS} from './borough-layout.mjs?v=71';
-import {HIROJI_ROOM} from './hiroji.mjs?v=97';
+import {HIROJI_ROOM} from './hiroji.mjs?v=101';
 import {HOME_ARMCHAIR} from './home-scene.mjs?v=71';
 import {POLICE_ROOM} from './mission-rooms.mjs?v=71';
 export const INTERIOR_LAYOUT='cozy-1',INTERACT_REACH=56,EXIT_REACH=45;

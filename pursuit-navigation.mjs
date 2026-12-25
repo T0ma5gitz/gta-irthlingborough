@@ -234,6 +234,8 @@ function* passingRouteJob(g,c,blocker,n,target){
  for(const o of others){const dx=o.x-c.x,dy=o.y-c.y,along=dx*ca+dy*sa,side=Math.abs(-dx*sa+dy*ca);if(along>front&&along<760&&side<105&&Math.abs(movingSpeed(o))<100)front=along;}
  const block={x:from.x+ca*front,y:from.y+sa*front};
  for(const side of [n.passSide||1,-(n.passSide||1)])for(const clearance of [230,400,580]){
+  // The route can be dropped while this job waits its turn. Give up and replan.
+  if(!n.route)return null;
   const rejoin=routeSample(n.route,n.route.along+front+clearance),points=[{x:from.x+ca*45-sa*width*side,y:from.y+sa*45+ca*width*side},{x:block.x+ca*105-sa*width*side,y:block.y+sa*105+ca*width*side},rejoin],route=yield* measuredRouteJob(from,points,p=>pursuitPoseClear(g,c,p,others),{trim:65});let before=from,clear=true;
   for(const p of route.points.slice(1)){const count=Math.max(1,Math.ceil(distance(before,p)/10)),a=p.a??Math.atan2(p.y-before.y,p.x-before.x);for(let i=1;i<=count;i++){yield;if(!pursuitPoseClear(g,c,{x:before.x+(p.x-before.x)*i/count,y:before.y+(p.y-before.y)*i/count,a},others)){clear=false;break;}}if(!clear)break;before=p;}
   if(clear)return {route,side};

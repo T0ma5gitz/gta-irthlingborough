@@ -1,6 +1,6 @@
 import {meadow} from './summer.mjs?v=94';
 import {polishBuilding} from './building-exteriors.mjs?v=1';
-import {RIM_HEIGHT} from './sports.mjs?v=97';
+import {RIM_HEIGHT} from './sports.mjs?v=101';
 import {signText} from './text-legibility.mjs?v=71';
 import {COURT,FARM,CROP_FIELDS,PADDOCK,WORKS,WORKS_GROUND,OUTSKIRT_BUILDINGS,OUTSKIRT_PAVING,PARK_BENCHES,CONTAINERS,TYRE_ISLANDS,OUTSKIRT_SIGNS,COURT_FENCES,PADDOCK_FENCES,WORKS_FENCES} from './outskirts-plan.mjs?v=71';
 const TAU=Math.PI*2;

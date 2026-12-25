@@ -1,5 +1,5 @@
 import {lawn,roadTexture} from './summer.mjs?v=94';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=97';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=101';
 import {GARAGE_IDS} from './home-garage.mjs?v=97';
 import {chipsLost} from './chips-easter-egg.mjs?v=39';
 import {ODD_JOBS,oddJobsJournal} from './odd-jobs.mjs?v=34';
@@ -9,11 +9,11 @@ import {drawAmbientSpeech} from './speech.mjs?v=97';
 import {readableSize} from './text-legibility.mjs?v=71';
 import {drawKartGround,drawKartCanopy} from './secret-rides.mjs?v=71';
 import {VEHICLES,VEHICLE_IDS,PANDA_CANOPY} from './vehicles.mjs?v=96';
-import {ACTIVITIES,JOBS,DISCOVERIES,DISCOVERY_POINTS,SECRETS} from './adventure.mjs?v=97';
+import {ACTIVITIES,JOBS,DISCOVERIES,DISCOVERY_POINTS,SECRETS} from './adventure.mjs?v=101';
 import {CIRCUIT,CIRCUIT_GATE,CIRCUIT_CAMPUS,trackPoints,trackPoint,sectorGates,raceTime,replayPose,LAP_TARGETS,CIRCUIT_OVERVIEW,clubRecord,nearestTrack,TRACK_EDGE,SECTOR_HALF_WIDTH,TYRE_WALLS,TYRE_RADIUS,RACE_IDS,raceVehicleInfo} from './circuit.mjs?v=96';
 import {mapView,applyMapView} from './map-view.mjs?v=71';
 import {SPECIES,wildlifeJournal} from './compendium.mjs?v=71';
-import {inventoryPicture} from './inventory.mjs?v=97';
+import {inventoryPicture} from './inventory.mjs?v=101';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const medal=r=>r?`<span class="medal ${r.medal}">${esc(r.medal==='none'?'finished':r.medal)}${r.count>1?' · '+r.count+' runs':''}</span>`:'<span class="medal fresh">FRESH PAGE</span>';
 export function completionProgress(g){

@@ -1,5 +1,5 @@
-import {INTERIORS} from './interiors.mjs?v=97';
-import {ITEMS,collectibleNotices} from './inventory.mjs?v=97';
+import {INTERIORS} from './interiors.mjs?v=101';
+import {ITEMS,collectibleNotices} from './inventory.mjs?v=101';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
 // Only live, enterable rooms and genuine acquisitions. Retired job props are excluded.
 export const COMPLETION_INTERIORS=Object.freeze(Object.keys(INTERIORS).filter(id=>INTERIORS[id].door&&INTERIORS[id].entry&&INTERIORS[id].exit));

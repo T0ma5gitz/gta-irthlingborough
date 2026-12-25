@@ -1,6 +1,6 @@
 import {route,roadPoint} from './terrain.mjs?v=71';
 import {CROSS} from './borough-layout.mjs?v=71';
-import {REPAIR_TRANSPORTER} from './familiar-car.mjs?v=98';
+import {REPAIR_TRANSPORTER} from './familiar-car.mjs?v=101';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),cache=new Map();
 function measured(points){let d=0;return points.filter((p,i)=>!i||distance(p,points[i-1])>.01).map((p,i,a)=>{if(i)d+=distance(p,a[i-1]);return {...p,d};});}
 function at(path,along){along=clamp(along,0,path.at(-1).d);let lo=1,hi=path.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(path[mid].d<along)lo=mid+1;else hi=mid;}const a=path[lo-1],b=path[lo],f=clamp((along-a.d)/(b.d-a.d||1),0,1);return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};}

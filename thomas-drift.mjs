@@ -1,6 +1,6 @@
-import {INTERIORS} from './interiors.mjs?v=97';
+import {INTERIORS} from './interiors.mjs?v=101';
 import {bodyContact,bodyShape} from './impact-physics.mjs?v=96';
-import {clearEnvironmentLine} from './environment-eggs.mjs?v=97';
+import {clearEnvironmentLine} from './environment-eggs.mjs?v=101';
 import {drawObjectiveRing} from './objective-rings.mjs?v=71';
 export const DRIFT_ID='thomas-drift',BLIND={x:167,y:365,a:-.6,color:'#9d8eac',walk:0};
 export const DRIFT_CHECKPOINTS=[

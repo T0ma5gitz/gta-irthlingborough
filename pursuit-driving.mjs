@@ -1,4 +1,4 @@
-import {pursuitGoal,pursuitRecovering,pursuitPoseClear,pursuitSpeedLimit,movePursuer} from './pursuit-navigation.mjs?v=97';
+import {pursuitGoal,pursuitRecovering,pursuitPoseClear,pursuitSpeedLimit,movePursuer} from './pursuit-navigation.mjs?v=101';
 import {clamp,headingError,distance} from './npc-driving.mjs?v=96';
 import {accelerationAt} from './engine.mjs?v=96';
 const controllers=new WeakMap();

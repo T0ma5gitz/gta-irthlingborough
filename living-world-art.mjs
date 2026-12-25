@@ -1,4 +1,5 @@
-import {PLAZA,FROG_HOME} from './living-world.mjs?v=97';
+import {crowdOffset} from './crowd-hop.mjs?v=101';
+import {PLAZA,FROG_HOME} from './living-world.mjs?v=101';
 import {isWater,surfaceAt} from './terrain.mjs?v=71';
 import {flowerClearOfRoutes} from './flower-placement.mjs?v=71';
 const TAU=Math.PI*2,distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -22,7 +23,7 @@ export function drawFountain(c,time){const {x,y,r}=PLAZA.fountain;c.save();disk(
 export function drawLivingActors(c,g,time,person){
  const world=g.living;if(g.interior)return;if(g.circuit.active){for(const p of world.spectators)person(c,p,p.color,1);return;}
  if(distance(g.actor,PLAZA.fountain)<1500)drawFountain(c,time);
- for(const p of world.townNPCs){if(distance(p,g.actor)>1500)continue;person(c,p,p.color,.94);c.save();c.translate(p.x,p.y-(p.hop?.lift||0));c.rotate(p.a);
+ for(const p of world.townNPCs){if(distance(p,g.actor)>1500)continue;person(c,p,p.color,.94);c.save();const o=crowdOffset(p);c.translate(p.x+o.x,p.y+o.y-(p.hop?.lift||o.lift));c.rotate(p.a);
   if(p.role==='worker'){c.fillStyle='#f3e5c7';c.fillRect(-5,-9,4,18);c.fillRect(-9,-6,11,3);disk(c,4,0,8,'#f0ce54');line(c,[[2,-7],[2,7]],'#ffe790',2);}
   if(p.number){c.fillStyle=p.color==='#303442'?'#fff0d5':'#f2f1e4';c.font='bold 10px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(String(p.number),-2,0);c.fillStyle='#e9d8c8';c.fillRect(-8,-12,9,3);c.fillRect(-8,9,9,3);}
   c.restore();

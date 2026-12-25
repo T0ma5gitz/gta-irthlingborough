@@ -1,6 +1,6 @@
 import {ESTABLISHED_TREES} from './established-scenery.mjs?v=71';
 import {flowerClearOfRoutes} from './flower-placement.mjs?v=71';
-import {INTERIORS} from './interiors.mjs?v=97';
+import {INTERIORS} from './interiors.mjs?v=101';
 import {drawGlobglogabgalab} from './globo-art.mjs?v=71';
 // Reuse the small, established copse circled east of home; do not add a second canopy.
 const copse=ESTABLISHED_TREES.filter(t=>t.plot==='lakes-copse');

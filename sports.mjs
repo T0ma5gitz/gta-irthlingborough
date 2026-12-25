@@ -1,5 +1,5 @@
 import {markChipShot,observeChipShot} from './chips-easter-egg.mjs?v=39';
-import {environmentSpeakerVisible,environmentAmbientBusy} from './environment-eggs.mjs?v=97';
+import {environmentSpeakerVisible,environmentAmbientBusy} from './environment-eggs.mjs?v=101';
 import {sayAmbient} from './speech.mjs?v=97';
 import {REC_PITCH} from './borough-layout.mjs?v=71';
 import {COURT} from './outskirts-plan.mjs?v=71';

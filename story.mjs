@@ -1,11 +1,11 @@
 import {vehicleExitPose} from './vehicle-exit.mjs?v=96';
-import {TheSting} from './the-sting.mjs?v=98';
-import {GrandTheftAudi} from './grand-theft-audi.mjs?v=98';
-import {FollowingTrail} from './following-trail.mjs?v=98';
+import {TheSting} from './the-sting.mjs?v=101';
+import {GrandTheftAudi} from './grand-theft-audi.mjs?v=101';
+import {FollowingTrail} from './following-trail.mjs?v=101';
 import {HOME} from './borough-layout.mjs?v=71';
 import {VEHICLE_NOTES} from './home-garage.mjs?v=97';
 import {ARMCHAIR_POSE,HOME_STANDING_POSE,RISE_SECONDS,CONTROLLER_DROP_AT,risePose} from './home-scene.mjs?v=71';
-import {FamiliarCar,BROTHERS_POINT,WARD_MISSION_POINT,REPAIR_TRANSPORTER} from './familiar-car.mjs?v=98';
+import {FamiliarCar,BROTHERS_POINT,WARD_MISSION_POINT,REPAIR_TRANSPORTER} from './familiar-car.mjs?v=101';
 
 export const STORY_ID='phase2-the-ball';
 export const STORY_CONFIG={respect:10,pursuitSpeedRatio:.94,openingSpeed:155,boardingSeconds:2.8,pursuitDelay:3};

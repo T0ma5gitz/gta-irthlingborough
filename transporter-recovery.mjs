@@ -1,7 +1,7 @@
 // Mission 3 only: normal road following/yielding remains in FollowingTrail.
 import {stepScriptedCar} from './scripted-driving.mjs?v=96';
 import {bodyClear,distance} from './npc-driving.mjs?v=96';
-import {truckPose} from './trail-route.mjs?v=98';
+import {truckPose} from './trail-route.mjs?v=101';
 const states=new WeakMap();
 function state(trail,g){let s=states.get(trail);if(!s||s.game!==g){const navigation=Object.create(g);navigation.worldBlocked=(x,y,r)=>g.worldBlocked(x,y,r,'trail-transporter');s={game:g,navigation,still:0,retry:0,attempt:0,last:null};states.set(trail,s);}return s;}
 function obstacles(g){return [...g.traffic,...g.vehicles.filter(v=>!g.inCar||v!==g.car),...g.bikes.filter(v=>!g.onBike||v!==g.bike),...(g.riding?[g.actor]:[])];}
