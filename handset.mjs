@@ -13,7 +13,7 @@ import {MESSAGE_HISTORY,PHONE_REPLY} from './phone-message.mjs?v=98';
 import {LEWIS_MESSAGE} from './familiar-car.mjs?v=98';
 import {DAD_HISTORY} from './the-sting.mjs?v=98';
 import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=97';
-import {HOME,CHURCH_DOOR,REPAIR,POLICE_DOOR} from './borough-layout.mjs?v=71';
+import {HOME,CHURCH_DOOR,REPAIR,POLICE_DOOR,MARKET_DOOR,CLUB_GATE,REC} from './borough-layout.mjs?v=71';
 import {VEHICLE_NOTES} from './home-garage.mjs?v=97';
 function displayRows(timeOfDay){
  const rows=[['foot','On-foot camera',cameras.foot],['vehicle','In-vehicle camera',cameras.vehicle],['time','Time of Day',timeOfDay]];
@@ -41,7 +41,9 @@ const heading=name=>'<h2>'+safe(name)+'</h2>';
 const para=t=>'<p>'+safe(t)+'</p>';
 const meter=(n,total)=>'<progress max="'+(total||1)+'" value="'+n+'"></progress>';
 
-const spots=[['Home',HOME],['St Peter’s Church',CHURCH_DOOR],['Ward Autos',REPAIR],['Borough Police',POLICE_DOOR]];
+// The first four indexes are saved photo slots from 2.0.9; new landmarks only append.
+export const PHOTO_SPOTS=[['Home',HOME],['St Peter’s Church',CHURCH_DOOR],['Ward Autos',REPAIR],['Borough Police',POLICE_DOOR],['Aldi',MARKET_DOOR],['Whilton Mill',CLUB_GATE],['The Lakes',{x:3300,y:6530}],['The Rec',REC]];
+const spots=PHOTO_SPOTS;
 const portraits={Lewis:'assets/lewis-portrait.svg',Dad:'assets/portraits/dad.svg',Grandma:'assets/portraits/grandma.svg'};
 const photosUnlocked=g=>g.story.sting.complete&&g.free;
 const vehicleName=(g,id)=>g[id]?.name||({bicycle:'Mountain bike',motocross:'Motocross bike'})[id]||id;
@@ -182,7 +184,8 @@ export class Handset{
    this.api.guided(app);
    const album=g.phone.photos,near=photoSpot(g);
    if(album[detail]){s.innerHTML+='<figure class="memory-view"><img alt="" src="'+album[detail]+'"><figcaption>'+safe(spots[detail][0])+'</figcaption></figure>';return;}
-   s.innerHTML+=para(Object.keys(album).length+' / '+spots.length+' landmarks. Visit each spot and open Photos to take a picture.')+(near>=0?row('snap','Take photo',spots[near][0]):'')+'<div class="memory-grid">'+spots.map(([name],i)=>album[i]?'<button data-go="Photos/'+i+'"><img alt="'+safe(name)+'" src="'+album[i]+'"></button>':'<span>'+safe(name)+'</span>').join('')+'</div>';
+   const taken=spots.filter((_,i)=>album[i]).length;
+   s.innerHTML+=para(taken===spots.length?'Album complete · all '+spots.length+' landmarks photographed. Irthlingborough, captured.':taken+' / '+spots.length+' landmarks. Visit each spot and open Photos to take a picture.')+(near>=0?row('snap','Take photo',spots[near][0]):'')+'<div class="memory-grid">'+spots.map(([name],i)=>album[i]?'<button data-go="Photos/'+i+'"><img alt="'+safe(name)+'" src="'+album[i]+'"></button>':'<span>'+safe(name)+'</span>').join('')+'</div>';
   }
  }
 }

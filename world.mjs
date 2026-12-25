@@ -122,7 +122,7 @@ export class Game {
   this.bicycle=createBike();this.motocross=createMotocross();this.activeBike='bicycle';this.kartAtTrack=true;this.onBike=false;this.arrestedOnBike=false;this.activeVehicle='rs3';this.inCar=false;this.interior=null;this.wildlife=new Wildlife();this.insideShop=false;this.shopReturn=null;
   this.incident=null;this.tackle=null;this.footChase=null;this.policeTutorial=!!saved?.policeTutorial;
   this.phone={Photos:!!saved?.phone?.Photos,Compendium:!!saved?.phone?.Compendium,photos:{}};
-  for(let i=0;i<4;i++){
+  for(let i=0;i<8;i++){
    const url=saved?.phone?.photos?.[i];
    if(typeof url==='string'&&url.length<600000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(url))this.phone.photos[i]=url;
   }

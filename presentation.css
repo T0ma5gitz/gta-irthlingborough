@@ -1,0 +1,21 @@
+/* Version 2.0.10 presentation layer: letterbox bars, mission title card, scene dip. */
+.cine-bar{position:absolute;left:0;right:0;height:clamp(26px,9vh,64px);background:#05070c;pointer-events:none;will-change:transform}
+.cine-top{top:0}.cine-bottom{bottom:0}
+.v2-title{position:absolute;right:max(34px,env(safe-area-inset-right));bottom:calc(clamp(26px,9vh,64px) + 18px);text-align:right;pointer-events:none;transform:translateX(var(--slide,0));filter:drop-shadow(0 3px 0 #17243a) drop-shadow(0 6px 12px #111b35aa)}
+.v2-title small{display:block;font:900 italic clamp(13px,2.2vw,19px)/1 Impact,'Arial Black',Arial,sans-serif;letter-spacing:4px;color:#82efe0;-webkit-text-stroke:.5px #17243a}
+.v2-title strong{display:block;font:700 clamp(38px,7vw,70px)/1.15 'Village Hand',cursive;color:#ff90bf;text-shadow:2px 3px 0 #512644;letter-spacing:0;white-space:nowrap}
+.scene-dip{position:absolute;inset:0;background:#05070c;pointer-events:none}
+@media(orientation:portrait){.v2-title{right:auto;left:50%;transform:translate(-50%,var(--slide,0));text-align:center;bottom:calc(clamp(26px,9vh,64px) + 120px)}.v2-title strong{font-size:clamp(34px,10vw,52px)}}
+.v2-respect{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;grid-template-columns:auto minmax(110px,24vw) auto;align-items:center;gap:4px 10px;padding:8px 14px 7px;background:linear-gradient(100deg,#292239e6,#27283ad6);border-top:3px solid #ff90bf;border-radius:4px;pointer-events:none;box-shadow:0 6px 16px #0b0f1c66}
+.v2-respect span{font:900 italic 14px/1 Impact,'Arial Black',Arial,sans-serif;letter-spacing:2px;color:#82efe0}
+.v2-respect-track{position:relative;height:9px;background:#151a2a;border-radius:5px;box-shadow:inset 0 0 0 1px #ffffff22}
+.v2-respect-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;background:linear-gradient(90deg,#ff6fa8,#ffad68)}
+.v2-respect-track i{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#fff1e5;opacity:.8}
+.v2-respect b{font:700 12px/1 'Courier New',monospace;color:#fff1e5;letter-spacing:1px;white-space:nowrap}
+.v2-respect small{grid-column:1/-1;text-align:center;font:700 11px/1.2 'Courier New',monospace;letter-spacing:1px;color:#ffd2a8;min-height:13px}
+.v2-respect[data-state=milestone] small{color:#82efe0}
+.v2-respect[data-state=max]{animation:v2-respect-pulse .9s ease-in-out infinite}
+.v2-respect[data-state=max] small{color:#ffad68}
+@keyframes v2-respect-pulse{50%{box-shadow:0 0 0 3px #ff90bf88,0 6px 22px #ff90bf66}}
+@media(orientation:portrait){.v2-respect{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 190px)}}
+@media(prefers-reduced-motion:reduce){.v2-respect[data-state=max]{animation:none}}

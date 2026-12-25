@@ -1,5 +1,5 @@
 // Read-only world adapter. No Game/mission/traffic/profile constructors or saves.
-import {Game,blocked,W,H} from './world.mjs?v=98';
+import {Game,blocked,W,H} from './world.mjs?v=99';
 import {HOME} from './borough-layout.mjs?v=71';
 import {WORLD_WEST,shadeWorldPerimeter} from './world-bounds.mjs?v=71';
 import {surfaceAt} from './terrain.mjs?v=71';
