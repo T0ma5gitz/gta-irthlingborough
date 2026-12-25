@@ -2,6 +2,8 @@ import {missionJingleSamples} from './mission-feedback.mjs?v=71';
 import {MUSIC_CUES,musicSamples} from './music-cues.mjs?v=71';
 // Deterministic PCM effects also make their level and duration testable.
 const specs={chipsImpact:{seconds:.46,level:.42},grandmaReveal:{seconds:1.15,level:.78},skylineDownshift:{seconds:.16,level:.7},kartBackfire:{seconds:.22,level:.88},phoneSend:{seconds:.28,level:.28},phoneTyping:{seconds:.045,level:.09},phoneText:{seconds:.8,level:.38},vehicleBump:{seconds:.22,level:.7},missionPassed:{seconds:3.6,level:.65},raceBump:{seconds:.22,level:.3},globble:{seconds:1.85,level:.7},revealJingle:{seconds:3.5,level:.75},goalJingle:{seconds:1.8,level:.6},basketJingle:{seconds:1.45,level:.6},crowdCheer:{seconds:1.4,level:.65},swish:{seconds:.4,level:.7},raceLight:{seconds:.16,level:.5},airhorn:{seconds:.7,level:.6},explosion:{seconds:.65,level:.9},skylineShift:{seconds:.32,level:.7},turboFlutter:{seconds:.48,level:.58},chains:{seconds:.65,level:.45},metalDrop:{seconds:.4,level:.5},dig:{seconds:.4,level:.4},ribbit:{seconds:.6,level:.45},boost:{seconds:.65,level:.55},woodHit:{seconds:.24,level:.65},whoosh:{seconds:.42,level:.72},pop:{seconds:.10,level:.6},door:{seconds:.23,level:.85},footstep:{seconds:.12,level:.19}};
+specs.lockChirp={seconds:.115,level:.46};
+specs.churchBell={seconds:4.6,level:.62};
 specs.crumple={seconds:.46,level:.88};
 specs.glassScatter={seconds:.78,level:.54};
 specs.metalSlide={seconds:.155,level:.39};
@@ -28,6 +30,14 @@ export function effectSamples(kind,sampleRate=48000,surface='road'){
   if(kind==='carAlarm'){
    const a=6.283*(690*t+830*t*t);
    v=(Math.sin(a)+.24*Math.sin(3*a))*.52*Math.min(1,t*250,(.19-t)*100);
+  }else if(kind==='lockChirp'){
+   phase+=2*Math.PI*(1550+970*Math.sin(t*27))/sampleRate;
+   v=(Math.sin(phase)+.32*Math.sin(phase*2))*Math.min(1,t*300)*Math.exp(-22*t)*Math.min(1,(.115-t)*100);
+  }else if(kind==='churchBell'){
+   // One warm tower bell: hum, prime, minor tierce, quint and nominal.
+   v=n*.05*Math.exp(-t*160);
+   for(const [f,a,d] of [[110,.3,.75],[220.6,.34,1.15],[262,.27,1.5],[331,.12,2.1],[441,.3,2],[663,.09,3.6],[884,.07,5]])v+=a*Math.sin(2*Math.PI*f*t)*Math.exp(-d*t);
+   v*=Math.min(1,t*260)*Math.min(1,(4.6-t)*2.5);
   }else if(kind==='snakeEat'||kind==='snakeEnd'){
    const eat=kind==='snakeEat',beat=eat?.066:.1075,part=Math.floor(t/beat),u=t%beat;
    const note=(eat?[784,1175]:[587,440,330,196])[part]||196;

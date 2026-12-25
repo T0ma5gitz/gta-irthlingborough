@@ -1,5 +1,5 @@
 import {bodyContact} from './impact-physics.mjs?v=96';
-import {nearestTrack} from './circuit.mjs?v=96';
+import {nearestTrack} from './circuit.mjs?v=102';
 
 const dot=(v,n)=>v.x*n.x+v.y*n.y;
 const wrongWay=(body,v)=>{const t=nearestTrack(body);return v.x*Math.cos(t.a)+v.y*Math.sin(t.a)<-Math.hypot(v.x,v.y)*.35;};

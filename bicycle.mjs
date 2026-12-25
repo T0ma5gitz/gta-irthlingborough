@@ -1,5 +1,5 @@
 import {drawDented} from './panel-art.mjs?v=96';
-import {healthScale,drawVehicleDamage} from './vehicle-health.mjs?v=96';
+import {healthScale,drawVehicleDamage} from './vehicle-health.mjs?v=102';
 import {MPH_PER_UNIT} from './speed-units.mjs?v=71';
 import {BIKE_HOME} from './borough-plan.mjs?v=71';
 import {MOTOCROSS_HOME} from './borough-layout.mjs?v=71';

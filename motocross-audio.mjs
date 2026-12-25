@@ -1,4 +1,4 @@
-import {MOTO} from './bicycle.mjs?v=96';
+import {MOTO} from './bicycle.mjs?v=102';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 // Low single-cylinder combustion pulses, a throaty exhaust body and short,
 // inharmonic metal resonances. The upper buzz stays behind the exhaust note.

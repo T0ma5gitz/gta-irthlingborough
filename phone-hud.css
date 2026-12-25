@@ -1,0 +1,110 @@
+/* 2.0.13: the corner is a minimap and a phone. Everything else is in the phone. */
+#hud{--map-w:190px;--map-h:132px;--edge:max(24px,env(safe-area-inset-right));--top:max(20px,env(safe-area-inset-top))}
+@media(max-width:650px){#hud{--map-w:126px;--map-h:110px;--edge:max(14px,env(safe-area-inset-right));--top:max(16px,env(safe-area-inset-top))}}
+@media(max-height:650px) and (min-width:650px){#hud{--map-w:132px;--map-h:102px;--edge:max(21px,env(safe-area-inset-right));--top:max(13px,env(safe-area-inset-top))}}
+@media(max-height:500px) and (orientation:landscape){.sting-countdown #hud{--map-h:86px}}
+.topbar{top:var(--top);right:var(--edge);z-index:6}
+.top-right{padding-right:calc(var(--map-w) + 8px)}
+body #hud #mapDock{left:auto;bottom:auto;right:var(--edge);top:var(--top);width:var(--map-w);height:var(--map-h)}
+#mapDock:before{height:28px}
+#hud #handsetButton{position:relative;display:grid;place-items:center;width:46px;height:46px;min-width:0;min-height:0;padding:0;color:#ffe5ba;background:#232a42dc;border:2px solid #ffbbce91;border-radius:7px;box-shadow:0 5px 25px #22213955;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+#hud #handsetButton:active{transform:scale(.93)}
+#handsetButton svg{display:block;width:25px;height:36px;transform:rotate(-7deg)}
+#phoneNews,.hs-grid em{position:absolute;display:grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#ff3b5f;color:#fff;font:700 11px/1 system-ui;letter-spacing:0;text-shadow:none;box-shadow:0 1px 4px #1b1530aa}
+#phoneNews{right:-7px;top:-7px}#phoneNews[hidden]{display:none}
+#hud #wanted{position:absolute;z-index:6;right:var(--edge);top:calc(var(--top) + var(--map-h) + 5px);width:var(--map-w);text-align:center;font-size:clamp(23px,3vw,28px);line-height:1.15;letter-spacing:4px;color:var(--pink);text-shadow:0 2px 7px #302640,0 0 2px #302640;pointer-events:none}
+#hud #wanted[hidden]{display:none}
+.gate-instructions-open #wanted,.sting-cinematic #wanted{visibility:hidden}
+#pauseScreen .pause-buttons{margin-top:18px}
+
+/* ---- Home screen: a line on what's next, the apps, and a dock ---- */
+.message-phone[data-app=Home] #hsContent{display:flex;flex-direction:column;padding:6px 16px 8px}
+#hsLayer .hs-now{display:block;width:100%;padding:11px 15px 12px;border:1px solid #ffffff30;border-radius:18px;background:linear-gradient(110deg,#231a3ecc,#3a2146b3);color:#fff;text-align:left;box-shadow:0 5px 18px #0a0c2433;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hs-now small{display:block;color:#ffc195;font:700 11px/1.3 system-ui;margin-bottom:2px}.hs-now strong{display:block;font:650 15px/1.3 system-ui;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.message-phone[data-app=Home] .hs-grid{gap:22px 4px;padding:22px 0}
+.message-phone[data-app=Home] .hs-dock{margin-top:auto;padding:12px 4px 10px;border-radius:26px;background:#f3e4f03d;border:1px solid #ffffff2e;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.hs-grid em{right:calc(50% - 34px);top:-6px}
+.hs-grid .hs-icon svg{overflow:hidden}.hs-grid [data-go=Maps] .hs-icon{overflow:hidden}.hs-grid [data-go=Maps] svg{width:100%;height:100%}
+
+/* ---- Shared app furniture ---- */
+#hsContent{padding:8px 18px 18px}
+#hsContent h2{margin:8px 0 16px}#hsContent h3{margin:22px 4px 9px;font-size:16px}
+.hs-list{border-radius:16px;overflow:hidden;background:#fff;margin:0 0 16px}
+.hs-list.hs-last{margin-top:22px}
+#hsLayer .hs-list .hs-row{min-height:50px;background:transparent}
+.hs-list>:last-child{border-bottom:0!important}
+#hsLayer .hs-row{text-shadow:none;box-shadow:none}#hsLayer .hs-row:active{background:#eceff3}
+#hsLayer .hs-row:disabled{opacity:1;cursor:default}#hsLayer .hs-row:disabled b{visibility:hidden}
+#hsLayer .hs-back{display:flex;align-items:center;gap:5px;margin:0 0 2px -5px;padding:6px 10px 6px 4px;min-height:36px;border:0;background:none;color:#2e6fbe;font:600 15px/1 system-ui;text-shadow:none;box-shadow:none}
+.hs-back b{font:400 30px/.6 system-ui;margin-top:-5px}
+.hs-note{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border-bottom:1px solid #dce0e4;color:#172332}
+.hs-note>div{flex:1;min-width:0}.hs-note strong{font-weight:650}#hsContent .hs-note p{margin:3px 0 0;color:#5a6976;font-size:14px;line-height:1.38}
+.hs-note>small{flex:none;padding:3px 9px;border-radius:12px;background:#e7ebf1;color:#4a5a69;font-size:12px;font-weight:650}
+.hs-note.done>small{background:#d7f0e2;color:#1f6b4b}.hs-note.unknown strong{color:#75828e}
+.hs-list>p{margin:0;padding:13px 14px;color:#5a6976;font-size:14px}
+.hs-group{margin:0 0 16px}
+/* ---- Progression ---- */
+.hs-score{padding:18px 20px;margin-bottom:16px;background:linear-gradient(118deg,#3a2b5c,#a5527e 62%,#ee9a6d);box-shadow:0 8px 22px #3a2b5c2e}
+.hs-score span{display:block;font-size:14px;font-weight:600}.hs-score strong{font:800 42px/1.12 system-ui;letter-spacing:-1.5px;margin:3px 0 9px}
+.hs-score progress,.hs-category progress{appearance:none;-webkit-appearance:none;border:0;border-radius:5px;overflow:hidden;height:7px;width:100%;display:block}
+.hs-score progress{background:#ffffff38;margin-bottom:11px}.hs-score progress::-webkit-progress-bar{background:#ffffff38}.hs-score progress::-webkit-progress-value{background:#fff1e5;border-radius:5px}.hs-score progress::-moz-progress-bar{background:#fff1e5}
+#hsLayer .hs-category{gap:12px;padding:11px 14px}
+.hs-category>i{width:30px;font:normal 23px/30px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;text-align:center}
+.hs-category>span{flex:1;min-width:0}.hs-category>span strong{display:block;margin-bottom:6px}
+.hs-category progress{height:5px;background:#e5e7ef}.hs-category progress::-webkit-progress-bar{background:#e5e7ef}.hs-category progress::-webkit-progress-value{background:linear-gradient(90deg,#8a5fa8,#e0708f);border-radius:5px}.hs-category progress::-moz-progress-bar{background:#c4688f}
+.hs-category>small{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+/* ---- Records ---- */
+.message-phone[data-app=Records] #hsLayer{background:#f6efe4;color:#3f3128}
+.hs-club{position:relative;margin-bottom:14px;padding:16px 18px;border-radius:18px;color:#fff6e8;background:linear-gradient(125deg,#3b2f36,#8d5636 68%,#d69a4d);overflow:hidden}
+.hs-club canvas{position:absolute;right:4px;top:8px;width:46%;height:auto}.hs-club span{font-size:13px;font-weight:600;color:#ffdba6}.hs-club strong{display:block;font:800 34px/1.25 system-ui;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+#hsContent .hs-club p{margin:3px 0 0;font-size:14px}
+.hs-list .hs-entry{gap:12px;padding:12px 14px}.hs-list .hs-entry>span{flex:1;min-width:0}.hs-entry span small{display:block;margin:2px 0 0;font-size:12.5px}.hs-entry>b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hs-medal{display:inline-block;width:13px;height:13px;margin-left:7px;border-radius:50%;vertical-align:-1px;box-shadow:inset 0 0 0 2px #0002}.hs-medal.gold{background:#eebc45}.hs-medal.silver{background:#b9c3cc}.hs-medal.bronze{background:#c58353}
+.hs-switch>span{flex:1}#hsLayer .hs-switch small{display:block;margin:2px 0 0}
+.hs-switch>i{position:relative;flex:none;width:50px;height:30px;border-radius:15px;background:#d3d7dc;transition:background .15s}.hs-switch>i:after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0004;transition:transform .15s}
+.hs-switch[aria-checked=true]>i{background:#3fb974}.hs-switch[aria-checked=true]>i:after{transform:translateX(20px)}
+/* ---- Maps ---- */
+.message-phone[data-app=Maps] #hsLayer{background:#e9efe3;color:#23423a}
+.hs-map{position:relative;height:min(46vh,370px);overflow:auto;border-radius:18px;background:#26283f;box-shadow:inset 0 0 0 1px #0001,0 6px 18px #2342391f;scrollbar-width:none;cursor:grab;touch-action:pan-x pan-y;overscroll-behavior:contain}
+.hs-map.racing{height:auto}
+.hs-map::-webkit-scrollbar{display:none}.hs-map canvas{display:block;margin:auto}
+.hs-key{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 4px 16px;font-size:12.5px;font-weight:600}.hs-key i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;box-shadow:0 0 0 1px #0003}
+/* ---- iMessage ---- */
+.message-phone[data-app=iMessage] #hsContent:has(.hs-thread){background:#fff;padding-top:0}
+.hs-contact{margin:0 -18px 12px;padding:2px 0 9px;border-bottom:1px solid #d9d9dd;font-size:14px}.hs-contact img{width:50px;height:50px;margin-bottom:3px}
+#hsLayer .hs-contact .hs-back{position:absolute;left:14px;top:10px;margin:0}
+.hs-thread>small{text-align:center;color:#8e8e93;font-size:12px}
+#hsLayer .hs-chat{padding:12px 14px}
+/* ---- iCar ---- */
+.hs-cars article{background:linear-gradient(150deg,#42707a,#203e4e 60%);border:1px solid #ffffff14}
+#hsContent .hs-cars article h3{margin:2px 0 8px;font-size:20px}.hs-cars small{color:#a9cdd0}
+.hs-health{width:100%;height:6px;border-radius:4px;background:#0e2831;overflow:hidden}.hs-health i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#77ded8,#9df0d9)}
+.hs-actions{display:flex;gap:9px;margin-top:auto;padding-top:4px}
+#hsLayer .hs-actions button{min-height:42px;margin:0;padding:9px 18px;font-size:15px;text-shadow:none}#hsLayer .hs-actions button:first-child{background:#ffb27d;color:#43251a}
+#hsLayer .hs-actions button:disabled{opacity:.42}
+.message-phone[data-app=iCar] #hsContent>p{color:#a9c5c7;font-size:14px;text-align:center;margin:14px 8px 0}
+/* ---- Bag, Compendium, Photos ---- */
+#hsLayer .hs-collection button{background:#fffaf2;opacity:1;text-shadow:none;box-shadow:0 3px 10px #4b3a2a12}
+#hsContent .hs-mystery{filter:brightness(0);opacity:.74}
+.memory-grid{gap:9px}
+.memory-grid>*{border-radius:14px}
+.memory-grid span{align-content:center;gap:2px;background:linear-gradient(160deg,#cfe3e6,#f6dfca 78%);color:#3c4a58}
+.memory-grid svg{width:27px;height:27px;fill:none;stroke:#5d7683;stroke-width:1.5;stroke-linejoin:round;margin-bottom:3px}
+.memory-grid span small{color:#66727d;font-weight:500;font-size:12px}
+@media(max-width:520px){#hsContent{padding-inline:16px}.hs-contact{margin-inline:-16px}}
+@media(orientation:landscape) and (max-height:510px){
+ .message-phone[data-app=Home] #hsContent{padding:2px 14px 4px;gap:7px;justify-content:space-between}
+ #hsLayer .hs-now{padding:6px 14px 7px;border-radius:14px}
+ .message-phone[data-app=Home] .hs-grid{grid-template-columns:repeat(6,minmax(0,1fr));padding:3px 0;gap:8px 4px}
+ .message-phone[data-app=Home] .hs-dock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 12%;padding:7px 4px 5px;border-radius:18px}
+ #hsContent h2,.message-phone[data-app=Settings] #hsContent h2{font-size:23px;margin:2px 0 10px}
+ .message-phone[data-app=Settings] #hsContent{display:block}
+ .message-phone[data-app=Settings] #hsContent p{font-size:14px;margin:3px 0 0}
+ .message-phone[data-app=Settings] .hs-group{margin:0 0 14px;padding:8px 14px}
+ #hsLayer .hs-back{margin-bottom:0;padding-block:3px;min-height:30px}
+ #hsContent .hs-cars article{display:grid;grid-template-columns:38% minmax(0,1fr);column-gap:18px;align-items:center;padding:10px 18px}
+ #hsContent .hs-cars canvas{grid-row:1/span 5;max-height:none}#hsContent .hs-cars article p{margin:8px 0}
+ .hs-score{padding:12px 18px}.hs-score strong{font-size:34px;margin:0 0 6px}
+ .hs-map{height:205px}
+ .hs-category{min-height:0}
+}

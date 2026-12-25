@@ -1,4 +1,4 @@
-import {GARAGE_DOOR,GARAGE_IDS} from './home-garage.mjs?v=97';
+import {GARAGE_DOOR,GARAGE_IDS} from './home-garage.mjs?v=102';
 const phases=['pending','waiting','pan','splash','return','done'],smooth=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
 export const GARAGE_INTRO={panSeconds:1.6,returnSeconds:1.3,focus:{x:GARAGE_DOOR.x,y:GARAGE_DOOR.y-55}};
 export class GarageIntro {

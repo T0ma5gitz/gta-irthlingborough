@@ -36,7 +36,7 @@ export class Presentation{
  adopt(g){this.game=g;this.mission=runningMission(g);this.pending=this.mission===1&&["opening","opening-dialog"].includes(g.story.phase)?1:0;this.cardAge=-1;this.dipLeft=0;this.bar=0;this.barTarget=0;this.barRelease=0;this.respect=respectOf(g);this.meterQueue=null;this.meterAge=-1;this.render(0,0);}
  hide(){this.bar=0;this.barTarget=0;this.cardAge=-1;this.dipLeft=0;if(this.meterAge>=0)this.meterAge=-1;this.render(0,0);}
  sceneChanged(){if(!this.reduced)this.dipLeft=DIP_SECONDS;}
- step(dt,{g,playing,clear,reduced,audio,cutscene=false}){
+ step(dt,{g,playing,clear,toast=false,reduced,audio,cutscene=false}){
   this.reduced=reduced;
   if(g!==this.game)return this.adopt(g);
   const now=runningMission(g);
@@ -51,7 +51,7 @@ export class Presentation{
   // Respect: animate from the old total to the new one once the screen is clear.
   const respect=respectOf(g);
   if(respect!==this.respect){if(respect>this.respect)this.meterQueue={from:this.meterQueue?.from??this.respect,to:respect};this.respect=respect;}
-  if(this.meterQueue&&this.meterAge<0&&playing&&clear&&this.cardAge<0){this.meterRun=this.meterQueue;this.meterQueue=null;this.meterAge=0;this.meterNote=null;this.meterSounds=0;}
+  if(this.meterQueue&&this.meterAge<0&&playing&&clear&&!toast&&this.cardAge<0){this.meterRun=this.meterQueue;this.meterQueue=null;this.meterAge=0;this.meterNote=null;this.meterSounds=0;}
   if(this.meterAge>=0&&playing){this.meterAge+=dt;this.meterStep(audio);if(this.meterAge>METER_SECONDS)this.meterAge=-1;}
   if(this.dipLeft>0)this.dipLeft=Math.max(0,this.dipLeft-dt);
   const t=this.cardAge,card=t<0?0:Math.min(ease(t/.45),ease((TITLE_SECONDS-t)/.6));

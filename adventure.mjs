@@ -10,7 +10,7 @@ import {TRACK_ACCESS_VERSION,TRACK_RESPECT} from './track-access.mjs?v=71';
 import {HOME,GRANDMA_DOOR,SCHOOL_DOOR,SUB_DOOR,MARKET_DOOR,LEWIS,ISAAC,REPAIR,CROSS} from './borough-layout.mjs?v=71';
 import {INTERIORS,INTERACT_REACH,roomSpot} from './interiors.mjs?v=101';
 import {VEHICLE_IDS} from './vehicles.mjs?v=96';
-import {CIRCUIT_GATE,LAP_TARGETS,TRACK_LAYOUT,CIRCUIT,CIRCUIT_START_ID,retimeLapRecord,RACE_IDS} from './circuit.mjs?v=96';
+import {CIRCUIT_GATE,LAP_TARGETS,TRACK_LAYOUT,CIRCUIT,CIRCUIT_START_ID,retimeLapRecord,RACE_IDS} from './circuit.mjs?v=102';
 import {roads,pointOnRoad} from './terrain.mjs?v=71';
 import {ambientPedestrians} from './ambient-dialogue.mjs?v=101';
 import {cleanSpecies} from './compendium.mjs?v=71';
@@ -87,7 +87,7 @@ export class Adventure {
  objective(g){
   if(this.job){const j=JOBS[this.job.id],t=this.jobTarget(g),door=t.indoor&&g.interior!==t.indoor?INTERIORS[t.indoor].door:null;return {...t,...(door?{...door,title:'Enter '+INTERIORS[t.indoor].name+'.'}:{}),tag:j.name,progress:this.job.step/j.targets.length};}
   if(this.challenge){const c=this.challenge;if(c.id==='lakes'){const p=c.running?RALLY_GATES[c.gate]:RALLY_START;return {...p,extra:true,mission:0,kind:'checkpoint',title:c.running?`Borough Loop · gate ${c.gate+1} / ${RALLY_GATES.length}`:'Borough Loop · reach the start.',hint:c.running?'Follow the mint markers on the minimap around the neighbourhood.':'Get in a car and reach the mint start marker on the minimap.',tag:'BOROUGH LOOP',progress:c.gate/RALLY_GATES.length};}return {...DRIFT_START,extra:true,mission:0,kind:c.running?'drift':'drive',title:c.running?`Sunset Slide · ${Math.ceil(Math.max(0,30-c.elapsed))} seconds`:'Sunset Slide · reach the start.',hint:c.running?`${Math.floor(c.score)} points · link slides on the winding road’s tarmac.`:'Bring a car to the winding road. DRIFT plus steering starts a slide.',tag:'SUNSET SLIDE',progress:c.elapsed/30};}
-  return this.pin?{...this.pin,extra:true,mission:0,kind:'drive',tag:'JOURNAL / PIN',progress:0}:null;
+  return this.pin?{...this.pin,extra:true,mission:0,kind:'drive',tag:'YOUR PIN',progress:0}:null;
  }
  start(id,g){
   if(['lakes','drift','circuit'].includes(id))return false;

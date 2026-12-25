@@ -2,29 +2,25 @@ import {SnakeApp} from './snake.mjs?v=98';
 import {cameras,setCamera} from './phone-preferences.mjs?v=98';
 import {inventoryPicture} from './inventory.mjs?v=101';
 import {animalPicture,SPECIES} from './compendium.mjs?v=71';
-import {completionProgress} from './expansion-view.mjs?v=101';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=101';
-import {teaBagProgress} from './tea-bags.mjs?v=1';
-import {ODD_JOBS} from './odd-jobs.mjs?v=34';
-import {DISCOVERIES} from './adventure.mjs?v=101';
-import {chipsLost} from './chips-easter-egg.mjs?v=39';
-import {missionNames} from './story.mjs?v=101';
 import {MESSAGE_HISTORY,PHONE_REPLY} from './phone-message.mjs?v=98';
 import {LEWIS_MESSAGE} from './familiar-car.mjs?v=101';
-import {DAD_HISTORY} from './the-sting.mjs?v=101';
+import {DAD_HISTORY} from './the-sting.mjs?v=102';
 import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=101';
 import {HOME,CHURCH_DOOR,REPAIR,POLICE_DOOR,MARKET_DOOR,CLUB_GATE,REC} from './borough-layout.mjs?v=71';
-import {VEHICLE_NOTES} from './home-garage.mjs?v=97';
-function displayRows(timeOfDay){
- const rows=[['foot','On-foot camera',cameras.foot],['vehicle','In-vehicle camera',cameras.vehicle],['time','Time of Day',timeOfDay]];
+import {VEHICLE_NOTES} from './home-garage.mjs?v=102';
+import {progressionPage,recordsPage,mapsPage,controlsPage,whereabouts,safe,row,para,back} from './phone-pages.mjs?v=102';
+import {canLocate,rideOutside,rideName} from './vehicle-locator.mjs?v=102';
+function displayRows(timeOfDay,touch){
+ const rows=[['foot','On-foot camera',cameras.foot],['vehicle','In-vehicle camera',cameras.vehicle],['time','Time of Day',timeOfDay],['touch','Touch controls',touch?'on':'off']];
  return '<section class="hs-group hs-cameras">'+rows.map(([mode,label,current])=>{
-  const options=mode==='time'?['DYNAMIC','DAY','NIGHT']:['Close','Far'];
+  const options=mode==='time'?['DYNAMIC','DAY','NIGHT']:mode==='touch'?['On','Off']:['Close','Far'];
   return '<div><span>'+label+'</span><div class="hs-segment" role="group" aria-label="'+label+'" data-camera="'+mode+'" data-value="'+current+'">'+
    options.map(name=>'<button data-zoom="'+name.toLowerCase()+'" aria-pressed="'+(current===name.toLowerCase())+'">'+name+'</button>').join('')+'</div></div>';
  }).join('')+'</section>';
 }
 const icons={
  iMessage:['#1ebc67','<path fill="currentColor" d="M3 11C3 1 29 0 29 12c0 8-10 12-17 10l-7 4 2-7q-4-3-4-8Z"/>'],
+ Maps:['#8fbf8a','<g stroke="none"><path fill="#f3e6cf" d="M-6 20 38 7v7L-6 27zM11-6h6l7 44h-6z"/><path fill="#7fb7c4" d="M-6 29 12 24l3 14H-6z"/><path fill="#d8567f" stroke="#fff6ea" stroke-width="1.6" d="M20 25c-5-6-7-9-7-12a7 7 0 0 1 14 0c0 3-2 6-7 12Z"/><circle cx="20" cy="13" r="2.6" fill="#fff6ea"/></g>'],
  Settings:['#667581','<path d="M16 4v5m0 14v5M4 16h5m14 0h5M7 7l4 4m10 10 4 4M7 25l4-4M21 11l4-4" stroke-width="5"/><circle cx="16" cy="16" r="9"/><circle cx="16" cy="16" r="3"/>'],
  iCar:['#18465d','<path d="m4 18 3-8h18l3 8v6H4Zm0 0h24M7 23v3m18-3v3M7 20h3m12 0h3"/>'],
  Bag:['#bc7952','<path d="M5 13h22l2 14H3Zm6 0V9a5 5 0 0 1 10 0v4"/>'],
@@ -32,21 +28,17 @@ const icons={
  Photos:['#fff',['#fa445d','#ff9026','#ffce24','#7dc740','#00bca8','#2589fa','#895bea','#df5abc'].map((colour,i)=>
   '<ellipse cx="16" cy="8.3" rx="4" ry="7" transform="rotate('+i*45+' 16 16)" fill="'+colour+'" fill-opacity=".83" stroke="none"/>').join('')],
  Snake:['#acc578','<g fill="#223421" stroke="none" shape-rendering="crispEdges"><path d="M2 23h18v-5H6V5h14v5H11v3h14v15H2z"/><path d="M18 4h8v7h-8zM27 6h4v2h-4zM2 18h3v3H2z"/><path fill="#cee590" d="M23 5h2v2h-2zM11 5h1v5h-1zM6 10h5v1H6zM13 13h1v5h-1zM19 13h1v5h-1zM20 20h5v1h-5zM14 23h1v5h-1zM8 23h1v5H8z"/></g>'],
+ Records:['#c98a3c','<path fill="currentColor" stroke="none" d="M9 5h14v8a7 7 0 0 1-14 0zM14.5 19h3v5h-3zM10 24h12v3H10z"/><path d="M9 8H4c0 5 2 7 6 7m13-7h5c0 5-2 7-6 7"/>'],
  Progression:['#5661a3','<path d="M5 25h22M8 21v-6m8 6V9m8 12V5" stroke-width="4"/>']
 };
-const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const glyph=(name)=>'<i class="hs-icon" style="--swatch:'+icons[name][0]+'"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+icons[name][1]+'</svg></i>';
-const row=(action,title,sub='')=>'<button class="hs-row" data-go="'+safe(action)+'"><strong>'+safe(title)+'</strong><small>'+safe(sub)+'</small><b>›</b></button>';
 const heading=name=>'<h2>'+safe(name)+'</h2>';
-const para=t=>'<p>'+safe(t)+'</p>';
-const meter=(n,total)=>'<progress max="'+(total||1)+'" value="'+n+'"></progress>';
 
 // The first four indexes are saved photo slots from 2.0.9; new landmarks only append.
 export const PHOTO_SPOTS=[['Home',HOME],['St Peter’s Church',CHURCH_DOOR],['Ward Autos',REPAIR],['Borough Police',POLICE_DOOR],['Aldi',MARKET_DOOR],['Whilton Mill',CLUB_GATE],['The Lakes',{x:3300,y:6530}],['The Rec',REC]];
 const spots=PHOTO_SPOTS;
 const portraits={Lewis:'assets/lewis-portrait.svg',Dad:'assets/portraits/dad.svg',Grandma:'assets/portraits/grandma.svg'};
 const photosUnlocked=g=>g.story.sting.complete&&g.free;
-const vehicleName=(g,id)=>g[id]?.name||({bicycle:'Mountain bike',motocross:'Motocross bike'})[id]||id;
 function threads(g){
  const s=g.story,d=g.adventure.data;
  const Lewis=[...MESSAGE_HISTORY],Dad=[...DAD_HISTORY];
@@ -57,26 +49,11 @@ function threads(g){
  const Grandma=d.sundayLunch?.history?.length?d.sundayLunch.history:LUNCH_HISTORY;
  return {Lewis,Dad,Grandma};
 }
-function progression(g){
- const d=g.adventure.data,p=completionProgress(g),t=teaBagProgress(g),w=g.woodenSigns.progress;
- const missions=[g.story.phase==='complete',g.story.followup.phase==='complete',g.story.trail.phase==='complete',g.story.audi.phase==='complete',g.story.sting.complete];
- const rows=[
-  ['Story',missions.filter(Boolean).length,5],['Odd jobs',Object.keys(ODD_JOBS).filter(k=>d.completed[k]).length,Object.keys(ODD_JOBS).length],
-  ['Discoveries',d.discoveries.filter(k=>k!=='pookie').length+Number(g.pookie.following),Object.keys(DISCOVERIES).length],
-  ['Wildlife',g.compendium.seen.length,Object.keys(SPECIES).length],['Signs',w.destroyed,w.total],['Tea bags',t.collected,t.total],
-  ['Interiors',COMPLETION_INTERIORS.filter(k=>d.interiorsDiscovered?.includes(k)).length,COMPLETION_INTERIORS.length],
-  ['Unique items',COMPLETION_ITEMS.filter(k=>d.itemsDiscovered?.includes(k)).length,COMPLETION_ITEMS.length],
-  ['Clean race victory',Number(!!d.cleanRaceVictory),1],['Boxes of Chips',Number(chipsLost(g)),1]
- ];
- return '<div class="hs-score">Borough completion<strong>'+p.percent+'%</strong>'+meter(p.done,p.total)+'Respect '+(d.respect||0)+'</div>'+
- rows.map(([name,n,total])=>'<div class="hs-entry"><div class="hs-category-meter">'+name+meter(n,total)+'</div><small>'+n+' / '+total+'</small></div>').join('')+
- '<h3>Story</h3>'+missions.map((done,i)=>'<div class="hs-entry">'+(i+1)+'. '+(done||i===missions.indexOf(false)?safe(missionNames[i+1]):'???')+'<small>'+(done?'Passed':'—')+'</small></div>').join('')+row('journal','Open journal','Activities and records');
-}
 function collection(g,app,detail){
  const bag=app==='Bag',list=bag?g.inventory:Object.entries(SPECIES).map(([id,v])=>({id,...v,unknown:!g.compendium.seen.includes(id)}));
  const art=i=>bag?inventoryPicture(i.id):'<div class="'+(i.unknown?'hs-mystery':'')+'">'+animalPicture(i.id)+'</div>';
  const item=list[detail];
- if(item&&!item.unknown)return row(app,'Back to collection')+'<article class="hs-detail">'+art(item)+'<h3>'+safe(item.name)+'</h3>'+para(item.text)+'</article>';
+ if(item&&!item.unknown)return back(app)+'<article class="hs-detail">'+art(item)+'<h3>'+safe(item.name)+'</h3>'+para(item.text)+'</article>';
  const description=bag?(list.length?list.length+(list.length===1?' item':' items')+' in your bag':'Your bag is empty. Pick up items around town to see them here.'):g.compendium.seen.length+' / '+list.length+' animals discovered';
  return para(description)+'<div class="hs-collection">'+list.map((i,j)=>'<button '+(i.unknown?'disabled aria-label="Undiscovered animal"':'data-go="'+app+'/'+j+'"')+'>'+art(i)+'<strong>'+safe(i.unknown?'?':i.name)+'</strong></button>').join('')+'</div>';
 }
@@ -94,7 +71,7 @@ export class Handset{
    if(b.dataset.go)this.select(b.dataset.go);
    if(b.dataset.zoom){
     const line=b.parentElement,mode=line.dataset.camera,value=b.dataset.zoom;
-    if(mode==='time'){api.game().clock.select(value);this.clock();}else setCamera(mode,value);
+    if(mode==='time'){api.game().clock.select(value);this.clock();}else if(mode==='touch')api.touch(value==='on');else setCamera(mode,value);
     line.dataset.value=value;
     for(const item of line.children)item.setAttribute('aria-pressed',String(item===b));
    }
@@ -106,8 +83,8 @@ export class Handset{
   const value=this.api.game().clock.text;
   if(this.lastTime!==value){this.lastTime=value;this.layer.querySelector('time').textContent=value;}
  }
- open(){
-  this.panel.dataset.hub='true';this.clock();this.view('Home');
+ open(app='Home'){
+  this.panel.dataset.hub='true';this.clock();this.view(app);
   this.api.animate(false,()=>this.panel.parentElement.focus({preventScroll:true}));
  }
  leave(){
@@ -135,7 +112,10 @@ export class Handset{
    track.scrollLeft=Math.max(0,Math.min(n-1,index))*step;
    return;
   }
-  if(key==='recover'||key==='journal'){this.close(key);return;}
+  if(['recover','lunch-retry','restart-track','leave-track'].includes(key)||key.startsWith('locate/')){this.close(key);return;}
+  if(key.startsWith('pin/')){if(this.api.pin(key.slice(4)))this.close();return;}
+  if(key==='unpin'){g.adventure.pin=null;this.view('Maps');return;}
+  if(key==='replay'){g.adventure.data.replay=!g.adventure.data.replay;this.api.save();const top=this.screen.scrollTop;this.view('Records');this.screen.scrollTop=top;return;}
   if(key==='snap'){
    const index=photoSpot(g);if(index<0)return;
    try{
@@ -147,6 +127,17 @@ export class Handset{
   }
   this.view(key);
  }
+ // A map you can push around, opening on Charlie.
+ chart(box){
+  const canvas=box.querySelector('canvas'),at=this.api.map(canvas,box.clientWidth||360);
+  box.scrollLeft=at.x*canvas.clientWidth-box.clientWidth/2;box.scrollTop=at.y*canvas.clientHeight-box.clientHeight/2;
+  box.onpointerdown=e=>{
+   if(e.pointerType!=='mouse')return;
+   const from={x:e.clientX+box.scrollLeft,y:e.clientY+box.scrollTop};box.setPointerCapture(e.pointerId);
+   box.onpointermove=m=>{box.scrollLeft=from.x-m.clientX;box.scrollTop=from.y-m.clientY;};
+   box.onpointerup=box.onpointercancel=()=>{box.onpointermove=null;};
+  };
+ }
  view(key){
   this.snake?.destroy();this.snake=null;
   const g=this.api.game(),s=this.screen,[app,detail]=key.split('/'),el=this.panel.parentElement;
@@ -154,38 +145,45 @@ export class Handset{
   this.panel.dataset.app=app;el.removeAttribute('aria-labelledby');el.setAttribute('aria-label',app==='Home'?'Charlie’s phone':app);
   this.status.textContent='';s.scrollTop=0;
   this.layer.querySelector('[data-go=close]').setAttribute('aria-label',app==='Home'?'Close phone':detail!==undefined?'Back to '+app:'Return to homescreen');
+  this.api.seen(app);
   if(app==='Home'){
-   const guide=this.api.guide();
-   s.innerHTML='<div class="hs-grid">'+Object.keys(icons).filter(n=>n!=='Photos'||photosUnlocked(g)).map(n=>'<button data-go="'+n+'" '+(guide===n?'data-guide':'')+'>'+glyph(n)+'<span>'+n+'</span></button>').join('')+'</div>';
+   const guide=this.api.guide(),news=this.api.news(),now=this.api.now(),dock=['iMessage','Maps','iCar','Settings'];
+   const app=n=>'<button data-go="'+n+'" '+(guide===n?'data-guide':'')+'>'+glyph(n)+(news[n]?'<em aria-label="'+news[n]+' new">'+news[n]+'</em>':'')+'<span>'+n+'</span></button>';
+   s.innerHTML='<button class="hs-now" data-go="Progression"><small>'+safe(now.tag)+'</small><strong>'+safe(now.title)+'</strong></button><div class="hs-grid">'+
+    ['Photos','Bag','Compendium','Records','Progression','Snake'].filter(n=>n!=='Photos'||photosUnlocked(g)).map(app).join('')+'</div><div class="hs-grid hs-dock">'+dock.map(app).join('')+'</div>';
    if(guide)this.status.textContent=guide==='Photos'?'Find local landmarks in Photos':'See your discoveries in Compendium';
    return;
   }
   if(app==='Snake'){this.snake=new SnakeApp(s,this.api.sound);return;}
+  if(app==='Progression'){s.innerHTML=progressionPage(g,detail);return;}
+  if(app==='Records'){s.innerHTML=recordsPage(g);const c=s.querySelector('canvas');this.api.picture(c,c.dataset.ride);return;}
+  if(app==='Maps'){s.innerHTML=mapsPage(g);this.chart(s.querySelector('.hs-map'));return;}
+  if(app==='Settings'&&detail==='controls'){s.innerHTML=controlsPage();return;}
   s.innerHTML=heading(app);
   if(app==='Settings'){
-   if(detail==='menu'){s.innerHTML+=para('Save your game and return to the main menu?')+row('menu-confirm','Save and return')+row('Settings','Cancel');return;}
-   s.innerHTML+=row('save','Save Game')+row('Settings/menu','Return to Main Menu')+'<section class="hs-group">'+[['sfx','Effects volume'],['music','Music volume']].map(([k,label])=>'<label>'+label+'<input type="range" min="0" max="1" step=".01" data-volume="'+k+'" value="'+this.api.settings.values[k]+'"></label>').join('')+'</section>'+displayRows(g.clock.mode);
+   if(detail==='menu'){s.innerHTML+=para('Save your game and return to the main menu?')+'<div class="hs-list">'+row('menu-confirm','Save and return')+row('Settings','Cancel')+'</div>';return;}
+   s.innerHTML+='<div class="hs-list">'+row('save','Save Game')+row('Settings/controls','Controls & tips')+row('Settings/menu','Return to Main Menu')+'</div><section class="hs-group">'+[['sfx','Effects volume'],['music','Music volume']].map(([k,label])=>'<label>'+label+'<input type="range" min="0" max="1" step=".01" data-volume="'+k+'" value="'+this.api.settings.values[k]+'"></label>').join('')+'</section>'+displayRows(g.clock.mode,this.api.touching());
   }else if(app==='iMessage'){
    const conversations=threads(g);
-   if(!detail){s.innerHTML+=Object.entries(conversations).map(([name,thread])=>'<button class="hs-row hs-chat" data-go="iMessage/'+name+'"><img alt="" src="'+portraits[name]+'"><span><strong>'+name+'</strong><small>'+safe(thread.at(-1)?.text)+'</small></span><b>›</b></button>').join('');return;}
-   s.innerHTML='<div class="hs-contact"><img alt="" src="'+portraits[detail]+'"><strong>'+safe(detail)+'</strong></div><div class="hs-thread">'+conversations[detail].map(l=>'<p class="message-bubble '+(l.sender==='Charlie'?'outgoing':'incoming')+'">'+safe(l.text)+'</p>').join('')+'</div>';
+   if(!detail){s.innerHTML+='<div class="hs-list">'+Object.entries(conversations).map(([name,thread])=>'<button class="hs-row hs-chat" data-go="iMessage/'+name+'"><img alt="" src="'+portraits[name]+'"><span><strong>'+name+'</strong><small>'+safe(thread.at(-1)?.text)+'</small></span><b>›</b></button>').join('')+'</div>';return;}
+   s.innerHTML='<div class="hs-contact"><button class="hs-back" data-go="iMessage" aria-label="Back to iMessage"><b>‹</b></button><img alt="" src="'+portraits[detail]+'"><strong>'+safe(detail)+' ›</strong></div><div class="hs-thread"><small>iMessage</small>'+conversations[detail].map(l=>'<p class="message-bubble '+(l.sender==='Charlie'?'outgoing':'incoming')+'">'+safe(l.text)+'</p>').join('')+'</div>';
    s.scrollTop=s.scrollHeight;
   }else if(app==='iCar'){
    const current=g.rideId,ids=[...new Set([current,...g.garage.owned])];
-   const can=!g.pursuitActive&&!g.interior&&!g.impounded&&!g.story.active&&!g.circuit.active&&!g.repair&&!g.adventure.busy;
-   s.innerHTML+='<div class="hs-cars">'+ids.map(id=>'<article><canvas width="320" height="158" aria-label="'+safe(vehicleName(g,id))+'"></canvas><small>'+(id===g.impounded?'Impounded':g[id].temporary?'Borrowed':current===id?'Current ride':'Garage')+'</small><h3>'+safe(vehicleName(g,id))+'</h3>'+(g[id].hp!=null?para('Condition '+Math.round(g[id].hp)+'%'):'')+para(VEHICLE_NOTES[id]?.description||'A set of wheels for now.')+(current===id?'<button data-go="recover" '+(can?'':'disabled')+'>Recover vehicle</button>':'')+'</article>').join('')+'</div>';
+   const can=!g.pursuitActive&&!g.interior&&!g.impounded&&!g.repair;
+   const label=id=>id===g.impounded?'Impounded':g[id].temporary?'Borrowed':current===id&&g.riding?'You’re in it':rideOutside(g,id)?whereabouts(g.mapActor,g[id]):'Away';
+   s.innerHTML+='<div class="hs-cars">'+ids.map(id=>'<article><canvas width="320" height="158" aria-label="'+safe(rideName(g,id))+'"></canvas><small>'+safe(label(id))+'</small><h3>'+safe(rideName(g,id))+'</h3>'+(g[id].hp!=null?'<div class="hs-health"><i style="width:'+Math.round(g[id].hp)+'%"></i></div>':'')+para(VEHICLE_NOTES[id]?.description||'A set of wheels for now.')+'<div class="hs-actions"><button data-go="locate/'+id+'" '+(canLocate(g,id)?'':'disabled')+'>Find it</button>'+(current===id?'<button data-go="recover" '+(can?'':'disabled')+'>Recover</button>':'')+'</div></article>').join('')+'</div>';
    if(ids.length>1)s.insertAdjacentHTML('beforeend','<div class="hs-car-nav"><button data-go="prev" aria-label="Previous ride">‹</button><span>'+ids.length+' rides</span><button data-go="next" aria-label="Next ride">›</button></div>');
    s.querySelectorAll('canvas').forEach((c,i)=>this.api.picture(c,ids[i]));
-   if(!can)s.insertAdjacentHTML('beforeend',para(g.impounded?'Collect your keys at Borough Police.':'Recovery is unavailable here.'));
+   s.insertAdjacentHTML('beforeend',para(g.impounded?'Collect your keys at Borough Police.':g.story.active?'Mid-mission, Recover can take you back to the last checkpoint.':can?'Find it chirps the locks and shows the way. Recover puts your current ride back on the nearest road.':'Recovery is unavailable here.'));
   }else if(app==='Bag'||app==='Compendium'){
    s.innerHTML+=collection(g,app,detail);if(app==='Compendium')this.api.guided(app);
-  }else if(app==='Progression')s.innerHTML+=progression(g);
-  else if(app==='Photos'&&photosUnlocked(g)){
+  }else if(app==='Photos'&&photosUnlocked(g)){
    this.api.guided(app);
    const album=g.phone.photos,near=photoSpot(g);
-   if(album[detail]){s.innerHTML+='<figure class="memory-view"><img alt="" src="'+album[detail]+'"><figcaption>'+safe(spots[detail][0])+'</figcaption></figure>';return;}
+   if(album[detail]){s.innerHTML=back('Photos')+'<figure class="memory-view"><img alt="" src="'+album[detail]+'"><figcaption>'+safe(spots[detail][0])+'</figcaption></figure>';return;}
    const taken=spots.filter((_,i)=>album[i]).length;
-   s.innerHTML+=para(taken===spots.length?'Album complete · all '+spots.length+' landmarks photographed. Irthlingborough, captured.':taken+' / '+spots.length+' landmarks. Visit each spot and open Photos to take a picture.')+(near>=0?row('snap','Take photo',spots[near][0]):'')+'<div class="memory-grid">'+spots.map(([name],i)=>album[i]?'<button data-go="Photos/'+i+'"><img alt="'+safe(name)+'" src="'+album[i]+'"></button>':'<span>'+safe(name)+'</span>').join('')+'</div>';
+   s.innerHTML+=para(taken===spots.length?'Album complete · all '+spots.length+' landmarks photographed. Irthlingborough, captured.':taken+' / '+spots.length+' landmarks. Visit each spot and open Photos to take a picture.')+(near>=0?'<div class="hs-list">'+row('snap','Take photo',spots[near][0])+'</div>':'')+'<div class="memory-grid">'+spots.map(([name,p],i)=>album[i]?'<button data-go="Photos/'+i+'"><img alt="'+safe(name)+'" src="'+album[i]+'"></button>':'<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l2-2.5h6l2 2.5h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>'+safe(name)+'<small>'+(g.circuit.active?'':whereabouts(g.mapActor,p))+'</small></span>').join('')+'</div>';
   }
  }
 }

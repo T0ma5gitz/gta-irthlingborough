@@ -1,4 +1,4 @@
-import {BIKE} from './bicycle.mjs?v=96';
+import {BIKE} from './bicycle.mjs?v=102';
 // A quiet rolling bed, plus a tiny chain/freewheel texture. No engine voice.
 import {NATURE} from './borough-layout.mjs?v=71';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));

@@ -9,9 +9,9 @@ import {NATURE} from './borough-layout.mjs?v=71';
 import {BUILDINGS} from './borough-plan.mjs?v=71';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=71';
 import {houseParts} from './house-art.mjs?v=71';
-import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=101';
+import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=102';
 import {STING_TREES} from './sting-plan.mjs?v=71';
-import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=101';
+import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=102';
 import {StaticGrid} from './frame-space.mjs?v=90';
 const inView=(p,v,r)=>p.x+r>v.x&&p.x-r<v.x+v.w&&p.y+r>v.y&&p.y-r<v.y+v.h;
 // Diffuse light modulates the actual painted surfaces. A separate, much fainter
