@@ -9,7 +9,7 @@ import {teaBagProgress} from './tea-bags.mjs?v=1';
 import {ODD_JOBS} from './odd-jobs.mjs?v=34';
 import {DISCOVERIES,DISCOVERY_POINTS} from './adventure.mjs?v=106';
 import {chipsLost} from './chips-easter-egg.mjs?v=39';
-import {missionNames} from './story.mjs?v=106';
+import {missionNames} from './story.mjs?v=107';
 import {RACE_IDS,LAP_TARGETS,clubRecord,raceTime,raceVehicleInfo} from './circuit.mjs?v=106';
 import {direction} from './vehicle-locator.mjs?v=102';
 export const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,7 +17,7 @@ export const row=(action,title,sub='',extra='')=>'<button class="hs-row" data-go
 export const para=t=>'<p>'+safe(t)+'</p>';
 export const back=(to,label=to)=>'<button class="hs-back" data-go="'+safe(to)+'"><b>‹</b>'+safe(label)+'</button>';
 const meter=(n,total)=>'<progress max="'+(total||1)+'" value="'+n+'"></progress>';
-const note=(title,text,state='',tone='')=>'<div class="hs-note '+tone+'"><div><strong>'+safe(title)+'</strong>'+(text?'<p>'+safe(text)+'</p>':'')+'</div>'+(state?'<small>'+safe(state)+'</small>':'')+'</div>';
+const note=(title,text,state='',tone='')=>'<div class="hs-note '+tone+'"'+(tone==='unknown'?'':' data-mark="'+safe(title+'|'+state)+'"')+'><div><strong>'+safe(title)+'</strong>'+(text?'<p>'+safe(text)+'</p>':'')+'</div>'+(state?'<small>'+safe(state)+'</small>':'')+'</div>';
 const metres=(a,b)=>Math.round(Math.hypot(a.x-b.x,a.y-b.y)*.24);
 export const whereabouts=(me,p)=>{const m=metres(me,p);return m<25?'You are here':m+' m '+direction(me,p);};
 
@@ -52,12 +52,19 @@ export function progressGroups(g){
    page:()=>[note((chipsLost(g)?1:0)+' of 1 lost',chipsLost(g)?'A moment of silence for a perfectly good supper.':'Nobody has lost any chips. Yet.',chipsLost(g)?'Lost':'',chipsLost(g)?'done':'')]}
  ];
 }
-export function progressionPage(g,detail){
+// The first thing on the page says what the badge was about.
+function latest(groups,fresh){
+ const order=[...groups].sort((a,b)=>(b.id==='discoveries')-(a.id==='discoveries')),list=order.flatMap(x=>[...fresh.marks].filter(k=>k.startsWith(x.id+':')).map(k=>{const [title,state]=k.slice(x.id.length+1).split('|');return {x,title,state};}));
+ if(!list.length)return '';
+ return '<section class="hs-latest"><h3>New since you last looked</h3>'+list.slice(0,4).map(({x,title,state})=>'<button data-go="Progression/'+x.id+'"><i>'+x.icon+'</i><span><strong>'+safe(title)+'</strong><small>'+safe(x.title+(state?' · '+state:''))+'</small></span><b>›</b></button>').join('')+(list.length>4?'<p>and '+(list.length-4)+' more, marked below</p>':'')+'</section>';
+}
+const gain=(n,unit='')=>n?'<em class="hs-gain">+'+n+unit+'</em>':'';
+export function progressionPage(g,detail,fresh=null){
  const groups=progressGroups(g),group=groups.find(x=>x.id===detail);
  if(group)return back('Progression')+'<h2>'+group.icon+' '+safe(group.title)+'</h2><div class="hs-list">'+group.page().join('')+'</div>';
  const p=completionProgress(g);
- return '<h2>Progression</h2><div class="hs-score"><span>Borough completion</span><strong>'+p.percent+'%</strong>'+meter(p.done,p.total)+'<span>Respect <b>'+(g.adventure.data.respect||0)+'</b></span></div><div class="hs-list">'+
-  groups.map(x=>'<button class="hs-row hs-category" data-go="Progression/'+x.id+'"><i>'+x.icon+'</i><span><strong>'+safe(x.title)+'</strong>'+meter(x.n,x.total)+'</span><small>'+(x.n>=x.total?'✓ ':'')+x.n+' / '+x.total+'</small><b>›</b></button>').join('')+'</div>';
+ return '<h2>Progression</h2><div class="hs-score"><span>Borough completion</span><strong>'+p.percent+'%'+gain(fresh?.percent,'%')+'</strong>'+meter(p.done,p.total)+'<span>Respect <b>'+(g.adventure.data.respect||0)+'</b>'+gain(fresh?.respect)+'</span></div>'+(fresh?latest(groups,fresh):'')+'<div class="hs-list">'+
+  groups.map(x=>{const n=fresh?[...fresh.marks].filter(k=>k.startsWith(x.id+':')).length:0;return '<button class="hs-row hs-category'+(n?' hs-fresh':'')+'" data-go="Progression/'+x.id+'"><i>'+x.icon+'</i><span><strong>'+safe(x.title)+(n?'<em class="hs-new">New</em>':'')+'</strong>'+meter(x.n,x.total)+'</span><small>'+(x.n>=x.total?'✓ ':'')+x.n+' / '+x.total+'</small><b>›</b></button>';}).join('')+'</div>';
 }
 
 // ---- Records -------------------------------------------------------------
@@ -67,8 +74,8 @@ export function recordsPage(g){
  const medal=id=>{const m=d.completed['circuit-'+id]?.medal;return ['gold','silver','bronze'].includes(m)?'<i class="hs-medal '+m+'" title="'+m+'"></i>':'';};
  return '<h2>Records</h2><div class="hs-club"><canvas width="320" height="158" data-ride="'+club.vehicle+'" aria-hidden="true"></canvas><span>Club lap record</span><strong>'+raceTime(club.seconds)+'</strong><p>'+safe(club.holder)+' · '+safe(club.car)+'</p><p>'+(club.holder==='Grandma'?'She says she was looking for a parking space.':'Fastest in the borough.')+'</p></div>'+
   (g.circuit.active?'<div class="hs-list">'+row('restart-track','Back to the start')+row('leave-track','Return to town')+'</div>':'')+
-  '<h3>Whilton Mill</h3><div class="hs-list">'+(laps.map(id=>{const t=LAP_TARGETS[id];return '<div class="hs-entry"><span><strong>'+safe(raceVehicleInfo(id).model)+medal(id)+'</strong><small>Gold '+t.gold+'s · silver '+t.silver+'s · bronze '+t.bronze+'s</small></span><b>'+raceTime(d.records[id]?.seconds)+'</b></div>';}).join('')||note('No lap times yet','Six sectors. Tarmac only. One honest lap.','','unknown'))+'</div>'+
-  '<h3>Longest wheelies</h3><div class="hs-list">'+bikes.map(id=>'<div class="hs-entry"><span><strong>'+safe(raceVehicleInfo(id).model)+'</strong><small>Keep it straight. Lift to land.</small></span><b>'+(d.wheelieRecords[id]||0).toFixed(1)+' m</b></div>').join('')+'</div>'+
+  '<h3>Whilton Mill</h3><div class="hs-list">'+(laps.map(id=>{const t=LAP_TARGETS[id];return '<div class="hs-entry" data-mark="'+id+'|'+d.records[id]?.seconds+'"><span><strong>'+safe(raceVehicleInfo(id).model)+medal(id)+'</strong><small>Gold '+t.gold+'s · silver '+t.silver+'s · bronze '+t.bronze+'s</small></span><b>'+raceTime(d.records[id]?.seconds)+'</b></div>';}).join('')||note('No lap times yet','Six sectors. Tarmac only. One honest lap.','','unknown'))+'</div>'+
+  '<h3>Longest wheelies</h3><div class="hs-list">'+bikes.map(id=>'<div class="hs-entry" data-mark="wheelie-'+id+'|'+d.wheelieRecords[id]+'"><span><strong>'+safe(raceVehicleInfo(id).model)+'</strong><small>Keep it straight. Lift to land.</small></span><b>'+(d.wheelieRecords[id]||0).toFixed(1)+' m</b></div>').join('')+'</div>'+
   (old.length?'<h3>Earlier best laps</h3><div class="hs-list">'+old.map(id=>'<div class="hs-entry"><span><strong>'+safe(raceVehicleInfo(id).model)+'</strong></span><b>'+raceTime(d.previousCircuitRecords[id].seconds)+'</b></div>').join('')+'</div>':'')+
   '<div class="hs-list hs-last"><button class="hs-row hs-switch" data-go="replay" role="switch" aria-checked="'+!!d.replay+'"><span><strong>Best-lap replay</strong><small>A ghost of your best lap to chase</small></span><i></i></button></div>';
 }

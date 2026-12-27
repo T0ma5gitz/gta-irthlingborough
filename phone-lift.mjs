@@ -1,6 +1,6 @@
 // Temporary glass and casing. The live app stays in its original grid cell.
 const powerOff=160,lift=920,hold=250,wipe=440;
-const wallpaper='assets/gertrude-miami.png';
+const wallpaper='assets/phone-lock.webp';
 const dateFormat=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long'});
 
 // A rising wrist arc, easing out of the tilt as the glass meets the viewport.

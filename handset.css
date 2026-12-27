@@ -124,7 +124,7 @@
 .hs-segment[data-value=day]::before{transform:translateX(100%)}
 .hs-segment[data-camera=time][data-value=night]::before{transform:translateX(200%)}
 #hsLayer .hs-segment[data-camera=time] button{width:clamp(59px,16vw,70px);font-size:clamp(10px,2.8vw,12px);letter-spacing:-.2px}
-.message-phone[data-hub][data-app=Home]{background:linear-gradient(#0711259c,#14163140 46%,#06132825 70%,#07133388),url(assets/gertrude-miami.png) center/cover #18577c}
+.message-phone[data-hub][data-app=Home]{background:linear-gradient(#0711259c,#14163140 46%,#06132825 70%,#07133388),url(assets/phone-home.webp) center/cover #18577c}
 .message-phone[data-hub] #hsLayer{touch-action:pan-y}
 #hsContent,.hs-collection,.hs-cars{touch-action:pan-x pan-y}
 #hsContent .hs-cars{touch-action:pan-x pan-y;scrollbar-width:thin}
@@ -170,3 +170,23 @@
 #hsContent .memory-view{height:calc(100% - 50px)}
 #hsContent .memory-view figcaption{padding:10px 0;text-align:center}
 @media(max-width:380px){.top-right #mapButton{display:none}}
+
+/* What changed since the app was last open: a few pulses, then a quiet tint. */
+.hs-new,.hs-gain{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:9px;background:#ff3b5f;color:#fff;font:700 11px/1.3 system-ui;letter-spacing:0;vertical-align:middle;text-shadow:none}
+.hs-gain{background:#fff1e5;color:#7b2f5b}
+.hs-score strong .hs-gain{font-size:15px;margin-left:10px}
+#hsLayer .hs-fresh{background-color:#fff0df;box-shadow:inset 0 0 0 2px #ff9d5c}
+#hsLayer .hs-cars .hs-fresh{background-color:transparent}
+.hs-latest{margin:0 0 16px;padding:12px 14px 6px;border-radius:18px;background:#fff0df;color:#3a2b3c;box-shadow:inset 0 0 0 2px #ff9d5c}
+#hsContent .hs-latest h3{margin:0 0 4px;font-size:15px;color:#a63f33}
+#hsLayer .hs-latest button{display:flex;align-items:center;gap:12px;width:100%;padding:8px 0;border:0;background:none;color:inherit;text-align:left;text-shadow:none;box-shadow:none}
+.hs-latest i{width:28px;text-align:center;font:normal 22px/1.2 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.hs-latest span{flex:1;min-width:0}.hs-latest strong{display:block;font-size:15px}.hs-latest small{color:#775b5c;font-size:13px}.hs-latest b{color:#a63f33}
+#hsContent .hs-latest p{margin:4px 0 6px;font-size:13px;color:#775b5c}
+@media(prefers-reduced-motion:no-preference){
+ #hsLayer .hs-fresh,#hsLayer .hs-latest{animation:hsFresh .95s ease-in-out .25s 4}
+ @keyframes hsFresh{50%{background-color:#ffd7a8;box-shadow:inset 0 0 0 4px #ff7a3c}}
+}
+/* Upright, the picture sits low enough for all three faces to clear the icons. */
+.message-phone[data-hub][data-app=Home]{background:linear-gradient(#0711254d,#14163110 45%,#06132800 70%,#07133370),linear-gradient(#3d3759 21%,#3d3759d9 25%,#3d375900 38%),url(assets/phone-home.webp) 61% 100%/auto 80% no-repeat,#3d3759}
+@media(orientation:landscape) and (max-height:510px){#phoneScreen .message-phone[data-hub][data-app=Home]{background:linear-gradient(#07112566,#14163126 46%,#06132800 70%,#07133366),url(assets/phone-home.webp) 50% 0/cover #3d3759}}

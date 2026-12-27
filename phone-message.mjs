@@ -1,4 +1,4 @@
-import {liftPhone,lowerPhone} from './phone-lift.mjs?v=98';
+import {liftPhone,lowerPhone} from './phone-lift.mjs?v=107';
 export const MESSAGE_HISTORY=[{sender:'Lewis',text:'Can I go on your PlayStation bruh? 😎 '},{sender:'Charlie',text:'😩 only if I can go on your VR…'}];
 export const PHONE_REPLY='On it',MESSAGE_DELAY=1,TYPE_INTERVAL=.075,SEND_SECONDS=.24;
 const stages=['waiting','ready','typing','draft','sending','sent'];

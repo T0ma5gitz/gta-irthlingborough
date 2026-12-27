@@ -1,6 +1,6 @@
 import {HOME,GRANDMA_DOOR,POLICE_DOOR,REPAIR} from './borough-layout.mjs?v=71';
 import {INTERIORS,roomSpot} from './interiors.mjs?v=103';
-import {messageState} from './phone-message.mjs?v=98';
+import {messageState} from './phone-message.mjs?v=107';
 export const FAMILIAR_CAR_ID='phase2-a-familiar-car';
 export const FAMILIAR_CONFIG={respect:5};
 export const BROTHERS_POINT={x:210,y:267};

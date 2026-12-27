@@ -1,4 +1,4 @@
-import {messageState} from './phone-message.mjs?v=98';
+import {messageState} from './phone-message.mjs?v=107';
 import {lunchData,lunchUnlocked,lunchAlerting,lunchRunning,LUNCH_INTRO,LUNCH_ID,tickLunch,lunchMarkers} from './sunday-lunch.mjs?v=103';
 import {drawObjectiveRing} from './objective-rings.mjs?v=71';
 export function lunchNotification(g,camera,w,h,visible){if(!visible||!lunchAlerting(g))return null;return {x:(g.actor.x-camera.x)*camera.zoom+w/2+48,y:(g.actor.y-camera.y)*camera.zoom+h/2-8};}
