@@ -1,4 +1,5 @@
-import {BIKE} from './bicycle.mjs?v=106';
+import {glide} from './audio-glide.mjs?v=109';
+import {BIKE} from './bicycle.mjs?v=109';
 // A quiet rolling bed, plus a tiny chain/freewheel texture. No engine voice.
 import {NATURE} from './borough-layout.mjs?v=71';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -39,7 +40,7 @@ export function createBicycleVoice(ctx,destination){
  roll.connect(filter);filter.connect(gain);gain.connect(destination);chain.connect(chainGain);chainGain.connect(destination);roll.start();chain.start();
  const samples=woodPlankSamples(ctx.sampleRate),plank=ctx.createBuffer(1,samples.length,ctx.sampleRate);plank.copyToChannel(samples,0);let previous=null,plankCount=0,lastTime=0;
  return {roll,chain,filter,gain,chainGain,update(state,time){
-  const frame=bicycleSoundFrame(state);gain.gain.setTargetAtTime(frame.rolling,time,.1);chainGain.gain.setTargetAtTime(frame.chain,time,.1);filter.frequency.setTargetAtTime(frame.hz,time,.15);roll.playbackRate.setTargetAtTime(.8+frame.rate*.2,time,.15);chain.playbackRate.setTargetAtTime(frame.rate,time,.12);
+  const frame=bicycleSoundFrame(state);glide(gain.gain,frame.rolling,time,.1);glide(chainGain.gain,frame.chain,time,.1);glide(filter.frequency,frame.hz,time,.15);glide(roll.playbackRate,.8+frame.rate*.2,time,.15);glide(chain.playbackRate,frame.rate,time,.12);
   const valid=state.active&&Math.abs(state.speed)>5&&[state.x,state.y,state.a].every(Number.isFinite),hits=valid?bridgePlankHits(previous,state):[];
   for(const hit of hits){const source=ctx.createBufferSource(),v=ctx.createGain();source.buffer=plank;v.gain.value=.07+.07*clamp(Math.abs(state.speed)/340,0,1);source.connect(v);v.connect(destination);source.start(time+.003+hit.phase*Math.min(.05,Math.max(0,time-lastTime)));source.onended=()=>{source.disconnect();v.disconnect();};plankCount++;}
   previous=valid?{x:state.x,y:state.y,a:state.a}:null;lastTime=time;return {...frame,plankCount};

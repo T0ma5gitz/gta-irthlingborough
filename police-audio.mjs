@@ -1,3 +1,4 @@
+import {glide} from './audio-glide.mjs?v=109';
 // UK wail and yelp on the existing effects bus.
 export function policeSirenNote(time){
  const yelp=time%8>=6,rate=yelp?5.6:.72;
@@ -10,6 +11,6 @@ export function createPoliceSirenVoice(ctx,destination){
  oscillator.connect(filter);filter.connect(gain);gain.connect(destination);oscillator.start();
  return {update(enabled,time){
   const note=policeSirenNote(time);
-  oscillator.frequency.setTargetAtTime(note.frequency,time,note.smoothing);filter.frequency.setTargetAtTime(note.filter,time,.08);gain.gain.setTargetAtTime(enabled?.025:0,time,.08);
+  if(enabled)glide(oscillator.frequency,note.frequency,time,note.smoothing);glide(filter.frequency,note.filter,time,.08);glide(gain.gain,enabled?.025:0,time,.08);
  }};
 }

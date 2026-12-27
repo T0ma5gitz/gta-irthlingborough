@@ -1,9 +1,25 @@
 import {lens} from './vehicle-lights.mjs?v=95';
 import {rr,poly} from './traffic-art.mjs?v=96';
-import {dot as circle,line} from './effect-draw.mjs?v=95';
+import {line} from './effect-draw.mjs?v=95';
+// Patrols always run their blues. Mission cars carry emergency:false until told.
+export const bluesOn=car=>car.emergency!==false;
+// Daylight flash, in the car's own space: one lamp then the other, bright enough
+// to read from a wide cutscene shot, and never a ring round the car.
+let bloom;
+function blueBloom(){
+ if(bloom)return bloom;
+ bloom=typeof OffscreenCanvas==='undefined'?document.createElement('canvas'):new OffscreenCanvas(96,96);bloom.width=bloom.height=96;
+ const c=bloom.getContext('2d'),g=c.createRadialGradient(48,48,0,48,48,48);
+ for(const [at,ink] of [[0,'#f2faff'],[.13,'#a9dcff'],[.27,'#3f9dffd0'],[.55,'#1c6dff55'],[1,'#1c6dff00']])g.addColorStop(at,ink);
+ c.fillStyle=g;c.fillRect(0,0,96,96);return bloom;
+}
+export function drawBlues(c,time){
+ const side=Math.sin(time*12)>0?-1:1,b=blueBloom(),at=(x,y,r)=>c.drawImage(b,x-r,y-r,r*2,r*2);
+ at(0,side*9,34);at(37,-side*7,12);at(-37,side*8,10);
+}
 // The UK body keeps the original patrol car footprint.
 export function drawPoliceCar(c,car,time=0){
- const blue='#176eb6',yellow='#e7f34e',flash=car.still||Math.sin(time*12)>0;
+ const blue='#176eb6',yellow='#e7f34e',on=bluesOn(car),flash=car.still||Math.sin(time*12)>0;
  c.save();c.translate(car.x,car.y);c.rotate(car.a||0);
  if(!c.night)rr(c,-33,-10,81,39,12,'#14271d50');
  for(const x of [-24,24])for(const y of [-20,14])rr(c,x-7,y,16,7,2,'#1b2423');
@@ -27,8 +43,8 @@ export function drawPoliceCar(c,car,time=0){
  rr(c,35,-7,3,14,1,'#263c43');line(c,[{x:37,y:-3},{x:37,y:3}],'#9baead',1);
  c.save();c.translate(28,0);c.rotate(-Math.PI/2);c.font='900 4.7px Arial';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#213c4b';c.fillText('POLICE',0,0);c.restore();
  rr(c,-5,-14,9,28,2,'#334b56','#b7d5dd');
- rr(c,-4,-13,7,11,1,flash?'#78d8ff':'#287aaa');rr(c,-4,2,7,11,1,flash?'#247bb7':'#8ddfff');
+ rr(c,-4,-13,7,11,1,!on?'#2b5a76':flash?'#78d8ff':'#287aaa');rr(c,-4,2,7,11,1,!on?'#2b5a76':flash?'#247bb7':'#8ddfff');
  line(c,[{x:-3,y:-12},{x:-3,y:-3}],'#c8f0fa',.7);line(c,[{x:-3,y:3},{x:-3,y:12}],'#c8f0fa',.7);
- if(flash&&!car.omitHalo&&!car.still&&!c.night){c.save();c.globalAlpha=.12;circle(c,0,0,65,'#80cfff');c.restore();}
+ if(on&&!car.omitHalo&&!car.still&&!c.night)drawBlues(c,time);
  c.restore();
 }

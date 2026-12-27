@@ -1,3 +1,4 @@
+import {glide} from './audio-glide.mjs?v=109';
 import {missionJingleSamples} from './mission-feedback.mjs?v=71';
 import {MUSIC_CUES,musicSamples} from './music-cues.mjs?v=71';
 // Deterministic PCM effects also make their level and duration testable.
@@ -156,8 +157,8 @@ export function createOverrunVoice(ctx,destination){
  gain.gain.value=0;pulse.type='sine';pulse.frequency.value=13;depth.gain.value=0;pulse.connect(depth);depth.connect(gain.gain);body.start();rasp.start();pulse.start();
  return {gain,body,rasp,pulse,depth,update(note,amount,time){
   const f=88+note.rev*76;
-  body.frequency.setTargetAtTime(f,time,.055);rasp.frequency.setTargetAtTime(f*1.018,time,.055);
-  pulse.frequency.setTargetAtTime(10+note.rev*17,time,.12);gain.gain.setTargetAtTime(amount*.20,time,.045);depth.gain.setTargetAtTime(amount*.07,time,.045);
-  filter.frequency.setTargetAtTime(750+note.rev*950,time,.09);
+  glide(body.frequency,f,time,.055);glide(rasp.frequency,f*1.018,time,.055);
+  glide(pulse.frequency,10+note.rev*17,time,.12);glide(gain.gain,amount*.20,time,.045);glide(depth.gain,amount*.07,time,.045);
+  glide(filter.frequency,750+note.rev*950,time,.09);
  }};
 }

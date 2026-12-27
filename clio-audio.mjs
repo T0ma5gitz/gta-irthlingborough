@@ -1,3 +1,4 @@
+import {glide} from './audio-glide.mjs?v=109';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export function clioFrame({active=false,note={},aldi=false,throttle=false}={}){
  const rev=clamp(note.rev||0,0,1.5);
@@ -13,6 +14,6 @@ export function createClioVoice(ctx,destination){
  const samples=clioRaspSamples(ctx.sampleRate),buffer=ctx.createBuffer(1,samples.length,ctx.sampleRate);buffer.copyToChannel(samples,0);rasp.buffer=buffer;rasp.loop=true;
  const shiftPCM=clioShiftSamples(ctx.sampleRate),shiftBuffer=ctx.createBuffer(1,shiftPCM.length,ctx.sampleRate);shiftBuffer.copyToChannel(shiftPCM,0);
  body.connect(filter);harmonic.connect(harmonicGain);harmonicGain.connect(filter);rasp.connect(raspFilter);raspFilter.connect(raspGain);raspGain.connect(filter);filter.connect(drive);drive.connect(gain);gain.connect(destination);body.start();harmonic.start();rasp.start();
- let held=false;return {shifts:0,lifts:0,update(state,time){const f=clioFrame(state),rev=clamp(state.note?.rev||0,0,1.5);body.frequency.setTargetAtTime(f.frequency,time,state.note?.shifting ? .025 : .055);harmonic.frequency.setTargetAtTime(f.frequency*2.002,time,.06);filter.frequency.setTargetAtTime(f.filter,time,.06);raspFilter.frequency.setTargetAtTime(450+rev*1200,time,.07);raspGain.gain.setTargetAtTime(f.rasp,time,.04);rasp.playbackRate.setTargetAtTime(.7+rev*.6,time,.07);gain.gain.setTargetAtTime(f.level,time,.025);
+ let held=false;return {shifts:0,lifts:0,update(state,time){const f=clioFrame(state),rev=clamp(state.note?.rev||0,0,1.5);glide(body.frequency,f.frequency,time,state.note?.shifting ? .025 : .055);glide(harmonic.frequency,f.frequency*2.002,time,.06);glide(filter.frequency,f.filter,time,.06);glide(raspFilter.frequency,450+rev*1200,time,.07);glide(raspGain.gain,f.rasp,time,.04);glide(rasp.playbackRate,.7+rev*.6,time,.07);glide(gain.gain,f.level,time,.025);
   const playing=state.active&&state.aldi,shift=playing&&state.note?.gearChanged&&Math.abs(state.speed||0)>24,lift=playing&&held&&!state.throttle&&!state.braking&&Math.abs(state.speed||0)>45;if(shift||lift){const source=ctx.createBufferSource(),v=ctx.createGain();source.buffer=shiftBuffer;source.playbackRate.value=shift?(state.note.upshift?1:.8):.62;v.gain.value=shift ? .09 : .045;source.connect(v);v.connect(destination);source.start(time);source.onended=()=>{source.disconnect();v.disconnect();};if(shift)this.shifts++;if(lift)this.lifts++;}held=playing&&state.throttle;return {...f,shifts:this.shifts,lifts:this.lifts};}};
 }

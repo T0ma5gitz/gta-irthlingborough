@@ -1,3 +1,4 @@
+import {bluesOn,drawBlues} from './police-art.mjs?v=109';
 import {bodyShape} from './impact-physics.mjs?v=96';
 import {workingLights} from './vehicle-lights.mjs?v=95';
 
@@ -114,7 +115,7 @@ export function drawDented(c,v,time,draw){
  const shape=bodyShape(v),X=v.criminal?41:shape.length/2,Y=v.criminal?18.5:shape.width/2;
  const w=Math.ceil(X+6)*2*scale,h=Math.ceil(Y+6)*2*scale;
  // Gang cars share the police chassis and pursuit, but never the blue light.
- const police=!v.criminal&&(v.police||v.type==='police'),flash=police&&Math.sin(time*12)>0;
+ const police=!v.criminal&&(v.police||v.type==='police')&&bluesOn(v),flash=police&&Math.sin(time*12)>0;
  const key=[panels.reduce((n,p)=>n*1.17+p.dent+p.wear*.3+p.x*2+p.y*3,0),panels.length,v.brokenLights,v.windowSide,v.model,Math.round(fade*120),v.passenger,v.tint,v.livery,v.rider,v.drsActive,v.pookie,v.aldiMorph,flash,v.plate,v.color,v.wheelieLift,v.type].join('/');
  let image=cache.get(panels);
  if(!image||image.canvas.width!==w||image.canvas.height!==h){image=canvas(w,h);cache.set(panels,image);}
@@ -138,6 +139,6 @@ export function drawDented(c,v,time,draw){
  }
  c.save();c.translate(v.x,v.y);c.rotate(v.a);
  c.drawImage(image.canvas,-w/(2*scale),-h/(2*scale),w/scale,h/scale);
- if(flash&&!c.night&&!v.omitHalo){c.globalAlpha*=.12;c.fillStyle='#80cfff';c.beginPath();c.arc(0,0,65,0,Math.PI*2);c.fill();}
+ if(police&&!c.night&&!v.omitHalo)drawBlues(c,time);
  c.restore();return true;
 }

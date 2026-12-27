@@ -1,6 +1,6 @@
 import {STING_PARK,STING_HOME_PARK,STING_TREES} from './sting-plan.mjs?v=71';
 import {shrub} from './season-art.mjs?v=103';
-import {tree} from './borough-view.mjs?v=107';
+import {tree} from './borough-view.mjs?v=109';
 import {drawWhiteController} from './home-scene.mjs?v=71';
 import {visibleVehicle as visibleCar} from './vehicle-visibility.mjs?v=71';
 
@@ -33,14 +33,6 @@ export function parkingGuide(c,p,time=0,neat=false){
  c.restore();
 }
 
-function policeDetails(c,b,lit){
- // The unlit convoy retains recognisable police livery, with a dark lightbar.
- // The normal car renderer supplies the established light animation once lit.
- if(lit)return;c.save();c.translate(b.x,b.y);c.rotate(b.a||0);
- for(const y of [-17,11]){box(c,-27,y,13,6,'#498aa7',0);box(c,-13,y,13,6,'#c7d168',0);box(c,1,y,13,6,'#498aa7',0);box(c,15,y,13,6,'#c7d168',0);}
- box(c,-5,-12,9,24,'#263942',1);box(c,-3,-10,5,8,'#41596b',0);box(c,-3,2,5,8,'#694d56',0);c.restore();
-}
-
 function mask(c,p,{lift=0,alpha=1}={}){
  c.save();c.translate(p.x,p.y-lift);c.rotate(p.a||0);c.globalAlpha*=alpha;
  dot(c,4,0,7.6,'#0f121a');box(c,6,-4,3,8,'#5e656b',1);dot(c,7.7,-2,1.05,'#e2d4bc');dot(c,7.7,2,1.05,'#e2d4bc');
@@ -54,11 +46,14 @@ function drawDad(c,p,time,person){
   for(const [i,side] of [-1,1].entries()){const reach=22+(i?keyPulse:-keyPulse)*2;c.beginPath();c.moveTo(4,side*9);c.lineTo(reach,side*8);c.stroke();dot(c,reach,side*8,2.8,'#e3bc92');}c.restore();}
 }
 
+// Everything goes dark while the patrol cars wait in the trees.
+const HIDING=new Set(['officers-hide','stay-down','entrance-pan','arrival','criminal-exit','beauty','approach']);
+// Pass each car itself, never a copy: the lighting knows mission cars by identity.
 // Cars are painted first, then people, using the existing body and person art.
 // The caller must exclude these same mission cars from its generic car pass.
 export function drawStingActors(c,g,time,person,drawCar){
  const mission=scene(g);if(!mission||g.circuit.active)return;const s=mission.state;
- if(!g.interior){for(const b of s.cars||[]){if(!visibleCar(b))continue;const lit=!!(b.emergency??s.emergency);c.save();c.globalAlpha=b.alpha??1;drawCar(c,{...b,color:b.color||'#ddd9bb'},false,lit);policeDetails(c,b,lit);c.restore();}
+ if(!g.interior){for(const b of s.cars||[]){if(!visibleCar(b))continue;b.emergency??=!!s.emergency;b.lightsOut=!b.emergency&&HIDING.has(s.phase);c.save();c.globalAlpha=b.alpha??1;drawCar(c,b,false,true);c.restore();}
   const boss=s.boss||mission.boss;if(visibleCar(boss)){drawCar(c,boss,false,false);if(boss.disabled||boss.hp<=0&&s.phase!=='available')drawDisabledSaloon(c,boss,time);}
   drawPassengers(c,g,mission);
  }

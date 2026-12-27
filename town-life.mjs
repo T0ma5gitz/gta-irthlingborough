@@ -2,14 +2,14 @@
 // by missions, police, traffic or Pookie. The one thing it moves is the handful
 // of named regulars, who used to stand frozen on their spots.
 import {winter} from './season.mjs?v=103';
-import {PLAZA} from './living-world.mjs?v=106';
+import {PLAZA} from './living-world.mjs?v=109';
 import {PARK_BENCHES,OUTSKIRT_NPCS} from './outskirts-plan.mjs?v=71';
 import {NATURE} from './borough-layout.mjs?v=71';
 import {INTERIORS,interiorBlocked} from './interiors.mjs?v=103';
 import {surfaceAt,onRoad} from './terrain.mjs?v=71';
 import {evade} from './pedestrian-hop.mjs?v=103';
 import {withinVehicle} from './walk-clearance.mjs?v=103';
-import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=106';
+import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=109';
 import {inArea} from './frame-space.mjs?v=90';
 import {umbrella} from './rain-art.mjs?v=96';
 import {contentActors} from './optional-content.mjs?v=103';

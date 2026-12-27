@@ -9,9 +9,9 @@ import {NATURE} from './borough-layout.mjs?v=71';
 import {BUILDINGS} from './borough-plan.mjs?v=71';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=71';
 import {houseParts} from './house-art.mjs?v=103';
-import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=106';
+import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=109';
 import {STING_TREES} from './sting-plan.mjs?v=71';
-import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=107';
+import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=109';
 import {winter} from './season.mjs?v=103';
 import {bare} from './winter.mjs?v=103';
 import {StaticGrid} from './frame-space.mjs?v=90';
@@ -252,7 +252,7 @@ class Lighting{
   const patrol=g.cops.includes(vehicle);
   const active=vehicle.alarmAge!=null?vehicle.alarmLit:player||patrol||g.traffic.includes(vehicle)&&!vehicle.trackExitParked||(g.race.active&&g.race.opponents.includes(vehicle))||
     (!vehicle.fixed&&g.missionVehicles.includes(vehicle)&&(Math.abs(vehicle.speed||0)>1||vehicle.emergency||vehicle.criminal&&g.story.getaway||vehicle.scriptArrived===false));
-  if(!active||vehicle.disabled||vehicle.hidden||vehicle.alpha===0)return;
+  if(!active||vehicle.lightsOut||vehicle.disabled||vehicle.hidden||vehicle.alpha===0)return;
   const {head,tail}=workingLights(body);
   const {length,width}=bodyShape(body);
   const dx=Math.cos(a),dy=Math.sin(a),nose=length/2-2,track=bike?0:width*.31;
@@ -289,7 +289,7 @@ class Lighting{
   // Rotating the reverse beam by half a turn swaps its transverse axis.
   if(tail&&reverse&&!obscured(x-dx*nose,y-dy*nose))
    this.point(x-dx*nose,y-dy*nose,84,ice,.52,a+Math.PI,vehicle,((tail&1)<<1)|(tail>>1));
-  if((patrol||police||vehicle.emergency)&&!body.criminal&&!obscured(x,y)){
+  if((patrol||police||vehicle.emergency)&&vehicle.emergency!==false&&!body.criminal&&!obscured(x,y)){
    const side=this.reduced||Math.sin(this.time*12)>0?-1:1;
    bulb(0,side*8,ice,14,.8);
    bulb(35,side*5,blue,10,.82);

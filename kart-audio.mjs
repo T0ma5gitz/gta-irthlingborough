@@ -1,3 +1,4 @@
+import {glide} from './audio-glide.mjs?v=109';
 import {ENGINE_VOICES} from './engine.mjs?v=96';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 
@@ -23,5 +24,5 @@ export function kartSoundFrame({active=false,speed=0,rev=null,throttle=false}={}
 export function createKartVoice(ctx,destination){
  const source=ctx.createBufferSource(),samples=kartExhaustSamples(ctx.sampleRate),buffer=ctx.createBuffer(1,samples.length,ctx.sampleRate);buffer.copyToChannel(samples,0);source.buffer=buffer;source.loop=true;
  const filter=ctx.createBiquadFilter(),gain=ctx.createGain();filter.type='lowpass';filter.frequency.value=1100;gain.gain.value=0;source.connect(filter);filter.connect(gain);gain.connect(destination);source.start();
- return {source,filter,gain,update(state,time){const frame=kartSoundFrame(state);source.playbackRate.setTargetAtTime(frame.rate,time,.065);filter.frequency.setTargetAtTime(frame.hz,time,.045);gain.gain.setTargetAtTime(frame.level,time,.025);return frame;}};
+ return {source,filter,gain,update(state,time){const frame=kartSoundFrame(state);glide(source.playbackRate,frame.rate,time,.065);glide(filter.frequency,frame.hz,time,.045);glide(gain.gain,frame.level,time,.025);return frame;}};
 }

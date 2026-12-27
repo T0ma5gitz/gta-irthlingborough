@@ -3,7 +3,7 @@
 export class AudioRecovery {
  constructor({getContext,rebuild,hidden=()=>false,now=()=>performance.now()/1000}){
   this.getContext=getContext;this.rebuild=rebuild;this.hidden=hidden;this.now=now;
-  this.foreground=true;this.returnPending=false;this.needsRebuild=false;this.pending=null;this.watched=null;this.clock=null;this.rebuilds=0;
+  this.foreground=true;this.returnPending=false;this.needsRebuild=false;this.pending=null;this.watched=null;this.clock=null;this.rebuilds=0;this.pace=null;this.slow=0;this.healed=-Infinity;
  }
  watch(ctx){
   if(ctx===this.watched)return;
@@ -42,6 +42,17 @@ export class AudioRecovery {
   if(ctx.state!=='running'){this.clock=null;return;}
   const now=this.now();if(!this.clock||ctx.currentTime>this.clock.time+.005)this.clock={time:ctx.currentTime,wall:now};
   else if(now-this.clock.wall>.75)this.needsRebuild=true;
+  this.keepPace(ctx,now);
+ }
+ // Skipping audio plays slower than real time. Two late spells in a row ask for a
+ // fresh graph at the next touch (what restarting the app did), at most every 90 s.
+ keepPace(ctx,now){
+  const p=this.pace;
+  if(!p||p.ctx!==ctx||now-p.last>1){this.pace={ctx,wall:now,time:ctx.currentTime,last:now};this.slow=0;return;}
+  p.last=now;const wall=now-p.wall;if(wall<4)return;
+  const late=wall-(ctx.currentTime-p.time);this.slow=late>wall*.04?this.slow+1:0;
+  this.pace={ctx,wall:now,time:ctx.currentTime,last:now};
+  if(this.slow>1&&now-this.healed>90){this.healed=now;this.slow=0;this.needsRebuild=true;}
  }
  install(win,doc){
   win.addEventListener('blur',()=>this.sleep());win.addEventListener('pagehide',()=>this.sleep());

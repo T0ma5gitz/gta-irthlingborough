@@ -1,4 +1,5 @@
-import {MOTO} from './bicycle.mjs?v=106';
+import {glide} from './audio-glide.mjs?v=109';
+import {MOTO} from './bicycle.mjs?v=109';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 // Low single-cylinder combustion pulses, a throaty exhaust body and short,
 // inharmonic metal resonances. The upper buzz stays behind the exhaust note.
@@ -20,5 +21,5 @@ export function createMotocrossVoice(ctx,destination){
  const source=ctx.createBufferSource(),samples=motocrossSamples(ctx.sampleRate),buffer=ctx.createBuffer(1,samples.length,ctx.sampleRate);buffer.copyToChannel(samples,0);source.buffer=buffer;source.loop=true;
  const filter=ctx.createBiquadFilter(),gain=ctx.createGain();filter.type='lowpass';filter.frequency.value=420;filter.Q.value=.8;gain.gain.value=0;source.connect(filter);filter.connect(gain);gain.connect(destination);source.start();
  let previousGear=1,shiftUntil=0;
- return {source,filter,gain,update(state,time){const f=motocrossSoundFrame(state);if(state.active&&state.throttle&&f.gear>previousGear)shiftUntil=time+.075;previousGear=f.gear;const shifting=state.active&&time<shiftUntil;source.playbackRate.setTargetAtTime(f.rate,time,shifting?.025:.07);filter.frequency.setTargetAtTime(f.hz,time,.08);gain.gain.setTargetAtTime(f.level*(shifting?.55:1),time,.025);return {...f,shifting};}};
+ return {source,filter,gain,update(state,time){const f=motocrossSoundFrame(state);if(state.active&&state.throttle&&f.gear>previousGear)shiftUntil=time+.075;previousGear=f.gear;const shifting=state.active&&time<shiftUntil;glide(source.playbackRate,f.rate,time,shifting?.025:.07);glide(filter.frequency,f.hz,time,.08);glide(gain.gain,f.level*(shifting?.55:1),time,.025);return {...f,shifting};}};
 }
