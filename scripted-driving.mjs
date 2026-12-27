@@ -1,4 +1,4 @@
-import {bodyClear,staticBlocked,measuredRoute,routeSample,obstacleSpeed,chooseRecovery,stepRecovery} from './npc-driving.mjs?v=96';
+import {bodyClear,staticBlocked,measuredRoute,routeSample,obstacleSpeed,chooseRecovery,stepRecovery} from './npc-driving.mjs?v=103';
 const drivers=new WeakMap();
 const planningFrames=new WeakMap();
 export const SCRIPTED_NAV={workPerFrame:96,milliseconds:1};

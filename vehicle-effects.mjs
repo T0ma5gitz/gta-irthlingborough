@@ -30,6 +30,11 @@ export function boostKickPose(car,age){
 export function drawBoostFlame(c,car,time){
  c.save();c.translate(car.x,car.y);c.rotate(car.a);
  const flicker=.5+.5*Math.sin(time*73),length=48+flicker*24;
+ // The jet is a light source: a warm pool on the road and a hot core of its own.
+ if(c.night){
+  const at=d=>[car.x-Math.cos(car.a)*d,car.y-Math.sin(car.a)*d],k=.86+.14*flicker+.05*Math.sin(time*41),[x,y]=at(46),[u,v]=at(39),[p,q]=at(62);
+  c.night.point(x,y,205*k,'#ff9a45',.95*k);c.night.glow(x,y,105*k,'#ff7a28',.34);c.night.glow(p,q,40*k,'#ff7a32',.42);c.night.glow(u,v,17,'#ffe3a8',.9);
+ }
  for(const [color,extent,width] of [['#ff914146',length+13,12],['#f16a3e',length,8],['#ffd67f',length*.76,5],['#d0f7ff',length*.31,3]]){
   c.fillStyle=color;c.beginPath();c.moveTo(-29,-width);c.quadraticCurveTo(-43,-width*1.4,-31-extent,Math.sin(time*91)*3);c.quadraticCurveTo(-46,width*1.5,-29,width);c.closePath();c.fill();
  }

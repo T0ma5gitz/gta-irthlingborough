@@ -1,5 +1,6 @@
-import {lawn,roadTexture} from './summer.mjs?v=94';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=101';
+import {tone} from './season.mjs?v=103';
+import {lawn,roadTexture} from './season-art.mjs?v=103';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=103';
 import {GARAGE_IDS} from './home-garage.mjs?v=102';
 import {chipsLost} from './chips-easter-egg.mjs?v=39';
 import {ODD_JOBS,oddJobsJournal} from './odd-jobs.mjs?v=34';
@@ -9,11 +10,11 @@ import {drawAmbientSpeech} from './speech.mjs?v=97';
 import {readableSize} from './text-legibility.mjs?v=71';
 import {drawKartGround,drawKartCanopy} from './secret-rides.mjs?v=71';
 import {VEHICLES,VEHICLE_IDS,PANDA_CANOPY} from './vehicles.mjs?v=96';
-import {ACTIVITIES,JOBS,DISCOVERIES,DISCOVERY_POINTS,SECRETS} from './adventure.mjs?v=102';
+import {ACTIVITIES,JOBS,DISCOVERIES,DISCOVERY_POINTS,SECRETS} from './adventure.mjs?v=103';
 import {CIRCUIT,CIRCUIT_GATE,CIRCUIT_CAMPUS,trackPoints,trackPoint,sectorGates,raceTime,replayPose,LAP_TARGETS,CIRCUIT_OVERVIEW,clubRecord,nearestTrack,TRACK_EDGE,SECTOR_HALF_WIDTH,TYRE_WALLS,TYRE_RADIUS,RACE_IDS,raceVehicleInfo} from './circuit.mjs?v=102';
 import {mapView,applyMapView} from './map-view.mjs?v=71';
 import {SPECIES,wildlifeJournal} from './compendium.mjs?v=71';
-import {inventoryPicture} from './inventory.mjs?v=101';
+import {inventoryPicture} from './inventory.mjs?v=103';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const medal=r=>r?`<span class="medal ${r.medal}">${esc(r.medal==='none'?'finished':r.medal)}${r.count>1?' · '+r.count+' runs':''}</span>`:'<span class="medal fresh">FRESH PAGE</span>';
 export function completionProgress(g){
@@ -73,7 +74,7 @@ export function circuitBackground(scale=1){
 export function drawCircuitMap(c,w,h,g,{full=true,pixelRatio=1,visibleWidth=1500}={}){
  const view=mapView(w,h,{actor:g.actor,bounds:CIRCUIT,full,visibleWidth,padding:14});
  c.clearRect(0,0,w,h);c.fillStyle='#26283f';c.fillRect(0,0,w,h);c.save();applyMapView(c,view);
- c.fillStyle='#466b69';c.fillRect(0,0,CIRCUIT.width,CIRCUIT.height);path(c,trackPoints);c.strokeStyle='#e4b1c4';c.lineWidth=CIRCUIT.roadWidth+24;c.lineJoin='round';c.stroke();path(c,trackPoints);c.strokeStyle='#b2a5be';c.lineWidth=CIRCUIT.roadWidth;c.stroke();
+ c.fillStyle=tone('#466b69');c.fillRect(0,0,CIRCUIT.width,CIRCUIT.height);path(c,trackPoints);c.strokeStyle='#e4b1c4';c.lineWidth=CIRCUIT.roadWidth+24;c.lineJoin='round';c.stroke();path(c,trackPoints);c.strokeStyle='#b2a5be';c.lineWidth=CIRCUIT.roadWidth;c.stroke();
  drawTyreWalls(c,true);
  c.strokeStyle='#fff1e7dd';c.lineWidth=(full?1.5:1.25)*pixelRatio/view.scale;trackArrows(c,(full?5:3)*pixelRatio/view.scale);
  for(let i=0;i<sectorGates.length;i++){const gate=sectorGates[i];c.save();c.translate(gate.x,gate.y);c.rotate(gate.a);c.strokeStyle=i===g.circuit.nextGate?'#8de7d8':'#e5d0ddaa';c.lineWidth=(i===g.circuit.nextGate?3:1)*pixelRatio/view.scale;c.beginPath();c.moveTo(0,-TRACK_EDGE);c.lineTo(0,TRACK_EDGE);c.stroke();c.restore();}

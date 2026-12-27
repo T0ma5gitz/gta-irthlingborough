@@ -1,18 +1,18 @@
 // Irthlingborough, midsummer. All geometry here is paint only. World-space
 // seeds keep the tile gutters and a later visit to an evicted tile identical.
 const TAU=Math.PI*2;
-function random(seed){
+export function random(seed){
  let state=seed>>>0;
  return ()=>{state=(Math.imul(1664525,state)+1013904223)>>>0;return state/4294967296;};
 }
-function seed(x,y){return (Math.imul(Math.floor(x),73856093)^Math.imul(Math.floor(y),19349663))>>>0;}
-function oval(c,x,y,w,h,colour,angle=0){
+export function seed(x,y){return (Math.imul(Math.floor(x),73856093)^Math.imul(Math.floor(y),19349663))>>>0;}
+export function oval(c,x,y,w,h,colour,angle=0){
  c.beginPath();c.ellipse(x,y,w,h,angle,0,TAU);c.fillStyle=colour;c.fill();
 }
-function line(c,x,y,u,v,w,colour){
+export function line(c,x,y,u,v,w,colour){
  c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w;c.strokeStyle=colour;c.stroke();
 }
-function sprite(size,paint){
+export function sprite(size,paint){
  const canvas=document.createElement('canvas');canvas.width=canvas.height=size;
  const c=canvas.getContext('2d');paint(c,size);return canvas;
 }

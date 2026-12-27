@@ -13,7 +13,7 @@ export function installDevPanel({game,playing,build}){
  const clock=h=>()=>{const c=game().clock;c.mode='dynamic';c.minutes=h*60;c.update(0);};
  const hurt=n=>()=>{const g=game();if(g.riding&&Number.isFinite(g.actor.hp))g.actor.hp=Math.max(1,Math.min(100,g.actor.hp+n));};
  const actions=[['Dawn',clock(6)],['Noon',clock(12)],['Dusk',clock(18.7)],['Night',clock(23)],
-  ['Rain',b=>{raining=!raining;b.style.background=raining?'#2f7fb5':'#26283f';}],['Damage',hurt(-25)],['Mend',hurt(100)]];
+  ['Snow',b=>{raining=!raining;b.style.background=raining?'#2f7fb5':'#26283f';}],['Damage',hurt(-25)],['Mend',hurt(100)]];
  for(const [name,run] of actions){
   const b=document.createElement('button');b.type='button';b.textContent=name;
   b.style.cssText='padding:8px 9px;border:1px solid #82efe0;border-radius:4px;background:#26283f;color:#fff1e5;font:inherit;pointer-events:auto';

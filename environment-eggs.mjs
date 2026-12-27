@@ -1,4 +1,4 @@
-import {crowdOffset} from './crowd-hop.mjs?v=101';
+import {crowdOffset} from './crowd-hop.mjs?v=103';
 import {chipsLost,drawChipsFlight,chipsDialogue,chipsDialoguePending} from './chips-easter-egg.mjs?v=39';
 import {REC_PITCH} from './borough-layout.mjs?v=71';
 import {sayAmbient,drawAmbientSpeech,AMBIENT_SECONDS} from './speech.mjs?v=97';

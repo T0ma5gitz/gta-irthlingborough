@@ -1,10 +1,10 @@
-import {bodyClear} from './npc-driving.mjs?v=96';
+import {bodyClear} from './npc-driving.mjs?v=103';
 import {bodyShape} from './impact-physics.mjs?v=96';
 import {vehicleExitPose} from './vehicle-exit.mjs?v=96';
 import {footRoute,clearFootSegment} from './foot-route.mjs?v=96';
-import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=96';
+import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=103';
 import {streetKey,streetProfiles,trafficFinish} from './traffic-models.mjs?v=96';
-import {hopLift} from './pedestrian-hop.mjs?v=96';
+import {hopLift} from './pedestrian-hop.mjs?v=103';
 import {sayAmbient} from './speech.mjs?v=97';
 
 const pose=p=>({x:p.x,y:p.y,a:p.a});

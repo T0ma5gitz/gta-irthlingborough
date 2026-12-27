@@ -1,17 +1,18 @@
 // Version 2.0 town life. Nothing here is solid, saved, counted, spoken or seen
 // by missions, police, traffic or Pookie. The one thing it moves is the handful
 // of named regulars, who used to stand frozen on their spots.
-import {PLAZA} from './living-world.mjs?v=102';
+import {winter} from './season.mjs?v=103';
+import {PLAZA} from './living-world.mjs?v=103';
 import {PARK_BENCHES,OUTSKIRT_NPCS} from './outskirts-plan.mjs?v=71';
 import {NATURE} from './borough-layout.mjs?v=71';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=101';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=103';
 import {surfaceAt,onRoad} from './terrain.mjs?v=71';
-import {evade} from './pedestrian-hop.mjs?v=96';
-import {withinVehicle} from './walk-clearance.mjs?v=96';
-import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=102';
+import {evade} from './pedestrian-hop.mjs?v=103';
+import {withinVehicle} from './walk-clearance.mjs?v=103';
+import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=103';
 import {inArea} from './frame-space.mjs?v=90';
 import {umbrella} from './rain-art.mjs?v=96';
-import {contentActors} from './optional-content.mjs?v=101';
+import {contentActors} from './optional-content.mjs?v=103';
 
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -229,7 +230,7 @@ const hash=(i,j)=>((Math.imul(i,73856093)^Math.imul(j,19349663))>>>0);
 // Mist gathers before sunrise, peaks around seven, burns off by mid-morning, and hangs after rain.
 export function mistLevel(clock){
  const h=clock.display/60,l=clock.light;
- return Math.min(1,ease((h-4.7)/1.5)*(1-ease((h-7.6)/1.7))+.4*l.wet*(1-l.rain)*(1-l.dark));
+ return Math.min(1,ease((h-4.7)/1.5)*(1-ease((h-7.6)/1.7))+(winter?.18:.4)*l.wet*(1-l.rain)*(1-l.dark));
 }
 let cloud;
 function mistSprite(){

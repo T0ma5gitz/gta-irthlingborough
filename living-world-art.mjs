@@ -1,11 +1,12 @@
-import {crowdOffset} from './crowd-hop.mjs?v=101';
-import {PLAZA,FROG_HOME} from './living-world.mjs?v=102';
+import {tone,winter} from './season.mjs?v=103';
+import {crowdOffset} from './crowd-hop.mjs?v=103';
+import {PLAZA,FROG_HOME} from './living-world.mjs?v=103';
 import {isWater,surfaceAt} from './terrain.mjs?v=71';
 import {flowerClearOfRoutes} from './flower-placement.mjs?v=71';
 const TAU=Math.PI*2,distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const disk=(c,x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};
 function line(c,pts,color,w=2){c.strokeStyle=color;c.lineWidth=w;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();}
-function flowerbed(c,x,y,count=10){for(let i=0;i<count;i++){const dx=Math.cos(i*2.4)*Math.sqrt(i)*8,dy=Math.sin(i*2.4)*Math.sqrt(i)*5;if(!flowerClearOfRoutes(x+dx,y+dy,6))continue;disk(c,x+dx,y+dy,6,'#5e8b77');for(let j=0;j<5;j++)disk(c,x+dx+Math.cos(j*TAU/5)*3,y+dy+Math.sin(j*TAU/5)*3,2.6,['#d7a8c3','#dce8e1','#aba9d4'][i%3]);disk(c,x+dx,y+dy,1.5,'#f3e4df');}}
+function flowerbed(c,x,y,count=10){for(let i=0;i<count;i++){const dx=Math.cos(i*2.4)*Math.sqrt(i)*8,dy=Math.sin(i*2.4)*Math.sqrt(i)*5;if(!flowerClearOfRoutes(x+dx,y+dy,6))continue;disk(c,x+dx,y+dy,6,tone('#5e8b77'));for(let j=0;j<5;j++)disk(c,x+dx+Math.cos(j*TAU/5)*3,y+dy+Math.sin(j*TAU/5)*3,2.6,(winter?['#a88b72','#d5dbd2','#8f7f74']:['#d7a8c3','#dce8e1','#aba9d4'])[i%3]);disk(c,x+dx,y+dy,1.5,winter?'#6f5c4e':'#f3e4df');}}
 export const LAKE_PLANTS=Array.from({length:350},(_,i)=>({x:1200+(i*137.2)%3900,y:5920+(i*61.8)%1070})).filter(p=>!isWater(p.x,p.y)&&surfaceAt(p.x,p.y,22)==='grass'&&[[-55,0],[55,0],[0,-55],[0,55]].some(([x,y])=>isWater(p.x+x,p.y+y)));
 export function flourishSceneryClear(x,y,r=0){return !(x+r>PLAZA.x-25&&x-r<PLAZA.x+PLAZA.w+25&&y+r>PLAZA.y-25&&y-r<PLAZA.y+PLAZA.h+25)&&distance({x,y},FROG_HOME)>r+65;}
 export const HIGH_STREET_CROSSING={x:4100,y:1630,w:48,h:140,stripes:8};
@@ -16,7 +17,7 @@ export function drawFlourishGround(c){
  c.save();const p=PLAZA;c.fillStyle='#decdb8';c.beginPath();c.roundRect(p.x,p.y,p.w,p.h,60);c.fill();for(let y=p.y+20;y<p.y+p.h-10;y+=24)line(c,[[p.x+12,y],[p.x+p.w-12,y]],'#bba99455',1);
  // The crossing sits on the existing High Street tarmac.
  const crossing=HIGH_STREET_CROSSING;for(let i=0;i<crossing.stripes;i++){const y=crossing.y+i*(crossing.h-11)/(crossing.stripes-1);c.fillStyle='#efe5d6';c.fillRect(crossing.x,y,crossing.w,11);}
- for(const [i,q] of LAKE_PLANTS.entries()){if(i%3===0)flowerbed(c,q.x,q.y,4);else{if(!flowerClearOfRoutes(q.x,q.y-6,16))continue;line(c,[[q.x-7,q.y+6],[q.x-4,q.y-14],[q.x,q.y+5],[q.x+4,q.y-18],[q.x+8,q.y+6]],'#4c897b',2);if(i%2===0){disk(c,q.x-4,q.y-14,3,'#b8abd1');disk(c,q.x+4,q.y-18,3,'#e0bdd0');}}}
+ for(const [i,q] of LAKE_PLANTS.entries()){if(i%3===0)flowerbed(c,q.x,q.y,4);else{if(!flowerClearOfRoutes(q.x,q.y-6,16))continue;line(c,[[q.x-7,q.y+6],[q.x-4,q.y-14],[q.x,q.y+5],[q.x+4,q.y-18],[q.x+8,q.y+6]],tone('#4c897b'),2);if(i%2===0){disk(c,q.x-4,q.y-14,3,winter?'#8a6f58':'#b8abd1');disk(c,q.x+4,q.y-18,3,winter?'#7c6350':'#e0bdd0');}}}
  c.restore();
 }
 export function drawFountain(c,time){const {x,y,r}=PLAZA.fountain;c.save();disk(c,x+6,y+8,r+5,'#2c47483b');disk(c,x,y,r+5,'#969e9b');disk(c,x,y,r,'#e3d2bd');disk(c,x,y,r-6,'#70b6bd');c.strokeStyle='#c4efe6a8';c.lineWidth=1.4;for(let i=0;i<3;i++){c.beginPath();c.arc(x,y,7+((time*9+i*8)%20),0,TAU);c.stroke();}disk(c,x,y,9,'#c2d3cf');for(let i=0;i<7;i++){const a=i*TAU/7,reach=13+(Math.sin(time*3+i)+1)*3;line(c,[[x,y-3],[x+Math.cos(a)*reach*.7,y+Math.sin(a)*reach*.7-12],[x+Math.cos(a)*reach,y+Math.sin(a)*reach]],'#d4f1ed',1.4);}disk(c,x,y-5,4,'#e3faf4');c.restore();}

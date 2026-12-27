@@ -1,3 +1,4 @@
+import {winter} from './season.mjs?v=103';
 // Independent noise and droplet layers share the normal SFX bus. Build them
 // only during a shower and release the voices when the surfaces are dry.
 function loop(ctx,bus,hits){
@@ -16,6 +17,7 @@ function loop(ctx,bus,hits){
  return {source,filter,gain};
 }
 export function updateShower(audio,g,enabled,t){
+ if(winter)return updateSnowfall(audio,g,enabled,t);
  const {rain,wet}=g.clock.light,ctx=audio.ctx;
  if(!enabled||!(rain||wet)){
   if(audio.shower){
@@ -41,4 +43,21 @@ export function updateShower(audio,g,enabled,t){
  drops.gain.gain.setTargetAtTime(rain*(indoor?.069:cab?.128:.162),t,.19);
  tyres.filter.frequency.setTargetAtTime(1450+2100*hiss,t,.12);
  tyres.gain.gain.setTargetAtTime(indoor?0:wet*hiss*.138,t,.12);
+}
+// Snow has no patter. A low, wandering breath of wind while it falls, and the
+// dull creak of packed snow under Charlie's own tyres.
+function updateSnowfall(audio,g,enabled,t){
+ const {rain:fall,wet:depth}=g.clock.light,ctx=audio.ctx;
+ if(!enabled||!(fall||depth)){
+  if(audio.shower){for(const v of audio.shower){v.gain.gain.setTargetAtTime(0,t,.08);v.source.stop(t+.5);}audio.shower=null;}
+  return;
+ }
+ const indoor=!!g.interior,cab=g.inCar&&g.activeVehicle!=='kart'&&g.activeVehicle!=='f1';
+ const [wind,tyres]=audio.shower??=[loop(ctx,audio.sfx,false),loop(ctx,audio.sfx,true)];
+ const gust=.62+.24*Math.sin(t*.37)+.14*Math.sin(t*.91+2);
+ wind.filter.Q.value=.8;wind.filter.frequency.setTargetAtTime((indoor?190:cab?260:380)+150*gust,t,.6);
+ wind.gain.gain.setTargetAtTime(fall*gust*(indoor?.03:cab?.05:.085),t,.5);
+ const roll=g.riding&&!indoor?Math.min(1,Math.abs((g.actor.speed||0))/260):0;
+ tyres.filter.frequency.setTargetAtTime(520+420*roll,t,.15);
+ tyres.gain.gain.setTargetAtTime(depth*roll*(g.inCar?.13:.07),t,.15);
 }

@@ -1,6 +1,7 @@
-import {meadow} from './summer.mjs?v=94';
+import {tone} from './season.mjs?v=103';
+import {meadow} from './season-art.mjs?v=103';
 import {polishBuilding} from './building-exteriors.mjs?v=1';
-import {RIM_HEIGHT} from './sports.mjs?v=101';
+import {RIM_HEIGHT} from './sports.mjs?v=103';
 import {signText} from './text-legibility.mjs?v=71';
 import {COURT,FARM,CROP_FIELDS,PADDOCK,WORKS,WORKS_GROUND,OUTSKIRT_BUILDINGS,OUTSKIRT_PAVING,PARK_BENCHES,CONTAINERS,TYRE_ISLANDS,OUTSKIRT_SIGNS,COURT_FENCES,PADDOCK_FENCES,WORKS_FENCES} from './outskirts-plan.mjs?v=71';
 const TAU=Math.PI*2;
@@ -17,18 +18,18 @@ function patchPath(c,p,inset=1){
 }
 export function drawOutskirtsGround(c,area={left:0,top:0,right:8000,bottom:7200}){
  // The enlarged park is a continuous lawn with varied meadow edges.
- parkLawn(c,'#92c16c');
- for(const [x,y,rx,ry] of [[660,480,430,260],[1940,510,350,250],[500,2210,390,370],[1740,2630,430,130]]){c.save();c.translate(x,y);c.scale(rx,ry);const shade=c.createRadialGradient(0,0,0,0,0,1);shade.addColorStop(0,'#83a78d80');shade.addColorStop(1,'#83a78d00');c.fillStyle=shade;c.beginPath();c.arc(0,0,1,0,TAU);c.fill();c.restore();}
+ parkLawn(c,tone('#92c16c'));
+ for(const [x,y,rx,ry] of [[660,480,430,260],[1940,510,350,250],[500,2210,390,370],[1740,2630,430,130]]){c.save();c.translate(x,y);c.scale(rx,ry);const shade=c.createRadialGradient(0,0,0,0,0,1);shade.addColorStop(0,tone('#83a78d80'));shade.addColorStop(1,tone('#83a78d00'));c.fillStyle=shade;c.beginPath();c.arc(0,0,1,0,TAU);c.fill();c.restore();}
  meadow(c,area);
  // Crop rows and meadow parcels lend the western outskirts a rural identity.
  for(const f of CROP_FIELDS){if(f.x+f.w<area.left||f.y+f.h<area.top||f.x>area.right||f.y>area.bottom)continue;box(c,f.x,f.y,f.w,f.h,f.color,35);for(let yy=f.y+22;yy<f.y+f.h;yy+=24)line(c,{x:f.x+14,y:yy},{x:f.x+f.w-14,y:yy-5},'#899c7947',4);}
- for(const b of OUTSKIRT_BUILDINGS.filter(b=>b.id.startsWith('farm-')))box(c,b.x-20,b.y-20,b.w+40,b.h+45,'#98ac8c',12);
- box(c,PADDOCK.x,PADDOCK.y,PADDOCK.w,PADDOCK.h,'#91ad86',8);for(let i=0;i<25;i++){const x=PADDOCK.x+40+(i*83)%450,y=PADDOCK.y+40+(i*127)%520;circle(c,x,y,9+i%4,'#a3b58e');}
+ for(const b of OUTSKIRT_BUILDINGS.filter(b=>b.id.startsWith('farm-')))box(c,b.x-20,b.y-20,b.w+40,b.h+45,tone('#98ac8c'),12);
+ box(c,PADDOCK.x,PADDOCK.y,PADDOCK.w,PADDOCK.h,tone('#91ad86'),8);for(let i=0;i<25;i++){const x=PADDOCK.x+40+(i*83)%450,y=PADDOCK.y+40+(i*127)%520;circle(c,x,y,9+i%4,tone('#a3b58e'));}
  // Allotments: beds, sheds, bean frames, water butts and a little scarecrow.
  box(c,280,3010,630,370,'#b8ae8b',20);
  for(let row=0;row<2;row++)for(let col=0;col<4;col++){
   const x=305+col*150,y=3040+row*158;box(c,x,y,125,125,'#7f7760',3);box(c,x+5,y+5,115,115,row?'#927b60':'#7d8363',1);
-  for(let k=0;k<4;k++)for(let j=0;j<5;j++){const xx=x+15+k*28,yy=y+18+j*22;circle(c,xx,yy,5.5,col%2?'#628570':'#77996c');if((j+k)%3===0)circle(c,xx+1,yy-1,2.4,row?'#b28c6c':'#b8ad76');}
+  for(let k=0;k<4;k++)for(let j=0;j<5;j++){const xx=x+15+k*28,yy=y+18+j*22;circle(c,xx,yy,5.5,col%2?tone('#628570'):tone('#77996c'));if((j+k)%3===0)circle(c,xx+1,yy-1,2.4,row?'#b28c6c':'#b8ad76');}
   box(c,x+6,y-13,39,25,'#746861',3);line(c,{x:x+9,y:y-9},{x:x+42,y:y+7},'#b7a080',2);circle(c,x+105,y-9,10,'#617b7b');circle(c,x+105,y-9,6,'#7f9890');
  }
  line(c,{x:875,y:3060},{x:875,y:3110},'#8b715c',4);line(c,{x:856,y:3080},{x:894,y:3080},'#8b715c',4);box(c,864,3070,22,27,'#bd9274');circle(c,875,3060,10,'#d5c08b');box(c,858,3053,34,5,'#8d775d');
@@ -83,7 +84,7 @@ export function drawOutskirtsForeground(c,g,camera=null,w=0,h=0){
  for(const b of OUTSKIRT_BUILDINGS)if(b.kind==='foundry'){box(c,b.x+50,b.y+b.h-48,b.w-100,34,'#3f4e56',2);label(c,'NENE METALWORKS',b.x+b.w/2,b.y+b.h-31,21,'#e2c18f');}
 }
 export function drawOutskirtsMap(c){
- parkLawn(c,'#72937b');box(c,FARM.x,FARM.y,FARM.w,FARM.h,'#84977b',100);box(c,WORKS.x,WORKS.y,WORKS.w,WORKS.h,'#7c8179',70);
+ parkLawn(c,tone('#72937b'));box(c,FARM.x,FARM.y,FARM.w,FARM.h,tone('#84977b'),100);box(c,WORKS.x,WORKS.y,WORKS.w,WORKS.h,'#7c8179',70);
  box(c,COURT.x,COURT.y,COURT.w,COURT.h,'#b4c3b4',1);for(const p of OUTSKIRT_PAVING.filter(p=>p.id.startsWith('works'))){patchPath(c,p);c.fillStyle='#a5a69b';c.fill();}
  for(const b of [...OUTSKIRT_BUILDINGS,...CONTAINERS])box(c,b.x,b.y,b.w,b.h,b.kind?'#c7b6ac':'#b99d84',1);
 }

@@ -1,4 +1,5 @@
 import {box,dot,line} from './effect-draw.mjs?v=95';
+import {cover,winter} from './season.mjs?v=103';
 import {inArea} from './frame-space.mjs?v=90';
 const leaves=['#55854b','#8fb948','#aec957','#457142','#71974b'];
 const petals={asters:['#e49f39','#bd5b32','#ad7aa3'],wildflowers:['#ffe6ad','#d29897','#ffb343'],roses:['#fbdddb','#ce5474','#fff4c5'],flowerbed:['#b68b63','#d6bc83','#a19169']};
@@ -10,6 +11,16 @@ const palette={
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const metal=k=>['signal','lamp','sign','board','post','machine','clock'].includes(k);
 const soft=k=>k==='shrub'||k==='flowers'||k==='straw';
+// Christmas things: a nudge sets them swinging and the bulbs stuttering, a
+// proper hit leaves baubles, tinsel and dead lights all over the road.
+const festive={
+ fir:{bauble:46,tinsel:30,needle:34,bulb:20,sound:'woodHit'},minifir:{bauble:14,tinsel:9,needle:16,bulb:8,sound:'woodHit'},
+ mast:{tinsel:12,bulb:14,metal:6,sound:'poleHit'},strand:{bulb:9,tinsel:3},hedge:{needle:12,bulb:11},cane:{candy:7,sound:'hollowTap'},
+ deer:{bulb:14,metal:4,sound:'hollowTap'},gift:{paper:12,tinsel:4,sound:'paperRush'}
+};
+Object.assign(palette,{bauble:['#d8343d','#e8b84c','#3f7fd0','#45a866','#c9d4dc','#b45cc8'],tinsel:['#f4cf62','#e9eef2','#e0525a','#7fd0a0'],
+ needle:['#24563f','#3f7d58','#2f6b4c'],bulb:['#ffe2a6','#ff5a5e','#5cdc78','#6aa2ff','#ffc23c'],candy:['#f7f3ea','#d8343d'],paper:['#b8323b','#2f6f55','#3b5f9c','#f2d68a','#7a4b86'],snow:['#ffffff','#eaf2f7','#d6e4ee']});
+const ornament=k=>k==='bauble'||k==='bulb';
 export class Fragments {
  bits=[];pool=[];sounds=[];time=0;played=0;
  sound(g,p,kind,level,delay=0){
@@ -23,20 +34,20 @@ export class Fragments {
    kind==='petal'?petals[key.kind||key.bed?.asset]||['#f7b442','#b43938','#f7dca5']:
    kind==='leaf'&&t.kind==='shrub'?['#6c8244','#9aa953','#536844']:palette[kind];
   for(let i=0;i<count;i++){
-   const edge=kind==='edging',paper=kind==='letter',light=paper||kind==='leaf'||kind==='petal'||kind==='straw',slat=kind==='slat',spark=kind==='spark';
-   if(this.bits.length>=158){
+   const edge=kind==='edging',paper=kind==='letter',light=paper||['tinsel','needle','paper','snow'].includes(kind)||kind==='leaf'||kind==='petal'||kind==='straw',slat=kind==='slat',spark=kind==='spark';
+   if(this.bits.length>=230){
     const j=this.bits.findIndex(b=>!b.important);
     this.pool.push(this.bits.splice(Math.max(0,j),1)[0]);
    }
    const u=Math.random(),phase=Math.random()*6.28,f=(.45+u)*power;
    const push=(slat?105:76)*f,scatter=(spark?155:85)*f;
-   const life=edge?9+u*2:spark?.26+u*.32:slat?7+u:paper?5+u*2:2.4+u*2;
+   const life=edge?9+u*2:spark?.26+u*.32:kind==='snow'?.5+u*.5:kind==='bauble'?9+u*5:kind==='tinsel'?8+u*4:kind==='bulb'?5+u*4:slat?7+u:paper?5+u*2:2.4+u*2;
    const p=this.pool.pop()||{};
-   Object.assign(p,{kind,light,rest:false,important:paper||slat||edge,stone:edge&&(!!key.bed||key.kind==='roses'),phase,life,max:life,color:pick(colors),
-    x:edge?t.x+(i/(count-1)-.5)*(key.bed?key.right-key.left:24):origin.x,y:edge?t.y+(i%2?1:-1)*t.r*.71:origin.y,z:origin.z??(kind==='leaf'?Math.random()*t.h*.8:paper?25:6),
+   Object.assign(p,{kind,light,rest:false,important:paper||slat||edge||kind==='bauble'||kind==='tinsel',stone:edge&&(!!key.bed||key.kind==='roses'),phase,life,max:life,color:pick(colors),
+    x:edge?t.x+(i/(count-1)-.5)*(key.bed?key.right-key.left:24):origin.x,y:edge?t.y+(i%2?1:-1)*t.r*.71:origin.y,z:origin.z??(['leaf','needle','bauble','tinsel','bulb'].includes(kind)?Math.random()*t.h*.8:paper?25:6),
     vx:s.dx*push+Math.cos(phase)*scatter,vy:s.dy*push+Math.sin(phase)*scatter,
     vz:(spark?36:light?92:70)+Math.random()*power*(light?109:151),
-    angle:phase,spin:(Math.random()-.5)*(light?12:22),w:(edge?13:slat?31:paper?12:light?6:spark?5:kind==='red'?9:5)*(.74+u*.64)});
+    angle:phase,spin:(Math.random()-.5)*(light?12:22),w:(edge?13:slat?31:paper?12:kind==='bauble'?8.5:kind==='bulb'?3.6:kind==='tinsel'?17:kind==='needle'?5:light?6:spark?5:kind==='red'?9:5)*(.74+u*.64)});
    this.bits.push(p);
   }
  }
@@ -44,6 +55,17 @@ export class Fragments {
   const k=s.t.kind,b=s.broken,v=Math.min(1.28,.22+blow*.81),n=b?13:blow>.4?5:2;
   const burst=(kind,count)=>this.burst(s,kind,count,v,h);
   const sound=(kind,delay=0,level=.62)=>this.sound(g,h,kind,level*v,delay);
+  // Whatever was lying on it comes down in one soft lump.
+  if(winter&&cover.depth>.2&&!['flowers','strand','gift'].includes(k)&&!s.shaken){s.shaken=true;burst('snow',Math.round((k==='fir'?26:k==='tree'?18:9)*cover.depth));}
+  const f=festive[k];
+  if(f){
+   const share=b?1:blow>.35?.24:.09;
+   for(const kind of ['bauble','tinsel','needle','bulb','candy','paper','metal'])if(f[kind])burst(kind,Math.max(b||kind==='bauble'||kind==='needle'?1:0,Math.round(f[kind]*share)));
+   sound(f.sound||'leafRush');if(f.needle)sound('leafRush',.03,.5);
+   if(f.bulb){sound('wireSnap',.09,b?.6:.3);if(b||blow>.35){burst('spark',b?8:3);sound('glassScatter',.13,b?.62:.3);}}
+   if(b&&f.bauble){sound('glassScatter',.34,.45);sound('woodSnap',.07);sound('earthThud',.2,.4);}
+   return;
+  }
   if(metal(k)){
    sound(k==='post'?'hollowTap':'poleHit');
    if(blow>.35||b){burst(k==='post'?'red':'metal',n);burst('spark',b?9:3);sound('poleStrain',.055);}
@@ -71,7 +93,7 @@ export class Fragments {
  }
  land(g,s){
   const force=Math.min(1,-s.vz/148),k=s.t.kind;
-  if(soft(k))return;
+  if(soft(k)||['strand','hedge','gift','cane'].includes(k))return;
   this.sound(g,s,metal(k)?'metalDrop':'earthThud',.57*force);
   if(metal(k)&&Math.hypot(s.vx,s.vy)>28){
    this.burst(s,'spark',6,force);this.sound(g,s,'metalSlide',force*.46,.087);
@@ -97,7 +119,7 @@ export class Fragments {
    p.vz=Math.max(p.light?-42:-450,p.vz-dt*(p.light?204:535));p.z+=p.vz*dt;
    if(p.z<=0){
     if(p.important&&!p.light&&p.vz< -84)this.sound(g,p,p.stone?'earthThud':'woodHit',.14);
-    p.z=0;p.vz=!p.light&&p.vz< -38?-p.vz*.33:0;
+    p.z=0;p.vz=!p.light&&p.vz< -38?-p.vz*(p.kind==='bauble'?.52:.33):0;
     if(!p.vz&&Math.abs(p.vx)+Math.abs(p.vy)<3)p.rest=true;
    }
   }
@@ -122,6 +144,14 @@ function fragment(c,p){
   line(c,[{x:w*.2,y:-4},{x:w*.08,y:-1},{x:w*.27,y:2}],'#44382b98',1);
  }else if(p.kind==='slat'){
   box(c,-w/2,-2,w,6,'#64462e',1);box(c,-w/2,-3,w,4,p.color,1);dot(c,w*.37,-1,1,'#4e493e');
+ }else if(ornament(p.kind)){
+  const r=w*.5;c.fillStyle=p.color;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();
+  if(p.kind==='bauble'){c.strokeStyle='#26303a55';c.lineWidth=.8;c.stroke();c.fillStyle='#d9b45b';c.fillRect(-1.3,-r-1.6,2.6,2.2);c.fillStyle='#ffffffc8';c.beginPath();c.arc(-r*.34,-r*.36,r*.27,0,Math.PI*2);c.fill();}
+  else if(p.life>p.max-1.1&&Math.sin(p.life*47+p.phase)>-.2){c.fillStyle='#fffbe6';c.fillRect(-1,-1,2,2);}
+ }else if(p.kind==='tinsel'){
+  c.strokeStyle=p.color;c.lineWidth=2.6;c.lineCap='round';c.setLineDash([1.2,1.7]);c.beginPath();c.moveTo(-w*.6,0);c.bezierCurveTo(-w*.25,-w*.55,w*.1,w*.6,w*.6,-w*.1);c.stroke();c.lineWidth=.8;c.setLineDash([]);c.strokeStyle='#ffffff90';c.stroke();
+ }else if(p.kind==='paper'){
+  c.fillStyle=p.color;c.fillRect(-w/2,-h/2,w,h*1.3);c.fillStyle='#ffffff45';c.fillRect(-w/2,-h/2,w*.4,h*1.3);
  }else if(p.light){
   c.fillStyle=p.color;c.beginPath();c.ellipse(0,0,w*.57,h*.61,0,0,Math.PI*2);c.fill();
  }else{
@@ -137,7 +167,7 @@ function damaged(c,s,paint){
  c.save();
  if(broken){
   c.night=null;
-  const tree=k==='tree'||k==='sapling',u=Math.min(1,age/(tree?.54:.39)),fall=1-(1-u)**2;
+  const tree=['tree','sapling','fir','minifir'].includes(k),u=Math.min(1,age/(tree?.54:.39)),fall=1-(1-u)**2;
   c.translate(s.x,s.y-s.z);
   c.scale(1,1-.53*fall);
   c.rotate(tree?s.fall*fall+Math.sin(s.rot)*.12:s.rot+s.fall*fall);
@@ -164,9 +194,10 @@ function damaged(c,s,paint){
   c.translate(t.x,t.y);
   if(k==='wood'||k==='post')c.rotate(dx*.33+s.dy*lean*.22);
   c.transform(1,0,-dx,1-dy,0,0);c.translate(-t.x,-t.y);
+  const phase=k==='lamp'||festive[k]?s.flash:age;
+  const flicker=!c.still&&phase<.32+damage*.9&&Math.sin(phase*59)+Math.sin(phase*32)<-.18;
+  c.bent={y:t.y,dx,dy,off:s.failed||flicker};
   if(night){
-   const phase=k==='lamp'?s.flash:age;
-   const flicker=!c.still&&phase<.32+damage*.9&&Math.sin(phase*59)+Math.sin(phase*32)<-.18;
    c.night=s.failed||flicker?null:Object.create(night);
    if(c.night){
     c.night.lamp=(x,y,h)=>night.lamp(x+dx*(t.y-y),y+dy*(t.y-y),h*(1-dy));
@@ -178,7 +209,7 @@ function damaged(c,s,paint){
    const p=t.key;c.beginPath();c.rect(p.x-3,p.y-3,p.w+6,p.h+6);c.rect(p.x,p.y+5,p.w,3);if(damage>.72)c.rect(p.x,p.y+10,p.w,3);c.clip('evenodd');
   }
  }
- c.failedFixture=s.failed||!!(night&&!c.night);paint(c);c.failedFixture=false;c.restore();c.night=night;
+ c.failedFixture=s.failed||!!(night&&!c.night);if(broken)c.bent={y:t.y,dx:0,dy:0,off:true};paint(c);c.bent=null;c.failedFixture=false;c.restore();c.night=night;
 }
 
 

@@ -1,17 +1,19 @@
-import {fixtures as streetFixtures} from './street-fixtures.mjs?v=95';
+import {fixtures as streetFixtures} from './street-fixtures.mjs?v=103';
 import {workingLights} from './vehicle-lights.mjs?v=95';
 // Adapted from Steinfurt Stories. The two light maps are viewport sized,
 // independent of map size. Nothing here writes to the simulation.
-import {lampLevel,blendColour} from './world-clock.mjs?v=94';
+import {lampLevel,blendColour} from './world-clock.mjs?v=103';
 import {bodyShape} from './impact-physics.mjs?v=96';
 import {roads,isWater} from './terrain.mjs?v=71';
 import {NATURE} from './borough-layout.mjs?v=71';
 import {BUILDINGS} from './borough-plan.mjs?v=71';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=71';
-import {houseParts} from './house-art.mjs?v=71';
-import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=102';
+import {houseParts} from './house-art.mjs?v=103';
+import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=103';
 import {STING_TREES} from './sting-plan.mjs?v=71';
-import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=102';
+import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=103';
+import {winter} from './season.mjs?v=103';
+import {bare} from './winter.mjs?v=103';
 import {StaticGrid} from './frame-space.mjs?v=90';
 const inView=(p,v,r)=>p.x+r>v.x&&p.x-r<v.x+v.w&&p.y+r>v.y&&p.y-r<v.y+v.h;
 // Diffuse light modulates the actual painted surfaces. A separate, much fainter
@@ -365,7 +367,7 @@ function building(b){
   :[[0,0],[w,0],[w,h],[0,h]];
  return {...b,type,parts,panes,outline,height:type==='church'?79:type==='foundry'?62:type==='house'?39:47};
 }
-const buildings=[...BUILDINGS,...OUTSKIRT_BUILDINGS].map(building);
+export const buildings=[...BUILDINGS,...OUTSKIRT_BUILDINGS].map(building);
 const trees=new StaticGrid([...SCENERY_TREES,...PADDOCK_TREES,...gardenTrees,...STING_TREES],
  t=>({x:t.x-110,y:t.y-110,w:220,h:220}));
 
@@ -387,11 +389,19 @@ function sunlight(c,l,blocks,groves){
  c.fill();
  c.beginPath();
  for(const {item:t} of groves){
+  if(winter&&(t.christmas||bare(t)))continue;
   const {r}=t,x=t.x+l.x*r*1.13,y=t.y+l.y*r*1.3;
   c.moveTo(x+r,y);c.ellipse(x,y,r,r*.86,0,0,Math.PI*2);
   c.moveTo(x+r*.3,y+r*.29);c.ellipse(x-r*.34,y+r*.29,r*.64,r*.68,0,0,Math.PI*2);
  }
- c.fill();c.restore();
+ c.fill();
+ // Bare branches hardly shade the ground: a trunk line and a light haze.
+ if(winter){
+  c.globalAlpha*=.3;c.beginPath();
+  for(const {item:t} of groves)if(bare(t)){const {r}=t,x=t.x+l.x*r*1.13,y=t.y+l.y*r*1.3;c.moveTo(x+r*.8,y);c.ellipse(x,y,r*.8,r*.7,0,0,Math.PI*2);}
+  c.fill();
+ }
+ c.restore();
 }
 
 export function beginLighting(c,g,time,area,handbrake=false,reduced=false){

@@ -1,3 +1,4 @@
+import {tone} from './season.mjs?v=103';
 // Photo-inspired compound footprints. Coordinates remain shared with collision
 // sampling; projecting bays and the attached garage link are real geometry.
 export function houseParts(b){
@@ -27,7 +28,7 @@ export function drawFamilyHouse(c,b){
  if(b.id.endsWith('Garage')){
   brick(c,x,y,w,h,'#89755f');roof(c,x,y,w,h-33,'x',b.id==='grandmaGarage'?'#716657':'#706656','#544f46');box(c,x+9,y+h-32,w-18,32,'#d4d5c8',2);for(let yy=y+h-28;yy<y+h;yy+=5)line(c,[[x+12,yy],[x+w-12,yy]],'#899791',1);box(c,x+w/2-8,y+h-13,16,3,'#43565d');
  }else if(b.id==='home'){
-  box(c,x-22,y-23,w+44,h+99,'#94a88e',4);
+  box(c,x-22,y-23,w+44,h+99,tone('#94a88e'),4);
   // The narrow entrance wing now aligns with the main roof at the back.
   brick(c,x,y,165,190,'#a06750');brick(c,x+165,y,58,150,'#a16a52');roof(c,x,y,165,151,'y');roof(c,x+165,y,58,101,'y','#7b715e','#5d5a4e');
   poly(c,[[x-1,y+169],[x+82,y+121],[x+166,y+169]],'#e0dcc4');line(c,[[x-1,y+169],[x+82,y+121],[x+166,y+169]],'#333e3d',5);line(c,[[x+82,y+122],[x+82,y+169],[x+35,y+147],[x+82,y+169],[x+133,y+145]],'#34413e',3);
@@ -39,7 +40,7 @@ export function drawFamilyHouse(c,b){
   line(c,[[x-20,y+237],[x-20,y+271],[x+doorX-31,y+271]],'#887c68',4);box(c,x+doorX-17,y+179,34,92,'#c6b399');
   for(let xx=x-4;xx<x+doorX-35;xx+=22)shrub(c,xx,y+258,13);shrub(c,x+230,y+205,11);dish(c,x+216,y+91);box(c,x+7,y+17,12,19,'#a4836b');line(c,[[x+13,y+17],[x+13,y+5]],'#d1ccc0',3);
  }else{
-  box(c,x-22,y-24,w+44,h+95,'#9eac91',4);brick(c,x,y,w,h,'#8d8067');roof(c,x,y,w,h-58,'x','#7b715f','#5c594d');
+  box(c,x-22,y-24,w+44,h+95,tone('#9eac91'),4);brick(c,x,y,w,h,'#8d8067');roof(c,x,y,w,h-58,'x','#7b715f','#5c594d');
   // Brown brick facade, narrow window groups and the little pitched porch.
   window(c,x+31,y+h-52,19,20,1);window(c,x+83,y+h-52,18,20,1);window(c,x+166,y+h-52,52,22,3);
   window(c,x+26,y+h-24,20,22,1);window(c,x+188,y+h-23,27,21,2);roof(c,x+106,y+h-35,48,24,'y','#756f5c','#514f45');box(c,x+122,y+h-9,17,13,'#deddd0',1);box(c,x+126,y+h-7,9,11,'#5e7b7d');box(c,x+108,y+h+8,43,9,'#c8b99f');

@@ -1,7 +1,7 @@
 // The existing visible world geometry, indexed for rare NPC contact recovery.
 // This is a navigation view of the colliders, never a second physics solver.
 import {BUILDINGS} from './borough-plan.mjs?v=71';
-import {houseParts} from './house-art.mjs?v=71';
+import {houseParts} from './house-art.mjs?v=103';
 import {OUTSKIRT_BUILDINGS,CONTAINERS,WORKS_FENCES,COURT_FENCES,PADDOCK_FENCES,TYRE_ISLANDS} from './outskirts-plan.mjs?v=71';
 import {FARM_FENCES,FARM_CLUTTER,VAULT_CRATE,FARM_GATE} from './farm-plan.mjs?v=71';
 import {POLICE_YARD,CAMPUS,NATURE,CROSS} from './borough-layout.mjs?v=71';

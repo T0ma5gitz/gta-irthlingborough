@@ -12,7 +12,7 @@ export class TerrainCache {
   this.size=SIZE;this.scale=SCALE;
   this.minX=Math.floor(west/SIZE);this.maxX=Math.ceil(width/SIZE)-1;
   this.maxY=Math.ceil(height/SIZE)-1;
-  this.pending=false;this.next=[];this.last=null;
+  this.pending=false;this.next=[];this.last=null;this.bare=new Set();
  }
  get bytes(){return this.tiles.size*SIDE*SIDE*4;}
  coverage({left,top,right,bottom}){
@@ -39,10 +39,18 @@ export class TerrainCache {
    p.setTransform(SCALE,0,0,SCALE,BLEED-x*SCALE,BLEED-y*SCALE);
    const pad=BLEED/SCALE+2;
    this.ground(p,{left:x-pad,top:y-pad,right:x+SIZE+pad,bottom:y+SIZE+pad});
-   p.restore();this.generated++;
+   p.restore();this.generated++;if(this.finish)this.bare.add(key);
   }
   this.tiles.set(key,canvas);
   return canvas;
+ }
+ // An optional second coat (winter's faint trace of snow) goes on in a frame of
+ // its own, one tile at a time, so new ground never costs a double-length frame.
+ dress(){
+  const key=this.bare.values().next().value;this.bare.delete(key);const canvas=this.tiles.get(key);if(!canvas)return;
+  const [i,j]=key.split(',').map(Number),x=i*SIZE,y=j*SIZE,pad=BLEED/SCALE+2,p=canvas.getContext('2d',{alpha:false});
+  p.save();p.setTransform(SCALE,0,0,SCALE,BLEED-x*SCALE,BLEED-y*SCALE);
+  this.finish(p,{left:x-pad,top:y-pad,right:x+SIZE+pad,bottom:y+SIZE+pad},SCALE);p.restore();
  }
  prefetch(){
   if(this.pending||!this.next.length)return;
@@ -61,7 +69,9 @@ export class TerrainCache {
    this.next=[];this.last=null;
    c.save();this.ground(c,area);c.restore();return;
   }
+  const made=this.generated;
   for(const cell of visible)c.drawImage(this.tile(cell),BLEED,BLEED,PIXELS,PIXELS,cell.x,cell.y,SIZE,SIZE);
+  if(this.bare.size&&made===this.generated)this.dress();
   const prior=this.last;
   if(!prior||Math.abs(camera.x-prior.x)>48||Math.abs(camera.y-prior.y)>48||
      prior.w!==w||prior.h!==h||Math.abs(prior.zoom-camera.zoom)>.03){

@@ -1,20 +1,25 @@
-import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=102';
-import {poles} from './street-fixtures.mjs?v=95';
-import {GLOBO_TREES} from './globo.mjs?v=101';
-import {HIGH_STREET_BEDS,HIGH_STREET_BEACONS,plazaBeds} from './living-world-art.mjs?v=102';
-import {PLAZA} from './living-world.mjs?v=102';
+import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=103';
+import {DECOR} from './christmas.mjs?v=103';
+import {poles} from './street-fixtures.mjs?v=103';
+import {GLOBO_TREES} from './globo.mjs?v=103';
+import {HIGH_STREET_BEDS,HIGH_STREET_BEACONS,plazaBeds} from './living-world-art.mjs?v=103';
+import {PLAZA} from './living-world.mjs?v=103';
 import {PARK_BENCHES} from './outskirts-plan.mjs?v=71';
 import {StaticGrid} from './frame-space.mjs?v=90';
-import {lampLevel} from './world-clock.mjs?v=94';
+import {lampLevel} from './world-clock.mjs?v=103';
 import {bodyShape} from './impact-physics.mjs?v=96';
-import {Fragments} from './scenery-debris.mjs?v=95';
+import {Fragments} from './scenery-debris.mjs?v=103';
 
 // Breaking load, fraction of normal velocity absorbed, relative inertia.
 const materials={
  signal:[158,.34,1],lamp:[196,.54,1.4],clock:[195,.58,1.6],board:[180,.46,1.25],sign:[122,.26,.72],
  post:[145,.32,.92],machine:[169,.39,1.2],wood:[115,.14,.66],tree:[230,.66,2],
- sapling:[151,.33,1],shrub:[56,.047,.24],flowers:[34,.021,.12],straw:[86,.084,.4]
+ sapling:[151,.33,1],shrub:[56,.047,.24],flowers:[34,.021,.12],straw:[86,.084,.4],
+ fir:[215,.6,1.9],minifir:[104,.17,.7],mast:[140,.24,.85],strand:[44,.02,.15],hedge:[92,.1,.4],
+ cane:[62,.04,.25],deer:[70,.05,.3],gift:[30,.02,.2]
 };
+// Fairy lights stay on all day, so a damaged string stutters all day too.
+const fairy=new Set(['fir','minifir','mast','strand','hedge','deer']);
 const shapes=[];
 function register(key,kind,x,y,h,r,span=0,vertical=false){
  const [load,loss,mass]=materials[kind],t={key,kind,x,y,h,r,load,loss,mass};
@@ -30,7 +35,8 @@ function register(key,kind,x,y,h,r,span=0,vertical=false){
 // structural boundaries stay under the original gameplay collision rules.
 for(const t of [...SCENERY_TREES,...gardenTrees,...PADDOCK_TREES]){
  if(GLOBO_TREES.includes(t))continue;
- register(t,t.r>=27?'tree':'sapling',t.x,t.y,t.r*2,Math.max(6,t.r*.35));
+ if(t.christmas)register(t,'fir',t.x,t.y,t.height*.6,t.r*.42);
+ else register(t,t.r>=27?'tree':'sapling',t.x,t.y,t.r*2,Math.max(6,t.r*.35));
 }
 for(const t of SCENERY_BUSHES)register(t,'shrub',t.x,t.y,t.r*2,t.r*.72);
 for(const p of poles)register(p,'lamp',p.post?p.x:p.px,p.post?p.y+26:p.py,35,5);
@@ -39,6 +45,7 @@ for(const p of [...HIGH_STREET_BEDS,...plazaBeds])register(p,'flowers',p.x,p.y,2
 for(const p of [...PLAZA.benches,...PARK_BENCHES]){
  if(p.id!=='rec-west-fork')register(p,'wood',p.x,p.y,24,10,54,Math.abs(p.a)>1);
 }
+for(const p of DECOR)register(p,p.kind,p.x,p.y,p.h,p.r,p.span||0,!!p.vertical);
 const footprints=new StaticGrid(shapes,p=>({x:p.x-p.r,y:p.y-p.r,w:p.r*2,h:p.r*2}),128);
 
 const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
@@ -87,7 +94,7 @@ export class Scenery {
    s.damage+=Math.max(.035,Math.pow(blow,1.28));s.broken=s.damage>=1;
    s.age=0;s.dx=h.nx;s.dy=h.ny;s.swing=Math.min(.28,.055+blow*.2);
    s.lit=lampLevel(g.clock.light.dark,t.x,t.y)>0;s.failed=s.broken||s.damage>.8;
-   if(t.kind==='lamp'){
+   if(t.kind==='lamp'||fairy.has(t.kind)){
     if(s.failed)this.lamps.delete(s);
     else {this.lamps.add(s);s.flash=0;s.nextFlash=3+Math.random()*2;}
    }
@@ -122,8 +129,8 @@ export class Scenery {
  }
  step(g,dt){
   if(!this.states.size&&!this.debris.bits.length)return;
-  if(g.clock.light.dark>0)for(const s of this.lamps){
-   if(!lampLevel(g.clock.light.dark,s.x,s.y))continue;
+  if(this.lamps.size)for(const s of this.lamps){
+   if(!fairy.has(s.t.kind)&&!lampLevel(g.clock.light.dark,s.x,s.y))continue;
    s.flash+=dt;
    if((s.nextFlash-=dt)<=0){
     s.flash=0;s.nextFlash=3+Math.random()*2;

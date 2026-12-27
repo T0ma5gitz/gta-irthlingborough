@@ -4,7 +4,7 @@
 // police, races and drift runs, so those play exactly as they always have.
 import {nodes,adjacent} from './terrain.mjs?v=71';
 import {trafficRoad,lanePose} from './traffic.mjs?v=94';
-import {resetTrafficDriver,trafficDrivingState} from './traffic-driver.mjs?v=102';
+import {resetTrafficDriver,trafficDrivingState} from './traffic-driver.mjs?v=103';
 export const FLOW={near:1350,far:1700,town:7,home:5,seconds:.8,margin:190,separation:210};
 let legs=null;
 const roadLegs=()=>legs??=nodes.flatMap(from=>adjacent(from,true).map(to=>trafficRoad(from,to))).filter(leg=>leg.edge&&leg.length>220&&!leg.edge.road.id.startsWith('cross-ring'));

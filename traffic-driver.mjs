@@ -20,8 +20,8 @@ function pedestrianLimit(g,c,dt,cruise){
  return cap;
 }
 import {stepTraffic,trafficRoad,lanePose,turnPose} from './traffic.mjs?v=94';
-import {bodyClear,obstacleSpeed,movingSpeed,distance} from './npc-driving.mjs?v=96';
-import {stepScriptedCar} from './scripted-driving.mjs?v=96';
+import {bodyClear,obstacleSpeed,movingSpeed,distance} from './npc-driving.mjs?v=103';
+import {stepScriptedCar} from './scripted-driving.mjs?v=103';
 const states=new WeakMap(),progress=['from','to','t','junction','turnDistance','roadPose'];
 export function trafficDrivingState(c){const s=states.get(c),p=s?.detour?.body;return {blocked:s?.blocked,detour:!!p,reversing:!!s?.reverse,still:s?.still||0,driver:p?{x:p.x,y:p.y,a:p.a,speed:p.speed,path:p.path,scriptPath:p.scriptPath?.length,index:p.scriptIndex,retry:p.scriptRetry}:null};}
 // A car brought round to another road starts with a clean slate.

@@ -1,10 +1,11 @@
+import {winter} from './season.mjs?v=103';
 // People out on their bikes: round the lakes and the Rec, and along the quieter
 // roads in town. They are scenery with manners. They keep left, slow down for
 // anyone in front, give Charlie a ring of the bell and hop out of the way like
 // everybody else. Missions, police, traffic and saves never see them.
 import {nodes,links,connection,pointOnRoad} from './terrain.mjs?v=71';
-import {withinVehicle} from './walk-clearance.mjs?v=96';
-import {hopLift,hopSeconds} from './pedestrian-hop.mjs?v=96';
+import {withinVehicle} from './walk-clearance.mjs?v=103';
+import {hopLift,hopSeconds} from './pedestrian-hop.mjs?v=103';
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const skip=/^(cross-ring|works-|farm-|home-drive|grandma-drive|club-drive|paddock-trail|lakes-bridge)/;
 const rideable=road=>!road.private&&!skip.test(road.id);
@@ -108,6 +109,7 @@ export function drawCyclist(c,r){
  c.strokeStyle='#384f62';c.lineWidth=5;c.beginPath();c.moveTo(-2,-5);c.lineTo(-3+kick,-11);c.moveTo(-2,5);c.lineTo(-3-kick,11);c.stroke();
  c.fillStyle=r.top;c.beginPath();c.ellipse(-2,0,12,9,0,0,Math.PI*2);c.fill();
  c.strokeStyle=r.top;c.lineWidth=4;c.beginPath();c.moveTo(4,-7);c.lineTo(20,-10);c.moveTo(4,7);c.lineTo(20,10);c.stroke();
+ if(winter){c.strokeStyle='#c8353d';c.lineWidth=3.4;const wave=Math.sin(r.pedals*1.4)*2.2;c.beginPath();c.moveTo(1,4);c.quadraticCurveTo(-8,6,-15,5+wave);c.stroke();c.fillStyle='#c8353d';c.beginPath();c.ellipse(4,0,5.5,7.6,0,0,Math.PI*2);c.fill();}
  c.fillStyle=r.skin;c.beginPath();c.arc(8,0,7,0,Math.PI*2);c.fill();
  c.fillStyle=r.helmet;c.beginPath();c.ellipse(7,0,7.6,5.8,0,0,Math.PI*2);c.fill();
  c.strokeStyle='#26344540';c.lineWidth=1.3;for(const y of [-2.2,0,2.2]){c.beginPath();c.moveTo(2,y);c.lineTo(12,y);c.stroke();}

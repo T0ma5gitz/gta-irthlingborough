@@ -108,3 +108,8 @@ body #hud #mapDock{left:auto;bottom:auto;right:var(--edge);top:var(--top);width:
  .hs-map{height:205px}
  .hs-category{min-height:0}
 }
+
+/* Lying snow is nearly white, and so is the display text: give it a darker edge. */
+body.snowlit .district,body.snowlit #carInfo,body.snowlit #radio,body.snowlit #banner,body.snowlit .stick-instruction{text-shadow:0 0 2px #131a30,0 1px 3px #131a30,0 0 7px #131a30,0 0 14px #131a3099}
+body.snowlit .district,body.snowlit #carInfo{transition:text-shadow .6s}
+body.snowlit #carInfo .condition{box-shadow:0 0 5px #131a3099}

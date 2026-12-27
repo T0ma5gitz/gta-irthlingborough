@@ -1,6 +1,6 @@
 import {STING_PARK,STING_HOME_PARK,STING_TREES} from './sting-plan.mjs?v=71';
-import {shrub} from './summer.mjs?v=94';
-import {tree} from './borough-view.mjs?v=102';
+import {shrub} from './season-art.mjs?v=103';
+import {tree} from './borough-view.mjs?v=103';
 import {drawWhiteController} from './home-scene.mjs?v=71';
 import {visibleVehicle as visibleCar} from './vehicle-visibility.mjs?v=71';
 
@@ -86,6 +86,7 @@ function drawPassengers(c,g,mission){
 
 export function drawDisabledSaloon(c,b,time){
  // Small bonnet flames and rising smoke indicate a wreck without an explosion.
+ if(c.night){const k=.84+.1*Math.sin(time*11)+.06*Math.sin(time*27),x=b.x+Math.cos(b.a||0)*24,y=b.y+Math.sin(b.a||0)*24;c.night.point(x,y,185*k,'#ff9440',.9*k);c.night.glow(x,y-6,30*k,'#ffb35c',.6);}
  c.save();c.translate(b.x,b.y);c.rotate(b.a||0);
  for(let i=0;i<5;i++){const wave=Math.sin(time*11+i*2.3),x=21+i%2*8,y=-12+i*5.5;c.fillStyle=i%2?'#ffd080':'#e97049';c.globalAlpha=.8;c.beginPath();c.moveTo(x-4,y+4);c.quadraticCurveTo(x-7+wave*3,y-3,x+wave*2,y-11-Math.abs(wave)*5);c.quadraticCurveTo(x+7,y-2,x+5,y+4);c.fill();}
  c.rotate(-(b.a||0));for(let i=0;i<10;i++){const f=(time*.4+i/10)%1;c.globalAlpha=(1-f)*.5;c.fillStyle=i%2?'#49505a':'#70737a';c.beginPath();c.ellipse(26+Math.sin(i*2.1+f*3)*f*22,-12-f*90,8+f*17,7+f*19,0,0,Math.PI*2);c.fill();}c.restore();

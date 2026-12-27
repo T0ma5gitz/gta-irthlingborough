@@ -1,7 +1,7 @@
 import {missionJingleSamples} from './mission-feedback.mjs?v=71';
 import {MUSIC_CUES,musicSamples} from './music-cues.mjs?v=71';
 // Deterministic PCM effects also make their level and duration testable.
-const specs={chipsImpact:{seconds:.46,level:.42},grandmaReveal:{seconds:1.15,level:.78},skylineDownshift:{seconds:.16,level:.7},kartBackfire:{seconds:.22,level:.88},phoneSend:{seconds:.28,level:.28},phoneTyping:{seconds:.045,level:.09},phoneText:{seconds:.8,level:.38},vehicleBump:{seconds:.22,level:.7},missionPassed:{seconds:3.6,level:.65},raceBump:{seconds:.22,level:.3},globble:{seconds:1.85,level:.7},revealJingle:{seconds:3.5,level:.75},goalJingle:{seconds:1.8,level:.6},basketJingle:{seconds:1.45,level:.6},crowdCheer:{seconds:1.4,level:.65},swish:{seconds:.4,level:.7},raceLight:{seconds:.16,level:.5},airhorn:{seconds:.7,level:.6},explosion:{seconds:.65,level:.9},skylineShift:{seconds:.32,level:.7},turboFlutter:{seconds:.48,level:.58},chains:{seconds:.65,level:.45},metalDrop:{seconds:.4,level:.5},dig:{seconds:.4,level:.4},ribbit:{seconds:.6,level:.45},boost:{seconds:.65,level:.55},woodHit:{seconds:.24,level:.65},whoosh:{seconds:.42,level:.72},pop:{seconds:.10,level:.6},door:{seconds:.23,level:.85},footstep:{seconds:.12,level:.19}};
+const specs={snowball:{seconds:.2,level:.5},chipsImpact:{seconds:.46,level:.42},grandmaReveal:{seconds:1.15,level:.78},skylineDownshift:{seconds:.16,level:.7},kartBackfire:{seconds:.22,level:.88},phoneSend:{seconds:.28,level:.28},phoneTyping:{seconds:.045,level:.09},phoneText:{seconds:.8,level:.38},vehicleBump:{seconds:.22,level:.7},missionPassed:{seconds:3.6,level:.65},raceBump:{seconds:.22,level:.3},globble:{seconds:1.85,level:.7},revealJingle:{seconds:3.5,level:.75},goalJingle:{seconds:1.8,level:.6},basketJingle:{seconds:1.45,level:.6},crowdCheer:{seconds:1.4,level:.65},swish:{seconds:.4,level:.7},raceLight:{seconds:.16,level:.5},airhorn:{seconds:.7,level:.6},explosion:{seconds:.65,level:.9},skylineShift:{seconds:.32,level:.7},turboFlutter:{seconds:.48,level:.58},chains:{seconds:.65,level:.45},metalDrop:{seconds:.4,level:.5},dig:{seconds:.4,level:.4},ribbit:{seconds:.6,level:.45},boost:{seconds:.65,level:.55},woodHit:{seconds:.24,level:.65},whoosh:{seconds:.42,level:.72},pop:{seconds:.10,level:.6},door:{seconds:.23,level:.85},footstep:{seconds:.12,level:.19}};
 specs.lockChirp={seconds:.115,level:.46};
 specs.churchBell={seconds:4.6,level:.62};
 specs.crumple={seconds:.46,level:.88};
@@ -112,6 +112,9 @@ export function effectSamples(kind,sampleRate=48000,surface='road'){
    // A short low body thud with a soft rubber/plastic rattle, not a blast.
    low+=.075*(n-low);phase+=2*Math.PI*(78+45*Math.exp(-t*35))/sampleRate;
    v=(Math.sin(phase)*.65*Math.exp(-t*24)+low*.5*Math.exp(-t*30)+n*.035*Math.exp(-t*70))*Math.min(1,t/.003)*Math.min(1,(spec.seconds-t)/.025);
+  }else if(kind==='snowball'){
+   low+=.2*(n-low);phase+=2*Math.PI*(120-60*Math.min(1,t*12))/sampleRate;
+   v=(low*1.1*Math.exp(-t*26)+Math.sin(phase)*.28*Math.exp(-t*40)+n*.1*Math.exp(-t*18))*Math.min(1,t/.002)*Math.min(1,(spec.seconds-t)/.04);
   }else if(kind==='door'){
    phase+=2*Math.PI*(75+90*Math.exp(-t*24))/sampleRate;
    const latch=t>.045?(Math.sin((t-.045)*2*Math.PI*780)*.13+n*.35)*Math.exp(-(t-.045)*65):0;
@@ -120,6 +123,11 @@ export function effectSamples(kind,sampleRate=48000,surface='road'){
    phase+=2*Math.PI*(65+120*Math.exp(-t*35))/sampleRate;
    v=(Math.sin(phase)*.65+n*.45)*Math.exp(-t*48)*Math.min(1,t/.002);
   }else{
+   if(surface==='snow'){
+    // A soft two-part crunch: the crust gives, then the powder packs down.
+    low+=.34*(n-low);const grain=Math.max(0,Math.sin(2*Math.PI*(170+240*t)*t))**2;
+    out[i]=(low*.9+n*.12*grain)*(Math.exp(-t*30)*.75+.6*Math.exp(-(((t-.075)/.026)**2)))*Math.min(1,t/.006)*Math.min(1,(spec.seconds-t)/.03);continue;
+   }
    const dirt=surface==='dirt'||surface==='grass';low+=(dirt?.22:.42)*(n-low);
    phase+=2*Math.PI*(105+85*Math.exp(-t*50))/sampleRate;
    v=(Math.sin(phase)*.55*Math.exp(-t*55)+low*(dirt?.85:.42)*Math.exp(-t*(dirt?28:42)))*Math.min(1,t/.003);

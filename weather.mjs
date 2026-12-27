@@ -1,5 +1,6 @@
 // A single seed and two cursors reconstruct the whole shower, including drying.
 // Fixed day has its own calendar, so a mode switch never consumes a dynamic shower.
+import {winter} from './season.mjs?v=103';
 const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 const valid=n=>Number.isSafeInteger(n)&&n>=0?n:0;
 function shower(seed,day){
@@ -28,7 +29,8 @@ export class Weather{
    if(this.fixedEvent.day!==d)this.fixedEvent=shower(this.seed,d);
    event=this.fixedEvent;minutes=this.fixed%1440;
   }else if(wrapped)event=this.dynamicEvent=shower(this.seed,++this.day);
-  if(event.day%2)return;
+  // Winter brings snow every day; summer keeps its showers to alternate days.
+  if(!winter&&event.day%2)return;
   const t=minutes-event.start,d=event.duration,tail=t-d;
   if(t<0||tail>=event.drying)return;
   const u=t/d;
