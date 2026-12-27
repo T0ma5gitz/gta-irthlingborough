@@ -2,7 +2,7 @@ import {fixtures as streetFixtures} from './street-fixtures.mjs?v=103';
 import {workingLights} from './vehicle-lights.mjs?v=95';
 // Adapted from Steinfurt Stories. The two light maps are viewport sized,
 // independent of map size. Nothing here writes to the simulation.
-import {lampLevel,blendColour} from './world-clock.mjs?v=103';
+import {lampLevel,blendColour} from './world-clock.mjs?v=104';
 import {bodyShape} from './impact-physics.mjs?v=96';
 import {roads,isWater} from './terrain.mjs?v=71';
 import {NATURE} from './borough-layout.mjs?v=71';
@@ -11,7 +11,7 @@ import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=71';
 import {houseParts} from './house-art.mjs?v=103';
 import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=103';
 import {STING_TREES} from './sting-plan.mjs?v=71';
-import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=103';
+import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=104';
 import {winter} from './season.mjs?v=103';
 import {bare} from './winter.mjs?v=103';
 import {StaticGrid} from './frame-space.mjs?v=90';

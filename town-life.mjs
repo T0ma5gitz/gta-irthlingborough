@@ -117,7 +117,7 @@ function stepBench(g,b,s,dt,area){
  const l=g.clock.light,gone=g.scenery.gone(b.key);
  // Who is sitting is settled off screen, so nobody appears or vanishes in view.
  if(!s.people){
-  const quiet=l.dark>.55||l.rain>.05||gone;
+  const quiet=l.dark>.55||l.rain>(winter?.5:.05)||gone;
   s.people=quiet?[]:b.people.map((color,i)=>({color,...seat(b,i),a:b.a,phase:0,walk:0,i})).filter(()=>Math.random()<.72);
  }
  for(const p of s.people){

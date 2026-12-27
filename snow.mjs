@@ -10,7 +10,7 @@ import {bodyShape} from './impact-physics.mjs?v=96';
 import {random,seed} from './summer.mjs?v=103';
 import {ripple} from './rain-art.mjs?v=96';
 import {snowyShrub} from './winter.mjs?v=103';
-import {buildings} from './lighting.mjs?v=103';
+import {buildings} from './lighting.mjs?v=104';
 import {WORLD_WEST} from './world-bounds.mjs?v=71';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;
 const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
@@ -231,7 +231,7 @@ function tile(kind,i,j,make=true){
 // ---- Melt pattern -----------------------------------------------------------
 // Smooth repeating noise. A point is white once the depth passes its value,
 // so snow arrives as patches that join up and leaves as patches that shrink.
-const N=256,CELL=2.4;let field,melt,meltAt=-1;
+const N=256,CELL=2.4;let field,melt,dots,meltAt=-1,spread;
 function noise(){
  field=new Float32Array(N*N);let lo=9,hi=-9;
  for(const [step,amp] of [[64,.2],[32,.24],[16,.25],[8,.2],[4,.13]]){
@@ -244,11 +244,22 @@ function noise(){
  for(const v of field){lo=Math.min(lo,v);hi=Math.max(hi,v);}
  for(let i=0;i<field.length;i++)field[i]=(field[i]-lo)/(hi-lo);
 }
-function meltPattern(depth){
+// Most of the noise sits near its middle, so a plain threshold would flip nearly
+// the whole town at once. This finds the threshold that whitens a given share of
+// the ground, so the white spreads as evenly as the depth does.
+const softness=at=>.16+.42*(1-at),edgeAt=at=>at*(1.02+softness(at))-.02;
+function threshold(share){
+ spread??=Array.from({length:65},(_,n)=>{const at=n/64,soft=softness(at),edge=edgeAt(at);let s=0,k=0;for(let i=0;i<field.length;i+=17,k++){const u=clamp((edge-field[i])/soft);s+=u*(1.35-.35*u);}return s/k;});
+ if(share>.96){const at=threshold(.96);return at+(1-at)*(share-.96)/.04;}
+ let n=1;while(n<64&&spread[n]<share)n++;
+ const at=(n-1+clamp((share-spread[n-1])/Math.max(1e-6,spread[n]-spread[n-1])))/64;
+ return at;
+}
+function meltPattern(depth,exact){
  if(!field)noise();
- const at=Math.round(depth*64)/64;if(melt&&at===meltAt)return melt;
+ const at=exact?depth:threshold(Math.round(depth*512)/512);if(melt&&at===meltAt)return melt;
  melt??=canvasOf(N,N);meltAt=at;
- const c=melt.getContext('2d'),img=c.createImageData(N,N),d=img.data,soft=.16+.42*(1-at),edge=at*(1.02+soft)-.02;
+ const c=melt.getContext('2d'),img=dots??=c.createImageData(N,N),d=img.data,soft=softness(at),edge=edgeAt(at);
  for(let i=0;i<field.length;i++){const u=clamp((edge-field[i])/soft);d[i*4+3]=255*u*(1.35-.35*u);}
  c.putImageData(img,0,0);return melt;
 }
@@ -261,9 +272,9 @@ function thaw(c,depth,a,kind){
   for(const p of junctionPatches)if(p.surface==='road'&&near(p.points,10,a)){s.beginPath();path(s,p.points);s.closePath();s.fill();}
  },'frame');
 }
-function thin(c,depth,a,kind='town'){
+function thin(c,depth,a,kind='town',exact=false){
  thaw(c,depth,a,kind);c.save();c.globalCompositeOperation='destination-in';
- const p=c.createPattern(meltPattern(depth),'repeat');p.setTransform(new DOMMatrix().scale(CELL));
+ const p=c.createPattern(meltPattern(depth,exact),'repeat');p.setTransform(new DOMMatrix().scale(CELL));
  c.fillStyle=p;c.fillRect(a.left,a.top,a.right-a.left,a.bottom-a.top);c.restore();
 }
 
@@ -360,7 +371,7 @@ export function dustGround(c,a,scale,depth=.13){
  const k=scale*.6,pw=Math.ceil(w*k),ph=Math.ceil(h*k);
  bake??=canvasOf(pw,ph);if(bake.width<pw)bake.width=pw;if(bake.height<ph)bake.height=ph;
  const p=bake.getContext('2d');p.save();p.setTransform(1,0,0,1,0,0);p.clearRect(0,0,bake.width,bake.height);p.setTransform(k,0,0,k,-a.left*k,-a.top*k);
- paintTown(p,a);thin(p,depth,a);p.restore();
+ paintTown(p,a);thin(p,depth,a,'town',true);p.restore();
  c.save();c.globalAlpha=.6;c.drawImage(bake,0,0,pw,ph,a.left,a.top,pw/k,ph/k);c.restore();
 }
 
