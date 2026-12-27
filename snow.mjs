@@ -10,7 +10,7 @@ import {bodyShape} from './impact-physics.mjs?v=96';
 import {random,seed} from './summer.mjs?v=103';
 import {ripple} from './rain-art.mjs?v=96';
 import {snowyShrub} from './winter.mjs?v=103';
-import {buildings} from './lighting.mjs?v=104';
+import {buildings} from './lighting.mjs?v=105';
 import {WORLD_WEST} from './world-bounds.mjs?v=71';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;
 const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};

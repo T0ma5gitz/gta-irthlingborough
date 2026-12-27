@@ -1,4 +1,4 @@
-import {parkingGuide} from './sting-art.mjs?v=104';
+import {parkingGuide} from './sting-art.mjs?v=105';
 import {drawGamingBrother} from './home-scene.mjs?v=71';
 import {BALL} from './story.mjs?v=103';
 const box=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};

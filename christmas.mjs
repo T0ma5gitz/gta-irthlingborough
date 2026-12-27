@@ -8,7 +8,7 @@ import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=71';
 import {INTERIORS} from './interiors.mjs?v=103';
 import {onRoad} from './terrain.mjs?v=71';
 import {poles} from './street-fixtures.mjs?v=103';
-import {lampLevel} from './world-clock.mjs?v=104';
+import {lampLevel} from './world-clock.mjs?v=105';
 import {sceneryLayer} from './scenery-debris.mjs?v=103';
 import {withinVehicle} from './walk-clearance.mjs?v=103';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;

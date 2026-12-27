@@ -12,12 +12,12 @@ function shower(seed,day){
 }
 // Snow takes most of a day over it: six or seven minutes to turn the town white,
 // a short lie, then seven or eight to melt, often on into the evening. All spans
-// are real seconds; only the start is a clock time. The next fall always waits
-// for the last thaw, so there is bare ground every day.
+// are real seconds; only the start is a clock time. It comes every other day,
+// so a whole bare day follows each thaw.
 function snowfall(seed,day){
  let n=(seed+Math.imul(day,0x9e3779b1))>>>0;
  const random=()=>{n=Math.imul(n^(n>>>16),0x45d9f3b)>>>0;return n/4294967296;};
- const start=day===0?735:day===1?570+random()*60:450+random()*180;
+ const start=day===0?735:450+random()*180;
  return {day,start,build:360+random()*60,lie:70+random()*30,melt:430+random()*50};
 }
 const plan=winter?snowfall:shower;
@@ -54,13 +54,13 @@ export class Weather{
    if(this.fixedEvent.day!==d)this.fixedEvent=plan(this.seed,d);
    event=this.fixedEvent;minutes=this.fixed%1440;
   }else if(wrapped)event=this.dynamicEvent=plan(this.seed,++this.day);
-  // Winter brings snow every day; summer keeps its showers to alternate days.
+  // Snow and showers both keep to alternate days, starting with the first.
   if(winter){
    const span=mode==='day'?m=>m:elapsed,length=mode==='day'?1440:1200,now=span(minutes);
    // Yesterday's thaw can run past midnight.
-   if(this.before?.day!==event.day-1)this.before=event.day?snowfall(this.seed,event.day-1):null;
+   if(this.before?.day!==event.day-1||event.day%2===0)this.before=event.day%2?snowfall(this.seed,event.day-1):null;
    if(this.before)lay(l,this.before,now+length-span(this.before.start));
-   if(now>=span(event.start))lay(l,event,now-span(event.start));
+   if(event.day%2===0&&now>=span(event.start))lay(l,event,now-span(event.start));
    l.sun*=1-.60*l.cloud;l.soft+=(1-l.soft)*l.cloud;
    return;
   }
