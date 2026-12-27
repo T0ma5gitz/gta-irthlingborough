@@ -1,4 +1,4 @@
-import {createDeveloperWorld,renderDeveloperWorld} from './developer-world.mjs?v=105';
+import {createDeveloperWorld,renderDeveloperWorld} from './developer-world.mjs?v=106';
 import {FloatingStick} from './controls.mjs?v=93';
 
 export class MarkerSession{

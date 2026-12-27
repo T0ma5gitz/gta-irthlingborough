@@ -113,7 +113,8 @@ export function drawDented(c,v,time,draw){
  if(!panels?.length||fade<=0||typeof OffscreenCanvas==='undefined'&&typeof document==='undefined')return false;
  const shape=bodyShape(v),X=v.criminal?41:shape.length/2,Y=v.criminal?18.5:shape.width/2;
  const w=Math.ceil(X+6)*2*scale,h=Math.ceil(Y+6)*2*scale;
- const police=v.police||v.type==='police',flash=police&&Math.sin(time*12)>0;
+ // Gang cars share the police chassis and pursuit, but never the blue light.
+ const police=!v.criminal&&(v.police||v.type==='police'),flash=police&&Math.sin(time*12)>0;
  const key=[panels.reduce((n,p)=>n*1.17+p.dent+p.wear*.3+p.x*2+p.y*3,0),panels.length,v.brokenLights,v.windowSide,v.model,Math.round(fade*120),v.passenger,v.tint,v.livery,v.rider,v.drsActive,v.pookie,v.aldiMorph,flash,v.plate,v.color,v.wheelieLift,v.type].join('/');
  let image=cache.get(panels);
  if(!image||image.canvas.width!==w||image.canvas.height!==h){image=canvas(w,h);cache.set(panels,image);}

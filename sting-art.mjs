@@ -1,6 +1,6 @@
 import {STING_PARK,STING_HOME_PARK,STING_TREES} from './sting-plan.mjs?v=71';
 import {shrub} from './season-art.mjs?v=103';
-import {tree} from './borough-view.mjs?v=105';
+import {tree} from './borough-view.mjs?v=106';
 import {drawWhiteController} from './home-scene.mjs?v=71';
 import {visibleVehicle as visibleCar} from './vehicle-visibility.mjs?v=71';
 
