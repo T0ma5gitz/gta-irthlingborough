@@ -2,10 +2,11 @@
 // is room, in single file through a doorway, and in the car when he drives.
 // They live in the family's own records, so everything that draws them, hops
 // them or lets them speak carries on working.
-import {interiorBlocked,INTERIORS} from './interiors.mjs?v=114';
-import {withinVehicle} from './walk-clearance.mjs?v=112';
-import {freeDoor} from './vehicle-access.mjs?v=114';
-import {bodyShape} from './impact-physics.mjs?v=112';
+import {interiorBlocked,INTERIORS} from './interiors.mjs?v=116';
+import {withinVehicle} from './walk-clearance.mjs?v=116';
+import {freeDoor} from './vehicle-access.mjs?v=116';
+import {footRoute} from './foot-route.mjs?v=96';
+import {bodyShape} from './impact-physics.mjs?v=116';
 const PI=Math.PI,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),R=11;
 export const MATES=['lewis','isaac'];
 const SEATED=new Set(['rs3','clio','panda','traffic']);
@@ -28,38 +29,58 @@ export class Company{
    let spot=null;const side=i?1:-1;
    for(let d=30;d<170&&!spot;d+=10)for(let k=0;k<16;k++){const a=(p.a||0)+PI+side*(PI/2+.35-k*PI/8),q={x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d};if(!this.bad(g,q.x,q.y)&&used.every(u=>dist(u,q)>26)&&this.clear(g,p,q)){spot=q;break;}}
    spot??=g.interior?{...INTERIORS[g.interior].entry}:{x:p.x,y:p.y};used.push(spot);
-   Object.assign(records[id],{x:spot.x,y:spot.y,a:p.a||0,walk:0,interior:g.interior||null,ride:null,passenger:false,lying:false,controller:false,routine:false,rolling:false});
+   Object.assign(records[id],{x:spot.x,y:spot.y,a:p.a||0,walk:0,interior:g.interior||null,ride:null,passenger:false,opacity:1,lift:0,lying:false,controller:false,routine:false,rolling:false});this.out=null;
   });
  }
  ride(g){
   const c=this.car,cos=Math.cos(c.a),sin=Math.sin(c.a);
-  MATES.forEach((id,i)=>{const x=i?-20:9,y=i?0:10;Object.assign(g.family.records[id],{x:c.x+cos*x-sin*y,y:c.y+sin*x+cos*y,a:c.a,walk:0,interior:null,ride:null,passenger:true,routine:false});});
+  MATES.forEach((id,i)=>{const x=i?-20:9,y=i?0:10;Object.assign(g.family.records[id],{x:c.x+cos*x-sin*y,y:c.y+sin*x+cos*y,a:c.a,walk:0,interior:null,ride:null,passenger:true,opacity:1,lift:0,routine:false});});
  }
  door(c,i){const s=bodyShape(c),x=i?-16:8,y=(s.width/2+13)*(i?-1:1);return {x:c.x+Math.cos(c.a)*x-Math.sin(c.a)*y,y:c.y+Math.sin(c.a)*x+Math.cos(c.a)*y};}
+ // Round the car to a door, never through it: his own side first.
+ boardingPath(g,r,c,i){
+  const solid=(x,y,n)=>this.bad(g,x,y,c)||withinVehicle(c,x,y,n);
+  if(solid(r.x,r.y,8)&&withinVehicle(c,r.x,r.y,8))return null;
+  const at=[this.door(c,i),this.flip(c,i)].sort((a,b)=>dist(r,a)-dist(r,b));
+  for(const to of at){const path=footRoute(r,to,solid,8,12,420);if(path)return path;}
+  return null;
+ }
+ flip(c,i){const s=bodyShape(c),x=i?-16:8,y=(s.width/2+13)*(i?1:-1);return {x:c.x+Math.cos(c.a)*x-Math.sin(c.a)*y,y:c.y+Math.sin(c.a)*x+Math.cos(c.a)*y};}
+ seat(c,i){const x=i?-16:9,y=i?0:4;return {x:c.x+Math.cos(c.a)*x-Math.sin(c.a)*y,y:c.y+Math.sin(c.a)*x+Math.cos(c.a)*y};}
+ // Up and in through the door, fading as the roof covers him.
+ hopIn(g,r,c,i,h,dt){
+  h.t+=dt;const u=Math.min(1,h.t/.26),to=this.seat(c,i),f=1-(1-u)**2;Object.assign(r,{x:h.x+(to.x-h.x)*f,y:h.y+(to.y-h.y)*f,a:Math.atan2(to.y-h.y,to.x-h.x),lift:Math.sin(u*Math.PI)*15,opacity:Math.min(1,(1-u)*2.2),walk:0});
+  if(u<1)return false;Object.assign(r,{passenger:true,opacity:1,lift:0});g.emit('door',{kind:'vehicle',entering:true});return true;
+ }
+ hopOut(g,dt){
+  let busy=false;MATES.forEach((id,i)=>{const h=this.out[i],r=g.family.records[id];if(!h)return;h.t+=dt;const u=Math.min(1,Math.max(0,h.t-i*.09)/.28);Object.assign(r,{x:h.from.x+(h.to.x-h.from.x)*u,y:h.from.y+(h.to.y-h.from.y)*u,a:Math.atan2(h.to.y-h.from.y,h.to.x-h.from.x),lift:Math.sin(u*Math.PI)*13,opacity:Math.min(1,u*2.4),walk:0});if(u<1)busy=true;else Object.assign(r,{lift:0,opacity:1});});
+  if(!busy)this.out=null;
+ }
  step(g,dt){
   const records=g.family.records,p=g.player;
   if(g.circuit.active)return;
   if(this.car&&(!g.inCar||g.car!==this.car))this.getOut(g);
   if(this.car){this.ride(g);return;}
   if((g.interior||null)!==this.room){this.gather(g);return;}
+  if(this.out){this.hopOut(g,dt);return;}
   if(g.inCar&&seats(g.car)&&!g.access.sequence){
    const c=g.car;
-   if(!this.boarding){if(Math.abs(c.speed)<60&&this.near(g,330))this.boarding={car:c,t:0,inside:[false,false]};}
+   if(!this.boarding){if(Math.abs(c.speed)<60&&this.near(g,330))this.boarding={car:c,t:0,inside:[false,false],hop:[null,null],paths:MATES.map((id,i)=>this.boardingPath(g,records[id],c,i))};}
    if(this.boarding){
     const b=this.boarding;b.t+=dt;
-    MATES.forEach((id,i)=>{if(b.inside[i])return;const r=records[id],to=this.door(c,i);if(this.go(g,r,to,300,dt,c)||b.t>1.7){b.inside[i]=true;r.passenger=true;g.emit('door',{kind:'vehicle',entering:true});}});
+    MATES.forEach((id,i)=>{if(b.inside[i])return;const r=records[id],path=b.paths[i];if(!b.hop[i]){while(path?.length&&dist(r,path[0])<2)path.shift();if(path?.length&&b.t<2.6){this.go(g,r,path[0],260,dt,c);return;}b.hop[i]={x:r.x,y:r.y,t:0};}if(this.hopIn(g,r,c,i,b.hop[i],dt))b.inside[i]=true;});
     MATES.forEach((id,i)=>{if(!b.inside[i])return;const r=records[id];r.x=c.x+Math.cos(c.a)*(i?-20:9)-Math.sin(c.a)*(i?0:10);r.y=c.y+Math.sin(c.a)*(i?-20:9)+Math.cos(c.a)*(i?0:10);r.a=c.a;});
     if(b.inside.every(Boolean)){this.car=c;this.boarding=null;this.ride(g);}
     return;
    }
-  }else if(this.boarding){for(const id of MATES)records[id].passenger=false;this.boarding=null;this.gather(g);return;}
+  }else if(this.boarding){for(const id of MATES)Object.assign(records[id],{passenger:false,opacity:1,lift:0});this.boarding=null;this.gather(g);return;}
   if(g.riding){for(const id of MATES)records[id].walk||=0;return;}
   this.walk(g,dt);
  }
  getOut(g){
   const c=this.car;this.car=null;this.trail=[];this.room=g.interior||null;
   if(g.interior||dist(c,g.player)>260){this.gather(g);return;}
-  MATES.forEach((id,i)=>{const r=g.family.records[id],at=this.door(c,i),q=!this.bad(g,at.x,at.y)&&dist(at,g.player)>20?at:freeDoor(g,c,58+i*22)||{x:g.player.x,y:g.player.y};Object.assign(r,{x:q.x,y:q.y,a:c.a,passenger:false,walk:0});});
+  MATES.forEach((id,i)=>{const r=g.family.records[id],at=this.door(c,i),q=!this.bad(g,at.x,at.y)&&dist(at,g.player)>20?at:freeDoor(g,c,58+i*22)||{x:g.player.x,y:g.player.y};const from=this.seat(c,i);Object.assign(r,{x:from.x,y:from.y,a:c.a,passenger:false,opacity:0,walk:0});(this.out??=[])[i]={from,to:{x:q.x,y:q.y},t:0};});
   g.emit('door',{kind:'vehicle',entering:false});
  }
  go(g,r,to,speed,dt,car=null){

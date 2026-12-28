@@ -3,16 +3,16 @@
 // top-level fields always describe whoever is being played, so nothing else
 // needs to know there are three of them.
 import {ACT} from './act.mjs?v=112';
-import {CAR_SPAWNS,HOME} from './borough-layout.mjs?v=112';
-import {VEHICLE_IDS} from './vehicles.mjs?v=112';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=114';
-import {withinVehicle} from './walk-clearance.mjs?v=112';
-import {freeDoor} from './vehicle-access.mjs?v=114';
+import {CAR_SPAWNS,HOME} from './borough-layout.mjs?v=116';
+import {VEHICLE_IDS} from './vehicles.mjs?v=116';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=116';
+import {withinVehicle} from './walk-clearance.mjs?v=116';
+import {freeDoor} from './vehicle-access.mjs?v=116';
 import {MAZE} from './yards-plan.mjs?v=112';
 import {Heelys} from './heelys.mjs?v=112';
 import {SQUEEZE,cleanNooks,nookAt,NOOKS} from './nooks.mjs?v=112';
 
-import {cleanSeen,lookAround} from './act-two.mjs?v=114';
+import {cleanSeen,lookAround} from './act-two.mjs?v=116';
 
 export const BROTHER_IDS=['charlie','lewis','isaac'];
 export const BROTHERS={
@@ -78,7 +78,7 @@ export class Family{
  }
  person(id){
   const p=(this.people??={})[id]??={id:'brother-'+id,who:id,...BROTHERS[id],id:'brother-'+id,walk:0};
-  const r=this.records[id];p.record=r;p.x=r.x;p.y=r.y;p.a=r.a;p.walk=r.walk||0;p.rolling=!!r.rolling;p.washing=!!r.washing;p.sweeping=!!r.sweeping;p.lying=!!r.lying;p.controller=!!r.controller;p.seated=!!r.controller;p.passenger=!!r.passenger;p.lift=r.lift||0;p.scale=BROTHERS[id].scale;return p;
+  const r=this.records[id];p.record=r;p.x=r.x;p.y=r.y;p.a=r.a;p.walk=r.walk||0;p.rolling=!!r.rolling;p.washing=!!r.washing;p.sweeping=!!r.sweeping;p.lying=!!r.lying;p.controller=!!r.controller;p.seated=!!r.controller;p.passenger=!!r.passenger;p.lift=r.lift||0;p.opacity=r.opacity??1;p.scale=BROTHERS[id].scale;return p;
  }
  // Where a brother can be found, wherever he is. Used by the camera and map.
  place(g,id){if(id===this.active)return g.mapActor;const r=this.records[id];return r.interior?INTERIORS[r.interior].door:r;}

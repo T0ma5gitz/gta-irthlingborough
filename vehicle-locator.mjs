@@ -1,7 +1,7 @@
 // "Find my car": the ride chirps and flashes like a key fob, and if it is out
 // of sight the usual minimap route leads Charlie to it. It never moves a car.
-import {bodyShape} from './impact-physics.mjs?v=112';
-import {VEHICLES} from './vehicles.mjs?v=112';
+import {bodyShape} from './impact-physics.mjs?v=116';
+import {VEHICLES} from './vehicles.mjs?v=116';
 const flashes=new WeakMap(),compass=['east','south-east','south','south-west','west','north-west','north','north-east'];
 export const rideName=(g,id)=>id==='rs3'?'Gertrude':g[id]?.name||({bicycle:'Mountain bike',motocross:'Motocross bike'})[id]||VEHICLES[id]?.model||id;
 export const rideOutside=(g,id)=>{const v=g[id];return !!v&&[...g.vehicles,...g.bikes].includes(v)&&v.visible!==false&&g.impounded!==id;};

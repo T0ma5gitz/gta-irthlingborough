@@ -1,6 +1,6 @@
 // The board, close up: Lewis writing on it, and later the whole plan going up.
-import {BOARD,paintBoard,warmBoard,BLANK,WRITTEN,TITLED} from './plan-board.mjs?v=114';
-import {PLAN_TALK} from './act-two-script.mjs?v=114';
+import {BOARD,paintBoard,warmBoard,BLANK,WRITTEN,TITLED} from './plan-board.mjs?v=116';
+import {PLAN_TALK} from './act-two-script.mjs?v=116';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
 const rnd=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s);};
 let wall=null;
@@ -27,13 +27,16 @@ class BoardScene{
   c.fillStyle='#f0cba6';c.strokeStyle='#c1956f';c.lineWidth=3;c.beginPath();c.ellipse(110,134,55,46,.75,0,TAU);c.fill();c.stroke();for(const [a,b,l,q] of [[56,72,46,.86],[70,104,46,.72],[84,134,42,.6],[104,160,34,.5]]){c.save();c.translate(a,b);c.rotate(q);c.beginPath();c.roundRect(-8,-13,l+14,26,13);c.fill();c.stroke();c.restore();}
   c.save();c.translate(80,58);c.rotate(1.25);c.beginPath();c.roundRect(-10,-14,66,28,14);c.fill();c.stroke();c.restore();c.fillStyle='#f0cba6';c.beginPath();c.ellipse(120,130,38,34,.75,0,TAU);c.fill();c.restore();
  }
- writing(dt,on,rate=1){this.hand=clamp(this.hand+dt*(on?3:-2.4));if(on&&(this.squeak-=dt)<=0){this.squeak=.12+Math.random()*.13;this.l.sound.play('pen',{rate:(.82+Math.random()*.4)*rate,level:.7+Math.random()*.4});}}
+ // Nothing goes on the board until the pen is there to put it on.
+ get ready(){return this.hand>.97;}
+ reachFor(to,dt){if(this.hand<.05)this.at={...to};const k=Math.min(1,dt*9);this.at.x+=(to.x-this.at.x)*k;this.at.y+=(to.y-this.at.y)*k;return Math.hypot(to.x-this.at.x,to.y-this.at.y)<9;}
+ writing(dt,on,rate=1){this.hand=clamp(this.hand+dt*(on?3:-2.4));if(on&&this.ready&&(this.squeak-=dt)<=0){this.squeak=.12+Math.random()*.13;this.l.sound.play('pen',{rate:(.82+Math.random()*.4)*rate,level:.7+Math.random()*.4});}}
 }
 export class WriteScene extends BoardScene{
- constructor(layer,kind){super(layer);this.first=kind==='write1';this.span=this.first?4.2:3.1;this.ink=this.first?'#27375f':'#c22f3d';this.state=this.first?{...BLANK}:{...WRITTEN};this.at=this.first?{x:150,y:158}:{x:150,y:68};}
+ constructor(layer,kind){super(layer);this.first=kind==='write1';this.span=this.first?4.2:4;this.done=0;this.f=0;this.ink=this.first?'#27375f':'#c22f3d';this.state=this.first?{...BLANK}:{...WRITTEN};this.at=this.first?{x:150,y:158}:{x:150,y:68};}
  step(dt){
-  this.t+=dt;const f=clamp((this.t-.9)/this.span),on=this.t>.45&&f<1;this.writing(dt,on&&f>0||this.t>.45&&f<=0,1);if(this.first)this.state.words=f;else this.state.title=f;
-  this.l.fade(this.t<.35?1-this.t/.35:clamp((this.t-this.span-2.5)/.35));if(this.t>this.span+2.9)this.l.finish();
+  this.t+=dt;const on=this.t>.45&&this.f<1;this.writing(dt,on);if(on&&this.ready)this.f=clamp(this.f+dt/this.span);if(this.f>=1)this.done+=dt;if(this.first)this.state.words=this.f;else this.state.title=this.f;
+  this.l.fade(this.t<.35?1-this.t/.35:clamp((this.done-1.6)/.35));if(this.done>2)this.l.finish();
  }
  draw(c,w,h){const p=this.l.reduced()?0:ease(this.t/6)*.03;c.translate(w/2,h/2);c.scale(1+p,1+p);c.translate(-w/2,-h/2);this.board(c,w,h,this.state);}
 }
@@ -44,9 +47,12 @@ export class PlanScene extends BoardScene{
   this.t+=dt;this.room+=((this.l.speech&&!this.l.speech.silent||this.talking?this.space():0)-this.room)*Math.min(1,dt*5);
   if(this.t<.35)this.l.fade(1-this.t/.35);else if(!this.leaving)this.l.fade(0);
   let on=false;
-  if(this.t>.9&&this.state.cross<1){on=true;this.state.cross=clamp(this.state.cross+dt/1.35);if(this.state.cross>=1)this.pause=.7;}
+  if(this.t>.9&&this.state.cross<1){on=true;if(this.ready)this.state.cross=clamp(this.state.cross+dt/1.35);if(this.state.cross>=1)this.pause=.7;}
   else if(this.pause>0){this.pause-=dt;if(this.pause<=0)this.speak();}
-  if(this.drawing>=0){const i=this.drawing;this.ink='#d23b3b';if(this.state.plan[i]<1){on=true;this.state.plan[i]=clamp(this.state.plan[i]+dt/3.4);}}
+  // One drawing after another, always by hand: quicker if the talk has moved on.
+  const i=this.state.plan.findIndex(f=>f<1);
+  if(i>=0&&i<=this.drawing){this.ink='#d23b3b';on=true;const f=this.state.plan[i],there=f>0||this.reachFor({x:48+i*312+62,y:228},dt);if(this.ready&&there)this.state.plan[i]=clamp(f+dt/(i<this.drawing||this.hurry?.9:3.4));}
+  else if(this.pinUp&&this.hand<=0){this.pinUp=false;this.cards=.001;this.pinned=0;}
   this.writing(dt,on);
   if(this.cards){this.cards+=dt;const n=clamp(this.cards/.95,0,3),was=Math.ceil(this.state.cards);this.state.cards=n;if(Math.floor(n+.72)>(this.pinned||0)&&this.pinned<3){this.pinned++;this.l.sound.play('pin',{rate:.92+this.pinned*.06});}if(n>=3&&this.cards>3.6)this.l.act('RIGHT THEN',false);}
   if(this.leaving){this.leaving+=dt;this.l.fade(clamp(this.leaving/.4));if(this.leaving>.45)this.l.finish();}
@@ -55,7 +61,7 @@ export class PlanScene extends BoardScene{
  action(){if(this.cards>3.6&&!this.leaving)this.leaving=.001;}
  speak(){
   this.talking=true;const list=PLAN_TALK.slice(),l=this.l;let n=0;
-  const go=()=>{const line=list.shift();if(!line){l.say(null);this.talking=false;this.cards=.001;this.pinned=0;for(let i=0;i<3;i++)this.state.plan[i]=1;return;}if(!line[1]){l.say(null);this.drawing=-1;for(let i=0;i<3;i++)this.state.plan[i]=1;l.speech={left:2.3,then:go,silent:true};return;}if(n<3){if(n)this.state.plan[n-1]=1;this.drawing=n;}l.say(line,{seconds:n<3?4.2:null,then:go});n++;};go();
+  const go=()=>{const line=list.shift();if(!line){l.say(null);this.talking=false;this.pinUp=true;return;}if(!line[1]){l.say(null);this.hurry=true;l.speech={left:2.3,then:go,silent:true};return;}if(n<3)this.drawing=n;l.say(line,{seconds:n<3?4.2:null,then:go});n++;};go();
  }
  draw(c,w,h){this.board(c,w,h,this.state,this.room);}
 }

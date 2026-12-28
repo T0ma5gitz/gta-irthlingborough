@@ -1,10 +1,10 @@
 // A full-screen drawn scene: the dig, the title, the boards and the visit. One
 // layer runs whichever is needed; each scene paints itself, and tells the layer
 // when it has finished.
-import {DigScene} from './scene-dig.mjs?v=114';
+import {DigScene} from './scene-dig.mjs?v=116';
 import {TitleScene} from './scene-title.mjs?v=114';
-import {WriteScene,PlanScene} from './scene-board.mjs?v=114';
-import {VisitScene} from './scene-visit.mjs?v=114';
+import {WriteScene,PlanScene} from './scene-board.mjs?v=116';
+import {VisitScene} from './scene-visit.mjs?v=116';
 import {portraitOf} from './brother-look.mjs?v=114';
 const KINDS={dig:DigScene,title:TitleScene,write1:WriteScene,write2:WriteScene,plan:PlanScene,visit:VisitScene};
 export const readingTime=text=>1.5+text.length*.055;

@@ -1,6 +1,6 @@
 import {STING_PARK,STING_HOME_PARK,STING_TREES} from './sting-plan.mjs?v=71';
 import {shrub} from './season-art.mjs?v=112';
-import {tree} from './borough-view.mjs?v=115';
+import {tree} from './borough-view.mjs?v=116';
 import {drawWhiteController} from './home-scene.mjs?v=112';
 import {visibleVehicle as visibleCar} from './vehicle-visibility.mjs?v=71';
 
@@ -55,7 +55,6 @@ export function drawStingActors(c,g,time,person,drawCar){
  const mission=scene(g);if(!mission||g.circuit.active)return;const s=mission.state;
  if(!g.interior){for(const b of s.cars||[]){if(!visibleCar(b))continue;b.emergency??=!!s.emergency;b.lightsOut=!b.emergency&&HIDING.has(s.phase);c.save();c.globalAlpha=b.alpha??1;drawCar(c,b,false,true);c.restore();}
   const boss=s.boss||mission.boss;if(visibleCar(boss)){drawCar(c,boss,false,false);if(boss.disabled||boss.hp<=0&&s.phase!=='available')drawDisabledSaloon(c,boss,time);}
-  drawPassengers(c,g,mission);
  }
  const actors=mission.visibleActors?.(g)||[];
  for(const p of actors){if(p.kind==='prop'||p.passenger||p.alpha===0||p.room!==undefined&&p.room!==g.interior)continue;
@@ -69,14 +68,6 @@ export function drawStingActors(c,g,time,person,drawCar){
   if(p.holdingMask){const a=p.a||0;dot(c,p.x+Math.cos(a)*17-Math.sin(a)*9,p.y+Math.sin(a)*17+Math.cos(a)*9,5,'#11151b');}
   c.restore();
  }
-}
-
-function drawPassengers(c,g,mission){
- const people=g.story.brothers||[];const car=g.rs3;if(g.interior||!car)return;
- const seated=people.filter(p=>p.passenger);if(!seated.length)return;
- c.save();c.translate(car.x,car.y);c.rotate(car.a||0);
- for(const p of seated){const rear=p.name==='Isaac',x=rear?-19:10,y=11;dot(c,x,y,4.2,'#cfae87');dot(c,x+.5,y-.6,3.3,rear?'#a17e59':'#dac389');if(p.name==='Lewis'){c.strokeStyle='#35485b';c.lineWidth=.8;c.strokeRect(x+1,y-3,2.3,2.5);c.strokeRect(x+1,y+.5,2.3,2.5);}}
- c.restore();
 }
 
 export function drawDisabledSaloon(c,b,time){

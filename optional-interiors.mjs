@@ -1,4 +1,4 @@
-import {BUILDINGS} from './borough-plan.mjs?v=112';
+import {BUILDINGS} from './borough-plan.mjs?v=116';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=112';
 const f=(kind,x,y,w,h)=>({kind,x,y,w,h});
 const npc=(x,y,color,a=Math.PI/2)=>({x,y,color,a,walk:0});

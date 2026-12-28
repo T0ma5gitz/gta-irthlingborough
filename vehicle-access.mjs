@@ -1,11 +1,11 @@
-import {bodyClear} from './npc-driving.mjs?v=112';
-import {bodyShape} from './impact-physics.mjs?v=112';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=112';
+import {bodyClear} from './npc-driving.mjs?v=116';
+import {bodyShape} from './impact-physics.mjs?v=116';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=116';
 import {footRoute,clearFootSegment} from './foot-route.mjs?v=96';
-import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=112';
+import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=116';
 import {streetKey,streetProfiles,trafficFinish} from './traffic-models.mjs?v=111';
-import {hopLift} from './pedestrian-hop.mjs?v=112';
-import {sayAmbient} from './speech.mjs?v=114';
+import {hopLift} from './pedestrian-hop.mjs?v=116';
+import {sayAmbient} from './speech.mjs?v=116';
 
 import {makeTrailer,tow} from './towing.mjs?v=111';
 import {EAST_PARKED} from './parked-east.mjs?v=112';
@@ -167,6 +167,7 @@ export class VehicleAccess {
   s.actor={x:lerp(a.x,b.x,f),y:lerp(a.y,b.y,f),a:Math.atan2(b.y-a.y,b.x-a.x),
    walk:entering?0:f*8,lift:hopLift(u)*(entering?1:.46),opacity:Math.min(1,(entering?1-u:u)*5)};
   if(s.pet){
+   if(!s.petHeard&&s.age>=.1){s.petHeard=true;g.emit('pookieHop',{entering});}
    const t=Math.max(0,Math.min(1,(s.age-.1)/duration)),start=entering?g.pookie:v,end=entering?v:door;
    s.pet={x:lerp(start.x,end.x,t),y:lerp(start.y,end.y,t),a:s.actor.a,z:hopLift(t),opacity:Math.min(1,(entering?1-t:t)*5)};
   }

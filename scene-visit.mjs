@@ -1,6 +1,6 @@
 // Visiting time. Grandma is behind the glass with a phone to her ear; Charlie
 // talks, and meanwhile everybody has a very good look at the room.
-import {VISIT_CHAT,VISIT_FINDS,VISIT_END} from './act-two-script.mjs?v=114';
+import {VISIT_CHAT,VISIT_FINDS,VISIT_END} from './act-two-script.mjs?v=116';
 import {portraitOf} from './brother-look.mjs?v=114';
 import {box,line,dot,oval,shape,hatch,words} from './east-kit.mjs?v=114';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};

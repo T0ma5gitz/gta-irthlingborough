@@ -23,7 +23,7 @@ export const HELIPAD={x:10040,y:6664,r:132};
 export const PRISON_FLOODS=[[9434,6046],[9782,6120],[9782,6420],[9428,6452],[8876,6640],[9200,6876],[9842,6876],[10212,6400]].map(([x,y])=>({x,y}));
 export const VANS=[{x:9470,y:6330,a:-Math.PI/2},{x:9470,y:6212,a:-Math.PI/2}];
 // Cover across the yard: crates, a snowed-in van, laundry carts.
-export const CRATES=[[9010,6590],[9054,6590],[9032,6552,1],[9250,6720],[9294,6720],[9408,6590],[9700,6560],[9700,6604],[9640,6300]].map(([x,y,top])=>({x,y,top,w:40,h:40}));
+export const CRATES=[[9010,6590],[9054,6590],[9032,6552,1],[9250,6720],[9294,6720],[9432,6688],[9700,6560],[9700,6604],[9640,6300]].map(([x,y,top])=>({x,y,top,w:40,h:40}));
 export const OLD_VAN={x:9150,y:6800,a:.06};
 export const CARTS=[{x:8900,y:6496},{x:9104,y:6660},{x:9500,y:6690}];
 export const BENCHES=[{x:9838,y:6004,w:92,h:18},{x:10094,y:6004,w:92,h:18}];
@@ -32,10 +32,13 @@ export const TUNNEL={x:8990,y:6780};
 export const PRISON_WALLS=[seg(L,T,G.x-G.half-30,T),seg(G.x+G.half+30,T,R,T),seg(L,T,L,B),seg(R,T,R,B),seg(L,B,R,B)];
 const c=CAGE;
 export const CAGE_FENCES=[seg(c.x,c.y,c.x+c.w,c.y),seg(c.x,c.y,c.x,c.y+c.h),seg(c.x+c.w,c.y,c.x+c.w,c.y+c.h),seg(c.x,c.y+c.h,c.x+c.w,c.y+c.h)];
+// Two spaces for visitors, nose to the front door, and where to stop outside.
+export const VISITOR_BAYS=[rect(9256,6468,112,62),rect(9256,6530,112,62)];
+export const PULL_UP={x:9590,y:5790,a:Math.PI/2};
 export const PRISON_INTERCOM={x:9446,y:5880};
 export const PRISON_SOLIDS=[...PRISON_BUILDINGS,...[-1,1].map(s=>rect(G.x+s*(G.half+20)-22,T-26,44,56)),...VANS.map(p=>around(p,88,38)),around(OLD_VAN,88,40),...CRATES.map(p=>rect(p.x-20,p.y-32-(p.top?10:0),40,52)),...CARTS.map(p=>rect(p.x-20,p.y-14,40,28)),...BENCHES,WEIGHTS,rect(PRISON_INTERCOM.x-7,PRISON_INTERCOM.y-7,14,14)];
 export const PRISON_ROUNDS=[...TOWERS.map(t=>({x:t.x,y:t.y,rx:26,ry:20})),...PRISON_FLOODS.map(p=>({x:p.x,y:p.y,rx:6,ry:5}))];
 export const PRISON_LANES=[{width:112,points:[[9590,5850],[9590,6120],[9584,6440],[9470,6520],[9240,6520]]}];
-export const PRISON_SWEPT=[rect(PRISON_DOOR.x-60,6452,120,60)];
+export const PRISON_SWEPT=[rect(PRISON_DOOR.x-60,6452,120,60),rect(9236,6456,150,146)];
 const cons=(x,y,a)=>({x,y,a,color:'#eceae2',role:'worker',kit:'stripes'}),guard=(x,y,a)=>({x,y,a,color:'#34465a',role:'worker',kit:'guard'});
 export const PRISON_NPCS=[guard(9330,6560,0),guard(9700,6240,1.5),guard(9100,6720,0),guard(9900,6560,2),guard(9560,6760,3),cons(9900,6100,0),cons(9960,6200,1),cons(10060,6120,3),cons(10120,6200,2),cons(9880,6280,0),cons(10020,6280,4)];

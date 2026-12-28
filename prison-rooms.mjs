@@ -2,7 +2,7 @@
 // Cells and association hall, canteen, guards' office, laundry, the long
 // corridor out to the yard, reception and the visiting room.
 import {eastOpen} from './act.mjs?v=112';
-import {PRISON_DOOR} from './prison-plan.mjs?v=110';
+import {PRISON_DOOR} from './prison-plan.mjs?v=116';
 const w=(x,y,w,h,more)=>({x,y,w,h,...more}),f=(kind,x,y,w,h,more)=>({kind,x,y,w,h,...more});
 export const TIER={bars:150,edge:218,drop:98,stairs:{x:556,w:84,foot:404},cell:115.8,count:10,grandma:8};
 export const AREAS={cells:{x:28,y:28,w:1158,h:778},canteen:{x:1200,y:28,w:732,h:446},office:{x:1200,y:488,w:732,h:318},corridor:{x:28,y:820,w:1372,h:140},laundry:{x:1400,y:820,w:532,h:482},reception:{x:760,y:974,w:626,h:328},visits:{x:28,y:974,w:718,h:328}};

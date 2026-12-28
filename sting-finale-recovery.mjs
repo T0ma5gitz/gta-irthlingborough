@@ -1,6 +1,6 @@
 // Mission 5's post-boss choreography only. No timers survive a stage change.
-import {scriptedBodyClear} from './scripted-driving.mjs?v=112';
-import {bodyContact,bodyShape} from './impact-physics.mjs?v=112';
+import {scriptedBodyClear} from './scripted-driving.mjs?v=116';
+import {bodyContact,bodyShape} from './impact-physics.mjs?v=116';
 import {STING_STOP,STING_REVEAL_PARK,STING_POLICE_FINAL,STING_LAUNCH} from './sting-plan.mjs?v=71';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),angle=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const reserved=[STING_STOP,STING_REVEAL_PARK,...STING_POLICE_FINAL,STING_LAUNCH];

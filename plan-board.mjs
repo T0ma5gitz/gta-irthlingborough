@@ -57,7 +57,8 @@ export function paintBoard(c,s){
  c.strokeStyle='#cfc5ae';c.lineWidth=1.4;for(const y of [150,300,450]){c.beginPath();c.moveTo(6,y);c.lineTo(w-6,y+1);c.stroke();}
  for(const [x,y] of [[14,14],[w-14,14],[14,h-14],[w-14,h-14]])dot(c,x,y,5,'#9a8a6c');
  p(write(c,'BIG WALLS. NO DIGGING.',w/2,158,74,'#27375f',s.words));
- p(write(c,'GET GRANDMA OUT',w/2,68,92,'#c22f3d',s.title));if(s.title>=1)ink(c,[[250,112],[500,107],[752,113]],1,'#c22f3d',6);
+ // The words, then a moment to move the pen across, then the line under them.
+ const under=[[250,112],[500,107],[752,113]];p(write(c,'GET GRANDMA OUT',w/2,68,92,'#c22f3d',clamp(s.title/.76)));if(s.title>.76&&s.title<1)pen={x:250,y:112};p(ink(c,under,clamp((s.title-.88)/.12),'#c22f3d',6));
  p(ink(c,[[150,166],[420,150],[860,160],[830,170],[480,160],[140,174],[300,146],[870,172]],s.cross,'#c22f3d',8));
  s.plan.forEach((f,i)=>{if(f<=0)return;
   const x=48+i*312,y=204;c.save();c.translate(x+140,y+92);c.rotate([-.022,.014,-.01][i]);c.translate(-140,-92);

@@ -1,6 +1,6 @@
-import {sayAmbient} from './speech.mjs?v=114';
-import {districtName,CROSS,SCHOOL_DOOR,GRANDMA_DOOR} from './borough-layout.mjs?v=112';
-import {HIROJI_DOOR} from './hiroji.mjs?v=114';
+import {sayAmbient} from './speech.mjs?v=116';
+import {districtName,CROSS,SCHOOL_DOOR,GRANDMA_DOOR} from './borough-layout.mjs?v=116';
+import {HIROJI_DOOR} from './hiroji.mjs?v=116';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const AMBIENT_LINES={
  borough:['Only popped out for a paper.','Everyone knows your dad, Charlie.','Small town. Very long school run.','Irthlingborough keeps its receipts.','Local news travels faster than cars.','Same faces. Different parking spaces.'],

@@ -1,5 +1,5 @@
-import {walkingPath} from './following-trail.mjs?v=114';
-import {POOKIE_POINT,FLOWER_POINT} from './borough-layout.mjs?v=112';
+import {walkingPath} from './following-trail.mjs?v=116';
+import {POOKIE_POINT,FLOWER_POINT} from './borough-layout.mjs?v=116';
 export const POOKIE_HOME=POOKIE_POINT;
 export const DANDELIONS=FLOWER_POINT;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -10,7 +10,7 @@ export class Pookie {
   constructor(){
     this.x=POOKIE_HOME.x;this.y=POOKIE_HOME.y;this.a=-Math.PI/2;
     this.age=0;this.z=0;this.following=false;this.discovered=false;
-    this.insideShop=false;this.inVehicle=false;this.trail=[];this.lastPlayer=null;this.hopPhase=0;
+    this.insideShop=false;this.inVehicle=false;this.den=null;this.run=null;this.posed=false;this.trail=[];this.lastPlayer=null;this.hopPhase=0;
   }
   snapshot(){return {following:this.following,discovered:this.discovered,age:this.age};}
   restore(saved,context){
@@ -18,9 +18,20 @@ export class Pookie {
     if(Number.isFinite(saved?.age)&&saved.age>=0)this.age=saved.age;
     if(this.following)this.relocate(context);else this.wander();
   }
+  // Act 2: she lives in the front room, and hops about there.
+  settle(den){this.den=den;this.following=false;this.discovered=true;this.run=null;this.posed=false;this.inVehicle=false;this.trail=[];this.wander();}
+  // Off she goes by herself.
+  dash(path,then,wait=0){this.following=false;this.posed=false;this.trail=[];this.inVehicle=false;this.run={path,then,wait};}
+  running(dt){
+    if((this.run.wait-=dt)>0){this.z=0;return;}
+    let left=185*dt;const path=this.run.path;
+    while(left>0&&path.length){const to=path[0],d=distance(this,to);if(d>.01)this.a=Math.atan2(to.y-this.y,to.x-this.x);const n=Math.min(d,left);this.x+=Math.cos(this.a)*n;this.y+=Math.sin(this.a)*n;left-=n;this.hopPhase+=n/11;if(n>=d-.001)path.shift();}
+    this.z=Math.abs(Math.sin(this.hopPhase))*6;if(!path.length){const then=this.run.then;this.run=null;then?.();}
+  }
   wander(){
+    const base=this.den||POOKIE_HOME;
     const leg=Math.floor(this.age/.72)%8,t=clamp((this.age%.72-.16)/.37,0,1),a=plus[leg],b=plus[leg+1];
-    this.x=POOKIE_HOME.x+a.x+(b.x-a.x)*t;this.y=POOKIE_HOME.y+a.y+(b.y-a.y)*t;
+    this.x=base.x+a.x+(b.x-a.x)*t;this.y=base.y+a.y+(b.y-a.y)*t;
     this.a=Math.atan2(b.y-a.y,b.x-a.x);this.z=Math.sin(t*Math.PI)*5;
   }
   safePose(context){
@@ -39,6 +50,8 @@ export class Pookie {
   }
   update(dt,context){
     this.age+=dt;
+    if(this.run){this.running(dt);return;}
+    if(this.posed)return;
     if(!this.following){this.wander();return;}
     const {actor,inCar,insideShop,blocked}=context;
     if(inCar||this.inVehicle||insideShop!==this.insideShop||!this.lastPlayer||distance(actor,this.lastPlayer)>240){this.relocate(context);return;}

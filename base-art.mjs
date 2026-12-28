@@ -1,5 +1,5 @@
 import {BASE_ROOM,BOARD_SPOT,BOARD_START,BULB,SIDE_DOOR} from './base-room.mjs?v=114';
-import {drawBoard,BLANK} from './plan-board.mjs?v=114';
+import {drawBoard,BLANK} from './plan-board.mjs?v=116';
 const TAU=Math.PI*2,W=BASE_ROOM.width,H=BASE_ROOM.height,X=28,Y=28;
 const box=(c,x,y,w,h,k,r=2)=>{c.fillStyle=k;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const dot=(c,x,y,r,k)=>{c.fillStyle=k;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};
@@ -34,14 +34,14 @@ const paint={
  boxes(c,f){const {x,y}=f;box(c,x+3,y+4,48,52,'#0000002e',2);box(c,x,y,44,34,'#b58a58',1);line(c,x+22,y,x+22,y+34,'#d9bd8c',5);box(c,x+6,y+28,46,30,'#a57a4a',1);line(c,x+29,y+28,x+29,y+58,'#d9bd8c',5);},
  bikeparts(c,f){const {x,y}=f;c.strokeStyle='#23262c';c.lineWidth=4;c.beginPath();c.arc(x+20,y+16,15,0,TAU);c.stroke();c.strokeStyle='#aab2b8';c.lineWidth=.8;c.beginPath();for(let i=0;i<8;i++){c.moveTo(x+20,y+16);c.lineTo(x+20+Math.cos(i*.785)*13,y+16+Math.sin(i*.785)*13);}c.stroke();box(c,x+44,y+6,26,20,'#4f7fb0',3);box(c,x+48,y+10,18,4,'#dff2f8',1);}
 };
-export function drawBaseInterior(c,g,time,person){
+export function drawBaseInterior(c,g,time,person,rabbit){
  if(g.interior!=='base')return false;const s=g.story.two,shellArt=room();box(c,5,9,W,H,'#00000066',6);if(shellArt)c.drawImage(shellArt,0,0,W,H);
  for(const f of BASE_ROOM.furniture)paint[f.kind]?.(c,f,time);
  web(c,28,36,1,1,34);web(c,W-28,36,-1,1,30);web(c,W-28,H-28,-1,-1,26);web(c,28,H-28,1,-1,22);
  // The way out, in the west wall.
  const e=BASE_ROOM.exit;box(c,9,e.y-26,20,52,'#5d4330',1);box(c,12,e.y-23,13,46,'#7d5c40',1);dot(c,22,e.y+15,2,'#e0c176');box(c,30,e.y-20,22,40,'#4a4d50',2);for(let i=0;i<6;i++)line(c,33+i*3.4,e.y-17,33+i*3.4,e.y+17,'#606468',1);
  const at=s?.boardAt||BOARD_SPOT;drawBoard(c,at.x,at.y,BOARD_SPOT.w,s?.board||BLANK,at.lean||0);
- person(c,g.player,'#73d3d3',1.1);
+ if(g.pookie.following||g.pookie.posed)rabbit(c,g.pookie);person(c,g.player,'#73d3d3',1.1);
  // One bulb, and whatever it can reach.
  const lit=s?s.bulb:1,swing=Math.sin(time*1.1)*2.4,x=BULB.x+swing,y=BULB.y-60;
  c.save();c.globalCompositeOperation='multiply';const q=c.createRadialGradient(x,y+58,10,x,y+58,370),v=(a,b,n)=>'rgb('+a.map((k,i)=>Math.round(k+(b[i]-k)*n)).join(',')+')',dark=[7,8,14];

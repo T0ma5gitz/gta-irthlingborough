@@ -26,14 +26,17 @@ const RECIPES={
  castor:()=>make(3,(t,s)=>{s.soft(.2);const w=Math.sin(Math.min(1,t/2.95)*Math.PI)**.6,r=Math.sin(t*19*TAU+Math.sin(t*7)*3);return (s.softer(.5)*1.1*(.45+.55*r*r)+(Math.sin(t*1320*TAU+Math.sin(t*9*TAU)*5)*.05*(Math.sin(t*4.2)>.55?1:0)))*w;}),
  pen:()=>make(.17,t=>{const f=2300+Math.sin(t*46)*620+t*2600;return Math.sin(t*f*TAU+Math.sin(t*210*TAU)*1.1)*.24*Math.sin(Math.min(1,t/.165)*Math.PI);}),
  pin:()=>make(.22,(t,s)=>Math.sin(t*210*TAU)*Math.exp(-t*36)*.75+s.noise()*Math.exp(-t*210)*.45),
- groan:()=>make(3.3,(t,s)=>{const f=92-t*9+Math.sin(t*3.3)*8,w=Math.sin(Math.min(1,t/3.3)*Math.PI)**.8;let v=0;for(let n=1;n<8;n++)v+=Math.sin(t*f*n*TAU*.5+Math.sin(t*5.1*n)*1.6)*(1/n);const stick=.5+.5*Math.sign(Math.sin(t*(17+Math.sin(t*2)*9)*TAU));s.soft(.1);return (v*.34*(.55+.45*stick)+s.softer(.3)*.5+Math.sin(t*(640+Math.sin(t*4)*120)*TAU)*.07*(Math.sin(t*5.3)>.6?1:0))*w;}),
+ gateClunk:()=>make(1.1,(t,s)=>{s.soft(.1);return Math.sin((62*t+2)*TAU)*.9*env(t,.003,9)+s.softer(.5)*1.3*env(t,.002,18)+ring(t,[[233,.4],[349,.3],[587,.2],[1174,.1,2]],6)*.45;}),
+ gateHorn:()=>make(1.25,t=>{const one=u=>u<0||u>.46?0:Math.min(1,u/.015,(.46-u)/.03)*[1,2,3,4,5,7].reduce((n,k)=>n+Math.sin(u*233*k*TAU)/k,0)*.42;return one(t)+one(t-.62);}),
+ gateMotor:()=>make(4.3,(t,s)=>{s.soft(.07);const w=Math.min(1,t/.35,(4.3-t)/.3),f=54+Math.min(1,t/.8)*16;let v=0;for(let n=1;n<6;n++)v+=Math.sin(t*f*n*TAU)/n;const tick=(t*9.2)%1;return (v*.3+s.softer(.35)*1.6+Math.exp(-tick*16)*(s.noise()*.16+Math.sin(tick*410)*.22)+Math.sin(t*(930+Math.sin(t*2.3)*140)*TAU)*.035*(Math.sin(t*3.7)>.5?1:0))*w;}),
+ gateStop:()=>make(1.6,(t,s)=>{s.soft(.08);return Math.sin((48*t+3)*TAU)*1.05*env(t,.003,6)+s.softer(.45)*1.5*env(t,.002,12)+ring(t,metal,4.5)*.3;}),
  look:()=>make(.42,t=>(Math.sin(t*392*TAU)*Math.exp(-t*8)+(t>.13?Math.sin(t*370*TAU)*Math.exp(-(t-.13)*8):0))*.34*Math.min(1,t/.01)),
  caught:()=>make(.6,t=>(Math.sin(t*196*TAU)+.5*Math.sin(t*185*TAU)+.3*Math.sin(t*392*TAU))*.36*env(t,.01,5)),
  found:()=>make(.9,t=>[[659,0],[880,.1],[1175,.2]].reduce((n,[f,at])=>t>at?n+Math.sin((t-at)*f*TAU)*Math.exp(-(t-at)*7)*Math.min(1,(t-at)/.006)*.3:n,0)),
  cell:()=>make(2,(t,s)=>{s.soft(.09);return s.softer(.4)*1.7*env(t,.003,8)+Math.sin(t*58*TAU)*.8*env(t,.003,7)+ring(t,[[176,.4],[263,.34],[391,.26],[587,.2],[911,.12]],3.2)*.55;})
 };
 const hum=t=>Math.sin(t*100*TAU)*.5+Math.sin(t*200*TAU)*.36+Math.sin(t*300*TAU)*.2+Math.sin(t*500*TAU)*.12+Math.sin(t*1100*TAU)*.05;
-const LEVEL={breathIn:1.7,breathOut:.45,scrape:1.7,soil:1.7,clang:1.1,stones:1.6,rumble:1,drip:.9,thud:1.35,tray:1.2,ladder:1.2,buzz:1.3,hangup:1.1,doorShut:1.4,click:1.2,bulb:.8,bulbDie:.8,bulb2:.8,castor:1.5,pen:.75,pin:1.1,groan:1.25,look:1.2,caught:1.2,found:1,cell:1.1};
+const LEVEL={breathIn:1.7,breathOut:.45,scrape:1.7,soil:1.7,clang:1.1,stones:1.6,rumble:1,drip:.9,thud:1.35,tray:1.2,ladder:1.2,buzz:1.3,hangup:1.1,doorShut:1.4,click:1.2,bulb:.8,bulbDie:.8,bulb2:.8,castor:1.5,pen:.75,pin:1.1,gateClunk:1.2,gateHorn:.8,gateMotor:1.15,gateStop:1.35,look:1.2,caught:1.2,found:1,cell:1.1};
 export const JINGLE='assets/act-2-jingle.mp3?v=114';
 export class ActTwoSound{
  constructor(audio){this.audio=audio;this.data={};this.buffers=new WeakMap();this.counts={};this.jingle=null;}
