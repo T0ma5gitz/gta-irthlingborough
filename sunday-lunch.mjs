@@ -1,4 +1,4 @@
-import {INTERIORS} from './interiors.mjs?v=116';
+import {INTERIORS} from './interiors.mjs?v=117';
 import {CAR_SPAWNS,PAVING} from './borough-layout.mjs?v=116';
 import {bodyContact,bodyShape} from './impact-physics.mjs?v=116';
 export const LUNCH_ID='sunday-lunch';

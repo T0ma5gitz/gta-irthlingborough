@@ -1,6 +1,6 @@
 // The board, close up: Lewis writing on it, and later the whole plan going up.
 import {BOARD,paintBoard,warmBoard,BLANK,WRITTEN,TITLED} from './plan-board.mjs?v=116';
-import {PLAN_TALK} from './act-two-script.mjs?v=116';
+import {PLAN_TALK} from './act-two-script.mjs?v=117';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
 const rnd=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s);};
 let wall=null;
@@ -36,7 +36,8 @@ export class WriteScene extends BoardScene{
  constructor(layer,kind){super(layer);this.first=kind==='write1';this.span=this.first?4.2:4;this.done=0;this.f=0;this.ink=this.first?'#27375f':'#c22f3d';this.state=this.first?{...BLANK}:{...WRITTEN};this.at=this.first?{x:150,y:158}:{x:150,y:68};}
  step(dt){
   this.t+=dt;const on=this.t>.45&&this.f<1;this.writing(dt,on);if(on&&this.ready)this.f=clamp(this.f+dt/this.span);if(this.f>=1)this.done+=dt;if(this.first)this.state.words=this.f;else this.state.title=this.f;
-  this.l.fade(this.t<.35?1-this.t/.35:clamp((this.done-1.6)/.35));if(this.done>2)this.l.finish();
+  if(this.done>.7&&!this.asked){this.asked=true;this.l.rest(()=>{this.away=.001;});}if(this.away)this.away+=dt;
+  this.l.fade(this.t<.35?1-this.t/.35:clamp((this.away||0)/.35));if(this.away>.4)this.l.finish();
  }
  draw(c,w,h){const p=this.l.reduced()?0:ease(this.t/6)*.03;c.translate(w/2,h/2);c.scale(1+p,1+p);c.translate(-w/2,-h/2);this.board(c,w,h,this.state);}
 }
@@ -61,7 +62,7 @@ export class PlanScene extends BoardScene{
  action(){if(this.cards>3.6&&!this.leaving)this.leaving=.001;}
  speak(){
   this.talking=true;const list=PLAN_TALK.slice(),l=this.l;let n=0;
-  const go=()=>{const line=list.shift();if(!line){l.say(null);this.talking=false;this.pinUp=true;return;}if(!line[1]){l.say(null);this.hurry=true;l.speech={left:2.3,then:go,silent:true};return;}if(n<3)this.drawing=n;l.say(line,{seconds:n<3?4.2:null,then:go});n++;};go();
+  const go=()=>{const line=list.shift();if(!line){l.say(null);this.talking=false;this.pinUp=true;return;}if(!line[1]){l.say(null);this.hurry=true;l.speech={left:2.3,then:go,silent:true};return;}if(n<3)this.drawing=n;l.say(line,{wait:true,then:go});n++;};go();
  }
  draw(c,w,h){this.board(c,w,h,this.state,this.room);}
 }

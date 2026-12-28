@@ -1,6 +1,6 @@
 import {tone,winter,cover} from './season.mjs?v=112';
-import {rememberPhone} from './phone-fresh.mjs?v=116';
-import {Handset} from './handset.mjs?v=116';
+import {rememberPhone} from './phone-fresh.mjs?v=117';
+import {Handset} from './handset.mjs?v=117';
 import {RecoveryView} from './recovery-view.mjs?v=97';
 import {drawPoliceCar} from './police-art.mjs?v=111';
 import {drawOfficer} from './foot-pursuit.mjs?v=116';
@@ -13,41 +13,41 @@ import {repairCamera,repairPose,drawRepairs,mechanicSpeech} from './repair.mjs?v
 import {drawRain,spray,umbrella} from './rain-art.mjs?v=116';
 import {drawWetGround} from './wet-ground.mjs?v=116';
 import {updateShower} from './rain-audio.mjs?v=112';
-import {beginLighting,finishLighting} from './lighting.mjs?v=116';
-import {drawSnow,dustGround,drawFlurry,drawPowder,tread,snowStats} from './snow.mjs?v=116';
-import {beginChristmas,drawYards,drawOverhead,drawSnowmen,stepSnowmen,drawPaperChains,drawChristmasGlow} from './christmas.mjs?v=116';
+import {beginLighting,finishLighting} from './lighting.mjs?v=117';
+import {drawSnow,dustGround,drawFlurry,drawPowder,tread,snowStats} from './snow.mjs?v=117';
+import {beginChristmas,drawYards,drawOverhead,drawSnowmen,stepSnowmen,drawPaperChains,drawChristmasGlow} from './christmas.mjs?v=117';
 import {ACT} from './act.mjs?v=112';
 import {winterCast,LOOKS,clothes,carrying,dressRider,portraitOf} from './brother-look.mjs?v=114';
-import {BROTHERS,BROTHER_IDS} from './family.mjs?v=116';
-import {SwitchGesture,SwitchCamera,SwitchWind} from './brother-switch.mjs?v=116';
+import {BROTHERS,BROTHER_IDS} from './family.mjs?v=117';
+import {SwitchGesture,SwitchCamera,SwitchWind} from './brother-switch.mjs?v=117';
 import {openSurvey} from './ground-survey.mjs?v=112';
 import {HEELYS_PICTURE,switchDemo} from './brother-splash.mjs?v=114';
-import {openDeveloperMenu,takeLaunch,launch,DEV_PLACES} from './developer-menu.mjs?v=116';
-import {chapterSave} from './chapters.mjs?v=116';
-import {SEAT_SPLASH,drawSeatMarker,actTwoSave,laterCard} from './armchair.mjs?v=116';
-import {EAST_PLACES} from './act-two.mjs?v=116';
+import {openDeveloperMenu,takeLaunch,launch,DEV_PLACES} from './developer-menu.mjs?v=117';
+import {chapterSave} from './chapters.mjs?v=117';
+import {SEAT_SPLASH,drawSeatMarker,actTwoSave,laterCard} from './armchair.mjs?v=117';
+import {EAST_PLACES} from './act-two.mjs?v=117';
 import {freeDoor} from './vehicle-access.mjs?v=116';
 import {drawNooks} from './nook-art.mjs?v=112';
 import {linesAsPlayed} from './speech.mjs?v=116';
-import {wearOf,scarf,hat,breath,roofSnow,treeOnRoof,exhaust} from './winter-wear.mjs?v=116';
-import {SnowballFights} from './snowball-fight.mjs?v=116';
+import {wearOf,scarf,hat,breath,roofSnow,treeOnRoof,exhaust} from './winter-wear.mjs?v=117';
+import {SnowballFights} from './snowball-fight.mjs?v=117';
 import {seasonAir} from './season-art.mjs?v=112';
 import {DynamicStick} from './dynamic-stick.mjs?v=93';
 import {watchViewport} from './viewport.mjs?v=90';
 import {visibleArea,inArea} from './frame-space.mjs?v=90';
-import {stepDrift,driftDialogueDone,drawDriftMarkers,driftBeforeActors,playCheckpointNote} from './thomas-drift.mjs?v=116';
+import {stepDrift,driftDialogueDone,drawDriftMarkers,driftBeforeActors,playCheckpointNote} from './thomas-drift.mjs?v=117';
 import {drawChipsGround} from './chips-easter-egg.mjs?v=116';
-import {CompletionPhone,CompletionFireworks,queueCompletion,completionAlerting,completionNotification} from './completion-celebration.mjs?v=116';
-import {LunchPhone,lunchNotification,drawLunchMarkers,lunchBeforeActors} from './sunday-lunch-ui.mjs?v=116';
-import {lunchAlerting,lunchData,lunchDialogueDone,startLunch,tickLunch} from './sunday-lunch.mjs?v=116';
+import {CompletionPhone,CompletionFireworks,queueCompletion,completionAlerting,completionNotification} from './completion-celebration.mjs?v=117';
+import {LunchPhone,lunchNotification,drawLunchMarkers,lunchBeforeActors} from './sunday-lunch-ui.mjs?v=117';
+import {lunchAlerting,lunchData,lunchDialogueDone,startLunch,tickLunch} from './sunday-lunch.mjs?v=117';
 import {installStandaloneControls} from './standalone-controls.mjs?v=34';
 import {playOddJobJingle} from './odd-jobs.mjs?v=34';
-import {stepOptionalContent,paintOptionalAmbient,finishOptionalDialogue} from './optional-content.mjs?v=116';
-import {drawOptionalWorld} from './optional-art.mjs?v=116';
+import {stepOptionalContent,paintOptionalAmbient,finishOptionalDialogue} from './optional-content.mjs?v=117';
+import {drawOptionalWorld} from './optional-art.mjs?v=117';
 import {BUILDINGS} from './borough-plan.mjs?v=116';
-import {drawEnvironmentEggs,paintEnvironmentAmbient,environmentInteriorActors} from './environment-eggs.mjs?v=116';
+import {drawEnvironmentEggs,paintEnvironmentAmbient,environmentInteriorActors} from './environment-eggs.mjs?v=117';
 import {TeaBagHunt} from './tea-bags.mjs?v=1';
-import {installDeveloperMode} from './developer-mode.mjs?v=116';
+import {installDeveloperMode} from './developer-mode.mjs?v=117';
 import {createAldiTransformVoice} from './aldi-transform-audio.mjs?v=72';
 import {clioGeometry,drawClioKit,blendCarColour} from './clio-art.mjs?v=71';
 import {createClioVoice} from './clio-audio.mjs?v=109';
@@ -63,7 +63,7 @@ import {drawStingBossBlip} from './sting-map.mjs?v=71';
 import {dialoguePageCounter} from './dialogue-pages.mjs?v=71';
 import {StingUI} from './sting-ui.mjs?v=71';
 import {glide} from './audio-glide.mjs?v=109';
-import {drawStingGround,drawStingActors,drawStingForeground} from './sting-art.mjs?v=116';
+import {drawStingGround,drawStingActors,drawStingForeground} from './sting-art.mjs?v=117';
 import {createIntroSequence} from './irthlingborough-intro.js?v=1';
 import {actionVerb} from './action-verb.mjs?v=114';
 import {drawGrandmaHair} from './character-hair.mjs?v=71';
@@ -77,28 +77,28 @@ import {createHelicopterVoice} from './helicopter-audio.mjs?v=109';
 import {WORLD_WEST,shadeWorldPerimeter} from './world-bounds.mjs?v=71';
 import {tailingSpot} from './tailing-hud.mjs?v=71';
 import {healthScale,vehicleHealthStyle} from './vehicle-health.mjs?v=116';
-import {drawFarmGround,drawFarmCrops,drawFarmActors} from './farm-art.mjs?v=116';
+import {drawFarmGround,drawFarmCrops,drawFarmActors} from './farm-art.mjs?v=117';
 import {PhoneMessage,canOpenPhone} from './phone-message.mjs?v=107';
 import {ambientBlocked} from './speech.mjs?v=116';
 import {drawTrackAccess} from './track-access.mjs?v=116';
-import {isGameSave} from './story.mjs?v=116';
+import {isGameSave} from './story.mjs?v=117';
 import {MissionPassedFeedback} from './mission-feedback.mjs?v=114';
 import {idlePose} from './idle-life.mjs?v=101';
-import {crowdPose,stepCrowd} from './crowd-hop.mjs?v=116';
+import {crowdPose,stepCrowd} from './crowd-hop.mjs?v=117';
 import {DEV,installDevPanel} from './dev-panel.mjs?v=103';
 import {Presentation,runningMission} from './presentation.mjs?v=114';
-import {TownLife,drawMist,drawFireflies,parkedRides} from './town-life.mjs?v=116';
+import {TownLife,drawMist,drawFireflies,parkedRides} from './town-life.mjs?v=117';
 import {TrafficFlow} from './traffic-flow.mjs?v=116';
 import {Cyclists} from './cyclists.mjs?v=116';
 import {ChurchBells} from './church-bells.mjs?v=116';
-import {canPin} from './phone-pages.mjs?v=116';
+import {canPin} from './phone-pages.mjs?v=117';
 import {locate,stepPin,drawLocator} from './vehicle-locator.mjs?v=116';
-import {drawStoryProps,drawStoryActors} from './story-art.mjs?v=116';
+import {drawStoryProps,drawStoryActors} from './story-art.mjs?v=117';
 import {createKartVoice} from './kart-audio.mjs?v=116';
-import {drawGloboEncounter,drawGloboGlimpse} from './globo.mjs?v=116';
+import {drawGloboEncounter,drawGloboGlimpse} from './globo.mjs?v=117';
 import {animalPicture} from './compendium.mjs?v=71';
-import {PatchUI} from './patch-ui.mjs?v=116';
-import {inventoryPicture} from './inventory.mjs?v=116';
+import {PatchUI} from './patch-ui.mjs?v=117';
+import {inventoryPicture} from './inventory.mjs?v=117';
 import {SPECIES} from './compendium.mjs?v=71';
 import {drawVehicleDamage,drawVehicleExplosion} from './vehicle-health.mjs?v=116';
 import {drawRaceFixtures,drawFinishMarshal} from './race-art.mjs?v=116';
@@ -106,7 +106,7 @@ import {RaceFeedback} from './race-feedback.mjs?v=71';
 import {drawSkyline} from './skyline-art.mjs?v=71';
 import {drawTreasureWorld,drawRollingSkyline} from './treasure-art.mjs?v=71';
 import {SkylineCues,createSkylineVoice} from './skyline-audio.mjs?v=116';
-import {drawLivingActors} from './living-world-art.mjs?v=116';
+import {drawLivingActors} from './living-world-art.mjs?v=117';
 import {drawExplorationFog} from './exploration.mjs?v=112';
 import {drawWayfinding} from './wayfinding.mjs?v=116';
 import {createBoostVoice} from './boost-audio.mjs?v=109';
@@ -119,30 +119,30 @@ import {BIKE,MOTO,bikeStats,drawBicycle} from './bicycle.mjs?v=116';
 import {createBicycleVoice,bicycleAudioSurface} from './bicycle-audio.mjs?v=116';
 import {AudioRecovery} from './audio-recovery.mjs?v=109';
 import {objectiveRing,drawObjectiveRing} from './objective-rings.mjs?v=71';
-import {SCENERY_BUSHES,SCENERY_TREES,PADDOCK_TREES,BoroughPainter,drawBoroughMap,drawBoroughDetails,drawWildlife,drawInterior,drawTreeCanopies,drawBoroughForeground} from './borough-view.mjs?v=116';
+import {SCENERY_BUSHES,SCENERY_TREES,PADDOCK_TREES,BoroughPainter,drawBoroughMap,drawBoroughDetails,drawWildlife,drawInterior,drawTreeCanopies,drawBoroughForeground} from './borough-view.mjs?v=117';
 import {HOME,districtName,isLakes} from './borough-layout.mjs?v=116';
-import {INTERIORS} from './interiors.mjs?v=116';
+import {INTERIORS} from './interiors.mjs?v=117';
 import {VEHICLES,VEHICLE_IDS,VehicleCaption} from './vehicles.mjs?v=116';
 import {TouchGuard,scrollContainer} from './touch-guard.mjs?v=90';
 import {GameEffects,createOverrunVoice} from './sound-effects.mjs?v=114';
 import {EngineTone,ExhaustCues,ENGINE_VOICES,MPH_PER_UNIT} from './engine.mjs?v=116';
 import {PedalGesture,HeldButton} from './controls.mjs?v=93';
-import {drawFarMist} from './east-art.mjs?v=116';
+import {drawFarMist} from './east-art.mjs?v=117';
 import {workwear} from './east-kit.mjs?v=114';
-import {sceneActors} from './east-scenes.mjs?v=116';
-import {Game,W,H,XS,YS,ROAD,buildings,lake,lake2,SHOP,GRANDMA,POLICE,POOKIE_HOME,DANDELIONS,CAST,places,conversations,dist,clamp,random,onRoad,roadPoint,route} from './world.mjs?v=116';
+import {sceneActors} from './east-scenes.mjs?v=117';
+import {Game,W,H,XS,YS,ROAD,buildings,lake,lake2,SHOP,GRANDMA,POLICE,POOKIE_HOME,DANDELIONS,CAST,places,conversations,dist,clamp,random,onRoad,roadPoint,route} from './world.mjs?v=117';
 import {MAP_W,roads,waters,bigLake,LAKES,surfaceAt,SURFACES,terrainPose,isWater} from './terrain.mjs?v=116';
 import {ghostOpacity,launchKickPose,boostKickPose,drawBoostFlame} from './vehicle-effects.mjs?v=103';
 import {createVersionSlam} from './version-slam.mjs?v=1';
 import {createGameMusic,LOOP as THEME_SECONDS} from './irthlingborough-theme.js?v=1';
 import {CIRCUIT,CIRCUIT_GATE,sectorGates,raceTime,clubRecord} from './circuit.mjs?v=116';
-import {DISCOVERY_POINTS,DISCOVERIES,LIVERIES,JOBS} from './adventure.mjs?v=116';
-import {circuitBackground,drawCircuitMap,drawCircuitDetails,drawAdventureWorld,drawSecrets,drawBarks,drawWorldForeground,drawCircuitOverview,drawCircuitRecordBoard} from './expansion-view.mjs?v=116';
+import {DISCOVERY_POINTS,DISCOVERIES,LIVERIES,JOBS} from './adventure.mjs?v=117';
+import {circuitBackground,drawCircuitMap,drawCircuitDetails,drawAdventureWorld,drawSecrets,drawBarks,drawWorldForeground,drawCircuitOverview,drawCircuitRecordBoard} from './expansion-view.mjs?v=117';
 import {cameraTarget} from './camera-view.mjs?v=116';
 import {drawGamingBrother} from './home-scene.mjs?v=112';
-import {SceneLayer} from './scene-layer.mjs?v=116';
+import {SceneLayer} from './scene-layer.mjs?v=117';
 import {ActTwoSound} from './act-two-sound.mjs?v=116';
-import {drawActTwoGround,drawActTwoActors} from './act-two-art.mjs?v=116';
+import {drawActTwoGround,drawActTwoActors} from './act-two-art.mjs?v=117';
 import {mapView,lookaheadWidth} from './map-view.mjs?v=71';
 import {ObjectiveNotice,objectiveIdentity} from './objective-notice.mjs?v=71';
 import {pursuitFrame,drawPursuit} from './pursuit.mjs?v=116';
@@ -670,7 +670,7 @@ const audio={theme:null,ctx:null,master:null,muted:false,pause:true,beat:0,engin
 };
 const menuOverlay=()=>['intro','title','tutorial'].includes(overlay);
 const a2Sound=new ActTwoSound(audio);
-const sceneLayer=new SceneLayer({parent:$('app'),sound:a2Sound,audio,reduced:()=>reducedMotion.matches,touch:()=>touch,done:kind=>{g.story.two?.sceneDone(kind,g);setOverlay('game');processEvents();updateHUD();save();canvas.focus();}});
+const sceneLayer=new SceneLayer({parent:$('app'),sound:a2Sound,audio,reduced:()=>reducedMotion.matches,touch:()=>touch,view:()=>camera,done:kind=>{g.story.two?.sceneDone(kind,g);setOverlay('game');processEvents();updateHUD();save();canvas.focus();}});
 const stingUI=new StingUI({parent:$('app'),picture:garagePicture,onDismiss:kind=>{if(!g.story.sting.dismissPrompt(kind,g))return false;setOverlay('game');processEvents();updateHUD();save();canvas.focus();},onCreditsDone:()=>{g.story.sting.finishCredits(g);setOverlay('game');processEvents();updateHUD();save();}});let stingClock=performance.now();
 const patchUI=new PatchUI({game:()=>g,camera:()=>({...camera}),overlay:()=>overlay,setOverlay,process:processEvents,update:updateHUD,save,audio,picture:garagePicture});
 const completionFireworks=new CompletionFireworks(audio);
@@ -725,6 +725,8 @@ function hatchbackSprite(c,car){
  for(const y of [-w/2+4,w/2-11]){rr(c,l/2-6,y,5,7,1,'#f6e9bb');rr(c,-l/2,y,4,7,1,'#f77b78');}c.fillStyle='#f1cb75';c.fillRect(-l/2-1,-4,2,8);
  if(!panda)drawClioKit(c,kit,true);if(panda){c.fillStyle='#b45264';c.fillRect(l/2-3,-2,2,4);}else{poly(c,[{x:l/2-3,y:-3},{x:l/2,y:0},{x:l/2-3,y:3},{x:l/2-5,y:0}],'#d9e3dc');}c.restore();
 }
+// A table tennis bat, held properly.
+function bat(c,p){c.save();c.translate(11,p.bat.side*8);c.rotate(-p.bat.side*(p.bat.swing||0)*.9);c.fillStyle='#b9854f';c.fillRect(-1,-1.5,6,3);circle(c,8.5,0,5,p.bat.color);c.restore();}
 function person(c,p,color='#87a7ae',scale=1,trim='#34483f'){
  // In Act 2 whoever is being played wears his own things; so do the family.
  const mine=p===g.player||color==='#73d3d3',who=winterCast&&!p.kit?mine?g.family.guise||g.family.active:LOOKS[p.name?.toLowerCase()]?p.name.toLowerCase():null:null,look=who?LOOKS[who]:null,busy=mine?g.family.arriving:p;if(mine&&g.family.hidden)return;
@@ -734,7 +736,7 @@ function person(c,p,color='#87a7ae',scale=1,trim='#34483f'){
  const cold=winter&&!g.interior&&started,wear=cold&&!p.kit?look?{hat:null,scarf:null,key:who.length*31}:wearOf(p,p===g.player):null;if(cold&&c===ctx)tread(p,p.x+(crowd?.x||0),p.y+(crowd?.y||0));
  c.save();c.translate(p.x+(crowd?.x||0),p.y+(crowd?.y||0));c.scale(scale,scale);circle(c,4,6,12,'#23362945');if(!reducedMotion.matches)c.translate(0,-(p.hop?.lift||crowd?.lift||p.lift||0));
  const idle=loose&&!crowd?.moving&&!p.number&&p.role!=='worker'&&!p.lift&&!p.hop&&!reducedMotion.matches?idlePose(p,g.time):null;if(idle)c.translate(idle.x,0);
- const a=(p.a||0)+(reducedMotion.matches?0:p.lean||0)+(idle?.a||0),walk=rolling?0:Math.sin(p.walk??p.phase??0)*3;c.save();c.rotate(a);rr(c,-7,-8-walk,12,6,3,trim);rr(c,-7,3+walk,12,6,3,trim);rr(c,-8,-10,15,20,6,color,'#3a5141');if(look)clothes(c,who);if(wear&&!p.number&&trim==='#34483f')scarf(c,wear,p.walk??p.phase??0);circle(c,4,0,7,'#d5b28a');if(p.name==='Grandma'||who==='grandma')drawGrandmaHair(c);else{circle(c,5,-1,5.4,look?.hair||'#775941');if(wear&&!p.name&&p.role!=='worker'&&trim==='#34483f')hat(c,wear);if(p.kit)workwear(c,p.kit);}c.restore();c.restore();if(wear&&!reducedMotion.matches)breath(c,crowd?{...p,x:p.x+crowd.x,y:p.y+crowd.y}:p,wear,g.time);if(look&&busy)carrying(c,{...busy,x:p.x,y:p.y,a:p.a},g.time);drawCharacterName(c,p);}
+ const a=(p.a||0)+(reducedMotion.matches?0:p.lean||0)+(idle?.a||0),walk=rolling?0:Math.sin(p.walk??p.phase??0)*3;c.save();c.rotate(a);rr(c,-7,-8-walk,12,6,3,trim);rr(c,-7,3+walk,12,6,3,trim);rr(c,-8,-10,15,20,6,color,'#3a5141');if(look)clothes(c,who);if(wear&&!p.number&&trim==='#34483f')scarf(c,wear,p.walk??p.phase??0);circle(c,4,0,7,'#d5b28a');if(p.name==='Grandma'||who==='grandma')drawGrandmaHair(c);else{circle(c,5,-1,5.4,look?.hair||'#775941');if(wear&&!p.name&&p.role!=='worker'&&trim==='#34483f')hat(c,wear);if(p.kit)workwear(c,p.kit);if(p.bat)bat(c,p);}c.restore();c.restore();if(wear&&!reducedMotion.matches)breath(c,crowd?{...p,x:p.x+crowd.x,y:p.y+crowd.y}:p,wear,g.time);if(look&&busy)carrying(c,{...busy,x:p.x,y:p.y,a:p.a},g.time);drawCharacterName(c,p);}
 function formulaSprite(c,car){
  const palette=car.tint?{body:car.tint,light:'#f2e1cb'}:LIVERIES[car.livery]||LIVERIES.orange;
  c.save();c.translate(car.x,car.y);c.rotate(car.a);
@@ -967,7 +969,7 @@ function loop(t){if(cinematicActive){last=t;requestAnimationFrame(loop);return;}
  phoneMessage.motion?.clock?.(g.clock.text);
  if(handset.active){handset.clock();if(!phoneMessage.motion)handset.snake?.step(dt);}
  else if(!phoneMessage.motion){lunchPhone.step(g);completionPhone.step(g);}
-}paintVehicleNotices(dt);if(g.circuit.active)paintExpansionHUD();const feedbackNow=performance.now();oddFeedback.step((feedbackNow-missionFeedbackClock)/1000,started&&overlay==='game'&&!document.hidden);missionFeedback.step((feedbackNow-missionFeedbackClock)/1000,started&&overlay==='game'&&!document.hidden);missionFeedbackClock=feedbackNow;presentation.step(dt,{g,playing:started&&overlay==='game'&&!document.hidden,clear:!g.incidentLocked&&!g.story.controlLocked&&!g.garageIntro.active&&!g.custody.active&&missionFeedback.remaining<=0&&oddFeedback.remaining<=0&&!dialog&&!dialogQueue.length,toast:$('toast').classList.contains('show'),reduced:reducedMotion.matches,audio,cutscene:!started||document.hidden?null:(overlay==='game'||overlay==='dialog')?(g.story.controlLocked||g.garageIntro.active)&&!g.incidentLocked&&!g.custody.active:null});if(!started||overlay==='title'||overlay==='intro')presentation.hide();audio.update(dt);introStep(dt);syncAmbientPresentation();const speechNow=performance.now();if(started&&overlay==='game'&&!document.hidden)g.speech.step((speechNow-speechClock)/1000,g);speechClock=speechNow;pumpNarrative();const reaction=g.speech.active;if(started&&!document.hidden&&reaction?.speaker==='Dad'&&reaction.text==='What?!'&&g.story.sting.phase==='dad-what'&&!g.speech.blocked&&overlay==='game'&&reaction!==dadReaction){dadReaction=reaction;shake=reducedMotion.matches?0:16;audio.effects?.play('grandmaReveal');}if(queueCompletion(g,completionSafe()))processEvents();if(!g.incidentLocked)stepTeaBags();if(completionFireworks.step()){setOverlay('game');save();canvas.focus();}if(started&&overlay==='scene'&&!document.hidden)sceneLayer.step(dt);if(started&&overlay==='dialog'&&!document.hidden)g.story.two?.idle(dt,g);if(started&&!document.hidden&&overlay!=='scene')(switching()?renderSwitch:worldRender)(g.incident&&!g.incident.arrival?dt*.17:dt);g.pursuitViewport={...camera,width:viewW,height:viewH};if(started&&overlay==='game'&&!g.incidentLocked&&g.inCar&&!g.repair&&!g.destroyed)drawLaunchGauge(ctx,{assist:g.assist,vehicle:g.car,camera,width:viewW,height:viewH,time:renderTime,reducedMotion:reducedMotion.matches});if(started&&overlay==='game'&&!g.incidentLocked&&g.inCar&&g.activeVehicle==='clio')drawAldiWarning(ctx,g.aldi,{vehicle:g.car,camera,width:viewW,height:viewH,reducedMotion:reducedMotion.matches});paintAmbient();paintPursuit();paintPhoneAlert();stingUI.render(g,{visible:started&&['game','sting-prompt'].includes(overlay),boss:g.story.fifth&&g.story.sting.phase==='takedown'?g.story.sting.boss:null,remaining:g.story.fifth&&g.story.sting.timed?g.story.sting.state.remaining:null,camera,width:viewW,height:viewH,shake:worldShake});lunchPhone.renderTimer(stingUI,g,{visible:started&&['game','dialog'].includes(overlay),camera,width:viewW,height:viewH});const fade=g.story.two?g.story.two.fade:g.story.fifth?g.story.sting.fade:g.story.fourth?g.story.audi.fade:0;$('missionFade').hidden=!started||fade<=0||['scene','title','intro','tutorial'].includes(overlay);$('missionFade').style.opacity=String(fade);ctx.setTransform(dpr,0,0,dpr,0,0);completionFireworks.draw(ctx,viewW,viewH);recovery.paint(g,started&&overlay==='game',reducedMotion.matches);requestAnimationFrame(loop);}
+}paintVehicleNotices(dt);if(g.circuit.active)paintExpansionHUD();const feedbackNow=performance.now();oddFeedback.step((feedbackNow-missionFeedbackClock)/1000,started&&overlay==='game'&&!document.hidden);missionFeedback.step((feedbackNow-missionFeedbackClock)/1000,started&&overlay==='game'&&!document.hidden);missionFeedbackClock=feedbackNow;presentation.step(dt,{g,playing:started&&overlay==='game'&&!document.hidden,clear:!g.incidentLocked&&!g.story.controlLocked&&!g.garageIntro.active&&!g.custody.active&&missionFeedback.remaining<=0&&oddFeedback.remaining<=0&&!dialog&&!dialogQueue.length,toast:$('toast').classList.contains('show'),reduced:reducedMotion.matches,audio,cutscene:!started||document.hidden?null:(overlay==='game'||overlay==='dialog'||overlay==='scene'&&sceneLayer.clear)?(g.story.controlLocked||g.garageIntro.active)&&!g.incidentLocked&&!g.custody.active:null});if(!started||overlay==='title'||overlay==='intro')presentation.hide();audio.update(dt);introStep(dt);syncAmbientPresentation();const speechNow=performance.now();if(started&&overlay==='game'&&!document.hidden)g.speech.step((speechNow-speechClock)/1000,g);speechClock=speechNow;pumpNarrative();const reaction=g.speech.active;if(started&&!document.hidden&&reaction?.speaker==='Dad'&&reaction.text==='What?!'&&g.story.sting.phase==='dad-what'&&!g.speech.blocked&&overlay==='game'&&reaction!==dadReaction){dadReaction=reaction;shake=reducedMotion.matches?0:16;audio.effects?.play('grandmaReveal');}if(queueCompletion(g,completionSafe()))processEvents();if(!g.incidentLocked)stepTeaBags();if(completionFireworks.step()){setOverlay('game');save();canvas.focus();}if(started&&overlay==='scene'&&!document.hidden){if(sceneLayer.clear)townLife.step(g,dt,visibleArea(camera,viewW,viewH,130));sceneLayer.step(dt);}if(started&&overlay==='dialog'&&!document.hidden)g.story.two?.idle(dt,g);if(started&&!document.hidden&&(overlay!=='scene'||sceneLayer.clear))(switching()?renderSwitch:worldRender)(g.incident&&!g.incident.arrival?dt*.17:dt);g.pursuitViewport={...camera,width:viewW,height:viewH};if(started&&overlay==='game'&&!g.incidentLocked&&g.inCar&&!g.repair&&!g.destroyed)drawLaunchGauge(ctx,{assist:g.assist,vehicle:g.car,camera,width:viewW,height:viewH,time:renderTime,reducedMotion:reducedMotion.matches});if(started&&overlay==='game'&&!g.incidentLocked&&g.inCar&&g.activeVehicle==='clio')drawAldiWarning(ctx,g.aldi,{vehicle:g.car,camera,width:viewW,height:viewH,reducedMotion:reducedMotion.matches});paintAmbient();paintPursuit();paintPhoneAlert();stingUI.render(g,{visible:started&&['game','sting-prompt'].includes(overlay),boss:g.story.fifth&&g.story.sting.phase==='takedown'?g.story.sting.boss:null,remaining:g.story.fifth&&g.story.sting.timed?g.story.sting.state.remaining:null,camera,width:viewW,height:viewH,shake:worldShake});lunchPhone.renderTimer(stingUI,g,{visible:started&&['game','dialog'].includes(overlay),camera,width:viewW,height:viewH});const fade=g.story.two?g.story.two.fade:g.story.fifth?g.story.sting.fade:g.story.fourth?g.story.audi.fade:0;$('missionFade').hidden=!started||fade<=0||['scene','title','intro','tutorial'].includes(overlay);$('missionFade').style.opacity=String(fade);ctx.setTransform(dpr,0,0,dpr,0,0);completionFireworks.draw(ctx,viewW,viewH);recovery.paint(g,started&&overlay==='game',reducedMotion.matches);requestAnimationFrame(loop);}
 touchGuard=new TouchGuard($('app'),{
  acceptOutside(e){
   return touch&&overlay==='game'&&Array.from(e.changedTouches||[]).some(t=>stick.accepts(t.clientX,t.clientY));

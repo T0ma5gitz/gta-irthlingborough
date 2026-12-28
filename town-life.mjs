@@ -2,22 +2,22 @@
 // by missions, police, traffic or Pookie. The one thing it moves is the handful
 // of named regulars, who used to stand frozen on their spots.
 import {winter} from './season.mjs?v=112';
-import {PLAZA} from './living-world.mjs?v=116';
+import {PLAZA} from './living-world.mjs?v=117';
 import {PARK_BENCHES,OUTSKIRT_NPCS as TOWN_NPCS} from './outskirts-plan.mjs?v=112';
 import {EAST_NPCS,strolling} from './east-places.mjs?v=116';
 import {STOP_VISITORS} from './stop-rooms.mjs?v=112';
-import {PRISON_VISITORS} from './prison-rooms.mjs?v=116';
+import {PRISON_VISITORS,PONG,ping} from './prison-rooms.mjs?v=117';
 import {POWER_VISITORS} from './power-rooms.mjs?v=112';
 const OUTSKIRT_NPCS=[...TOWN_NPCS,...EAST_NPCS];
 import {NATURE} from './borough-layout.mjs?v=116';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=116';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=117';
 import {surfaceAt,onRoad} from './terrain.mjs?v=116';
 import {evade} from './pedestrian-hop.mjs?v=116';
 import {withinVehicle} from './walk-clearance.mjs?v=116';
-import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=116';
+import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=117';
 import {inArea} from './frame-space.mjs?v=90';
 import {umbrella} from './rain-art.mjs?v=116';
-import {contentActors} from './optional-content.mjs?v=116';
+import {contentActors} from './optional-content.mjs?v=117';
 
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -58,7 +58,13 @@ function enterRoom(room){
   return {plan,at,x,y,a:a??0,walk:0,wait:wait*Math.random(),stuck:0,color:plan.color,kit:plan.kit,seat:i};
  });
 }
+// He shuffles along his end of the table and is always there for the ball.
+function rally(v){
+ const b=ping(PONG.clock),s=v.plan.pong,y=b.y+s*8,was=v.y;v.x=v.plan.route[0][0];v.y=y;v.a=s<0?0:Math.PI;v.walk+=Math.abs(y-was)/7;
+ (v.bat??={side:1,color:s<0?'#c8322a':'#2f6fb5'}).swing=Math.max(0,(b.k*s-.72)/.28);
+}
 function stepVisitor(room,v,dt,others){
+ if(v.plan.pong){rally(v);return;}
  // Make way for Charlie, Pookie and each other rather than standing inside them.
  for(const o of others){
   const dx=v.x-o.x,dy=v.y-o.y,d=Math.hypot(dx,dy);

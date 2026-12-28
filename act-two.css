@@ -44,3 +44,13 @@
 #seatDialog h2{font-size:28px;line-height:1.2;letter-spacing:-.8px;margin:0 0 12px}#seatDialog p{font-size:16px;line-height:1.55;margin:0 0 22px;color:#f1deec}
 #seatDialog div{display:flex;gap:12px}#seatDialog button{flex:1;min-height:48px;max-width:none;font-size:15px;letter-spacing:.2px}
 @media(max-width:380px){#newGameDialog .act-choices{flex-direction:column}#newGameDialog .act-choice{min-height:0}}
+.scene-next{display:none;flex:none;align-self:flex-end;align-items:center;gap:6px;margin:0 -6px 0 4px;font:700 11px/1 Arial,sans-serif;font-style:normal;letter-spacing:1px;color:#ffc6d5}
+.scene-next::before{content:attr(data-word);opacity:0;transition:opacity .5s}
+.scene-next::after{content:'';width:11px;height:8px;background:#ff8fab;clip-path:polygon(0 0,100% 0,50% 100%);animation:scene-next 1.25s ease-in-out infinite}
+.scene-line.waits .scene-next,.scene-next.alone:not([hidden]){display:flex}
+.scene-next.alone{position:absolute;right:max(24px,calc(env(safe-area-inset-right) + 18px));bottom:max(20px,calc(env(safe-area-inset-bottom) + 14px));margin:0;padding:10px 13px;border-radius:18px;background:#2c2944d9;z-index:2;pointer-events:none}
+.scene-line.idle .scene-next::before,.scene-next.alone.idle::before{opacity:.9}
+.scene-next.alone:not(.idle){gap:0}.scene-next.alone:not(.idle)::before{width:0;overflow:hidden}
+@keyframes scene-next{0%,100%{transform:translateY(-2px);opacity:.55}50%{transform:translateY(2px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.scene-next::after{animation:none}}
+#sceneLayer[data-kind=visit]{background:none;backdrop-filter:none}

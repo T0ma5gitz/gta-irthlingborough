@@ -2,30 +2,32 @@
 // first visit to HMP Nene View. It runs alongside Act 1's finished story, which
 // stays exactly as it was left; nothing in here changes an Act 1 mission.
 import {CROSS,HOME} from './borough-layout.mjs?v=116';
-import {INTERIORS} from './interiors.mjs?v=116';
+import {INTERIORS} from './interiors.mjs?v=117';
 import {ARMCHAIR_POSE,HOME_STANDING_POSE} from './home-scene.mjs?v=112';
 import {Weather} from './weather.mjs?v=112';
 import {footRoute} from './foot-route.mjs?v=96';
-import {A2_LINES,BANTER,OVERHEARD} from './act-two-script.mjs?v=116';
-import {Company,MATES} from './company.mjs?v=116';
+import {A2_LINES,BANTER,OVERHEARD,SKETCH} from './act-two-script.mjs?v=117';
+import {Company,MATES} from './company.mjs?v=117';
 import {SIDE_DOOR,BOARD_SPOT,BOARD_START,BASE_ROOM} from './base-room.mjs?v=114';
 import {BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=116';
 import {PRISON_DOOR,PRISON,VISITOR_BAYS,PULL_UP} from './prison-plan.mjs?v=116';
+import {BOOTH} from './prison-rooms.mjs?v=117';
 import {onBridge,BRIDGE} from './east-plan.mjs?v=116';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const VISITING_TIME='Visiting Time';
-export const A2_PHASES=['dig','cave','climb','ambush','hold','arrest','title','sunday','ringing','call','dug','call2','look','after','out','nobody','quiet','bulb','wheel','plan1','write1','pleased','plan2','minecraft','write2','drive','gate','gateopen','desk','visit','back','passed','plan','leave','try','free'];
+export const A2_PHASES=['dig','cave','climb','ambush','hold','arrest','title','sunday','ringing','call','dug','call2','look','after','out','nobody','quiet','bulb','wheel','plan1','write1','pleased','plan2','minecraft','write2','drive','gate','gateopen','desk','through','sitdown','visit','goodbye','back','passed','sketch','plan','spread','try','free'];
 const SCENES={dig:'dig',title:'title',write1:'write1',write2:'write2',visit:'visit',plan:'plan'};
-const FREE=new Set(['cave','quiet','drive','back','try','free']);
+const FREE=new Set(['cave','quiet','drive','through','back','try','free']);
 const GRANDMA=new Set(['dig','cave','climb','ambush','hold','arrest','title']);
-const TOGETHER=new Set(['quiet','bulb','wheel','plan1','write1','pleased','plan2','minecraft','write2','drive','gate','gateopen','desk','visit','back','passed','plan','leave']);
+const TOGETHER=new Set(['quiet','bulb','wheel','plan1','write1','pleased','plan2','minecraft','write2','drive','gate','gateopen','desk','through','sitdown','visit','goodbye','back','passed','sketch','plan','spread']);
+const BOOTHED=new Set(['sitdown','visit','goodbye']);
 const SITTING=new Set(['sunday','ringing','call','dug','call2','look','after','out','nobody']);
 // Pookie comes to the first meeting, then lives in the front room.
 const MEETING=new Set(['bulb','wheel','plan1','write1','pleased','plan2','minecraft','write2']),HERS={room:'home',x:238,y:236},BY_THE_BOARD={x:292,y:190};
 const AT_GATE=new Set(['gate','gateopen']);
-const GARAGE=new Set(['bulb','wheel','plan1','write1','pleased','plan2','minecraft','write2','passed','plan','leave']);
+const GARAGE=new Set(['bulb','wheel','plan1','write1','pleased','plan2','minecraft','write2','passed','sketch','plan','spread']);
 // Loading part-way through a scene starts that scene again from its beginning.
-const AGAIN={climb:'cave',hold:'ambush',arrest:'ambush',call:'ringing',dug:'ringing',call2:'ringing',look:'ringing',after:'ringing',out:'ringing',nobody:'ringing',gate:'drive',gateopen:'drive',wheel:'bulb',plan1:'bulb',write1:'bulb',pleased:'bulb',plan2:'bulb',minecraft:'bulb',write2:'bulb',desk:'drive',passed:'plan',leave:'try'};
+const AGAIN={climb:'cave',hold:'ambush',arrest:'ambush',call:'ringing',dug:'ringing',call2:'ringing',look:'ringing',after:'ringing',out:'ringing',nobody:'ringing',gate:'drive',gateopen:'drive',wheel:'bulb',plan1:'bulb',write1:'bulb',pleased:'bulb',plan2:'bulb',minecraft:'bulb',write2:'bulb',desk:'drive',sitdown:'through',visit:'through',goodbye:'back',passed:'plan',sketch:'plan',spread:'try'};
 // The far end of the left arm, opposite the chest. She must come up on ground
 // she can walk on: START is checked against the cave's own walls.
 export const TUNNEL={x:147,y:150,a:.62},START={x:150,y:174},LADDER=INTERIORS.cave.exit;
@@ -38,13 +40,15 @@ const CARS=[
 ];
 const OFFICERS=[[5148,1986],[5130,2036],[5158,2084],[5246,2084],[5272,2038],[5254,1986]];
 const PLACES={desk:{x:1236,y:1112},guard:{x:1236,y:1040}};
+// Spread out, so there is somebody to change to and somewhere to be.
+export const TRIANGLE={charlie:{x:272,y:306,a:-PI/2},lewis:{x:158,y:204,a:PI*.3},isaac:{x:378,y:204,a:PI*.7}};
 const spots={charlie:{x:262,y:238},isaac:{x:326,y:250},lewis:{x:222,y:176}};
 export class ActTwoStory{
  constructor(raw=null){
-  const phase=A2_PHASES.includes(raw?.phase)?raw.phase:'dig';
+  const phase=raw?.phase==='leave'?'spread':A2_PHASES.includes(raw?.phase)?raw.phase:'dig';
   this.state={phase:AGAIN[phase]||phase,elapsed:0,said:{...(raw?.said||{})},passed:Array.isArray(raw?.passed)?raw.passed.filter(m=>m===VISITING_TIME):[]};
   if(phase==='free'&&!raw?.passed)this.state.passed=[VISITING_TIME];
-  this.company=null;this.vehicles=[];this.actors=[];this.heli=null;this.hush=false;this.chorus=null;this.dust=[];this.gone=null;this.boardAt=null;this.line=null;this.walkOff=null;this.glance=330;this.queued=false;this.marks={};
+  this.company=null;this.vehicles=[];this.actors=[];this.heli=null;this.hush=false;this.chorus=null;this.dust=[];this.gone=null;this.boardAt=null;this.line=null;this.booth=null;this.walkOff=null;this.glance=330;this.queued=false;this.marks={};
  }
  snapshot(){const s=this.state;return {phase:s.phase,said:{...s.said},passed:[...s.passed]};}
  get phase(){return this.state.phase;}
@@ -58,7 +62,7 @@ export class ActTwoStory{
  get silent(){return this.grandma||this.phase==='bulb';}
  get piano(){return !this.hush&&!this.grandma&&!(this.phase==='passed');}
  get siren(){return ['ambush','hold'].includes(this.phase)||this.phase==='arrest'&&this.state.elapsed<7;}
- get mission(){return ['drive','gate','gateopen','desk','visit','back'].includes(this.phase)?1:0;}
+ get mission(){return ['drive','gate','gateopen','desk','through','sitdown','visit','goodbye','back'].includes(this.phase)?1:0;}
  get switching(){return ['try','free'].includes(this.phase);}
  get garageOpen(){return !this.grandma&&!SITTING.has(this.phase);}
  get ambient(){return true;}
@@ -69,9 +73,6 @@ export class ActTwoStory{
   if(this.phase==='ambush')return 1-clamp(e/1.2);
   if(this.phase==='arrest')return clamp((e-13.2)/2.2);
   if(this.phase==='sunday')return 1-clamp((e-.4)/2);
-  if(this.phase==='desk')return this.marks.fade?clamp((e-this.marks.fade)/.7):0;
-  if(this.phase==='back')return 1-clamp(e/.9);
-  if(this.phase==='leave')return 0;
   if(this.phase==='dig'||this.phase==='title')return 1;
   return 0;
  }
@@ -83,7 +84,7 @@ export class ActTwoStory{
   if(e<4.0)return .7;if(e<4.16)return .05;if(e<4.24)return .85;if(e<4.42)return .25+noise*.15;return clamp(.72+(e-4.42)*.5+Math.max(0,.12*(1-(e-4.42)/1.2))*noise);
  }
  get board(){
-  const p=this.phase;if(['quiet','bulb','wheel','plan1'].includes(p))return BLANK;if(['pleased','plan2','minecraft'].includes(p))return WRITTEN;if(['drive','gate','gateopen','desk','visit','back','passed'].includes(p))return TITLED;return PLANNED;
+  const p=this.phase;if(['quiet','bulb','wheel','plan1'].includes(p))return BLANK;if(['pleased','plan2','minecraft'].includes(p))return WRITTEN;if(this.mission||['passed','sketch'].includes(p))return TITLED;return PLANNED;
  }
  dress(g){g.family.guise=this.grandma?'grandma':null;g.family.held=TOGETHER.has(this.phase)||this.seated||this.grandma;}
 
@@ -120,15 +121,17 @@ export class ActTwoStory{
   if(p==='plan2')this.talk(g,'plan2','THE GARAGE');
   if(p==='desk')this.talk(g,'desk','HMP NENE VIEW');
   if(p==='gate')this.pullUp(g);
-  if(p==='visit'&&loading)this.inside(g,'prison',{x:1060,y:1206,a:-PI/2});
-  if(p==='back'&&!loading){this.inside(g,'prison',{x:1060,y:1206,a:PI/2});this.company.gather(g);g.emit('scene');}
+  if(p==='through'&&loading)this.inside(g,'prison',{x:1060,y:1206,a:-PI/2});
+  if(p==='sitdown')this.booth={open:0,her:{name:'Grandma',kit:'stripes',seated:true,x:BOOTH.door.x,y:BOOTH.door.y-6,a:PI/2,walk:0},guard:{role:'officer',kit:'guard',seated:true,x:BOOTH.door.x,y:BOOTH.door.y-10,a:PI/2,walk:0}};
+  else if(!BOOTHED.has(p))this.booth=null;
   if(GARAGE.has(p)&&g.interior!=='base'){this.inside(g,'base',{...spots.charlie,a:-PI/2});this.company.gather(g);}
   if(p==='passed'){
    if(!this.state.passed.includes(VISITING_TIME))this.state.passed.push(VISITING_TIME);
    const n=this.state.passed.length;g.emit('missionPassed',{title:VISITING_TIME,respect:0,totalRespect:0,tally:'Act 2 · '+n+' of 5 missions'});
   }
   if(p==='try'){
-   if(!loading||g.family.records.lewis.interior==='base')g.family.sendOut();
+   // They stay where the plan is: nobody has gone anywhere.
+   if(!loading||MATES.every(id=>g.family.records[id].routine||g.family.records[id].interior==='base'))for(const id of MATES)Object.assign(g.family.records[id],TRIANGLE[id],{interior:'base',routine:false,away:0,ride:null,walk:0,lift:0,opacity:1,passenger:false,rolling:false,washing:false,sweeping:false});
    if(!g.family.told){g.family.told=true;g.emit('switchingUnlocked');}
   }
   if(loading&&this.company)this.company.gather(g);
@@ -200,12 +203,12 @@ export class ActTwoStory{
   if(key==='after'&&this.phase==='after')this.enter('out',g);
   if(key==='plan1'&&this.phase==='plan1')this.enter('write1',g);
   if(key==='plan2'&&this.phase==='plan2')this.enter('minecraft',g);
-  if(key==='desk'&&this.phase==='desk')this.marks.fade=Math.max(.001,this.state.elapsed);
+  if(key==='desk'&&this.phase==='desk')this.enter('through',g);
  }
  answer(g){if(this.phase!=='ringing')return false;this.enter('call',g);return true;}
  sceneDone(kind,g){
   if(kind!==this.scene)return;
-  this.enter({dig:'cave',title:'sunday',write1:'pleased',write2:'drive',visit:'back',plan:'leave'}[kind],g);
+  this.enter({dig:'cave',title:'sunday',write1:'pleased',write2:'drive',visit:'goodbye',plan:'spread'}[kind],g);
  }
 
  // ---- The Cross, just before dawn -----------------------------------------
@@ -267,6 +270,7 @@ export class ActTwoStory{
    if(dist(g.actor,PULL_UP)<900)return {...v,step:1,progress:.2,kind:'interact',title:'Pull up at the main gate.',hint:g.wanted?'Lose the police first.':'Stop in the marker.',x:PULL_UP.x,y:PULL_UP.y};
    return {...v,step:1,progress:.1,kind:'interact',title:'Drive to HMP Nene View.',hint:'Over the bridge, then all the way south.',x:PULL_UP.x,y:PULL_UP.y};
   }
+  if(this.phase==='through'){const at=g.interior==='prison'?{...BOOTH.marker,room:'prison'}:g.interior?{...INTERIORS[g.interior].exit,room:g.interior}:{x:PRISON_DOOR.x,y:PRISON_DOOR.y+34};return {...v,step:2,progress:.45,kind:'interact',title:'Sit down at booth three.',hint:'Through the door by reception.',...at};}
   if(this.phase==='back'){const at=g.interior?{...INTERIORS[g.interior].exit,room:g.interior}:!g.inCar&&dist(g.player,g.rs3)<1500&&dist(g.player,SIDE_DOOR)>1500?{x:g.rs3.x,y:g.rs3.y,kind:'car'}:{x:SIDE_DOOR.x,y:SIDE_DOOR.y};return {...v,step:3,progress:.7,kind:'interact',title:'Get back to the garage.',hint:'You all need to see that board.',...at};}
   return null;
  }
@@ -277,12 +281,14 @@ export class ActTwoStory{
   if(this.phase==='cave')return dist(g.player,LADDER)<88?'CLIMB THE LADDER':'';
   if(this.nearGarage(g))return 'GO INTO THE GARAGE';
   if(this.phase==='drive'&&g.interior==='prison'&&dist(g.player,PLACES.desk)<70)return 'TALK TO THE GUARD';
+  if(this.phase==='through'&&g.interior==='prison'&&g.player.y>1126&&dist(g.player,BOOTH.marker)<62)return 'SIT DOWN';
   return '';
  }
  act(g){
   const label=this.actionLabel(g);if(!label)return false;
   if(label==='CLIMB THE LADDER'){this.enter('climb',g);g.emit('a2Sound',{kind:'ladder'});return true;}
   if(label==='GO INTO THE GARAGE')return g.enterInterior('base');
+  if(label==='SIT DOWN'){this.enter('sitdown',g);return true;}
   if(label==='TALK TO THE GUARD'){this.enter('desk',g);return true;}
   return false;
  }
@@ -310,7 +316,8 @@ export class ActTwoStory{
    const zoom=clamp(Math.min((w-36)/760,(h-120)/680),.75,1.4),low=680-h/2/zoom;
    return {x:w<h?g.player.x:Math.min(380,g.player.x+10),y:low<=340?340:clamp(g.player.y,160,low),zoom};
   }
-  if(['bulb','wheel','plan1','pleased','plan2','minecraft','passed','leave'].includes(this.phase))return {x:280,y:216,zoom:clamp(Math.min(w/590,h/540),.6,1.4)};
+  if(BOOTHED.has(this.phase)){const zoom=clamp(Math.min(w/510,h/350),.74,1.5),tall=h/zoom;return {x:w<h?444:432,y:tall>470?1112+tall*.05:962-Math.min(54,h*.13)/zoom+tall/2,zoom};}
+  if(['bulb','wheel','plan1','pleased','plan2','minecraft','passed','sketch','spread'].includes(this.phase))return {x:280,y:216,zoom:clamp(Math.min(w/590,h/540),.6,1.4)};
   return null;
  }
  voices(g){
@@ -355,21 +362,43 @@ export class ActTwoStory{
    else if(this.huddle(g,dt)&&e>5)this.enter('plan1',g);
   }else if(p==='pleased'){const r=g.family.records.lewis;r.a=-PI/2+(PI+.2)*ease((e-.35)/.45);r.lift=Math.max(0,Math.sin((e-1)*9))*(e>1&&e<1.35?7:0);if(e>1.9)this.enter('plan2',g);}
   else if(p==='minecraft'){if(e>2.1)this.enter('write2',g);}
-  else if(p==='desk'){if(this.marks.fade&&e-this.marks.fade>.8)this.enter('visit',g);}
-  else if(p==='passed'){this.huddle(g,dt);if(e>6.4)this.enter('plan',g);}
-  else if(p==='leave'){
-   const r=g.family.records,door={x:BASE_ROOM.exit.x+4,y:BASE_ROOM.exit.y};this.walkTo(g,g.player,spots.charlie,90,dt,PI);
-   MATES.forEach((id,i)=>{if(r[id].interior&&e>.4+i*.7&&this.walkTo(g,r[id],{x:i?150:110,y:252},150,dt)&&(this.marks[id]??=true))r[id].through=true;if(r[id].through&&this.walkTo(g,r[id],door,150,dt)){r[id].interior=null;r[id].through=false;sound('doorShut');}});
-   if(e>4.6||MATES.every(id=>!r[id].interior)&&e>2){for(const id of MATES)delete r[id].through;this.enter('try',g);}
+  else if(p==='sitdown')this.sitDown(dt,g,sound);
+  else if(p==='goodbye')this.goodbye(dt,g,sound);
+  else if(p==='passed'){this.huddle(g,dt);if(e>6.4)this.enter('sketch',g);}
+  // Up to the board, pen out. The picture follows on from what he says.
+  else if(p==='sketch'){const r=g.family.records.lewis;this.walkTo(g,r,{x:246,y:160},120,dt,e<1.7?PI/2:-PI/2);this.line=e>.5&&e<3?{who:'Lewis',text:SKETCH}:null;if(e>3.4)this.enter('plan',g);}
+  else if(p==='spread'){
+   const r=g.family.records,there=[[g.player,'charlie'],[r.lewis,'lewis'],[r.isaac,'isaac']].map(([q,id])=>this.walkTo(g,q,TRIANGLE[id],125,dt,TRIANGLE[id].a));if(there.every(Boolean)&&e>1.7||e>5)this.enter('try',g);
   }
   else if(p==='try'){if(g.family.active!=='charlie'&&!g.family.arriving)this.enter('free',g);}
   if(MEETING.has(this.phase)&&(p!=='bulb'||e>5.2))this.watchBoard(g,dt);
   if(p==='drive'){
    if(this.walkOff&&this.actors[0]&&this.follow(this.actors[0],this.walkOff,142,dt)){this.walkOff=null;this.actors=[];}
    if(!this.cleared&&this.atGate(g)&&this.company?.seated){this.enter('gate',g);return;}
-   if(this.cleared&&!s.said.parked&&Math.abs(g.rs3.speed)<14&&this.inBay(g.rs3)&&this.once('parked')){sound('found');g.emit('save');}
+   if(this.cleared&&!s.said.parked&&Math.abs(g.rs3.speed)<14&&this.inBay(g.rs3)&&this.once('parked')){sound('found');this.say(g,BANTER.parked,3.6);g.emit('save');}
   }
   if(this.company&&!this.scene&&FREE.has(p)){this.company.step(g,dt);this.banter(g,dt);}
+ }
+ // Three stools, one each. Then the door in the back wall, and her.
+ seat(g,dt){
+  const r=g.family.records;return [[g.player,'charlie'],[r.lewis,'lewis'],[r.isaac,'isaac']].map(([q,id])=>{
+   const to={x:BOOTH.seats[id],y:BOOTH.sit};if(q.y>BOOTH.sit+24&&Math.abs(q.x-to.x)>5)return this.walkTo(g,q,{x:to.x,y:Math.max(q.y>1230?1190:q.y,BOOTH.sit+26)},112,dt)&&false;
+   return this.walkTo(g,q,to,96,dt,-PI/2);}).every(Boolean);
+ }
+ sitDown(dt,g,sound){
+  const e=this.state.elapsed,b=this.booth,sat=this.seat(g,dt),m=this.marks;
+  this.at('clunk',1,()=>sound('gateClunk'));if(e<1.1)return;b.open=Math.min(1,b.open+dt*2.2);
+  if(b.open<1)return;const {door,hers,guard}=BOOTH;
+  m.her??=[{x:door.x,y:door.y+26},{x:hers.x+10,y:hers.y-22},hers];m.guard??=[{x:door.x,y:door.y+12},guard];
+  if(!this.follow(b.her,m.her,78,dt))m.walked=e;else b.her.a+=Math.atan2(Math.sin(PI/2-b.her.a),Math.cos(PI/2-b.her.a))*Math.min(1,dt*9);
+  if(e>2.7&&this.follow(b.guard,m.guard,70,dt))b.guard.a+=Math.atan2(Math.sin(PI/2-b.guard.a),Math.cos(PI/2-b.guard.a))*Math.min(1,dt*9);
+  if(sat&&!m.her.length&&!m.guard.length&&e-(m.walked||0)>.7)this.enter('visit',g);
+ }
+ goodbye(dt,g,sound){
+  const e=this.state.elapsed,b=this.booth,m=this.marks,{door,hers}=BOOTH;if(!b){this.enter('back',g);return;}
+  m.her??=[{x:hers.x+10,y:hers.y-22},{x:door.x,y:door.y+26},{x:door.x,y:door.y-8}];m.guard??=[{x:door.x+6,y:door.y+14},{x:door.x,y:door.y-10}];
+  const gone=e>.3&&this.follow(b.her,m.her,92,dt);if(gone)b.her.y=-200;if(gone&&this.follow(b.guard,m.guard,92,dt)){b.guard.y=-200;b.open=Math.max(0,b.open-dt*2.6);if(b.open<=0)this.at('shut',0,()=>{sound('gateClunk');m.shut=e;});}
+  if(m.shut&&e-m.shut>.35)this.enter('back',g);
  }
  cave(dt,g,sound){
   const e=this.state.elapsed;this.at('tray',.95,()=>sound('tray'));this.at('line',1.9,()=>this.say(g,[['Grandma','Now, about that Sunday lunch.']],3.2));
@@ -389,7 +418,9 @@ export class ActTwoStory{
     else if(this.miles>2700&&this.once('lights'))this.say(g,BANTER.lights,2.7);
    }else if(this.miles>2300&&!this.cleared&&this.once('tree'))this.say(g,BANTER.tree,2.8);
   }
-  if(this.phase==='back'){const b=onBridge(p.x,p.y);if(Math.abs(b.across)<260&&b.along<BRIDGE.length+320&&this.once('back')){this.say(g,BANTER.back,2.7);this.look={until:g.time+5};}}
+  if(this.phase==='back'){
+   if(Math.abs(p.x-PRISON.gate.x)<120&&p.y<PRISON.gate.y+70&&p.y>PRISON.gate.y-500&&this.once('leaving'))this.say(g,BANTER.leaving,2.8);
+   const b=onBridge(p.x,p.y);if(Math.abs(b.across)<260&&b.along<BRIDGE.length+320&&this.once('back')){this.say(g,BANTER.back,2.7);this.look={until:g.time+5};}}
  }
 }
 export {HOME};

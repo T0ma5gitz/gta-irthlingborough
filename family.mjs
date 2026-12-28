@@ -5,14 +5,14 @@
 import {ACT} from './act.mjs?v=112';
 import {CAR_SPAWNS,HOME} from './borough-layout.mjs?v=116';
 import {VEHICLE_IDS} from './vehicles.mjs?v=116';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=116';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=117';
 import {withinVehicle} from './walk-clearance.mjs?v=116';
 import {freeDoor} from './vehicle-access.mjs?v=116';
 import {MAZE} from './yards-plan.mjs?v=112';
 import {Heelys} from './heelys.mjs?v=112';
 import {SQUEEZE,cleanNooks,nookAt,NOOKS} from './nooks.mjs?v=112';
 
-import {cleanSeen,lookAround} from './act-two.mjs?v=116';
+import {cleanSeen,lookAround} from './act-two.mjs?v=117';
 
 export const BROTHER_IDS=['charlie','lewis','isaac'];
 export const BROTHERS={
@@ -45,6 +45,7 @@ const TALK={
 };
 const AGAIN={charlie:['Mind the paint.','She’s nearly done.','Need anything?'],lewis:['Wheeeee!','Watch this. No, watch this.','I could do this all day.'],isaac:['Shh. I’m hiding.','I’ve been this way before. I think.','Found a really good stick.']};
 
+const IN_GARAGE={charlie:['Not a word to Dad.','Gertrude’s ready when you are.'],lewis:['Three’s still the best one.','I need a bigger board.'],isaac:['It’s freezing in here.','Do you think Grandma’s had her lunch?']};
 const fresh=id=>({...ROUTINES[id],walk:0,interior:null,ride:null,lastVehicle:'rs3',lastBike:'bicycle',onFootLoan:false,routine:true,away:0});
 function clean(id,raw){
  const r=fresh(id);if(!raw||!Number.isFinite(raw.x)||!Number.isFinite(raw.y))return r;
@@ -142,7 +143,9 @@ export class Family{
    if(id===this.active)continue;const r=this.records[id],at=r.interior?INTERIORS[r.interior].door:r,d=dist(at,me);
    if(r.ride){const v=g[r.ride];if(!v||g.riding&&g.rideId===r.ride||dist(v,r)>120)r.ride=null;else{r.x=v.x;r.y=v.y;r.a=v.a;if(d<STEP_OUT&&!g.interior)this.stepOut(g,r,v);}}
    const hidden=d>UNSEEN&&r.interior!==g.interior;
-   if(!r.routine){
+   // Nobody wanders off from the garage: that is where the plan is.
+   if(r.interior==='base')r.away=0;
+   else if(!r.routine){
     r.away=hidden||d>UNSEEN&&!g.interior?r.away+dt:Math.max(0,r.away-dt*3);
     if(r.away>=HOME_AFTER)this.sendBack(g,id);
    }
@@ -208,7 +211,8 @@ export class Family{
  act(g){
   const p=this.near(g);if(!p)return false;
   const key=p.who+'-'+this.active,n=this.chats[key]||0;this.chats[key]=n+1;p.record.a=Math.atan2(g.player.y-p.y,g.player.x-p.x);
-  if(!n)g.emit('extraDialog',{lines:TALK[p.who][this.active].map(([who,text])=>[who,'',text,{exact:true}])});
+  if(p.record.interior==='base'){this.chats[key]=n;const said=IN_GARAGE[p.who];g.emit('ambient',{speaker:p.name,actor:p.id,text:said[(this.said=(this.said||0)+1)%said.length]});}
+  else if(!n)g.emit('extraDialog',{lines:TALK[p.who][this.active].map(([who,text])=>[who,'',text,{exact:true}])});
   else g.emit('ambient',{speaker:p.name,actor:p.id,text:AGAIN[p.who][(n-1)%AGAIN[p.who].length]});
   g.emit('save');return true;
  }

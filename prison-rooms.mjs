@@ -25,9 +25,17 @@ export const PRISON_ROOM={name:'HMP Nene View',door:{x:PRISON_DOOR.x,y:PRISON_DO
   f('desk',1196,1040,160,60),f('scanner',1150,1140,180,48),f('chairs',782,1256,186,34),f('arch',1000,1130,12,34),f('arch',1108,1130,12,34),f('bucket',250,842,34,30)
  ],spots:[],rugs:[]};
 export const PRISON_ROOMS=eastOpen?{prison:PRISON_ROOM}:{};
+// Two of them never leave the table tennis. The ball keeps the time.
+export const PONG={x:740,y:430,w:150,h:82,mid:471,clock:0};
+export function ping(t){const k=Math.sin(t*3.4);return {k,x:PONG.x+PONG.w/2+k*(PONG.w/2+4),y:PONG.mid+Math.sin(t*1.7)*18,z:Math.abs(Math.sin(t*6.8))*9};}
+// Booth three has a stool for each of them, and a door for her.
+export const BOOTH={sit:1150,seats:{lewis:349,charlie:387,isaac:425},marker:{x:387,y:1196},hers:{x:387,y:1069},door:{x:470,y:1012},guard:{x:514,y:1034}};
+// The two things in the visiting room worth noticing.
+export const CLUES=[{id:'map',x:296,y:974,w:104,h:40},{id:'power',x:526,y:976,w:66,h:42}];
 const R=0,D=Math.PI/2,L=Math.PI,U=-D,con=(speed,route)=>({color:'#eceae2',kit:'stripes',speed,route}),guard=(speed,route)=>({color:'#34465a',kit:'guard',speed,route});
 export const PRISON_VISITORS=[
- con(40,[[250,470,5,L],[250,640,5,L]]),con(42,[[716,470,9,R],[716,560,3,D],[620,560,3,L],[716,560,.3]]),con(42,[[914,470,9,L],[914,540,3,U]]),
+ {...con(40,[[PONG.x-26,PONG.mid,9,R]]),pong:-1},{...con(40,[[PONG.x+PONG.w+26,PONG.mid,9,L]]),pong:1},
+ con(40,[[250,470,5,L],[250,640,5,L]]),con(42,[[640,600,6,R],[620,560,3,L]]),
  con(38,[[934,610,6,R],[934,682,.2],[1040,682,6,U],[1146,682,.2],[1146,610,5,L],[1146,682,.2],[934,682,.2]]),con(36,[[468,675,10,D],[560,675,.2],[560,630,4,L],[560,675,.2]]),con(38,[[850,740,8,D],[700,700,3,L]]),
  con(44,[[1330,144,4,U],[1560,144,4,U],[1560,250,.2],[1380,258,8,U],[1560,250,.2],[1560,144,.2]]),con(40,[[1740,258,8,U],[1580,258,.2],[1580,352,.2],[1740,352,7,U],[1580,352,.2],[1580,258,.2]]),con(40,[[1840,1120,5,R],[1840,960,5,R],[1800,1088,5,L]]),
  guard(46,[[60,182,4,D],[1120,182,4,D],[600,182,3,D]]),guard(46,[[1110,460,5,L],[1060,460,.2],[1060,366,2,L],[690,366,3,D],[690,460,.2],[620,460,3,U],[690,460,.2],[690,366,.2],[1060,366,.2],[1060,460,.2]]),guard(40,[[1340,590,8,U],[1520,620,4,R],[1720,560,5,U],[1520,620,.2]]),guard(40,[[120,890,4,R],[620,890,3,U],[1300,890,4,L],[620,890,2,D]]),guard(36,[[1276,1022,9,D],[1140,1022,4,D]])

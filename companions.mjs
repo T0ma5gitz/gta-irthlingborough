@@ -1,4 +1,4 @@
-import {walkingPath} from './following-trail.mjs?v=116';
+import {walkingPath} from './following-trail.mjs?v=117';
 import {POOKIE_POINT,FLOWER_POINT} from './borough-layout.mjs?v=116';
 export const POOKIE_HOME=POOKIE_POINT;
 export const DANDELIONS=FLOWER_POINT;
@@ -78,7 +78,7 @@ export class Pookie {
         if(this.stuck>.6){
           const goal=this.safePose(context),path=goal&&walkingPath(this,goal,blocked,6);
           if(path?.length){this.trail=[...path,{x:actor.x,y:actor.y}];this.stuck=0;}
-          else if(context.scripted&&distance(this,actor)>180)this.relocate(context);
+          else if(context.scripted&&distance(this,actor)>180||this.stuck>2.6)this.relocate(context);
         }
         return;
       }

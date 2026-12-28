@@ -2,7 +2,7 @@
 // is room, in single file through a doorway, and in the car when he drives.
 // They live in the family's own records, so everything that draws them, hops
 // them or lets them speak carries on working.
-import {interiorBlocked,INTERIORS} from './interiors.mjs?v=116';
+import {interiorBlocked,INTERIORS} from './interiors.mjs?v=117';
 import {withinVehicle} from './walk-clearance.mjs?v=116';
 import {freeDoor} from './vehicle-access.mjs?v=116';
 import {footRoute} from './foot-route.mjs?v=96';
@@ -13,7 +13,7 @@ const SEATED=new Set(['rs3','clio','panda','traffic']);
 export const seats=v=>!!v&&SEATED.has(v.type)&&!v.cab&&!v.racer;
 const turn=(a,b,k)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*k;
 export class Company{
- constructor(){this.trail=[];this.a=PI/2;this.boarding=null;this.room=undefined;this.car=null;}
+ constructor(){this.ways=[{},{}];this.trail=[];this.a=PI/2;this.boarding=null;this.room=undefined;this.car=null;}
  get seated(){return !!this.car;}
  // The driver waits the second it takes them to climb in.
  get holding(){return !!this.boarding;}
@@ -22,7 +22,7 @@ export class Company{
  near(g,reach=420){return this.seated||MATES.every(id=>{const r=g.family.records[id];return (r.interior||null)===(g.interior||null)&&dist(r,g.actor)<reach;});}
  // Put them beside him at once: after a door, a cutscene or a load.
  gather(g){
-  const p=g.player,records=g.family.records,used=[];this.trail=[];this.a=p.a||0;this.room=g.interior||null;this.boarding=null;
+  const p=g.player,records=g.family.records,used=[];this.trail=[];this.ways=[{},{}];this.a=p.a||0;this.room=g.interior||null;this.boarding=null;
   if(g.inCar&&seats(g.car)){this.car=g.car;this.ride(g);return;}
   this.car=null;
   MATES.forEach((id,i)=>{
@@ -78,7 +78,7 @@ export class Company{
   this.walk(g,dt);
  }
  getOut(g){
-  const c=this.car;this.car=null;this.trail=[];this.room=g.interior||null;
+  const c=this.car;this.car=null;this.trail=[];this.ways=[{},{}];this.room=g.interior||null;
   if(g.interior||dist(c,g.player)>260){this.gather(g);return;}
   MATES.forEach((id,i)=>{const r=g.family.records[id],at=this.door(c,i),q=!this.bad(g,at.x,at.y)&&dist(at,g.player)>20?at:freeDoor(g,c,58+i*22)||{x:g.player.x,y:g.player.y};const from=this.seat(c,i);Object.assign(r,{x:from.x,y:from.y,a:c.a,passenger:false,opacity:0,walk:0});(this.out??=[])[i]={from,to:{x:q.x,y:q.y},t:0};});
   g.emit('door',{kind:'vehicle',entering:false});
@@ -89,6 +89,45 @@ export class Company{
   if(this.bad(g,nx,ny,car)&&!this.bad(g,r.x,r.y,car)){if(!this.bad(g,nx,r.y,car))ny=r.y;else if(!this.bad(g,r.x,ny,car))nx=r.x;else return false;}
   const m=Math.hypot(nx-r.x,ny-r.y);r.x=nx;r.y=ny;if(m>.05){r.a=turn(r.a||0,Math.atan2(uy,ux),Math.min(1,dt*11));r.walk=(r.walk||0)+m/16;}return d-n<1.5;
  }
+ // ---- Finding a way round -------------------------------------------------
+ // Somewhere to stand near Charlie that he could have walked to himself.
+ beside(g,i){
+  const p=g.player,base=this.a+(i?PI/2:-PI/2);
+  for(const d of [34,46,60,78])for(let k=0;k<8;k++)for(const s of k?[1,-1]:[1]){const a=base+s*k*PI/8,q={x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d};if(!this.bad(g,q.x,q.y)&&this.clear(g,p,q))return q;}
+  return null;
+ }
+ leap(r,w,to){w.path=null;w.still=0;w.leap={from:{x:r.x,y:r.y},to:{...to},t:0,span:Math.min(.75,Math.max(.32,dist(r,to)/260))};}
+ // True while he is busy getting himself out of trouble.
+ recover(g,r,i,dt){
+  const w=this.ways[i],p=g.player;
+  if(w.leap){
+   const l=w.leap;l.t+=dt;const u=Math.min(1,l.t/l.span);Object.assign(r,{x:l.from.x+(l.to.x-l.from.x)*u,y:l.from.y+(l.to.y-l.from.y)*u,a:Math.atan2(l.to.y-l.from.y,l.to.x-l.from.x),lift:Math.sin(u*PI)*(11+l.span*14)});
+   if(u>=1){r.lift=0;w.leap=null;w.mark=null;}return true;
+  }
+  // Something has parked on him, or the floor he was on has gone.
+  if(this.bad(g,r.x,r.y)){
+   for(let d=8;d<130;d+=8)for(let k=0;k<16;k++){const q={x:r.x+Math.cos(k*PI/8)*d,y:r.y+Math.sin(k*PI/8)*d};if(!this.bad(g,q.x,q.y)){this.leap(r,w,q);return true;}}
+  }
+  if(w.path){
+   const end=w.path.at(-1);w.age+=dt;while(w.path?.length&&dist(r,w.path[0])<2.5)w.path.shift();
+   if(!w.path.length||w.age>.8&&dist(end,p)>120||w.age>.3&&dist(r,p)<130&&this.clear(g,r,p)){w.path=null;w.mark=null;w.wait=0;return false;}
+   const was={x:r.x,y:r.y};this.go(g,r,w.path[0],Math.min(300,150+dist(r,p)),dt);
+   // The way he was going has closed: look again.
+   w.still=dist(was,r)<dt*30?w.still+dt:0;if(w.still>.3){w.path=null;w.still=0;w.mark=null;w.tries=(w.tries||0)+1;}
+   return true;
+  }
+  // Getting nowhere, whether stopped dead or shuffling against a bumper.
+  const far=dist(r,p)>(g.interior?62:74)||!this.clear(g,r,p);
+  if(!far){w.mark=null;w.tries=0;return false;}
+  if(!w.mark||dist(w.mark,r)>26){w.mark={x:r.x,y:r.y,t:0};return false;}
+  if((w.mark.t+=dt)<.42||(w.wait=(w.wait||0)-dt)>0)return false;
+  const to=this.beside(g,i);if(!to)return false;
+  w.mark=null;w.wait=.5;const path=(w.tries||0)<3?footRoute(r,to,(x,y)=>this.bad(g,x,y),R,12,420):null;
+  if(path){Object.assign(w,{path,age:0,still:0});return true;}
+  // No way round at all: over the top, then.
+  w.tries=0;if(dist(r,to)<240){this.leap(r,w,to);return true;}
+  return false;
+ }
  walk(g,dt){
   const p=g.player,rs=MATES.map(id=>g.family.records[id]),last=this.trail.at(-1);
   if(!last||dist(last,p)>7){this.trail.push({x:p.x,y:p.y});if(last)this.a=turn(this.a,Math.atan2(p.y-last.y,p.x-last.x),.3);if(this.trail.length>90)this.trail.shift();}
@@ -97,6 +136,7 @@ export class Company{
   // Whoever is nearer takes the closer place in the file.
   const file=dist(rs[0],p)<=dist(rs[1],p)?[0,1]:[1,0];
   rs.forEach((r,i)=>{
+   if(this.recover(g,r,i,dt))return;
    const side=i?1:-1,at={x:p.x-Math.cos(this.a)*9-Math.sin(this.a)*34*side,y:p.y-Math.sin(this.a)*9+Math.cos(this.a)*34*side};
    let to=at,beside=!this.bad(g,at.x,at.y)&&this.clear(g,p,at)&&this.clear(g,r,at);
    if(!beside){
@@ -109,6 +149,6 @@ export class Company{
   });
   // Nobody stands on anybody else.
   const apart=(a,b,min,both)=>{const d=dist(a,b)||.01;if(d>=min)return;const n=min-d,ux=(a.x-b.x)/d||1,uy=(a.y-b.y)/d;const q={x:a.x+ux*n*(both?.5:1),y:a.y+uy*n*(both?.5:1)};if(!this.bad(g,q.x,q.y))Object.assign(a,q);if(both){const o={x:b.x-ux*n*.5,y:b.y-uy*n*.5};if(!this.bad(g,o.x,o.y))Object.assign(b,o);}};
-  apart(rs[0],rs[1],29,true);for(const r of rs)apart(r,p,28,false);
+  if(!this.ways.some(w=>w.leap)){apart(rs[0],rs[1],29,true);for(const r of rs)apart(r,p,28,false);}
  }
 }
