@@ -1,7 +1,8 @@
-import {stepTackle} from './foot-pursuit.mjs?v=118';
+import {stepTackle} from './foot-pursuit.mjs?v=119';
 
 // Save the consequence, never a frame of the film or its one-shot sounds.
 export function pendingIncident(g){
+ if(g.story?.two?.quest)return null; // It has its own checkpoints.
  if(g.tackle&&!g.incident)return {kind:'busted',tackling:true};
  if(!g.incident||g.incident.arrival)return null;
  return {kind:g.incident.kind,loan:!!g.actor.temporary,id:g.destroyed?.id};

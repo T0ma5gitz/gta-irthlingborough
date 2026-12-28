@@ -1,10 +1,10 @@
-import {bodyClear} from './npc-driving.mjs?v=118';
-import {bodyShape} from './impact-physics.mjs?v=118';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=118';
+import {bodyClear} from './npc-driving.mjs?v=119';
+import {bodyShape} from './impact-physics.mjs?v=119';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=119';
 import {footRoute,clearFootSegment} from './foot-route.mjs?v=96';
-import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=118';
-import {streetKey,streetProfiles,trafficFinish} from './traffic-models.mjs?v=111';
-import {hopLift} from './pedestrian-hop.mjs?v=118';
+import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=119';
+import {streetKey,streetProfiles,trafficFinish} from './traffic-models.mjs?v=119';
+import {hopLift} from './pedestrian-hop.mjs?v=119';
 import {sayAmbient} from './speech.mjs?v=118';
 
 import {makeTrailer,tow} from './towing.mjs?v=111';
@@ -198,7 +198,7 @@ export class VehicleAccess {
    this.pending=this.pending.filter(p=>distance(g.mapActor,p)<1500||!this.spawn(p));
   }
   for(let i=this.cars.length-1;i>=0;i--){
-   const v=this.cars[i];if(!v?.temporary)continue;
+   const v=this.cars[i];if(!v?.temporary||v.mission)continue;
    if(v.alarmAge!=null){
     const n=Math.floor(v.alarmAge/.36);v.alarmAge+=dt;
     if(v.alarmAge>=3.6){delete v.alarmAge;delete v.alarmLit;}

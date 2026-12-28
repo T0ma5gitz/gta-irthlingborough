@@ -1,5 +1,5 @@
 // The board, close up: Lewis writing on it, and later the whole plan going up.
-import {BOARD,paintBoard,warmBoard,BLANK,WRITTEN,TITLED} from './plan-board.mjs?v=116';
+import {BOARD,paintBoard,warmBoard,BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=119';
 import {PLAN_TALK} from './act-two-script.mjs?v=118';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
 const rnd=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s);};
@@ -65,4 +65,17 @@ export class PlanScene extends BoardScene{
   const go=()=>{const line=list.shift();if(!line){l.say(null);this.talking=false;this.pinUp=true;return;}if(!line[1]){l.say(null);this.hurry=true;l.speech={left:2.3,then:go,silent:true};return;}if(n<3)this.drawing=n;l.say(line,{wait:true,then:go});n++;};go();
  }
  draw(c,w,h){this.board(c,w,h,this.state,this.room);}
+}
+// A job done: the tick, and then Lewis gets carried away.
+export class TickScene extends BoardScene{
+ constructor(layer){super(layer);this.state={...PLANNED,done:['lewis'],tick:{lewis:0},boom:0};this.ink='#2f9e57';this.at={x:270,y:514};this.after=0;}
+ step(dt){
+  this.t+=dt;const s=this.state,ticking=this.t>.8&&s.tick.lewis<1;let on=ticking;
+  if(ticking&&this.ready)s.tick.lewis=clamp(s.tick.lewis+dt/.55);
+  if(s.tick.lewis>=1&&s.boom<1){this.after+=dt;if(this.after>.55){on=true;const there=s.boom>0||this.reachFor({x:1000,y:300},dt);this.ink='#d23b3b';if(this.ready&&there)s.boom=clamp(s.boom+dt/6.2);}}
+  this.writing(dt,on,s.boom>0?.86:1);
+  if(s.boom>=1&&!this.asked&&this.hand<=0){this.asked=true;this.l.rest(()=>{this.away=.001;});}if(this.away)this.away+=dt;
+  this.l.fade(this.t<.4?1-this.t/.4:clamp((this.away||0)/.35));if(this.away>.4)this.l.finish();
+ }
+ draw(c,w,h){this.board(c,w,h,this.state);}
 }

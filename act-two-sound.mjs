@@ -33,10 +33,27 @@ const RECIPES={
  look:()=>make(.42,t=>(Math.sin(t*392*TAU)*Math.exp(-t*8)+(t>.13?Math.sin(t*370*TAU)*Math.exp(-(t-.13)*8):0))*.34*Math.min(1,t/.01)),
  caught:()=>make(.6,t=>(Math.sin(t*196*TAU)+.5*Math.sin(t*185*TAU)+.3*Math.sin(t*392*TAU))*.36*env(t,.01,5)),
  found:()=>make(.9,t=>[[659,0],[880,.1],[1175,.2]].reduce((n,[f,at])=>t>at?n+Math.sin((t-at)*f*TAU)*Math.exp(-(t-at)*7)*Math.min(1,(t-at)/.006)*.3:n,0)),
+ zip:()=>make(.42,(t,s)=>(s.noise()-s.soft(.2))*.4*env(t,.05,5)*(.5+.5*Math.sin(t*(260+t*900)*3))),
+ alert:()=>make(.75,t=>[[740,0],[1109,0],[1480,.05]].reduce((n,[f,at])=>t>at?n+(Math.sin((t-at)*f*TAU)+.4*Math.sin((t-at)*f*2*TAU))*Math.exp(-(t-at)*6.5)*Math.min(1,(t-at)/.004)*.26:n,0)),
+ clank:()=>make(.6,(t,s)=>ring(t,[[310,.5],[517,.4,1.3],[902,.25,1.8]],11)*.6+s.noise()*.25*Math.exp(-t*120)),
+ reversing:()=>make(.34,t=>t<.26?Math.sin(t*1180*TAU)*.24*Math.min(1,t/.008,(.26-t)/.02):0),
+ hoist:()=>make(.75,(t,s)=>{s.soft(.1);const w=Math.sin(Math.min(1,t/.72)*Math.PI)**.5;return (Math.sin(t*(118+t*70)*TAU)*.2+Math.sin(t*(236+t*140)*TAU)*.1+s.softer(.4)*.7)*w+(t<.1?s.noise()*Math.exp(-t*90)*.35:0);}),
+ landed:()=>make(.6,(t,s)=>{s.soft(.09);return Math.sin((58*t+2)*TAU)*.9*env(t,.004,11)+s.softer(.45)*1.4*env(t,.003,18);}),
+ fireworks:()=>make(3.4,(t,s)=>{let v=0;const n=s.noise();s.soft(.06);const deep=s.softer(.3);for(let i=0;i<13;i++){const at=i*i*.013+i*.05,u=t-at;if(u<0)continue;v+=Math.sin((70+i*7%40)*u*TAU)*Math.exp(-u*15)*.6+deep*Math.exp(-u*8)*1.1+n*Math.exp(-u*42)*.22;}const c=t-.7;if(c>0)v+=(Math.sin(t*3100)*Math.sin(t*41)>.62?n:0)*.3*Math.exp(-c*1.7);for(const [at,f] of [[.25,1500],[.8,1900],[1.3,1250]]){const u=t-at;if(u>0&&u<.55)v+=Math.sin(u*(f+u*1600)*TAU)*.09*Math.sin(u/.55*Math.PI);}return v*.8;}),
+ whizz:()=>make(1.7,(t,s)=>{const n=s.noise(),soft=s.soft(.2);let v=0;if(t<.72)v+=Math.sin(t*(900+t*2100)*TAU)*.15*Math.sin(Math.min(1,t/.72)*Math.PI)+(n-soft)*.13*Math.sin(t/.72*Math.PI);const u=t-.7;if(u>0)v+=Math.sin(u*84*TAU)*Math.exp(-u*13)*.8+n*Math.exp(-u*30)*.3+(Math.sin(t*2700)*Math.sin(t*37)>.6?n:0)*.22*Math.exp(-u*4);return v;}),
+ shutterUp:()=>make(2.6,(t,s)=>{s.soft(.12);const w=Math.min(1,t/.08,(2.6-t)/.2),r=(t*17)%1;return (Math.exp(-r*9)*(s.noise()*.34+Math.sin(r*300)*.2)+s.softer(.5)*.7+Math.sin(t*92*TAU)*.16)*w+(t>2.35?ring(t-2.35,metal,12)*.35:0);}),
+ diesel:()=>make(4.6,(t,s)=>{s.soft(.05);const w=Math.min(1,t/.7,(4.6-t)/1.1),f=31+9*Math.sin(Math.min(1,t/4)*Math.PI);let v=0;for(let n=1;n<7;n++)v+=Math.sin(t*f*n*TAU+n)/n;return (v*.3*(.75+.25*Math.sin(t*f*.5*TAU))+s.softer(.3)*1.2)*w;}),
+ airBrake:()=>make(1,(t,s)=>{const n=s.noise()-s.soft(.3);return n*.42*env(t,.01,5.5)+(t>.5?n*.24*Math.exp(-(t-.5)*14):0);}),
+ rampDown:()=>make(1.7,(t,s)=>{s.soft(.08);const u=t-1.15;return (t<1.15?(Math.sin(t*(150-t*20)*TAU)*.17+s.softer(.4)*.8)*Math.min(1,t/.1):0)+(u>0?Math.sin(u*52*TAU)*Math.exp(-u*9)*.95+ring(u,metal,7)*.4+s.noise()*Math.exp(-u*50)*.35:0);}),
+ teaHorn:()=>make(2.1,t=>{const w=Math.min(1,t/.06,(2.1-t)/.16);return [1,2,3,4,5,6,8].reduce((n,k)=>n+Math.sin(t*196*k*TAU)/k+Math.sin(t*247*k*TAU)/k*.8,0)*.2*w;}),
+ keys:()=>make(.6,(t,s)=>{let v=0;for(let i=0;i<7;i++){const u=t-i*.07;if(u>0)v+=Math.sin(u*(3100+i*613%1900)*TAU)*Math.exp(-u*42)*.19;}return v+s.noise()*.03*Math.exp(-t*8);}),
+ caughtKeys:()=>make(.4,(t,s)=>ring(t,[[2900,.3],[4300,.22],[5100,.14]],19)*.8+Math.sin(t*170*TAU)*Math.exp(-t*40)*.5),
+ cone:()=>make(.3,(t,s)=>{s.soft(.2);return Math.sin((190-t*160)*t*TAU)*Math.exp(-t*24)*.7+s.softer(.6)*.7*Math.exp(-t*30);}),
+ sign:()=>make(.7,(t,s)=>ring(t,[[402,.4],[655,.3],[1210,.2]],9)*.6+(t>.13?ring(t-.13,[[380,.4],[610,.3]],13)*.5:0)+s.noise()*Math.exp(-t*110)*.2),
  cell:()=>make(2,(t,s)=>{s.soft(.09);return s.softer(.4)*1.7*env(t,.003,8)+Math.sin(t*58*TAU)*.8*env(t,.003,7)+ring(t,[[176,.4],[263,.34],[391,.26],[587,.2],[911,.12]],3.2)*.55;})
 };
 const hum=t=>Math.sin(t*100*TAU)*.5+Math.sin(t*200*TAU)*.36+Math.sin(t*300*TAU)*.2+Math.sin(t*500*TAU)*.12+Math.sin(t*1100*TAU)*.05;
-const LEVEL={breathIn:1.7,breathOut:.45,scrape:1.7,soil:1.7,clang:1.1,stones:1.6,rumble:1,drip:.9,thud:1.35,tray:1.2,ladder:1.2,buzz:1.3,hangup:1.1,doorShut:1.4,click:1.2,bulb:.8,bulbDie:.8,bulb2:.8,castor:1.5,pen:.75,pin:1.1,gateClunk:1.2,gateHorn:.8,gateMotor:1.15,gateStop:1.35,look:1.2,caught:1.2,found:1,cell:1.1};
+const LEVEL={breathIn:1.7,breathOut:.45,scrape:1.7,soil:1.7,clang:1.1,stones:1.6,rumble:1,drip:.9,thud:1.35,tray:1.2,ladder:1.2,buzz:1.3,hangup:1.1,doorShut:1.4,click:1.2,bulb:.8,bulbDie:.8,bulb2:.8,castor:1.5,pen:.75,pin:1.1,gateClunk:1.2,gateHorn:.8,gateMotor:1.15,gateStop:1.35,zip:1.1,alert:1.25,clank:.9,reversing:.7,hoist:1,landed:1.2,fireworks:1.15,whizz:1.1,shutterUp:1.05,diesel:.95,airBrake:.9,rampDown:1.15,teaHorn:.62,keys:1.1,caughtKeys:1.1,cone:1.2,sign:1,look:1.2,caught:1.2,found:1,cell:1.1};
 export const JINGLE='assets/act-2-jingle.mp3?v=114';
 export class ActTwoSound{
  constructor(audio){this.audio=audio;this.data={};this.buffers=new WeakMap();this.counts={};this.jingle=null;}

@@ -1,14 +1,14 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
-import {Game} from './world.mjs?v=118';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=118';
+import {Game} from './world.mjs?v=119';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=119';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=71';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=118';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=119';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
 import {WAYFINDING} from './wayfinding.mjs?v=118';
 import {CHIP_FAN} from './chips-easter-egg.mjs?v=118';
-import {VEHICLE_IDS} from './vehicles.mjs?v=118';
+import {VEHICLE_IDS} from './vehicles.mjs?v=119';
 import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=118';
 import {HOME} from './borough-layout.mjs?v=118';
 export const CHAPTERS=[
@@ -27,7 +27,11 @@ export const CHAPTERS=[
  {id:'a2garage',act:2,name:'Act 2 · Before the garage',two:'quiet'},
  {id:'a2visit',act:2,name:'Act 2 · Before Visiting Time',two:'drive'},
  {id:'a2board',act:2,name:'Act 2 · The plan goes up',two:'plan'},
- {id:'act2',act:2,name:'Act 2 · Free roam as all three brothers',two:'free'}
+ {id:'act2',act:2,name:'Act 2 · Free roam as all three brothers',two:'free'},
+ {id:'larry',act:2,name:'Lewis · Before You Alright, Larry?',two:'free',as:'lewis'},
+ {id:'larryyard',act:2,name:'Lewis · The fireworks',two:'free',as:'lewis',quest:{id:'larry',phase:'yard',loaded:0}},
+ {id:'larryhaul',act:2,name:'Lewis · The transporter',two:'free',as:'lewis',quest:{id:'larry',phase:'haul',loaded:3}},
+ {id:'larrydone',act:2,name:'Lewis · After You Alright, Larry?',two:'free',as:'lewis',done:['You Alright, Larry?']}
 ];
 const RESPECT=[0,10,15,35,50,75];
 function story(g,missions){
@@ -62,7 +66,9 @@ export function chapterSave(id){
  // Six months later it is a bright morning at home.
  if(chapter.act>1)Object.assign(save,{act:2,worldMinutes:600,interior:null,inCar:false,onBike:false,player:{x:HOME.x,y:HOME.y+35,a:Math.PI/2,walk:0}});else delete save.act;
  if(chapter.two){
-  const met=['plan','free'].includes(chapter.two);save.story.two={phase:chapter.two,passed:met?['Visiting Time']:[],said:{}};
+  const met=['plan','free'].includes(chapter.two);save.story.two={phase:chapter.two,passed:met?['Visiting Time',...(chapter.done||[])]:[],said:{},...(chapter.quest?{quest:chapter.quest}:{})};
+  // One brother's mission starts with that brother, just outside the gate.
+  if(chapter.as){save.family={active:chapter.as,met:['charlie',chapter.as],heelysSeen:true,told:true};Object.assign(save,{player:{x:7040,y:3405,a:Math.PI*.4,walk:0}});}
   // Later chapters begin on the Sunday the call came.
   if(['quiet','drive','plan'].includes(chapter.two)){save.worldMinutes=790;save.weather={seed:141,day:2,fixed:3660};if(chapter.two==='quiet')Object.assign(save,{interior:'home',player:{x:262,y:300,a:Math.PI*.6,walk:0}});}
  }

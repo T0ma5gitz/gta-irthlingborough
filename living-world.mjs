@@ -1,12 +1,12 @@
-import {evade} from './pedestrian-hop.mjs?v=118';
+import {evade} from './pedestrian-hop.mjs?v=119';
 import {clearChipShot} from './chips-easter-egg.mjs?v=118';
 import {sayAmbient,ageAmbient} from './speech.mjs?v=118';
-import {SportsGames,SPORTS,HOOPS} from './sports.mjs?v=118';
+import {SportsGames,SPORTS,HOOPS} from './sports.mjs?v=119';
 export {SPORTS};
 import {REC_PITCH} from './borough-layout.mjs?v=118';
 import {COURT} from './outskirts-plan.mjs?v=112';
 import {isWater,onRoad,surfaceAt} from './terrain.mjs?v=118';
-import {trackPoint,nearestTrack,circuitBlocked,TRACK_EDGE} from './circuit.mjs?v=118';
+import {trackPoint,nearestTrack,circuitBlocked,TRACK_EDGE} from './circuit.mjs?v=119';
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const PLAZA={x:3270,y:1910,w:290,h:340,fountain:{x:3415,y:2070,r:35},benches:[{x:3330,y:2130,a:0},{x:3500,y:2010,a:Math.PI/2}]};
 
@@ -30,7 +30,7 @@ export class LivingWorld {
   this.spectators=SPECTATORS.map(p=>({...p}));this.cheerClock=5;this.cheerIndex=0;this.cheer=null;this.actorPose=null;
   this.frog={...FROG_HOME,a:0,age:0,wait:1.5,hop:0,from:null,to:null,z:0};
  }
- get townNPCs(){return [...this.locals,...this.workers,...this.footballers,...this.basketballers];}
+ get townNPCs(){return [...this.locals,...(this.offShift?[]:this.workers),...this.footballers,...this.basketballers];}
  resetBall(ball){clearChipShot(ball);const f=SPORTS[ball.kind];Object.assign(ball,{x:f.x+f.w/2,y:f.y+f.h/2,vx:0,vy:0,z:0,vz:0,shot:null,npcTouchWait:0,resetWait:.7,resets:ball.resets+1});}
  nearestBall(p,reach=null){return this.balls.find(b=>distance(p,b)<(reach??(b.kind==='basketball'?72:53)))||null;}
  actionLabel(g){if(g.arrested||g.riding||g.interior||g.circuit.active)return '';if(distance(g.player,this.frog)<65)return 'GREET FROG';const b=this.nearestBall(g.player);return b&&!b.shot&&!b.resetWait?(b.kind==='football'?'SHOOT FOOTBALL':'SHOOT BASKETBALL'):'';}

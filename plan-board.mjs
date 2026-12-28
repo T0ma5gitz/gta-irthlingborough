@@ -46,8 +46,12 @@ const CARDS=[['lewis','LEWIS','Get a ramp.','Get the fireworks.'],['isaac','ISAA
 const faces={};
 function face(id){if(typeof Image==='undefined')return null;if(!faces[id]){faces[id]=new Image();faces[id].src=portraitOf(id)+'?v=112';}return faces[id].complete&&faces[id].naturalWidth?faces[id]:null;}
 export function warmBoard(){for(const [id] of CARDS)face(id);if(typeof document!=='undefined')document.fonts?.load('60px "Village Hand"').catch(()=>{});}
+// What Lewis added when he got back. It did not need to be this big.
+const star=(x,y,r,k,n,turn=0)=>Array.from({length:n*2+1},(_,i)=>{const a=i/n*Math.PI+turn,q=(i%2?k:1)*r*(1+Math.sin(i*4.3)*.12);return [x+Math.cos(a)*q*1.2,y+Math.sin(a)*q];});
+const BOOM=[[star(822,272,160,.56,11,.1),'#d23b3b',11],[star(822,272,112,.55,10,.3),'#e88a1a',11],[star(822,272,64,.5,8,.2),'#f2c230',12],...[[640,150,592,96],[1000,170,966,92],[650,376,600,402],[985,390,984,440],[820,92,826,48]].map(([a,b,x,y])=>[[[a,b],[(a+x)/2+9,(b+y)/2],[x,y]],'#e88a1a',9]),[ring(664,196,15),'#23262e',6],[ring(966,226,13),'#23262e',6]];
 export const BLANK={words:0,title:0,cross:0,plan:[0,0,0],cards:0,done:[]};
 export const WRITTEN={...BLANK,words:1},TITLED={...WRITTEN,title:1},PLANNED={words:1,title:1,cross:1,plan:[1,1,1],cards:3,done:[]};
+export function boomPen(c,f){let pen=null;const k=f*BOOM.length;BOOM.forEach(([pts,color,width],i)=>{const q=ink(c,pts,clamp(k-i),color,width);if(q)pen=q;});return pen;}
 // c is in board units. Returns the tip of the pen, if anything is being written.
 export function paintBoard(c,s){
  const {w,h}=BOARD;let pen=null;const p=q=>{if(q)pen=q;};
@@ -70,9 +74,10 @@ export function paintBoard(c,s){
   box(c,4,7,280,160,'#00000026',4);box(c,0,0,280,160,'#fffefa',4);box(c,0,0,280,9,{lewis:'#3b6fc0',isaac:'#3f8f56',charlie:'#ea7429'}[id],3);
   c.save();c.beginPath();c.arc(54,84,40,0,TAU);c.clip();dot(c,54,84,40,'#cfd8dc');const im=face(id);if(im)c.drawImage(im,14,44,80,80);c.restore();c.strokeStyle='#27375f';c.lineWidth=2.5;c.beginPath();c.arc(54,84,40,0,TAU);c.stroke();
   write(c,name,106,42,38,'#c22f3d',1,{align:'left'});write(c,a,106,84,29,'#27375f',1,{align:'left'});write(c,b,106,118,29,'#27375f',1,{align:'left'});
-  if(s.done?.includes(id))ink(c,[[226,100],[242,120],[268,72]],1,'#2f9e57',9);
+  if(s.done?.includes(id)){const q=ink(c,[[222,100],[241,124],[272,64]],s.tick?.[id]??1,'#2f9e57',10);if(q)pen={x:x+q.x,y:y+q.y};}
   dot(c,140,8,9,'#a32a30');dot(c,137,5,3,'#f0a0a0');c.restore();
  }
+ if(s.boom>0){c.save();c.globalAlpha=.92;p(boomPen(c,s.boom));if(s.boom>.96){c.globalAlpha=clamp((s.boom-.96)/.04);c.translate(822,272);c.rotate(-.12);c.font='700 74px '+FONT;c.textAlign='center';c.textBaseline='middle';c.lineWidth=12;c.lineJoin='round';c.strokeStyle='#fff8e4';c.strokeText('BOOM!',0,4);c.fillStyle='#c22f3d';c.fillText('BOOM!',0,4);}c.restore();}
  return pen;
 }
 // Seen across the garage: the same board on its stand, w units wide.

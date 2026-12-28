@@ -1,6 +1,6 @@
-import {pursuitGoal,pursuitRecovering,pursuitPoseClear,pursuitSpeedLimit,movePursuer} from './pursuit-navigation.mjs?v=118';
-import {clamp,headingError,distance} from './npc-driving.mjs?v=118';
-import {accelerationAt} from './engine.mjs?v=118';
+import {pursuitGoal,pursuitRecovering,pursuitPoseClear,pursuitSpeedLimit,movePursuer} from './pursuit-navigation.mjs?v=119';
+import {clamp,headingError,distance} from './npc-driving.mjs?v=119';
+import {accelerationAt} from './engine.mjs?v=119';
 const controllers=new WeakMap();
 // One drivetrain/steering controller for police and criminals. Navigation,
 // passing and engagement select ONE aim; physical recovery alone owns reverse.

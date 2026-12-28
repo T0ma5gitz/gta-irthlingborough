@@ -3,7 +3,7 @@ export const OBJECTIVE_SECONDS=5;
 // Use objective steps rather than live hint text, distances or countdowns.
 export function objectiveIdentity(g){
  if(g.impounded)return `impound:${g.impounded}:${g.arrests}`;
- if(g.story?.objective(g)&&g.story.phase!=='available')return 'story:'+(g.story.identity||g.story.phase);
+ if(g.story?.objective(g)&&g.story.phase!=='available')return 'story:'+(g.story.identity||g.story.phase)+(g.story.two?.phase==='free'&&!g.story.two.quest?':'+g.family.active:'');
  const a=g.adventure;
  if(a.job)return `job:${a.job.id}:${a.job.step}`;
  if(a.challenge){const c=a.challenge;return `challenge:${c.id}:${c.running}:${c.id==='lakes'?c.gate:''}`;}

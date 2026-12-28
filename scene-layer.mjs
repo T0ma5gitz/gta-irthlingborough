@@ -3,10 +3,10 @@
 // when it has finished.
 import {DigScene} from './scene-dig.mjs?v=118';
 import {TitleScene} from './scene-title.mjs?v=114';
-import {WriteScene,PlanScene} from './scene-board.mjs?v=118';
+import {WriteScene,PlanScene,TickScene} from './scene-board.mjs?v=119';
 import {VisitScene} from './scene-visit.mjs?v=118';
 import {portraitOf} from './brother-look.mjs?v=114';
-const KINDS={dig:DigScene,title:TitleScene,write1:WriteScene,write2:WriteScene,plan:PlanScene,visit:VisitScene};
+const KINDS={dig:DigScene,title:TitleScene,write1:WriteScene,write2:WriteScene,plan:PlanScene,visit:VisitScene,tick:TickScene};
 export const readingTime=text=>1.5+text.length*.055;
 const FACES={Guard:'assets/portraits/guard.svg'};
 const faceOf=name=>(FACES[name]||portraitOf(name.toLowerCase()))+'?v=114';

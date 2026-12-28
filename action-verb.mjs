@@ -7,6 +7,6 @@ export function actionVerb(label,{onBike=false,inCar=false,nearVehicle=false}={}
  if(label.startsWith('WARD AUTOS'))return 'INFO';
  for(const [prefix,verb]of[['SHOOT','SHOOT'],['REPAIR','FIX'],['KICK','KICK'],['BOUNCE','BOUNCE']])if(label.startsWith(prefix))return verb;
  if(onBike)return 'HOP OFF';if(label.startsWith('RIDE '))return 'RIDE';if(inCar)return 'EXIT';
- for(const [pattern,verb]of[[/^(TALK|SPEAK)/,'Talk'],[/^(COLLECT|PICK)/,'TAKE'],[/^FEED/,'FEED'],[/^LEAVE/,'LEAVE'],[/^GO INTO/,'ENTER'],[/^SIT/,'SIT'],[/^GREET/,'HELLO'],[/^OPEN/,'OPEN'],[/^CLIMB/,'UP'],[/^RECOVER/,'KEYS'],[/^READ/,'READ'],[/^(BUY|ORDER)/,'ORDER'],[/^START/,'START'],[/^JOIN/,'JOIN']])if(pattern.test(label))return verb;
+ for(const [pattern,verb]of[[/^(TALK|SPEAK)/,'Talk'],[/^(COLLECT|PICK)/,'TAKE'],[/^FEED/,'FEED'],[/^LEAVE/,'LEAVE'],[/^GO INTO/,'ENTER'],[/^SIT/,'SIT'],[/^GREET/,'HELLO'],[/^OPEN/,'OPEN'],[/^CLIMB/,'UP'],[/^RECOVER/,'KEYS'],[/^READ/,'READ'],[/^(BUY|ORDER)/,'ORDER'],[/^START/,'START'],[/^JOIN/,'JOIN'],[/^WEAR/,'WEAR'],[/^GET IN/,'GET IN']])if(pattern.test(label))return verb;
  if(label.startsWith('ENTER'))return nearVehicle?'GET IN':'ENTER';return 'USE';
 }

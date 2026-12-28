@@ -2,8 +2,8 @@
 import {ACT} from './act.mjs?v=112';
 import {NOOKS} from './nooks.mjs?v=112';
 import {PLACES} from './east-places.mjs?v=118';
-import {INTERIORS} from './interiors.mjs?v=118';
-import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=118';
+import {INTERIORS} from './interiors.mjs?v=119';
+import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=119';
 const TITLES={power:'Nene Power',prison:'HMP Nene View'};
 export const EAST_PLACES=PLACES.filter(p=>p.name).map(p=>({...p.area,id:p.id,name:TITLES[p.id]||p.name.toLowerCase().replace(/(^|[ -])[a-z]/g,s=>s.toUpperCase())}));
 export const ACT_TWO_MISSIONS=['Visiting Time','You Alright, Larry?','Do Not Pull','A Day at the Pod','Grand Theft Grandma'];

@@ -1,7 +1,8 @@
-import {crowdOffset} from './crowd-hop.mjs?v=118';
+import {drawPegs} from './larry-art.mjs?v=119';
+import {crowdOffset} from './crowd-hop.mjs?v=119';
 import {drawObjectiveRing} from './objective-rings.mjs?v=71';
 import {OPTIONAL_INTERIORS} from './optional-interiors.mjs?v=118';
-import {contentActors,optionalWorldActors} from './optional-content.mjs?v=118';
+import {contentActors,optionalWorldActors} from './optional-content.mjs?v=119';
 const box=(c,x,y,w,h,col,r=2)=>{c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const disk=(c,x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();};
 const line=(c,pts,col,w=2)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();};
@@ -65,6 +66,7 @@ export function drawOptionalInterior(c,g,time,person){
  if(g.interior==='ward-workshop'){poster(c,285,35);for(const [x,y]of [[105,175],[760,160],[805,565]]){box(c,x,y,13,22,'#817c62');box(c,x+3,y-3,6,5,'#d3c5a2');}for(const xx of [110,420,760]){box(c,xx,40,70,7,'#e0dcc0');line(c,[[xx+4,44],[xx+65,44]],'#f4ebcc',2);}}
  if(g.interior==='nene-metalworks'){
   for(const xx of [70,390,720]){box(c,xx,45,130,12,'#616f72');for(let i=0;i<7;i++)line(c,[[xx+7+i*17,46],[xx+7+i*17,56]],'#a9b1a4',2);}
+  drawPegs(c,g,time);
   box(c,735,190,180,45,'#ceb375');text(c,'EYE PROTECTION',825,204,12,'#49595b');text(c,'MUST BE WORN',825,222,10,'#49595b');
   // Finite decorative sparks/steam, clipped and skipped outside the visible canvas.
   const t=c.getTransform(),visible=(x,y)=>{const p=t.transformPoint({x,y});return p.x>-30&&p.y>-30&&p.x<c.canvas.width+30&&p.y<c.canvas.height+30;};

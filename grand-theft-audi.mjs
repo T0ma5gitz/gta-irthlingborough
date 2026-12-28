@@ -1,11 +1,11 @@
 import {footRoute,clearFootSegment} from './foot-route.mjs?v=96';
 import {HOME,GRANDMA_DOOR,POLICE_DOOR,POLICE_YARD,CAR_SPAWNS} from './borough-layout.mjs?v=118';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=118';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=119';
 import {ARMCHAIR_POSE,HOME_STANDING_POSE,RISE_SECONDS,CONTROLLER_DROP_AT,risePose,controllerDropPose,FLOOR_CONTROLLER} from './home-scene.mjs?v=112';
-import {walkingPath} from './following-trail.mjs?v=118';
-import {VEHICLE_IDS} from './vehicles.mjs?v=118';
+import {walkingPath} from './following-trail.mjs?v=119';
+import {VEHICLE_IDS} from './vehicles.mjs?v=119';
 import {HELICOPTER_FLIGHT,prepareFlight,stepFlight} from './helicopter-flight.mjs?v=71';
-import {bodyShape} from './impact-physics.mjs?v=118';
+import {bodyShape} from './impact-physics.mjs?v=119';
 export const AUDI_ID='phase2-grand-theft-audi';
 export const AUDI_CONFIG={respect:15,departureSeconds:5,pursuitSeconds:30,walkSpeed:166};
 export const HOME_LAPTOP={x:412,y:332,look:{x:414,y:284},room:'home'};

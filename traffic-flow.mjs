@@ -3,8 +3,8 @@
 // Nothing is created or removed, and everything pauses for story missions,
 // police, races and drift runs, so those play exactly as they always have.
 import {nodes,adjacent} from './terrain.mjs?v=118';
-import {trafficRoad,lanePose} from './traffic.mjs?v=118';
-import {resetTrafficDriver,trafficDrivingState} from './traffic-driver.mjs?v=118';
+import {trafficRoad,lanePose,coned} from './traffic.mjs?v=119';
+import {resetTrafficDriver,trafficDrivingState} from './traffic-driver.mjs?v=119';
 export const FLOW={near:1350,far:1700,town:7,home:5,seconds:.8,margin:190,separation:210};
 let legs=null;
 const roadLegs=()=>legs??=nodes.flatMap(from=>adjacent(from,true).map(to=>trafficRoad(from,to))).filter(leg=>leg.edge&&leg.length>220&&!leg.edge.road.id.startsWith('cross-ring'));
@@ -38,7 +38,7 @@ export class TrafficFlow{
   const list=roadLegs(),bodies=[...g.traffic,...g.vehicles,...g.bikes,...g.cops,...g.missionVehicles,...(g.access?.cars||[])].filter(b=>b!==car);
   let best=null,score=-Infinity;
   for(let i=0;i<40;i++){
-   const leg=list[Math.floor(this.rng()*list.length)],t=.15+this.rng()*.65,p=lanePose(leg,t),d=Math.hypot(p.x-me.x,p.y-me.y);
+   const leg=list[Math.floor(this.rng()*list.length)],t=.15+this.rng()*.65;if(coned(leg.from,leg.to))continue;const p=lanePose(leg,t),d=Math.hypot(p.x-me.x,p.y-me.y);
    if(d>FLOW.near||inside(view,p.x,p.y,FLOW.margin)||Math.hypot(p.x-ahead.x,p.y-ahead.y)<520)continue;
    if(g.worldBlocked(p.x,p.y,24)||bodies.some(b=>Math.hypot(b.x-p.x,b.y-p.y)<FLOW.separation))continue;
    const towards=((me.x-p.x)*Math.cos(p.a)+(me.y-p.y)*Math.sin(p.a))/(d||1),value=towards-d/2600+this.rng()*.5;
