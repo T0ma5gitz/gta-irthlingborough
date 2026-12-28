@@ -1,9 +1,9 @@
 // What is new in each phone app since Charlie last looked. The phone keeps a
 // short list of what he has already seen; opening an app compares the two.
-import {actTwoProgress} from './act-two.mjs?v=125';
-import {progressGroups,secondGroups} from './phone-pages.mjs?v=125';
-import {completionProgress} from './expansion-view.mjs?v=125';
-import {RACE_IDS} from './circuit.mjs?v=125';
+import {actTwoProgress} from './act-two.mjs?v=126';
+import {progressGroups,secondGroups} from './phone-pages.mjs?v=126';
+import {completionProgress} from './expansion-view.mjs?v=126';
+import {RACE_IDS} from './circuit.mjs?v=126';
 const unescape=s=>s.replace(/&(amp|lt|gt|quot|#39);/g,(_,k)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"}[k]));
 const lists={
  Progression:g=>[...secondGroups(g),...progressGroups(g)].flatMap(x=>x.page().map(h=>/data-mark="([^"]*)"/.exec(h)?.[1]).filter(Boolean).map(k=>x.id+':'+unescape(k))),

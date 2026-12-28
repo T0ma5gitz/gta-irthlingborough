@@ -1,6 +1,6 @@
 // The scrapyard: heaps, skips, containers, and a crane with a very big magnet.
 import {SCRAP,TINS,SCRAP_OFFICE,CRANE,CRUSHER,HEAPS,SKIPS,CUBES,DIGGER,FORKLIFT,BUS,DOG,SCRAP_FLOODS,SCRAP_FENCES,craneAt} from './yards-plan.mjs?v=112';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,hatch,block,pane,flood,signBoard,car} from './east-kit.mjs?v=124';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,hatch,block,pane,flood,signBoard,car} from './east-kit.mjs?v=126';
 const TAU=Math.PI*2,rust='#8f5a3a',yellow='#e2a52b';
 const at=(c,x,y,a,f)=>{c.save();c.translate(x,y);c.rotate(a);f();c.restore();};
 export function hulk(c,x,y,a,color,s=1){at(c,x,y,a,()=>{c.scale(s,s);box(c,-33,-14,66,28,shade(color,-.42),7);box(c,-31,-13,62,25,color,7);box(c,-16,-10,30,20,'#1f252b',4);box(c,-12,-8,20,16,shade(color,-.16),3);line(c,-24,-9,-28,8,rust,3);oval(c,20,3,8,5,rust);for(const u of [-21,20])for(const v of [-13,13])box(c,u-6,v-2.5,12,5,'#3a3230',1);});}
@@ -80,7 +80,7 @@ export function drawScrapForeground(c,g,a,time){
  const s=craneAt(t),P=CRANE;if(seen({x:P.x-330,y:P.y-330,w:660,h:560},a)){const p=g.actor,x=Math.min(P.x-70,s.x-40),r=Math.max(P.x+70,s.x+40),y=Math.min(P.y-100,s.y-P.tip-10),hid=p.x>x&&p.x<r&&p.y>y&&p.y<Math.max(P.y-30,s.y-10)&&p.y<P.y+260;fade+=((hid?.5:1)-fade)*.12;c.save();c.globalAlpha=fade;crane(c,s,t);c.restore();}
  for(const p of SCRAP_FLOODS)if(about(p,a,40,150,40,20))flood(c,p);sheets(c,SCRAP_FENCES[4],a);
  // Gateway: two posts, a beam made from an old rail, and the name in number plates.
- const G=SCRAP.gate,x=SCRAP.x+SCRAP.w-14;for(const v of [-1,1])box(c,x-8,G.y+v*G.half-70,14,74,'#59483a',2);signBoard(c,x-6,4690,190,'NENE METALS','WE BUY ANY CAR. ANY. CAR.',{face:'#23282e',ink:'#ffd257',trim:'#b8573a',h:56,size:21});
+ const G=SCRAP.gate,x=SCRAP.x+SCRAP.w-14;for(const v of [-1,1])box(c,x-8,G.y+v*G.half-70,14,74,'#59483a',2);signBoard(c,x+2,4562,190,'NENE METALS','WE BUY ANY CAR. ANY. CAR.',{face:'#23282e',ink:'#ffd257',trim:'#b8573a',h:56,size:21});
 }
 let fade=1;
 export function scrapShadow(c,l,a,time){
@@ -88,7 +88,7 @@ export function scrapShadow(c,l,a,time){
 }
 export function scrapLights(n,g,a,time){
  if(!seen(SCRAP,a,300))return;const ice='#ffe9c4';for(const p of SCRAP_FLOODS){n.point(p.x,p.y+34,235,ice,.76);n.glow(p.x,p.y-115,34,ice,.5);}
- const s=craneAt(time);n.point(s.x,s.y,110,'#fff0cf',.6);n.glow(CRANE.x+Math.cos(s.a)*14,CRANE.y-40,40,'#ffd49a',.4);n.glow(s.x,s.y-CRANE.tip,26,'#ff3b28',Math.sin(time*2)>0?.6:.15);n.point(SCRAP_OFFICE.x+92,SCRAP_OFFICE.y+116,120,'#ffc783',.85);for(const p of SCRAP_OFFICE.panes)n.glow(p.x+20,p.y+9,34,'#ffc783',.5);n.point(9700,4830,150,ice,.6);n.glow(9790,4716,90,'#ffd08a',.3,40);
+ const s=craneAt(time);n.point(s.x,s.y,110,'#fff0cf',.6);n.glow(CRANE.x+Math.cos(s.a)*14,CRANE.y-40,40,'#ffd49a',.4);n.glow(s.x,s.y-CRANE.tip,26,'#ff3b28',Math.sin(time*2)>0?.6:.15);n.point(SCRAP_OFFICE.x+92,SCRAP_OFFICE.y+116,120,'#ffc783',.85);for(const p of SCRAP_OFFICE.panes)n.glow(p.x+20,p.y+9,34,'#ffc783',.5);n.point(9700,4830,150,ice,.6);n.glow(9798,4588,90,'#ffd08a',.3,40);
  if(s.press>0&&s.press<1&&Math.sin(time*9)>0)n.glow(CRUSHER.x+14,CRUSHER.y+16,60,'#ff3b28',.7);
 }
 export function scrapBare(c,a){

@@ -11,7 +11,7 @@ const models=Object.keys(trafficModels);
 // Heavy goods never join the ordinary traffic, so they stay out of its draw.
 Object.assign(trafficModels,{lorry:{length:90,width:46,mass:4.5},trailer:{length:186,width:50,mass:5},forklift:{length:56,width:34,mass:1.6}});
 // One of each, for one evening at Santa Pod.
-Object.assign(trafficModels,{icecream:{length:94,width:44,mass:2},supercar:{length:84,width:40,mass:1.3},pickup:{length:86,width:38,mass:1.5},boxvan:{length:118,width:48,mass:2.6},caravan:{length:90,width:44,mass:1.1}});
+Object.assign(trafficModels,{icecream:{length:94,width:44,mass:2},supercar:{length:84,width:40,mass:1.3},pickup:{length:86,width:38,mass:1.5},boxvan:{length:118,width:48,mass:2.6},caravan:{length:90,width:44,mass:1.1},muscle:{length:104,width:46,mass:1.75}});
 const paints=['#868b90','#efece1','#356999','#ae3935','#e4ae35','#31353b'];
 function pick(options,random,previous){
  const i=options.indexOf(previous),j=Math.floor(random*(options.length-(i<0?0:1)));

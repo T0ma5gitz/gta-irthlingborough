@@ -1,10 +1,10 @@
 // Everything Lewis's day at work needs drawing: things to hide behind, what the
 // workers can see, the loading yard, and the transporter left at the bridge.
-import {box,dot,line,oval,words,hash,about} from './east-kit.mjs?v=124';
-import {drawTraffic} from './traffic-art.mjs?v=125';
+import {box,dot,line,oval,words,hash,about} from './east-kit.mjs?v=126';
+import {drawTraffic} from './traffic-art.mjs?v=126';
 import {VIEW,COVER,BLOCKADE,BLOCKADE_CONES,GATE,ROOM,ICE,CRANE,hookAt,CRATES,SHUTTER,FOOT,PARKED,CONES,HOOK,sightLine} from './larry-plan.mjs?v=125';
 import {cover} from './season.mjs?v=112';
-import {STACKS} from './stacks-art.mjs?v=124';
+import {STACKS} from './stacks-art.mjs?v=126';
 const TAU=Math.PI*2,PI=Math.PI;
 const near=(a,b,pad=24)=>b.x+b.w/2+pad>a.left&&b.x-b.w/2-pad<a.right&&b.y+b.h/2+pad>a.top&&b.y-b.h/2-pad<a.bottom;
 function ice(c,time){

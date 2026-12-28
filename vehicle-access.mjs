@@ -1,10 +1,10 @@
-import {bodyClear} from './npc-driving.mjs?v=125';
-import {bodyShape} from './impact-physics.mjs?v=125';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=125';
+import {bodyClear} from './npc-driving.mjs?v=126';
+import {bodyShape} from './impact-physics.mjs?v=126';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=126';
 import {footRoute,clearFootSegment} from './foot-route.mjs?v=96';
-import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=125';
-import {streetKey,streetProfiles,trafficFinish} from './traffic-models.mjs?v=125';
-import {hopLift} from './pedestrian-hop.mjs?v=125';
+import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=126';
+import {streetKey,streetProfiles,trafficFinish} from './traffic-models.mjs?v=126';
+import {hopLift} from './pedestrian-hop.mjs?v=126';
 import {sayAmbient} from './speech.mjs?v=125';
 
 import {makeTrailer,tow} from './towing.mjs?v=111';

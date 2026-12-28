@@ -1,11 +1,11 @@
 // What Charlie's mission needs drawing in the ordinary world.
-import {box,dot,line,oval,words,shape,shutter} from './east-kit.mjs?v=124';
-import {DOOR,POSTER,POD_DAY,GATES,DRIFT_LINE,PER_GATE,LANE_SHUT,ENTRY,TRACK} from './charlie-plan.mjs?v=125';
-import {drawBeast,drawSheet} from './pod-cars.mjs?v=125';
+import {box,dot,line,oval,words,shape,shutter} from './east-kit.mjs?v=126';
+import {DOOR,POSTER,POD_DAY,GATES,DRIFT_LINE,PER_GATE,LANE_SHUT,ENTRY,TRACK} from './charlie-plan.mjs?v=126';
+import {drawBeast,drawSheet} from './pod-cars.mjs?v=126';
 import {PAD,BOWL} from './pod-plan.mjs?v=125';
-import {trafficModels} from './traffic-models.mjs?v=125';
-import {bodyShape} from './impact-physics.mjs?v=125';
-import {drawVehicleExplosion} from './vehicle-health.mjs?v=125';
+import {trafficModels} from './traffic-models.mjs?v=126';
+import {bodyShape} from './impact-physics.mjs?v=126';
+import {drawVehicleExplosion} from './vehicle-health.mjs?v=126';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const mine=g=>{const q=g.story?.two?.quest;return q?.id==='charlie'?q:null;};
 const seen=(a,x,y,w,h,e=40)=>x<a.right+e&&x+w>a.left-e&&y<a.bottom+e&&y+h>a.top-e;
@@ -27,7 +27,7 @@ function bay(c,q,drawCar,time){
 }
 // Painted straight onto the pad: where to go, and which gate is next.
 function course(c,q,time){
- const d=q.drift,n=DRIFT_LINE.length,at=d?.gate??0;c.save();c.lineJoin=c.lineCap='round';
+ const d=q.phase==='drifthim'?q.show:q.drift,n=DRIFT_LINE.length,at=d?.gate??0;c.save();c.lineJoin=c.lineCap='round';
  c.beginPath();DRIFT_LINE.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.strokeStyle=d?.pending>0&&d.off>TRACK*.68?'#ff6a5548':'#ffffff2e';c.lineWidth=TRACK*2-24;c.stroke();c.setLineDash([22,18]);c.strokeStyle='#ffd257c0';c.lineWidth=5;c.stroke();c.setLineDash([]);
  // Chevrons on the next stretch, running ahead of him.
  for(let k=0;k<9;k++){const i=((at-1)*PER_GATE+k*3+Math.floor((time*9)%3)+n*2)%n,a=DRIFT_LINE[i],b=DRIFT_LINE[(i+1)%n],t=Math.atan2(b.y-a.y,b.x-a.x);c.save();c.translate(a.x,a.y);c.rotate(t);c.globalAlpha=.85-k*.07;c.strokeStyle='#fff4d2';c.lineWidth=6;c.beginPath();c.moveTo(-9,-17);c.lineTo(8,0);c.lineTo(-9,17);c.stroke();c.restore();}
@@ -39,14 +39,14 @@ function course(c,q,time){
 function entry(c){
  const {x,y}=ENTRY,cone=(u,v)=>{oval(c,u+2,v+3,6.5,4,'#00000033');box(c,u-5.5,v-3.5,11,8,'#c9501f',1.5);dot(c,u,v,4,'#f07a35');dot(c,u,v,2.5,'#fff');dot(c,u,v,1.2,'#f07a35');};
  c.strokeStyle='#ffffffa8';c.lineWidth=3;c.beginPath();c.moveTo(x-44,y-50);c.lineTo(x+44,y-50);c.stroke();
- for(let i=0;i<4;i++){cone(x-52,y-50+i*30);cone(x+66,y-50+i*30);}
+ for(let i=0;i<4;i++){if(i<2)cone(x-52,y-50+i*30);cone(x+66,y-50+i*30);}
  box(c,x-101,y-34,44,30,'#0000002e',2);box(c,x-104,y-38,44,30,'#f3efe2',2);box(c,x-104,y-38,44,9,'#d5281f',2);words(c,'DERBY',x-82,y-33,7,'#fff',40);words(c,'ENTRIES',x-82,y-22,8,'#191c22',40);words(c,'HERE',x-82,y-13.5,7,'#191c22',40);
 }
 export function drawCharlieGround(c,g,a,time){
  const two=g.story?.two;if(!two||g.interior)return;const q=mine(g),done=two.state.passed.includes(POD_DAY);
  if(two.switching||q)if(!done&&seen(a,POSTER.x,POSTER.y,40,40))(q?.posterDown?posterGone:wallPoster)(c);
  if(q?.phase==='derbytalk'&&seen(a,ENTRY.x-80,ENTRY.y-120,200,240))entry(c);
- if(q&&(q.phase==='drift'||q.phase==='driftcard'||q.phase==='driftdone')&&seen(a,PAD.x,PAD.y,PAD.w,PAD.h))course(c,q,time);
+ if(q&&(q.phase==='drift'||q.phase==='drifthim'||q.phase==='driftcard'||q.phase==='driftdone')&&seen(a,PAD.x,PAD.y,PAD.w,PAD.h))course(c,q,time);
 }
 // The poster, in somebody's hand.
 function held(c,p){const k=9+(p.reach||0)*11;c.save();c.translate(p.x+Math.cos(p.a)*k-Math.sin(p.a)*5,p.y+Math.sin(p.a)*k+Math.cos(p.a)*5);c.rotate(p.a+PI/2+.12);c.scale(.62,.62);c.translate(-12,-16);box(c,1.5,2,24,32,'#0000003a',0);box(c,0,0,24,32,'#f3e8c8',0);box(c,1.4,1.4,21.2,6,'#1f3f8f',0);box(c,2,10,20,8,'#c8322a',0);box(c,3,20,18,6,'#ffce4a',0);words(c,'£10,000',12,23,4.6,'#191c22',17);c.restore();}
@@ -58,9 +58,11 @@ export function drawCharlieFire(c,g,time){
  for(const p of q.smog){c.globalAlpha=Math.min(1,p.life*1.4)*.5;dot(c,p.x,p.y,p.r,p.color);}c.globalAlpha=1;for(const b of q.blasts)drawVehicleExplosion(c,b);
 }
 export function drawCharlieActors(c,g,person,drawCar,time=0){
- const q=mine(g);if(!q||g.interior)return;if(q.his&&!q.derby&&q.phase!=='driftcard'&&q.phase!=='drift')drawCar(c,q.his);
+ const q=mine(g);if(!q||g.interior)return;if(q.his&&!q.derby)drawCar(c,q.his);
  bay(c,q,drawCar,time);
  for(const p of q.actors)if(p.visible!==false){const y=p.y;if(p.shrug){p.y-=p.shrug*2;}p.x+=p.tug||0;person(c,p,p.color,1.1,p.trim);p.x-=p.tug||0;if(p.holding)held(c,p);if(p.shrug)for(const s of [-1,1])line(c,p.x+s*8,p.y-2,p.x+s*(12+p.shrug*4),p.y-4-p.shrug*7,'#e5b794',4);p.y=y;}
+ // One knuckle each.
+ if(q.bump>.02&&q.actors[0]){const a=g.player,b=q.actors[0],k=clamp(q.bump),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;for(const [p,col] of [[a,'#e5b794'],[b,'#d59b6c']]){const u=Math.sign(mx-p.x);line(c,p.x+u*6,p.y+1,p.x+u*(6+(Math.abs(mx-p.x)-8)*k),p.y,p===a?'#e8762d':'#f3f1ea',6);dot(c,p.x+u*(6+(Math.abs(mx-p.x)-8)*k),p.y,3.6,col);}if(k>.96)for(let i=0;i<6;i++){const t=i*PI/3+.3;line(c,mx+Math.cos(t)*7,my+Math.sin(t)*7-1,mx+Math.cos(t)*12,my+Math.sin(t)*12-1,'#ffe9a8',1.8);}}
  for(const p of q.puffs){c.globalAlpha=Math.min(1,p.life*1.5)*.42;dot(c,p.x,p.y,p.r,'#e9edef');c.globalAlpha*=.6;dot(c,p.x+p.r*.3,p.y-p.r*.2,p.r*1.2,'#d3dadd');}c.globalAlpha=1;
 }
 // Over everything, once the light is done: how much is left of each of them.

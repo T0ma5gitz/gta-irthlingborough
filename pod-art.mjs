@@ -1,6 +1,6 @@
 import {winter,tone} from './season.mjs?v=112';
 import {SHOW,POD,STRIP,STANDS,BANK,PATH,TOWER,TOWER_LEG,GALLERY,TREE,PADDOCK,PITS,GANTRY,BOARD,TURBINE,BOWL,WRECKS,VILLAGE,CHALET,PIZZA,ICECREAM,MONSTERS,TABLES,BINS,HATS,TIPIS,FLAGPOLES,PAD,TYRES,PAD_CARS,CARPARK,DRIFT_LANE,PARKED,CAMPERS,RIGS,STONE,FLOODS,POD_FENCES,STRIP_WALLS,BARRIERS,BANNERS,SITTERS,RUGS,LINERS,TERRACE,GATEWAY} from './pod-plan.mjs?v=125';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,tarmac,block,bricks,pane,shutter,fence,car,flood,signBoard,flag,unionFlag,chequers,hatch} from './east-kit.mjs?v=124';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,tarmac,block,bricks,pane,shutter,fence,car,flood,signBoard,flag,unionFlag,chequers,hatch} from './east-kit.mjs?v=126';
 const TAU=Math.PI*2,ink='#191c22',cream='#f6f1e3';
 const coats=['#c14a3f','#3f6c9c','#5a8f63','#d99a3a','#6d5a8c','#38424c','#b9b3a4','#d8693f','#4f8f96','#8f4766','#2f3b57','#c7ad63'];
 const hair=['#4b3527','#2b2320','#8a6239','#c9a566','#6d4a33','#a8a49c'];

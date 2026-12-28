@@ -45,6 +45,33 @@ export function drawPickup(c,p){
  for(const s of [-1,1]){line(c,-41,s*16.6,-4,s*16.6,'#ffffff55',1.2);box(c,38,s*12.5-3.4,4.4,6.8,lens(p,1,s,'#fff1c6'),1);box(c,-42.6,s*14-2.6,2.6,5.2,lens(p,-1,s,'#ff5642'),1);}
  box(c,40,-9,4,18,'#c9d0d4',1);for(let i=-2;i<3;i++)line(c,41,i*3.2,43.4,i*3.2,'#3a444b',1);c.restore();
 }
+// The other thing he owns. American, black, loud, and covered in his own name,
+// with a snow plough on the front because it is that sort of evening.
+export function drawMuscle(c,p){
+ c.save();c.translate(p.x,p.y);c.rotate(p.a);const gold='#e2b23f',dark='#17191e';if(!c.night)box(c,-50+5,-21+8,100,42,'#14271d58',9);
+ // Fat at the back, slightly less fat at the front, gold rims all round.
+ for(const [u,l,w] of [[-29,23,22.4],[22,19,21.2]])for(const s of [-1,1]){box(c,u-l/2,s*w-4,l,8,'#0d0f12',2.4);box(c,u-l/2+5,s*w-1.6,l-10,3.2,gold,1);}
+ // The plough, on two stout arms.
+ for(const s of [-1,1])line(c,36,s*10,45,s*11,'#4a545b',4);
+ shape(c,[[41,-24],[45,-25],[54,-3],[54,3],[45,25],[41,24],[47,2],[47,-2]],'#8a6a1c');shape(c,[[42.6,-22.6],[45,-23],[52.6,-2.6],[52.6,2.6],[45,23],[42.6,22.6],[48.6,2],[48.6,-2]],'#f2c230');
+ for(const s of [-1,1])for(const k of [.18,.44,.7]){const x=44+k*8,y=s*(22-k*20);shape(c,[[x-1.6,y+s*2.4],[x+2,y+s*1.4],[x+3.6,y-s*2],[x,y-s*1]],'#1b1d22');}
+ // Coke-bottle sides and a long, long bonnet.
+ const body=()=>{c.beginPath();c.moveTo(-50,-16);c.quadraticCurveTo(-49,-20.5,-40,-20.8);c.quadraticCurveTo(-24,-22,-12,-19.4);c.quadraticCurveTo(6,-17.8,20,-19.4);c.quadraticCurveTo(34,-20,39,-16);c.quadraticCurveTo(41.6,-8,41.6,0);c.quadraticCurveTo(41.6,8,39,16);c.quadraticCurveTo(34,20,20,19.4);c.quadraticCurveTo(6,17.8,-12,19.4);c.quadraticCurveTo(-24,22,-40,20.8);c.quadraticCurveTo(-49,20.5,-50,16);c.closePath();};
+ body();c.fillStyle='#050607';c.fill();c.save();c.clip();c.translate(-.5,-1);c.fillStyle=p.color||dark;c.fillRect(-50,-21,92,42);
+ // Flames licking back from the grille: red, then orange, then gold.
+ for(const [k,col] of [[1,'#c9281f'],[.8,'#f0742a'],[.56,'#ffd257']])for(const s of [-1,1]){c.fillStyle=col;c.beginPath();c.moveTo(42,s*4);c.quadraticCurveTo(28,s*5,42-34*k,s*7);c.quadraticCurveTo(28,s*8.6,42-24*k,s*11);c.quadraticCurveTo(26,s*11.6,42-52*k,s*15.4);c.quadraticCurveTo(24,s*15.6,42-30*k,s*19);c.lineTo(42,s*20);c.closePath();c.fill();}
+ for(const s of [-1,1]){box(c,-50,s*4.6-1.5,38,3,gold,0);}c.restore();body();c.strokeStyle=gold;c.lineWidth=1.1;c.stroke();
+ // Glass, and a roof with his initial on it.
+ shape(c,[[10,-15],[-1,-13.4],[-4,0],[-1,13.4],[10,15],[13.6,0]],'#0c1116');shape(c,[[8.6,-13],[1,-11.6],[-1.4,0],[1,11.6],[8.6,13],[11.6,0]],'#40606e');line(c,3,-9,8,-10,'#a9cdd6',1.2);
+ shape(c,[[-23,-13],[-33,-15],[-35,0],[-33,15],[-23,13]],'#0c1116');shape(c,[[-25,-11],[-32,-12.6],[-33.4,0],[-32,12.6],[-25,11]],'#2f4752');
+ box(c,-24,-13.4,23,26.8,p.color||dark,5);box(c,-24,-13.4,23,26.8,'#ffffff0e',5);dot(c,-12.5,0,9.8,gold);dot(c,-12.5,0,8.2,'#17191e');c.save();c.translate(-12.5,0);c.rotate(Math.PI/2);words(c,'P',0,1.8,12,gold,'italic 900');shape(c,[[-4.6,-4.2],[-4.6,-7.6],[-2.2,-5.6],[0,-8.4],[2.2,-5.6],[4.6,-7.6],[4.6,-4.2]],'#ffe08a');c.restore();
+ // Chrome lungs coming up through the bonnet.
+ box(c,17,-7,17,14,'#2a2f34',2);box(c,18,-6,15,12,'#aeb8bd',2);for(let i=0;i<4;i++)line(c,20+i*3.4,-5,20+i*3.4,5,'#5d686e',1.2);box(c,29.6,-5.2,4.4,10.4,'#c9281f',1.4);line(c,19,-4.6,31,-4.6,'#f2f6f7',1);
+ // Side pipes, a wing, and his name for whoever is behind him.
+ for(const s of [-1,1]){line(c,-20,s*20.4,14,s*18.6,'#59646b',3.4);line(c,-20,s*20.2,14,s*18.4,'#dfe6e8',1.5);box(c,38.4,s*11.5-3.4,3.4,6.8,lens(p,1,s,'#fff1c6'),1.4);box(c,-50.4,s*12-4.4,2.8,8.8,lens(p,-1,s,'#ff4632'),1);}
+ box(c,-51,-21,7.4,42,'#0a0c0f',2);box(c,-50.4,-20.4,6,40.8,gold,1.6);c.save();c.translate(-47.4,0);c.rotate(Math.PI/2);words(c,'PODFATHER',0,.3,5,'#17191e');c.restore();
+ c.restore();
+}
 // Somebody has had this on hire since Friday.
 export function drawBoxVan(c,p){
  c.save();c.translate(p.x,p.y);c.rotate(p.a);const paint=p.color||'#e7e2d3';if(!c.night)box(c,-59+6,-24+9,118,48,'#14271d58',5);

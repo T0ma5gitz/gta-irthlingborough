@@ -18,8 +18,10 @@ export function podMix(g,quest,t=0){
  // Warming the tyres on the way to the line, and then leaving it.
  if(d){const warm=d.stage==='ready'&&d.t>.25&&d.t<1.35;if(warm)mix.squeal=.85;else if(d.stage==='run'){const c=d.me,h=d.him.car,spin=x=>!x.off&&x.gear===1&&x.v>4?clamp(1-x.v/95):0;mix.squeal=Math.max(spin(c)*.9,spin(h)*.5);if(c.kick>0&&c.gear>1)mix.squeal=Math.max(mix.squeal,.3);}mix.squealRate=1.05;}
  if(phase==='drift'&&quest.drift&&!(quest.go>0)){const s=clamp((Math.abs(g.motion?.slip||0)-.1)/.35)*clamp(Math.abs(g.car?.speed||0)/120);mix.squeal=Math.max(mix.squeal,s*.8);mix.squealRate=.84+clamp(Math.abs(g.car?.speed||0)/400)*.3;}
+ // The Podfather, showing off.
+ if(phase==='drifthim'&&quest.show){const c=quest.show,k=near(dist(me,quest.his),1900);mix.pad=Math.max(mix.pad,k*(c.done?.25:1.15));mix.padRev=Math.max(mix.padRev,c.done?.12:.3+c.v/520+(c.hot?.18:0));if(!c.done){const s=clamp((Math.abs(c.slip)+Math.abs(c.spin)*.4-.1)/.4)*clamp(c.v/120);mix.squeal=Math.max(mix.squeal,s*.75*k);mix.squealRate=.84+clamp(c.v/400)*.3;}}
  // Six old engines being thrashed in a hole in the ground.
- if(quest?.derby&&(phase==='derby'||phase==='derbycard')){const live=quest.derby.rivals.filter(c=>c.hp>0),push=live.reduce((n,c)=>n+Math.abs(c.speed),0)/Math.max(1,live.length);mix.derby=live.length?.32+.07*live.length:0;mix.derbyRev=quest.derby.over?.1:.3+push/330;if(phase==='derbycard')mix.derby*=.45;}
+ if(quest?.derby&&(phase==='derby'||phase==='derbycard'||phase==='brief')){const live=quest.derby.rivals.filter(c=>c.hp>0),push=live.reduce((n,c)=>n+Math.abs(c.speed),0)/Math.max(1,live.length);mix.derby=live.length?.32+.07*live.length:0;mix.derbyRev=quest.derby.over?.1:.3+push/330;if(phase==='derbycard')mix.derby*=.45;if(phase==='brief')mix.derby*=.6*live.filter(c=>c.driver).length/Math.max(1,live.length);}
  const seats=Math.max(near(Math.max(0,me.x-STRIP.wallE)+Math.max(0,1700-me.y,me.y-4600),900),near(dist(me,BOWL)-400,700)*.8,near(Math.hypot(Math.max(0,PAD.x-me.x),Math.max(0,PAD.y-me.y,me.y-PAD.y-PAD.h)),700)*.7);
  mix.crowd=clamp(seats*.3+Math.max((pod.cheer||0)*seats,quest?.crowd?.noise||0)*.75,0,1);
  return mix;

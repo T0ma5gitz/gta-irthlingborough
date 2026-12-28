@@ -1,14 +1,14 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
-import {Game} from './world.mjs?v=125';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=125';
+import {Game} from './world.mjs?v=126';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=126';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=71';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=125';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=126';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
 import {WAYFINDING} from './wayfinding.mjs?v=125';
 import {CHIP_FAN} from './chips-easter-egg.mjs?v=125';
-import {VEHICLE_IDS} from './vehicles.mjs?v=125';
+import {VEHICLE_IDS} from './vehicles.mjs?v=126';
 import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=125';
 import {HOME} from './borough-layout.mjs?v=125';
 const POWER_ROAD={x:10262,y:1880,a:Math.PI*.7};
@@ -43,8 +43,9 @@ export const CHAPTERS=[
  {id:'charlie',act:2,name:'Charlie · Before A Day at the Pod',two:'free',as:'charlie',at:FORECOURT},
  {id:'charlierival',act:2,name:'Charlie · Meeting The Podfather',two:'free',as:'charlie',at:FORECOURT,quest:{id:'charlie',phase:'rival'}},
  {id:'charliedrag',act:2,name:'Charlie · The drag race',two:'free',as:'charlie',at:FORECOURT,quest:{id:'charlie',phase:'drag'}},
- {id:'charliedrift',act:2,name:'Charlie · The drift',two:'free',as:'charlie',at:FORECOURT,quest:{id:'charlie',phase:'driftcard'}},
+ {id:'charliedrift',act:2,name:'Charlie · The drift',two:'free',as:'charlie',at:FORECOURT,quest:{id:'charlie',phase:'drifthim'}},
  {id:'charliederby',act:2,name:'Charlie · The derby',two:'free',as:'charlie',at:FORECOURT,quest:{id:'charlie',phase:'derbytalk'}},
+ {id:'charliecash',act:2,name:'Charlie · Leaving with the money',two:'free',as:'charlie',at:FORECOURT,quest:{id:'charlie',phase:'cash'}},
  {id:'charliereveal',act:2,name:'Charlie · Gertrude 2.0',two:'free',as:'charlie',at:FORECOURT,quest:{id:'charlie',phase:'reveal'}},
  {id:'charliedone',act:2,name:'All three brothers finished',two:'free',as:'charlie',done:['You Alright, Larry?','Do Not Pull','A Day at the Pod']}
 ];

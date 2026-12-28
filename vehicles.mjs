@@ -10,7 +10,7 @@ export const VEHICLES={
 };
 export const VEHICLE_IDS=Object.keys(VEHICLES);
 // Handling profiles for civilian models are never collectible vehicle IDs.
-import {streetProfiles} from './traffic-models.mjs?v=125';
+import {streetProfiles} from './traffic-models.mjs?v=126';
 Object.assign(VEHICLES,streetProfiles);
 export const PANDA_CANOPY=CANOPY;
 export function createVehicle(type){const v=VEHICLES[type];return {...v.spawn,type,name:v.name,speed:0,hp:100};}

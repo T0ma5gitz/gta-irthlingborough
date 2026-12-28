@@ -2,26 +2,26 @@
 // first visit to HMP Nene View. It runs alongside Act 1's finished story, which
 // stays exactly as it was left; nothing in here changes an Act 1 mission.
 import {CROSS,HOME} from './borough-layout.mjs?v=125';
-import {INTERIORS} from './interiors.mjs?v=125';
+import {INTERIORS} from './interiors.mjs?v=126';
 import {ARMCHAIR_POSE,HOME_STANDING_POSE} from './home-scene.mjs?v=112';
 import {Weather} from './weather.mjs?v=112';
 import {footRoute} from './foot-route.mjs?v=96';
 import {A2_LINES,BANTER,OVERHEARD,SKETCH} from './act-two-script.mjs?v=118';
-import {Company,MATES} from './company.mjs?v=125';
+import {Company,MATES} from './company.mjs?v=126';
 import {SIDE_DOOR,BOARD_SPOT,BOARD_START,BASE_ROOM,SHEET} from './base-room.mjs?v=125';
 import {BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=125';
 import {PRISON_DOOR,PRISON,VISITOR_BAYS,PULL_UP} from './prison-plan.mjs?v=118';
 import {BOOTH} from './prison-rooms.mjs?v=118';
 import {onBridge,BRIDGE,bridgePoint} from './east-plan.mjs?v=125';
 import {LARRY_HOME} from './larry-script.mjs?v=120';
-import {Larry,LARRY,LARRY_GATE,larryReady} from './larry.mjs?v=125';
+import {Larry,LARRY,LARRY_GATE,larryReady} from './larry.mjs?v=126';
 import {COVER,PARKED,BLOCKADE,GATE_GAP,ROOM,boxNear} from './larry-plan.mjs?v=125';
-import {Isaac,isaacReady} from './isaac.mjs?v=125';
+import {Isaac,isaacReady} from './isaac.mjs?v=126';
 import {ISAAC_HOME} from './isaac-script.mjs?v=123';
 import {DO_NOT_PULL,AT_GATE as POWER_GATE,LANDED} from './isaac-plan.mjs?v=122';
-import {Charlie,POD_DAY,POD_QUOTE,charlieReady} from './charlie.mjs?v=125';
-import {PRIZE,FEE} from './charlie-plan.mjs?v=125';
-import {CHARLIE_HOME} from './charlie-script.mjs?v=125';
+import {Charlie,POD_DAY,POD_QUOTE,charlieReady} from './charlie.mjs?v=126';
+import {PRIZE,FEE} from './charlie-plan.mjs?v=126';
+import {CHARLIE_HOME} from './charlie-script.mjs?v=126';
 import {SHOW} from './pod-plan.mjs?v=125';
 import {VENT_END} from './power-rooms.mjs?v=122';
 import {ROADWORKS} from './traffic.mjs?v=125';

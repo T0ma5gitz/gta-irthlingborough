@@ -2,10 +2,10 @@
 // fire to stand round, and a maze with a decorated tree in the middle.
 import {winter} from './season.mjs?v=112';
 import {FARMYARD,LODGE,TREE_BARN,COCOA,FIRE,NETTER,TRACTOR,FARM_CARS,LOGS,SALE,ROWS,FAR_ROWS,MAZE,HEDGES,FARM_RAILS} from './yards-plan.mjs?v=112';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,tarmac,block,pane,car,signBoard} from './east-kit.mjs?v=124';
-import {standing} from './power-art.mjs?v=124';
-import {festoon} from './pod-art.mjs?v=125';
-import {firTree} from './christmas.mjs?v=125';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,tarmac,block,pane,car,signBoard} from './east-kit.mjs?v=126';
+import {standing} from './power-art.mjs?v=126';
+import {festoon} from './pod-art.mjs?v=126';
+import {firTree} from './christmas.mjs?v=126';
 const TAU=Math.PI*2,F=FARMYARD,at=(c,x,y,a,f)=>{c.save();c.translate(x,y);c.rotate(a);f();c.restore();};
 export function drawTreeFarmGround(c,a){
  if(!seen(F,a,60))return;

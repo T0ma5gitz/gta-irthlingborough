@@ -1,4 +1,4 @@
-import {environmentAmbientBusy} from './environment-eggs.mjs?v=125';
+import {environmentAmbientBusy} from './environment-eggs.mjs?v=126';
 import {sayAmbient,ageAmbient} from './speech.mjs?v=125';
 import {BUILDINGS} from './borough-plan.mjs?v=125';
 const building=BUILDINGS.find(b=>b.id==='pub');

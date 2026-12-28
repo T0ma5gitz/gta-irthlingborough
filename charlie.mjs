@@ -2,22 +2,23 @@
 // serious money. The act's story owns this and hands it every question while it
 // is running; when it is over it is thrown away.
 import {Errand} from './errand.mjs?v=122';
-import {POD_LINES,POD_SAYS} from './charlie-script.mjs?v=125';
-import {Derby} from './charlie-derby.mjs?v=125';
-import {POD_DAY,BAY,REPAIR_BAY,DOOR,POSTER,ROLLED_OUT,EVENING,LATE,EVENING_SKY,ARRIVE,PARK,HIS_SPOT,LEANING,MEET,CASH_AT,LANE,GRID,LENGTH,DragCar,RivalDriver,DriftScore,DRIFT_START,DRIFT_TARGET,LANE_SHUT,ENTRY,FEE,PRIZE} from './charlie-plan.mjs?v=125';
+import {POD_LINES,POD_SAYS,BRIEFING,WELL_DONE} from './charlie-script.mjs?v=126';
+import {Derby} from './charlie-derby.mjs?v=126';
+import {POD_DAY,BAY,REPAIR_BAY,DOOR,POSTER,ROLLED_OUT,EVENING,LATE,EVENING_SKY,ARRIVE,PARK,HIS_SPOT,LEANING,MEET,CASH_AT,LANE,GRID,LENGTH,DragCar,RivalDriver,DriftScore,DRIFT_START,DRIFT_TARGET,LANE_SHUT,ENTRY,FEE,PRIZE,DriftShow,WATCH,HIS_PIT,TAUNT,ROLL_UP,HANGERS,OUTSIDE} from './charlie-plan.mjs?v=126';
 import {BOWL,PAD,TREE,ICECREAM,SHOW} from './pod-plan.mjs?v=125';
-import {Crowd} from './pod-crowd.mjs?v=125';
-import {bodyShape} from './impact-physics.mjs?v=125';
+import {Crowd} from './pod-crowd.mjs?v=126';
+import {bodyShape} from './impact-physics.mjs?v=126';
+import {evade} from './pedestrian-hop.mjs?v=126';
 import {boxNear} from './larry-plan.mjs?v=125';
 const PI=Math.PI,UP=-PI/2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
-const PHASES=['quote','poster','handover','drive','rival','drag','dragwon','driftcard','drift','driftdone','lost','derbytalk','derbycard','derby','beaten','cash','reveal','amaze','paid','passed','tick'];
+const PHASES=['quote','poster','handover','drive','rival','drag','dragwon','drifthim','driftcard','drift','driftdone','lost','derbytalk','derbycard','brief','derby','beaten','cash','arrived','reveal','amaze','paid','passed','tick'];
 const FREE=new Set(['drive','drift','derby','cash']);
 // Loading part-way through starts that event again, and never the one before it.
-const AGAIN={poster:'quote',handover:'quote',dragwon:'driftcard',drift:'driftcard',driftdone:'derbytalk',lost:'drag',derby:'derbycard',beaten:'cash',amaze:'reveal',paid:'reveal',passed:'tick'};
+const AGAIN={poster:'quote',handover:'quote',dragwon:'drifthim',drift:'driftcard',driftdone:'derbytalk',lost:'drag',derby:'derbycard',brief:'derbycard',beaten:'cash',arrived:'reveal',amaze:'reveal',paid:'reveal',passed:'tick'};
 const SCENES={poster:'poster',drag:'drag',driftcard:'podcard',derbycard:'podcard',tick:'tick'};
 // Everything that begins behind black.
-const OPENS=new Set(['drive','rival','drag','dragwon','driftcard','drift','derbytalk','derbycard','derby','beaten','cash','reveal']);
-const AT_POD=new Set(['rival','drag','dragwon','driftcard','drift','driftdone','lost','derbytalk','derbycard','derby','beaten']);
+const OPENS=new Set(['drive','rival','drag','dragwon','drifthim','driftcard','drift','derbytalk','derbycard','brief','derby','beaten','cash','reveal']);
+const AT_POD=new Set(['rival','drag','dragwon','drifthim','driftcard','drift','driftdone','lost','derbytalk','derbycard','brief','derby','beaten']);
 const HERE=new Set(['quote','poster','handover','reveal','amaze','paid','passed']);
 const someone=(id,p,kit,extra={})=>({id,name:'',role:'worker',kit,color:'#5f7f95',trim:'#2f3b46',walk:0,x:p.x,y:p.y,a:p.a||0,...extra});
 export class Charlie extends Errand{
@@ -28,7 +29,7 @@ export class Charlie extends Errand{
   const b=raw?.best||{},n=v=>Number.isFinite(v)&&v>0?v:null;
   this.state={phase:at,elapsed:0,said:{...(raw?.said||{})},best:{drag:n(b.drag),drift:n(b.drift),derby:n(b.derby)}};
   this.chat=[];this.actors=[];this.vehicles=[];this.line=null;this.marks={};this.clock=0;this.queued=false;
-  this.shutter=0;this.drag=null;this.drift=null;this.derby=null;this.van=null;this.his=null;this.beast=0;this.puffs=[];this.back=null;this.result=null;this.lamps=0;this.crowd=new Crowd();this.view=null;this.blasts=[];this.smog=[];this.flash=null;
+  this.shutter=0;this.drag=null;this.drift=null;this.derby=null;this.van=null;this.his=null;this.beast=0;this.puffs=[];this.back=null;this.result=null;this.lamps=0;this.crowd=new Crowd();this.view=null;this.blasts=[];this.smog=[];this.flash=null;this.show=null;this.calls=[];this.bump=0;
  }
  snapshot(){const s=this.state;return {id:'charlie',phase:s.phase,said:{...s.said},best:{...s.best},...(this.back?{back:this.back}:{})};}
  get mission(){return this.phase==='tick'?0:4;}
@@ -48,15 +49,15 @@ export class Charlie extends Errand{
  get award(){const t=this.state.elapsed-.9;return this.phase==='cash'&&t>=0&&t<2.7?{t,amount:PRIZE}:null;}
  get paying(){return this.phase==='paid';}
  get cash(){
-  const p=this.phase,e=this.state.elapsed;if(p==='cash')return e<3.6?null:PRIZE;if(p==='reveal'||p==='amaze')return PRIZE;
+  const p=this.phase,e=this.state.elapsed;if(p==='cash')return e<3.6?null:PRIZE;if(p==='arrived'||p==='reveal'||p==='amaze')return PRIZE;
   if(p==='paid')return PRIZE-FEE*(k=>k*k*(3-2*k))(clamp((e-.7)/2.7));return p==='passed'||p==='tick'?PRIZE-FEE:null;
  }
  get atPod(){return AT_POD.has(this.phase);}
  // The van plays all the way through it, so nothing else does.
- get quiet(){return ['derbycard','derby','beaten'].includes(this.phase)||this.phase==='reveal'&&this.state.elapsed>1.2;}
+ get quiet(){return ['derbycard','brief','derby','beaten'].includes(this.phase)||this.phase==='reveal'&&this.state.elapsed>1.2;}
  get vanOut(){return !!this.van;}
  get fade(){
-  const e=this.state.elapsed,p=this.phase,m=this.marks;let f=OPENS.has(p)?1-clamp((e-.12)/.6):0;
+  const e=this.state.elapsed,p=this.phase,m=this.marks;let f=OPENS.has(p)&&!m.straight?1-clamp((e-.12)/.6):0;
   if(m.cut!=null)f=Math.max(f,clamp((e-m.cut)/.42));
   if(p==='passed')f=clamp((e-6)/.5);
   return p==='tick'?1:f;
@@ -69,7 +70,8 @@ export class Charlie extends Errand{
   const p=this.phase,two=g.story.two;g.wanted=0;g.cops=[];
   if(this.atPod){two.stage(g,EVENING,EVENING_SKY);this.hold(g,true);this.his??={...HIS_SPOT,model:'supercar',type:'traffic',color:'#f4f5f3',speed:0,hp:100,podfather:true};}
   else{this.hold(g,false);if(g.clock.staged!=null){g.clock.staged=g.clock.stagedSnow=null;if(g.clock.mode==='dynamic')g.clock.minutes=LATE;g.clock.update(0,false);}this.his=null;}
-  if(p!=='derby'&&p!=='beaten'&&p!=='derbycard'&&p!=='derbytalk')this.pack(g);
+  this.show=null;this.calls=[];this.bump=0;g.player.lift=0;
+  if(!['derby','beaten','derbycard','derbytalk','brief'].includes(p))this.pack(g);
   if(HERE.has(p)){this.park(g,p==='quote'||p==='poster'||p==='handover'?{...BAY,a:UP}:null);this.clearBay(g);}
   if(p==='quote'){this.stand(g,{x:3996,y:2676,a:-.1});this.spin=-1.9;this.actors=[someone('pod-mechanic',{x:4070,y:2606},'mechanic')];if(!loading)g.emit('scene');this.inspect(0);}
   if(p==='poster')this.actors=[someone('pod-mechanic',{x:4030,y:2592,a:UP},'mechanic')];
@@ -78,15 +80,19 @@ export class Charlie extends Errand{
   if(p==='rival'){this.park(g,PARK);this.stand(g,{x:PARK.x+4,y:PARK.y-31,a:UP});this.actors=[this.podfather(LEANING)];g.emit('scene');}
   if(p==='drag'){this.actors=[];this.toGrid(g);this.drag=null;g.emit('scene');}
   if(p==='dragwon'){this.park(g,{...PARK});this.stand(g,{x:PARK.x+44,y:PARK.y+38,a:.3});this.actors=[this.podfather({x:10880,y:5000,a:PI})];g.emit('scene');}
-  if(p==='driftcard'||p==='drift'){this.actors=[];if(p==='driftcard'||loading)this.toPad(g);g.emit('scene');}
-  if(p==='driftdone')this.actors=[this.podfather({x:11064,y:4180,a:0})];
+  if(p==='drifthim'){
+   this.park(g,WATCH.car);this.stand(g,WATCH.charlie);this.show=new DriftShow();this.flash=null;this.his={...this.show.pose,model:'supercar',type:'traffic',color:'#f4f5f3',speed:0,hp:100,podfather:true};this.actors=[];g.emit('scene');
+  }
+  if(p==='driftcard'||p==='drift'){this.actors=[this.podfather({x:11064,y:4180,a:0})];Object.assign(this.his,HIS_PIT,{speed:0});if(p==='driftcard'||loading)this.toPad(g);g.emit('scene');}
   if(p==='derbytalk')this.enterVan(g);
-  if(p==='derbycard'||p==='derby'){if(p==='derbycard'||!this.derby)this.toBowl(g);this.actors=[];g.emit('scene');}
+  if(p==='derbycard'||p==='derby'){if(p==='derbycard'||!this.derby)this.toBowl(g);this.actors=this.state.said.brief?[this.referee(true)]:[];g.emit('scene');}
+  if(p==='brief')this.gather(g);
   if(p==='beaten')this.beatenAt(g);
-  if(p==='cash'){this.actors=[];this.park(g,CASH_AT);this.mount(g);g.emit('scene');}
+  if(p==='cash'){this.actors=[someone('pod-fan-1',HANGERS[0],'cap',{color:'#c14a3f'}),someone('pod-fan-2',HANGERS[1],'',{color:'#4f8f96'}),someone('pod-mechanic',OUTSIDE,'mechanic')];this.park(g,CASH_AT);this.mount(g);g.emit('scene');}
+  if(p==='arrived'){if(!this.actors.some(a=>a.id==='pod-mechanic'))this.actors=[someone('pod-mechanic',OUTSIDE,'mechanic')];g.rs3.speed=0;this.clearBay(g);}
   if(p==='reveal'){this.shutter=1;this.beast=0;this.lamps=0;this.puffs=[];this.stand(g,{x:3978,y:2670,a:-.3});this.actors=[someone('pod-mechanic',{x:4172,y:2624,a:PI*.85},'mechanic')];this.roll={x:DOOR.x+DOOR.w/2,y:2650,a:UP};g.emit('scene');}
   if(p==='amaze'){this.beast=1;this.lamps=1;this.shutter=1;this.roll={...ROLLED_OUT,a:PI/2};}
-  Object.assign(SHOW,{wrecks:!['derbycard','derby','beaten'].includes(p),van:!this.van});
+  Object.assign(SHOW,{wrecks:!['derbycard','brief','derby','beaten'].includes(p),van:!this.van});
   if(p==='passed')two.pass(POD_DAY,g);
   if(p==='tick'){this.pack(g);this.actors=[];this.stand(g,{x:3978,y:2670,a:0});}
  }
@@ -104,7 +110,7 @@ export class Charlie extends Errand{
   if(key==='rival'&&this.phase==='rival')this.cut('drag');
   if(key==='official'&&this.phase==='derbytalk')this.marks.look=e;
   if(key==='van'&&this.phase==='derbytalk')this.cut('derbycard');
-  if(key==='beaten'&&this.phase==='beaten')this.cut('cash');
+  if(key==='beaten'&&this.phase==='beaten')this.marks.bump=e;
   if(key==='amaze'&&this.phase==='amaze')this.enter('paid',g);
   return true;
  }
@@ -114,7 +120,7 @@ export class Charlie extends Errand{
   else if(p==='poster')this.enter('handover',g);
   else if(p==='drag'){if(this.drag?.won>=2)this.enter('dragwon',g);else this.lose(g,'The Podfather won two runs. You can only afford one bad gear change.');}
   else if(p==='driftcard')this.enter('drift',g);
-  else if(p==='derbycard')this.enter('derby',g);
+  else if(p==='derbycard')this.enter(this.state.said.brief?'derby':'brief',g);
  }
  lose(g,reason){this.back={drag:'drag',drift:'driftcard'}[this.phase]||this.phase;const pose=this.phase;this.reason=reason;this.state.phase='lost';this.state.elapsed=0;this.marks={from:pose};this.line=null;g.actor.speed=0;g.resetDrivingInputs?.(true);g.emit('save');g.emit('missionFailed',{reason});}
  retry(g){if(this.phase!=='lost')return false;const to=this.back||'drag';this.back=null;this.enter(to,g);return true;}
@@ -138,7 +144,7 @@ export class Charlie extends Errand{
 
  // The crowd hears about it, and so does everybody else.
  shout(key,where,more){return this.crowd.shout(key,where,this.view,more);}
- voices(g){return [...super.voices(g),...(this.atPod?this.crowd.voices:[])];}
+ voices(g){return [...super.voices(g),...this.calls.filter(c=>c.wait<=0).map(c=>({actor:c.actor,text:c.text,id:'call-'+c.text,exact:true})),...(this.atPod?this.crowd.voices:[])];}
 
  // ---- One: the strip ---------------------------------------------------------------
  toGrid(g){this.park(g,{x:LANE.me,y:GRID,a:UP});this.mount(g);Object.assign(this.his??={},{x:LANE.him,y:GRID,a:UP,model:'supercar',type:'traffic',color:'#f4f5f3',speed:0,hp:100,podfather:true});}
@@ -180,18 +186,71 @@ export class Charlie extends Errand{
   }
   if(d.pending>900&&d.mult>=3)this.shout('risk','pad');
   if(d.hot&&Math.random()<dt*34)g.east.pod.puff(c.x-Math.cos(c.a)*30,c.y-Math.sin(c.a)*30,14);
-  if(d.done){const n=Math.floor(d.score);this.state.best.drift=Math.max(this.state.best.drift||0,n);this.result={drift:n};if(n>=DRIFT_TARGET){sound('eventWon');this.enter('driftdone',g);}else this.lose(g,n.toLocaleString('en-GB')+' points. You need '+DRIFT_TARGET.toLocaleString('en-GB')+'.');}
+  if(d.done){const n=Math.floor(d.score);this.state.best.drift=Math.max(this.state.best.drift||0,n);this.result={drift:n};if(n>DRIFT_TARGET){sound('eventWon');this.enter('driftdone',g);}else this.lose(g,n.toLocaleString('en-GB')+' points. The Podfather got '+DRIFT_TARGET.toLocaleString('en-GB')+'.');}
+ }
+
+ // First he shows how it is done, and what has to be beaten.
+ showOff(dt,g,sound){
+  const e=this.state.elapsed,m=this.marks,d=this.show,c=this.his,q=g.player,look=(p,x,y,k=6)=>{p.a+=turn(Math.atan2(y-p.y,x-p.x)-p.a)*Math.min(1,dt*k);};
+  this.at('say',.8,()=>this.say(c,POD_SAYS.watch,1.9));this.at('him',1.2,()=>this.shout('himGo','pad',{force:true}));
+  if(e>1.9){
+   for(const what of d.step(dt)){
+    if(what==='link'||what==='up')sound('multUp',{rate:.8+d.mult*.12,level:.7});if(what==='link'||what==='up'&&d.mult>2)this.shout('himSlide','pad');
+    if(what==='bank'){const n=Math.floor(d.score-(m.was||0));m.was=d.score;if(n>0){sound('banked',{level:.8});this.flash={kind:'bank',text:'+'+n.toLocaleString('en-GB')+' BANKED',at:this.clock};this.crowd.roar(.8);}}
+    if(what==='lap')sound('lapDone');if(what==='done'){m.end=e;this.crowd.roar(1);this.shout('himDone','pad',{force:true});}
+   }
+   Object.assign(c,{x:d.pose.x,y:d.pose.y,a:d.pose.a,speed:d.v});if((d.hot||e<2.5||Math.abs(d.spin)>.2&&d.v>30)&&Math.random()<dt*38)g.east.pod.puff(c.x-Math.cos(c.a)*30,c.y-Math.sin(c.a)*30,14);
+  }
+  if(m.end==null){look(q,c.x,c.y);return;}
+  const t=e-m.end,w=this.actors[0];
+  if(t>.7&&!w){const s=dist({x:c.x-Math.sin(c.a)*33,y:c.y+Math.cos(c.a)*33},TAUNT)<dist({x:c.x+Math.sin(c.a)*33,y:c.y-Math.cos(c.a)*33},TAUNT)?1:-1;m.door={x:c.x-Math.sin(c.a)*33*s,y:c.y+Math.cos(c.a)*33*s};this.actors=[this.podfather({x:c.x,y:c.y,a:PI/2})];sound('doorShut',{rate:.94});}
+  if(!w)return;const k=clamp((t-.7)/.36);
+  if(k<1){w.x=c.x+(m.door.x-c.x)*k;w.y=c.y+(m.door.y-c.y)*k;w.lift=Math.sin(k*PI)*14;}else if(!m.told){w.lift=0;if(this.walk(w,TAUNT,96,dt,Math.atan2(q.y-TAUNT.y,q.x-TAUNT.x))){m.told=e;this.say(w,POD_SAYS.taunt,3);}}
+  else look(w,q.x,q.y);
+  if(!m.told||e-m.told<3){look(q,w.x,w.y);return;}
+  // Right, then.
+  const r=g.rs3,door={x:r.x-30,y:r.y+4};if(m.in==null){if(this.walk(q,door,122,dt,0)){m.in=e;}}else{const f=clamp((e-m.in)/.34);q.x=door.x+(r.x-door.x)*f;q.y=door.y+(r.y-door.y)*f;q.a=0;q.lift=Math.sin(f*PI)*15;if(f>=1){this.at('shut',0,()=>{sound('doorShut');this.mount(g);});q.lift=0;this.cut('driftcard');}}
  }
 
  // ---- Three: the bowl ----------------------------------------------------------------
  enterVan(g){
-  this.pack(g);this.park(g,ENTRY);this.stand(g,{x:ENTRY.x+38,y:ENTRY.y-26,a:-2});
+  this.pack(g);this.park(g,{...ROLL_UP[0],a:0});this.mount(g);
   this.actors=[someone('pod-official',{x:ENTRY.x+6,y:ENTRY.y-74,a:PI/2},'official',{color:'#d9782f'}),someone('pod-ices',{x:ICECREAM.x+72,y:ICECREAM.y-22,a:UP},'ices',{color:'#f3f1ea'})];g.emit('scene');
  }
  toBowl(g){
   this.pack(g);this.park(g,ENTRY);this.derby=new Derby(g.rng||Math.random);this.van=this.derby.van;this.van.name='Ice Cream Van';this.his=null;
-  for(const c of this.derby.cars)if(!g.access.cars.includes(c))g.access.cars.push(c);
-  const v=this.van;g.access.sequence=null;g.access.lastOwned='rs3';g.interior=null;g.onBike=false;g[v.key]=v;g.access.onFootLoan=false;g.seatVehicle(v);Object.assign(g.player,{x:v.x,y:v.y,a:v.a});g.clearGhost();
+  for(const c of this.derby.cars)if(!g.access.cars.includes(c))g.access.cars.push(c);this.board(g);
+ }
+ referee(aside=false){const t=PI/8;return someone('pod-referee',aside?{x:BOWL.x+Math.cos(t)*(BOWL.rx+34),y:BOWL.y+Math.sin(t)*(BOWL.ry+38),a:t+PI}:{x:BOWL.x,y:BOWL.y,a:PI/2},'referee',{color:'#f6f5f0',trim:'#22262b'});}
+ // Everybody on foot in the middle, each of them in front of his own car.
+ gather(g){
+  this.toBowl(g);const spot=c=>{const t=Math.atan2((c.y-BOWL.y)/BOWL.ry,(c.x-BOWL.x)/BOWL.rx);return {x:BOWL.x+Math.cos(t)*118,y:BOWL.y+Math.sin(t)*112,a:turn(t+PI)};};
+  this.actors=[this.referee(),...this.derby.rivals.map((c,i)=>({...(c.podfather?this.podfather(spot(c)):someone('pod-driver-'+i,spot(c),'helmet'+c.color,{color:['#3d4954','#6b3f3a','#4a5a42','#59506b','#2f4c5e','#7a6238'][i%6]})),car:c}))];
+  this.stand(g,spot(this.van));this.runs=null;g.emit('scene');
+ }
+ briefing(dt,g,sound){
+  const e=this.state.elapsed,m=this.marks,[ref,...all]=this.actors,q=g.player,him=all.find(p=>p.car?.podfather),tow=all.find(p=>p.car?.towing),face=(p,o,k=7)=>{p.a+=turn(Math.atan2(o.y-p.y,o.x-p.x)-p.a)*Math.min(1,dt*k);};
+  this.at('talk',2.9,()=>{for(const [who,text,s] of BRIEFING)this.tell({ref,him,tow}[who],text,s,.28);});
+  const on=this.line?.actor;
+  if(m.go==null){
+   for(const p of all)face(p,p===him&&on===him?q:on&&on!==p?on:ref);face(q,on||ref);face(ref,on&&on!==ref?on:this.line?.text===BRIEFING[3][1]?tow:q,5);
+   if(on===him){this.at('ooh',0,()=>{m.said=e;});him.y+=(BOWL.y-84-him.y)*Math.min(1,dt*5);if(e-m.said>.9)this.at('crowd',0,()=>{const near=all.find(p=>p.car.model==='pickup')||all[0];this.calls.push({actor:near,text:'Ooooooh!',wait:0,left:1.5});this.crowd.roar(.9);});}
+   if(m.talk&&this.line?.text===BRIEFING.at(-1)[1]){ref.shrug=1.4;this.at('horn',0,()=>{sound('countGo');this.crowd.roar(1);});m.go=e+.45;}
+   return;
+  }
+  const t=e-m.go;if(t<0)return;ref.shrug=Math.max(0,(ref.shrug||0)-dt*2);
+  // Every man for his own car.
+  this.runs??=[...all.map((p,i)=>({p,car:p.car,wait:.05+i*37%5*.07,v:206+i*29%5*12})),{p:q,car:this.van,wait:.12,v:226,me:true}].map(r=>{const w=bodyShape(r.car).width/2+12,c=r.car,d=[1,-1].map(s=>({x:c.x-Math.sin(c.a)*w*s,y:c.y+Math.cos(c.a)*w*s})).sort((a,b)=>dist(a,r.p)-dist(b,r.p));return {...r,door:d[0]};});
+  let left=0;for(const r of this.runs){if(r.in)continue;left++;if(t<r.wait)continue;const p=r.p,c=r.car;if(r.at==null){if(this.walk(p,r.door,r.v,dt))r.at=t;continue;}
+   const k=clamp((t-r.at)/.3);p.x=r.door.x+(c.x-r.door.x)*k;p.y=r.door.y+(c.y-r.door.y)*k;p.a=Math.atan2(c.y-r.door.y,c.x-r.door.x);p.lift=Math.sin(k*PI)*17;
+   if(k>=1){r.in=true;p.lift=0;p.visible=false;c.driver=true;sound('doorShut',{level:r.me?.9:.4,rate:.86+Math.random()*.3});for(let i=0;i<4;i++)this.smog.push({x:c.x-Math.cos(c.a)*bodyShape(c).length*.5,y:c.y-Math.sin(c.a)*bodyShape(c).length*.5,r:5+Math.random()*4,vx:-Math.cos(c.a)*34+(Math.random()-.5)*26,vy:-Math.sin(c.a)*34-8,life:.8,color:'#9aa1a5'});if(r.me)this.board(g);}}
+  // The referee has no car, so he goes over the tyres.
+  const home=this.referee(true),edge={x:home.x-Math.cos(home.a+PI)*58,y:home.y-Math.sin(home.a+PI)*58};if(t<1);else if(m.over==null){if(this.walk(ref,edge,262,dt))m.over=e;}else{const k=clamp((e-m.over)/.42);ref.x=edge.x+(home.x-edge.x)*k;ref.y=edge.y+(home.y-edge.y)*k;ref.lift=Math.sin(k*PI)*24;if(k>=1){ref.a=home.a;ref.lift=0;m.clear=true;}}
+  if(!left&&m.clear){m.ready??=e;if(e-m.ready>.3){this.state.said.brief=true;this.actors=[ref];this.slip('derby',g);this.marks.straight=true;}}
+ }
+ // Into the ice cream van.
+ board(g){
+  const v=this.van;g.player.lift=0;g.access.sequence=null;g.access.lastOwned='rs3';g.interior=null;g.onBike=false;g[v.key]=v;g.access.onFootLoan=false;g.seatVehicle(v);Object.assign(g.player,{x:v.x,y:v.y,a:v.a});g.clearGhost();
  }
  drive(dt,input,g){
   if(this.phase!=='derby'||!this.derby||g.car!==this.van)return false;const d=this.derby,sound=(kind,o)=>g.emit('a2Sound',{kind,...o});
@@ -203,7 +262,7 @@ export class Charlie extends Errand{
    if(e.type==='wall'&&dist(e.car,this.van)<700)sound('tyreWall',{level:e.car.me?.9:.3});
    if(e.type==='mine'&&e.force>150&&e.zone!=='front'){this.crowd.roar(.7);this.shout('hit','bowl');}
    if(e.type==='loose'){sound('rattle',{rate:.8});this.crowd.roar(.8);this.shout('caravan','bowl',{force:true});}
-   if(e.type==='out'&&!e.car.me){sound('engineOut');this.blasts.push({age:0,pose:{x:e.car.x,y:e.car.y,a:e.car.a}});this.crowd.roar(1);this.shout('boom','bowl',{force:true});if(d.left===1)this.lastOne=this.clock+2.4;g.emit('derbyOut',{left:d.left,near:clamp(1.25-dist(e.car,this.van)/900,.35,1)});}
+   if(e.type==='out'&&!e.car.me){sound('engineOut');if(this.actors[0])this.actors[0].shrug=1.3;this.blasts.push({age:0,pose:{x:e.car.x,y:e.car.y,a:e.car.a}});this.crowd.roar(1);this.shout('boom','bowl',{force:true});if(d.left===1)this.lastOne=this.clock+2.4;g.emit('derbyOut',{left:d.left,near:clamp(1.25-dist(e.car,this.van)/900,.35,1)});}
   }
   const hp=this.van.hp;if(hp<(this.hpWas??100)-7)this.shout('ouch','bowl');this.hpWas=hp;if(hp<32&&hp>0)this.shout('low','bowl');if(this.lastOne&&this.clock>this.lastOne){this.lastOne=0;if(!d.over)this.shout('last','bowl',{force:true});}
   if(d.over==='won'){this.crowd.roar(1);this.lastOne=0;this.state.best.derby=Math.min(this.state.best.derby||1e9,d.time);this.marks.won=this.state.elapsed;}
@@ -212,15 +271,36 @@ export class Charlie extends Errand{
  beatenAt(g){
   // Straight out of the last crash: everything stays exactly where it stopped.
   if(!this.derby)this.toBowl(g);const d=this.derby,v=this.van,h=d.him;for(const c of d.cars){c.speed=c.kx=c.ky=c.spin=0;if(c!==v)c.hp=0;}v.hp=Math.max(v.hp,14);
-  const s=Math.sin(h.a)*30,q=Math.cos(h.a)*30,side=dist({x:h.x+s,y:h.y-q},v)<dist({x:h.x-s,y:h.y+q},v)?1:-1;this.actors=[this.podfather({x:h.x+s*side,y:h.y-q*side})];
-  const f=Math.atan2(h.y-v.y,h.x-v.x);this.stand(g,{x:v.x-Math.sin(v.a)*32*(Math.sin(f-v.a)>0?1:-1),y:v.y+Math.cos(v.a)*32*(Math.sin(f-v.a)>0?1:-1),a:f});g.emit('scene');
+  const m=this.middle(d,v,h);this.meetAt=m.at;this.doors=m;const face=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
+  this.actors=[{...this.podfather({x:h.x,y:h.y,a:face(h,m.his)}),visible:false},this.referee(true)];this.stand(g,{x:v.x,y:v.y,a:face(v,m.mine)});g.emit('scene');
  }
+ // Somewhere between the two of them with nothing smoking on it, that both can walk to.
+ middle(d,v,h){
+  const gap=(c,x,y)=>{const s=bodyShape(c),dx=x-c.x,dy=y-c.y,u=Math.abs(dx*Math.cos(c.a)+dy*Math.sin(c.a))-s.length/2,w=Math.abs(dy*Math.cos(c.a)-dx*Math.sin(c.a))-s.width/2;return u<0&&w<0?Math.max(u,w):Math.hypot(Math.max(0,u),Math.max(0,w));};
+  const free=(p,r)=>((p.x-BOWL.x)/(BOWL.rx-34))**2+((p.y-BOWL.y)/(BOWL.ry-34))**2<1&&d.cars.every(c=>gap(c,p.x,p.y)>r),clear=(a,b)=>{const n=Math.ceil(dist(a,b)/9);for(let i=0;i<=n;i++)if(!free({x:a.x+(b.x-a.x)*i/n,y:a.y+(b.y-a.y)*i/n},8))return false;return true;};
+  const doors=c=>[1,-1].map(s=>{const w=bodyShape(c).width/2+13;return {x:c.x-Math.sin(c.a)*w*s,y:c.y+Math.cos(c.a)*w*s};}),mid={x:(v.x+h.x)/2,y:(v.y+h.y)/2};let best=null;
+  for(let r=0;r<360;r+=22)for(let k=0;k<(r?14:1);k++){const at={x:mid.x+Math.cos(k*PI/7)*r,y:mid.y+Math.sin(k*PI/7)*r};if(!free(at,38))continue;
+   for(const mine of doors(v))for(const his of doors(h)){const way=his.x>=mine.x?1:-1,a={x:at.x-23*way,y:at.y},b={x:at.x+23*way,y:at.y};if(!clear(mine,a)||!clear(his,b))continue;const score=dist(mine,a)+dist(his,b)+Math.abs(dist(mine,a)-dist(his,b))*.4;if(!best||score<best.score)best={at,mine,his,a,b,score};}}
+  if(best)return best;const mine=doors(v)[0],his=doors(h)[0],way=his.x>=mine.x?1:-1;return {at:mid,mine,his,a:{x:mid.x-23*way,y:mid.y},b:{x:mid.x+23*way,y:mid.y}};
+ }
+ // Both of them out, and into the middle of it.
+ shake(dt,g,sound){
+  const e=this.state.elapsed,m=this.marks,q=g.player,w=this.actors[0],D=this.doors,h=this.derby.him,v=this.van;
+  if(e<6&&Math.random()<dt*8)this.smog.push({x:w.x+(Math.random()-.5)*10,y:w.y-8-(w.lift||0),r:4+Math.random()*3,vx:(Math.random()-.5)*10,vy:-22-Math.random()*14,life:.7,color:'#4a4d52'});
+  const out=(p,car,to,at)=>{if(e<at)return false;const k=clamp((e-at)/.36);if(k<1||!p.out){p.x=car.x+(to.x-car.x)*k;p.y=car.y+(to.y-car.y)*k;p.a=Math.atan2(to.y-car.y,to.x-car.x);p.lift=Math.sin(k*PI)*16;p.out=k>=1;return false;}p.lift=0;return true;};
+  this.at('door1',.95,()=>{w.visible=true;sound('doorShut',{rate:.9});});this.at('door2',1.35,()=>sound('doorShut',{level:.8}));
+  const face=D.b.x>D.a.x?0:PI,his=out(w,h,D.his,.95)&&this.walk(w,D.b,92,dt,face+PI),mine=out(q,v,D.mine,1.35)&&this.walk(q,D.a,96,dt,face);
+  if(e<1.35)Object.assign(q,{out:false});
+  if(his&&mine||e>9){m.met??=e;if(e-m.met>1.15)this.talk(g,'beaten','SANTA POD');}
+  if(m.bump!=null){const t=e-m.bump;this.bump=clamp(Math.sin(clamp(t/.75)*PI)*1.5);this.at('knock',m.bump+.3,()=>{sound('clank',{level:.35,rate:1.9});this.crowd.roar(1);this.shout('derbyWon','bowl',{force:true});});if(t>1.7)this.cut('cash');}
+ }
+
 
  // ---- Objectives and buttons -----------------------------------------------------------
  objective(g){
   const m={story:true,act:0,mission:4,missionTitle:POD_DAY,totalSteps:5,kind:'interact'},p=this.phase,riding=g.inCar&&g.car===g.rs3,car={kind:'car',title:'Get into Gertrude.',hint:'She’s the one doing the work.',x:g.rs3.x,y:g.rs3.y};
   if(p==='drive')return {...m,step:1,progress:.1,title:'Drive to Santa Pod.',hint:'Over the bridge, then follow the road south.',...ARRIVE,...(riding?{}:car)};
-  if(p==='drift')return {...m,step:3,progress:.45,title:'Drift for '+DRIFT_TARGET.toLocaleString('en-GB')+' points.',hint:'Slide to earn. Straighten up to bank it.',x:g.rs3.x,y:g.rs3.y,hideWaypoint:true};
+  if(p==='drift')return {...m,step:3,progress:.45,title:'Beat The Podfather’s '+DRIFT_TARGET.toLocaleString('en-GB')+'.',hint:'Slide to earn. Straighten up to bank it.',x:g.rs3.x,y:g.rs3.y,hideWaypoint:true};
   if(p==='derby')return {...m,step:4,progress:.65,title:'Be the last car moving.',hint:'Hit them from behind.',x:g.actor.x,y:g.actor.y,hideWaypoint:true};
   if(p==='cash')return {...m,step:5,progress:.85,title:'Take the money to Ward Autos.',hint:'Back over the bridge. The mechanic’s waiting.',...BAY,...(riding?{}:car)};
   if(p==='passed'||p==='tick')return null;
@@ -230,7 +310,7 @@ export class Charlie extends Errand{
  act(){return false;}
  blocked(x,y,r){
   if(!this.atPod)return false;
-  if(this.phase==='drift'&&(boxNear(LANE_SHUT,x,y,r)))return true;
+  if(this.phase==='drift'&&(boxNear(LANE_SHUT,x,y,r)||boxNear({...HIS_PIT,w:86,h:42},x,y,r)))return true;
   return false;
  }
  onEnterInterior(){}
@@ -245,14 +325,16 @@ export class Charlie extends Errand{
   if(p==='rival'){return {x:10858,y:4996+(tall?30:18),zoom:clamp(Math.min(w/400,h/330),.7,1.6),lead:0};}
   if(p==='dragwon')return {x:10850,y:4998+(tall?24:14),zoom:clamp(Math.min(w/400,h/330),.7,1.6),lead:0};
   if(p==='drag'||p==='lost'&&this.marks.from==='drag'){const zoom=clamp(Math.min(w/360,h/430),.62,1.35),v=g.rs3.speed||0,gap=clamp((this.his?.y??g.rs3.y)-g.rs3.y,-150,150);return {x:(LANE.me+LANE.him)/2,y:g.rs3.y-v*.2+gap*.4-(tall?-20:h*.06/zoom)-(v>5?34:14),zoom,lead:0};}
+  if(p==='drifthim'){const s=this.show,c=this.his,f=this.marks.end!=null?ease((e-this.marks.end)/1.1):0,z=clamp(Math.min(w/820,h/600),.5,1),near=clamp(Math.min(w/420,h/330),.7,1.45),q={x:c.x+Math.cos(c.a)*Math.min(80,s.v*.24),y:c.y+Math.sin(c.a)*Math.min(80,s.v*.24)};return {x:q.x+(11226-q.x)*f,y:q.y+((tall?4420:4374)-q.y)*f,zoom:z+(near-z)*f,lead:0};}
   if(p==='driftcard')return {x:PAD.x+PAD.w/2,y:PAD.y+PAD.h/2,zoom:clamp(Math.min(w/900,h/900),.4,.9),lead:0};
   if(p==='drift'){const c=g.rs3,zoom=clamp(Math.min(w/820,h/600),.5,1);return {x:c.x+Math.cos(c.a)*Math.min(90,Math.abs(c.speed)*.28),y:c.y+Math.sin(c.a)*Math.min(90,Math.abs(c.speed)*.28),zoom,lead:0};}
   if(p==='driftdone')return {x:g.rs3.x,y:g.rs3.y,zoom:clamp(Math.min(w/620,h/480),.55,1.2),lead:0};
-  if(p==='derbytalk'){const f=this.marks.look!=null?ease((e-this.marks.look-.4)/1.2):0;return {x:ENTRY.x+16+f*56,y:ENTRY.y-26+f*70+(tall?26:0),zoom:clamp(Math.min(w/400,h/330),.7,1.5),lead:0};}
+  if(p==='derbytalk'){const f=this.marks.look!=null?ease((e-this.marks.look-.4)/1.2):0,s=1-ease((e-.6)/1.9);return {x:ENTRY.x+16-s*46+f*56,y:ENTRY.y-26+f*70+(tall?26:0),zoom:clamp(Math.min(w/400,h/330),.7,1.5),lead:0};}
+  if(p==='brief'){const f=this.marks.go!=null?ease((e-this.marks.go-.2)/1.3):0,a=clamp(Math.min(w/370,h/380),.62,1.35),b=clamp(Math.min(w/640,h/560),.52,1.05);const s=1-ease((e-1.5)/1.5);return {x:BOWL.x,y:BOWL.y-(tall?-14:16)-s*(tall?340:364)+f*150,zoom:a+(b-a)*f+s*.16,lead:0};}
   if(p==='derbycard')return {x:BOWL.x,y:BOWL.y,zoom:clamp(Math.min(w/660,h/1100),.42,.8),lead:0};
   if(p==='derby'){const v=this.van||BOWL,zoom=clamp(Math.min(w/640,h/560),.52,1.05);return {x:BOWL.x+(v.x-BOWL.x)*(w/zoom>640?.35:.8),y:v.y+clamp((v.speed||0)*Math.sin(v.a)*.2,-40,40),zoom,lead:0};}
-  if(p==='beaten'){const q=this.actors[0]||BOWL;return {x:(q.x*2+g.player.x)/3,y:(q.y*2+g.player.y)/3+14,zoom:clamp(Math.min(w/460,h/360),.7,1.5),lead:0};}
-  if(['reveal','amaze','paid','passed'].includes(p)){const f=p==='reveal'?ease((e-9.4)/2.6):1;return {x:4080,y:2596+f*30+(tall?26:12),zoom:clamp(Math.min(w/330,h/300),.8,1.7)*(1+(1-f)*.06),lead:0};}
+  if(p==='beaten'){const q=this.actors[0]||BOWL;const at=this.meetAt||q;return {x:at.x,y:at.y+(tall?20:16),zoom:clamp(Math.min(w/460,h/360),.7,1.5),lead:0};}
+  if(['arrived','reveal','amaze','paid','passed'].includes(p)){const f=p==='arrived'?0:p==='reveal'?ease((e-9.4)/2.6):1;return {x:4080,y:(p==='arrived'?2636:2596)+f*30+(tall?26:12),zoom:clamp(Math.min(w/330,h/300),.8,1.7)*(1+(1-f)*.06),lead:0};}
   return null;
  }
  roomView(){return null;}
@@ -260,7 +342,7 @@ export class Charlie extends Errand{
  // ---- Every frame -----------------------------------------------------------------------------
  step(dt,g){
   const s=this.state,p=s.phase,sound=(kind,o={})=>g.emit('a2Sound',{kind,...o});s.elapsed+=dt;this.clock+=dt;const e=s.elapsed,m=this.marks;if(this.locked)g.time+=dt;
-  this.speak(dt);
+  this.speak(dt);for(const c of this.calls)if(c.wait>0)c.wait-=dt;else c.left-=dt;this.calls=this.calls.filter(c=>c.left>0);
   if(m.cut!=null&&e-m.cut>.5){this.enter(m.to,g);return;}
   if(this.atPod){if(this.locked)g.east.pod.breathe(dt);this.crowd.step(dt,this.view);this.smoulder(dt);}
   if(p==='quote'){
@@ -272,13 +354,16 @@ export class Charlie extends Errand{
   else if(p==='handover')this.handOver(dt,g,sound);
   else if(p==='drive'){if(g.inCar&&g.car===g.rs3&&dist(g.rs3,ARRIVE)<120&&Math.abs(g.rs3.speed)<70)this.cut('rival');}
   else if(p==='rival'){const q=g.player,w=this.actors[0];const there=e>.8&&this.walk(q,MEET,88,dt,Math.atan2(w.y-MEET.y,w.x-MEET.x));if(there){this.at('look',0,()=>{m.saw=e;});w.a+=turn(Math.atan2(q.y-w.y,q.x-w.x)-w.a)*Math.min(1,dt*4);if(e-m.saw>.6)this.talk(g,'rival','SANTA POD');}}
-  else if(p==='dragwon'){const w=this.actors[0];this.at('say',.9,()=>this.say(w,POD_SAYS.drag,2.4));if(e>3.6)this.cut('driftcard');}
+  else if(p==='dragwon'){const w=this.actors[0];this.at('say',.9,()=>this.say(w,POD_SAYS.drag,2.4));if(e>3.6)this.cut('drifthim');}
+  else if(p==='drifthim')this.showOff(dt,g,sound);
+  else if(p==='brief')this.briefing(dt,g,sound);
+  else if(p==='arrived')this.surprise(dt,g);
   else if(p==='drift')this.drifting(dt,g,sound);
-  else if(p==='driftdone'){const c=g.rs3;c.speed*=Math.exp(-dt*2.4);if(!g.isBlocked(c.x+Math.cos(c.a)*c.speed*dt,c.y+Math.sin(c.a)*c.speed*dt,23)){c.x+=Math.cos(c.a)*c.speed*dt;c.y+=Math.sin(c.a)*c.speed*dt;}else c.speed=0;const w=this.actors[0];Object.assign(g.player,{x:c.x,y:c.y});this.at('say',1,()=>{Object.assign(w,{x:c.x<11300?11140:c.x-70,y:c.y+14});this.say(w,POD_SAYS.drift,2.4);});if(e>4)this.cut('derbytalk');}
+  else if(p==='driftdone'){const c=g.rs3;c.speed*=Math.exp(-dt*2.4);if(!g.isBlocked(c.x+Math.cos(c.a)*c.speed*dt,c.y+Math.sin(c.a)*c.speed*dt,23)){c.x+=Math.cos(c.a)*c.speed*dt;c.y+=Math.sin(c.a)*c.speed*dt;}else c.speed=0;const w=this.actors[0];Object.assign(g.player,{x:c.x,y:c.y});if(e>.5&&!m.by&&this.walk(w,{x:c.x-(c.x<11200?56:64),y:c.y+16},150,dt,0))m.by=e;w.lift=w.x>11080&&w.x<11122?Math.sin((w.x-11080)/42*PI)*15:0;if(m.by){w.a+=turn(Math.atan2(c.y-w.y,c.x-w.x)-w.a)*Math.min(1,dt*8);this.at('say',m.by+.2,()=>this.say(w,POD_SAYS.drift,2.4));}if(e>(m.by||9)+2.9)this.cut('derbytalk');}
   else if(p==='derbytalk')this.shrug(dt,g,sound);
-  else if(p==='derby'){if(m.won!=null){for(const c of this.derby.cars){c.speed*=Math.exp(-3*dt);c.kx=c.ky=0;}if(e-m.won>2)this.cut('beaten');}}
-  else if(p==='beaten'){const w=this.actors[0],q=g.player;if(e<5&&Math.random()<dt*9)this.smog.push({x:w.x+(Math.random()-.5)*10,y:w.y-8,r:4+Math.random()*3,vx:(Math.random()-.5)*10,vy:-22-Math.random()*14,life:.7,color:'#4a4d52'});const to=Math.atan2(q.y-w.y,q.x-w.x),at={x:q.x-Math.cos(to)*58,y:q.y-Math.sin(to)*58};q.a+=turn(to+PI-q.a)*Math.min(1,dt*5);if(e>1)if(dist(w,q)<64||this.walk(w,at,62,dt)||e>4.6){w.a+=turn(to-w.a)*Math.min(1,dt*7);m.saw??=e;if(e-m.saw>.5)this.talk(g,'beaten','SANTA POD');}}
-  else if(p==='cash'){this.at('money',.9,()=>sound('cashIn'));this.at('pocket',3.5,()=>sound('cashLand'));if(charlieHere(g))this.cut('reveal');}
+  else if(p==='derby'){for(const r of this.actors)if(r.shrug)r.shrug=Math.max(0,r.shrug-dt*.8);if(m.won!=null){for(const c of this.derby.cars){c.speed*=Math.exp(-3*dt);c.kx=c.ky=0;}if(e-m.won>2)this.cut('beaten');}}
+  else if(p==='beaten')this.shake(dt,g,sound);
+  else if(p==='cash'){this.hangers(dt,g);this.at('money',.9,()=>sound('cashIn'));this.at('pocket',3.5,()=>sound('cashLand'));if(charlieHere(g))this.enter('arrived',g);}
   else if(p==='reveal')this.reveal(dt,g,sound);
   else if(p==='amaze'){this.smoke(dt);if(e>.9)this.talk(g,'amaze','WARD AUTOS');}
   else if(p==='paid'){
@@ -286,6 +371,19 @@ export class Charlie extends Errand{
    this.at('done',3.45,()=>sound('cashLand',{rate:.8}));if(e>4.5)this.enter('passed',g);
   }
   else if(p==='passed'){this.smoke(dt);if(e>6.6)this.enter('tick',g);}
+ }
+ // Still talking about it when he drives off with the money.
+ hangers(dt,g){
+  const e=this.state.elapsed,m=this.marks,c=g.rs3,on=this.actors,open=(x,y)=>!g.isBlocked(x,y,8);
+  for(const p of on){if(evade(g,p,dt,open))continue;p.lift=0;if(p.a!==undefined&&dist(p,g.actor)<520)p.a+=turn(Math.atan2(g.actor.y-p.y,g.actor.x-p.x)-p.a)*Math.min(1,dt*5);if(p.shrug)p.shrug=Math.max(0,p.shrug-dt*.55);}
+  if(e>3.5&&!m.cheer&&(g.inCar&&Math.abs(c.speed)>14||!g.inCar||e>9)){m.cheer=e;const [a,b]=on;a.shrug=1.5;this.calls.push({actor:a,text:WELL_DONE[0],wait:0,left:1.65},{actor:b,text:WELL_DONE[1],wait:1.7,left:2.6});}
+  if(m.cheer&&e-m.cheer>1.7&&!m.both){m.both=true;on[1].shrug=1.5;}
+ }
+ // "Wait, you actually won the thing?"
+ surprise(dt,g){
+  const e=this.state.elapsed,w=this.actors.find(a=>a.id==='pod-mechanic'),c=g.rs3;w.hop=null;w.lift=0;g.rs3.speed=0;const to={x:c.x+58,y:c.y-26};
+  if(e<.35||this.walk(w,to,104,dt,Math.atan2(c.y-to.y,c.x-to.x)))w.a+=turn(Math.atan2(c.y-w.y,c.x-w.x)-w.a)*Math.min(1,dt*7);
+  this.at('wait',.55,()=>{this.say(w,POD_SAYS.won,2.8);w.shrug=1.5;});if(w.shrug)w.shrug=Math.max(0,w.shrug-dt*.7);if(e>3.7)this.cut('reveal');
  }
  // Straight off the wall. "Maybe you should try this."
  handOver(dt,g,sound){
@@ -304,8 +402,16 @@ export class Charlie extends Errand{
  }
  // "Got anything else?" He looks round. There is one thing.
  shrug(dt,g,sound){
-  const e=this.state.elapsed,m=this.marks,q=g.player,[o,ice]=this.actors;if(e>.9)this.talk(g,'official','SANTA POD');
-  if(m.look==null)return;const t=e-m.look,at=(a,k=6)=>{q.a+=turn(a-q.a)*Math.min(1,dt*k);};
+  const m=this.marks,q=g.player,[o,ice]=this.actors,c=g.rs3;
+  // Round the end of the food stalls, up to the cones, and out to ask.
+  if(m.out==null){
+   const e=this.state.elapsed,f=ease((e-.5)/2),[A,B,C]=ROLL_UP,u=1-f,x=u*u*A.x+2*u*f*B.x+f*f*C.x,y=u*u*A.y+2*u*f*B.y+f*f*C.y,tx=u*(B.x-A.x)+f*(C.x-B.x),ty=u*(B.y-A.y)+f*(C.y-B.y);Object.assign(c,{x,y,a:f>=1?ENTRY.a:Math.atan2(ty,tx),speed:0});Object.assign(q,{x,y,a:c.a});
+   this.at('ask',2.2,()=>this.say(c,POD_SAYS.entrance,2.5));if(e>4.8){m.out=e;this.stand(g,{x:c.x,y:c.y,a:0});sound('doorShut');}return;
+  }
+  const e=this.state.elapsed-m.out;if(e<.36){const k=e/.36;q.x=c.x+31*k;q.y=c.y-4*k;q.a=0;q.lift=Math.sin(k*PI)*14;return;}
+  q.lift=0;if(!m.stood){m.stood=true;Object.assign(q,{x:c.x+31,y:c.y-4});}if(!m.by0&&this.walk(q,{x:ENTRY.x+38,y:ENTRY.y-26},84,dt,-2))m.by0=true;
+  if(m.look==null){if(m.by0){q.a+=turn(Math.atan2(o.y-q.y,o.x-q.x)-q.a)*Math.min(1,dt*6);if(e>1.2)this.talk(g,'official','SANTA POD');}return;}
+  const t=this.state.elapsed-m.look,at=(a,k=6)=>{q.a+=turn(a-q.a)*Math.min(1,dt*k);};
   if(t<.7)at(PI*.75);else if(t<1.3)at(PI*1.3);else at(Math.atan2(ice.y-q.y,ice.x-q.x),5);
   if(t>1.4)this.at('chime',0,()=>sound('vanChime'));
   if(t>1.9){const there=this.walk(q,{x:ice.x-36,y:ice.y-14},112,dt,Math.atan2(ice.y-q.y,ice.x-q.x));o.a+=turn(Math.atan2(q.y-o.y,q.x-o.x)-o.a)*Math.min(1,dt*3);if(there){m.by??=t;ice.a+=turn(Math.atan2(q.y-ice.y,q.x-ice.x)-ice.a)*Math.min(1,dt*6);const k=t-m.by;ice.shrug=clamp(Math.sin(clamp((k-.35)/.9)*PI)*1.4);if(k>1.3)this.queued=!!m.asked,m.asked=true,this.talk(g,'van','SANTA POD');}}

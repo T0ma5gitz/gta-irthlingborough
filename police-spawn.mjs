@@ -1,6 +1,6 @@
 // Placement only: the existing pursuit controller takes over unchanged.
-import {bodyShape} from './impact-physics.mjs?v=125';
-import {bodyClear,sweepClear,distance} from './npc-driving.mjs?v=125';
+import {bodyShape} from './impact-physics.mjs?v=126';
+import {bodyClear,sweepClear,distance} from './npc-driving.mjs?v=126';
 import {lanePose,trafficRoad} from './traffic.mjs?v=125';
 import {isLakes} from './borough-layout.mjs?v=125';
 export function policeSpawnPose(g,candidates,start=0){

@@ -1,6 +1,6 @@
-import {INTERIORS} from './interiors.mjs?v=125';
+import {INTERIORS} from './interiors.mjs?v=126';
 import {CAR_SPAWNS,PAVING} from './borough-layout.mjs?v=125';
-import {bodyContact,bodyShape} from './impact-physics.mjs?v=125';
+import {bodyContact,bodyShape} from './impact-physics.mjs?v=126';
 export const LUNCH_ID='sunday-lunch';
 export const LUNCH_HISTORY=[{sender:'Grandma',text:'Good morning! ☀️'},{sender:'Charlie',text:'We’re scooting down now Grandma 🛴'},{sender:'Grandma',text:'Ok, is dad getting a hair cut again?'},{sender:'Charlie',text:'Ye'},{sender:'Grandma',text:'👍🏻 🤪'}];
 export const LUNCH_INTRO=[['Hi Charlie, it’s Grandma. I’m texting you from my prison cell.','Err, hi Grandma, what’s up?'],['I’m busting out of this jail tonight 💥 but I need you to get some ingredients for me for Sunday lunch.','😱😱'],['We need bacon, eggs and a ribeye. Oh, and be quick, Aldi closes in 1 minute!',null]];
