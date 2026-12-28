@@ -1,4 +1,4 @@
-import {glide} from './audio-glide.mjs?v=109';
+import {glide} from './audio-glide.mjs?v=118';
 import {missionJingleSamples} from './mission-feedback.mjs?v=114';
 import {MUSIC_CUES,musicSamples} from './music-cues.mjs?v=71';
 // Deterministic PCM effects also make their level and duration testable.

@@ -1,6 +1,6 @@
-import {INTERIORS} from './interiors.mjs?v=117';
-import {bodyContact,bodyShape} from './impact-physics.mjs?v=116';
-import {clearEnvironmentLine} from './environment-eggs.mjs?v=117';
+import {INTERIORS} from './interiors.mjs?v=118';
+import {bodyContact,bodyShape} from './impact-physics.mjs?v=118';
+import {clearEnvironmentLine} from './environment-eggs.mjs?v=118';
 import {drawObjectiveRing} from './objective-rings.mjs?v=71';
 export const DRIFT_ID='thomas-drift',BLIND={x:167,y:365,a:-.6,color:'#9d8eac',walk:0};
 export const DRIFT_CHECKPOINTS=[
@@ -45,4 +45,4 @@ export function driftMarkers(g){const s=state(g);if(g.circuit.active||g.story.ac
 export function driftObjective(g){const s=state(g);if(g.story.active||!['exit','driving','return'].includes(s.phase)||g.adventure.data.completed[DRIFT_ID])return null;const count=session(g).collected.size,p=s.phase==='driving'?DRIFT_CHECKPOINTS[0]:s.phase==='exit'?INTERIORS['mot-shop'].exit:g.interior==='mot-shop'?BLIND:INTERIORS['mot-shop'].door;return {...p,extra:true,driftJob:true,hideWaypoint:s.phase==='driving',room:g.interior==='mot-shop'?'mot-shop':null,mission:0,tag:'THOMAS FLAWN DRIFT',kind:'checkpoint',title:s.phase==='driving'?`Link all four checkpoints in one drift. ${count}/4`:s.phase==='exit'?'Leave MOT and find a car.':'Return to Blind at MOT.',hint:s.phase==='driving'?'Any order. An interrupted drift resets all four.':'Talk to Blind when you get back.',progress:count/4};}
 export function drawDriftMarkers(c,g,time){for(const p of driftMarkers(g))drawObjectiveRing(c,{...p,extra:true,color:'#8de7d8'},time);}
 export function driftBeforeActors(person,g,time){let drawn=false;return (...args)=>{if(!drawn){drawn=true;drawDriftMarkers(args[0],g,time);}return person(...args);};}
-export function playCheckpointNote(audio,count){if(!audio.ctx)return;const notes=count===4?[880,1108.73,1318.51]:[440*2**((count-1)*3/12)];notes.forEach((f,i)=>{const t=audio.ctx.currentTime+i*.105,o=audio.ctx.createOscillator(),v=audio.ctx.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.12,t+.008);v.gain.exponentialRampToValueAtTime(.001,t+.23);o.connect(v);v.connect(audio.sfx);o.start(t);o.stop(t+.25);});}
+export function playCheckpointNote(audio,count){if(!audio.ctx)return;const notes=count===4?[880,1108.73,1318.51]:[440*2**((count-1)*3/12)];notes.forEach((f,i)=>{const t=audio.ctx.currentTime+i*.105,o=audio.ctx.createOscillator(),v=audio.ctx.createGain();o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.12,t+.008);v.gain.exponentialRampToValueAtTime(.001,t+.23);o.connect(v);v.connect(audio.sfx);o.start(t);o.stop(t+.25);o.onended=()=>{o.disconnect();v.disconnect();};});}

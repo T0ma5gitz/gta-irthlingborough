@@ -1,6 +1,6 @@
 // Pitch black, and somebody digging. Every dig lets in a little more light, so
 // it is a while before anybody can say who this is or where she is going.
-import {DIG_LINES} from './act-two-script.mjs?v=117';
+import {DIG_LINES} from './act-two-script.mjs?v=118';
 const TAU=Math.PI*2,A=-2.45,COS=Math.cos(A),SIN=Math.sin(A),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
 const rnd=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s);};
 const box=(c,x,y,w,h,k,r=2)=>{c.fillStyle=k;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};

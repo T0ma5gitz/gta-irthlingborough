@@ -1,7 +1,7 @@
 // St Peter's strikes the hour, as everyone in town keeps saying it does. Twelve
 // strokes a minute apart would be torture, so it is two, or four at midday.
 // It is loud in the churchyard, faint across town and silent overnight.
-import {CHURCH_DOOR} from './borough-layout.mjs?v=116';
+import {CHURCH_DOOR} from './borough-layout.mjs?v=118';
 export const TOWER={x:CHURCH_DOOR.x,y:CHURCH_DOOR.y-150};
 export const bellLevel=(p,indoors=false)=>{const d=Math.hypot(p.x-TOWER.x,p.y-TOWER.y);return d>4200?0:(indoors?.4:1)/(1+(d/430)**1.55);};
 export class ChurchBells{

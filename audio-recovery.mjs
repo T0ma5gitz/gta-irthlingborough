@@ -45,14 +45,14 @@ export class AudioRecovery {
   this.keepPace(ctx,now);
  }
  // Skipping audio plays slower than real time. Two late spells in a row ask for a
- // fresh graph at the next touch (what restarting the app did), at most every 90 s.
+ // fresh graph at the next touch (what restarting the app did), at most every 40 s.
  keepPace(ctx,now){
   const p=this.pace;
   if(!p||p.ctx!==ctx||now-p.last>1){this.pace={ctx,wall:now,time:ctx.currentTime,last:now};this.slow=0;return;}
-  p.last=now;const wall=now-p.wall;if(wall<4)return;
+  p.last=now;const wall=now-p.wall;if(wall<2.5)return;
   const late=wall-(ctx.currentTime-p.time);this.slow=late>wall*.04?this.slow+1:0;
   this.pace={ctx,wall:now,time:ctx.currentTime,last:now};
-  if(this.slow>1&&now-this.healed>90){this.healed=now;this.slow=0;this.needsRebuild=true;}
+  if(this.slow>1&&now-this.healed>40){this.healed=now;this.slow=0;this.needsRebuild=true;}
  }
  install(win,doc){
   win.addEventListener('blur',()=>this.sleep());win.addEventListener('pagehide',()=>this.sleep());

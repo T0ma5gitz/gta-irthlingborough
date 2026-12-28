@@ -1,7 +1,7 @@
-import {isWater} from './terrain.mjs?v=116';
-import {bodyShape} from './impact-physics.mjs?v=116';
+import {isWater} from './terrain.mjs?v=118';
+import {bodyShape} from './impact-physics.mjs?v=118';
 import {inArea} from './frame-space.mjs?v=90';
-import {BUILDINGS} from './borough-plan.mjs?v=116';
+import {BUILDINGS} from './borough-plan.mjs?v=118';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=112';
 const roofs=[...BUILDINGS,...OUTSKIRT_BUILDINGS];
 

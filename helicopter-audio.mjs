@@ -1,4 +1,4 @@
-import {glide} from './audio-glide.mjs?v=109';
+import {glide} from './audio-glide.mjs?v=118';
 // Original rotor wash: a slow blade pulse shapes filtered air noise, with a
 // quiet mechanical harmonic underneath. One reusable voice feeds the master.
 export function helicopterNoise(sampleRate=22050){let seed=7169;const data=new Float32Array(sampleRate);for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;data[i]=(seed/4294967296*2-1)*.65;}return data;}

@@ -1,5 +1,5 @@
 import {winter} from './season.mjs?v=112';
-import {PRISON,BLOCK,PRISON_DOOR,YARD_DOOR,PRISON_BUILDINGS,TOWERS,SWEEPS,sweepAt,CAGE,HELIPAD,PRISON_FLOODS,VANS,CRATES,OLD_VAN,CARTS,BENCHES,WEIGHTS,TUNNEL,PRISON_WALLS,CAGE_FENCES,PRISON_INTERCOM,VISITOR_BAYS} from './prison-plan.mjs?v=116';
+import {PRISON,BLOCK,PRISON_DOOR,YARD_DOOR,PRISON_BUILDINGS,TOWERS,SWEEPS,sweepAt,CAGE,HELIPAD,PRISON_FLOODS,VANS,CRATES,OLD_VAN,CARTS,BENCHES,WEIGHTS,TUNNEL,PRISON_WALLS,CAGE_FENCES,PRISON_INTERCOM,VISITOR_BAYS} from './prison-plan.mjs?v=118';
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,tarmac,hatch,block,bricks,pane,fan,fence,car,flood,signBoard} from './east-kit.mjs?v=114';
 import {standing} from './power-art.mjs?v=114';
 const TAU=Math.PI*2,G=PRISON.gate,stone='#c9bda6';
@@ -9,11 +9,12 @@ export function drawPrisonGround(c,a){
  tarmac(c,{x:G.x-64,y:5822,w:128,h:112,r:0},a);
  slabs(c,{x:8832,y:5932,w:1416,h:976},a,{base:'#a29f97',joint:'#89877f',seed:9});
  // The forecourt and drive, big enough to slide a car across.
- tarmac(c,{x:9420,y:5932,w:372,h:560,r:12},a,'#676d76');tarmac(c,{x:9200,y:6466,w:592,h:110,r:18},a,'#676d76');
+ tarmac(c,{x:9420,y:5932,w:372,h:560,r:12},a,'#676d76');tarmac(c,{x:9200,y:6462,w:592,h:148,r:22},a,'#676d76');
  c.save();c.setLineDash([20,18]);line(c,G.x,5960,G.x,6460,'#f3e9c999',3);c.setLineDash([]);c.restore();
  hatch(c,G.x-72,5958,144,44,'#e0b545bb',22,5);hatch(c,9438,6162,64,226,'#e7e2d088',26,3);words(c,'SLOW',G.x-34,6400,20,'#f3e9c988');
  // Visitor parking, by the front door.
- for(const [i,b] of VISITOR_BAYS.entries()){c.fillStyle='#5b636c';c.fillRect(b.x,b.y,b.w,b.h);c.strokeStyle='#f4f1e6';c.lineWidth=4;c.beginPath();c.moveTo(b.x+b.w,b.y);c.lineTo(b.x,b.y);c.lineTo(b.x,b.y+b.h);c.lineTo(b.x+b.w,b.y+b.h);c.stroke();words(c,'VISITOR',b.x+b.w/2+4,b.y+b.h/2-7,17,'#f4f1e6');words(c,String(i+1),b.x+b.w/2+4,b.y+b.h/2+13,15,'#f0c33a');}
+ // The same tarmac as the drive, with paint that has seen a few winters.
+ for(const [i,b] of VISITOR_BAYS.entries()){c.strokeStyle='#e9e4d2a8';c.lineWidth=2.6;c.beginPath();c.moveTo(b.x+b.w,b.y+4);c.lineTo(b.x,b.y+4);c.lineTo(b.x,b.y+b.h+4);c.lineTo(b.x+b.w,b.y+b.h+4);c.stroke();words(c,'VISITOR',b.x+b.w/2+4,b.y+b.h/2+5,13,'#e9e4d296');for(let k=0;k<9;k++){const n=hash(k+i*31,77);c.fillStyle='#676d76';c.fillRect(b.x+(k%2?n%b.w:-2),b.y+(k%2?2:n%b.h),4+n%5,4);}oval(c,b.x+b.w*.68,b.y+b.h/2+6,9,6,'#3f465238',i);}
  // Red "do not cross" line round the foot of the wall.
  c.strokeStyle='#b9443a88';c.lineWidth=4;c.strokeRect(8862,5964,1356,914);
  // Path worn by years of walking in circles.
@@ -103,6 +104,7 @@ export function drawPrisonForeground(c,g,a,time){
  // Beams, only once it is dark enough to need them.
  const dark=g.clock.light.dark;if(dark>.25)for(const s of SWEEPS){const q=TOWERS[s.t],l=lampAt(q),p=sweepAt(s,t);l.y+=48;const n=Math.atan2(p.y-l.y,p.x-l.x),d=Math.hypot(p.x-l.x,p.y-l.y),v=46;c.save();c.globalCompositeOperation='screen';const z=c.createLinearGradient(l.x,l.y,p.x,p.y);z.addColorStop(0,`rgba(225,238,255,${.42*dark})`);z.addColorStop(1,`rgba(205,225,255,${.05*dark})`);const nx=-Math.sin(n),ny=Math.cos(n);shape(c,[[l.x+nx*5,l.y+ny*5],[p.x+nx*v,p.y+ny*v*.8],[p.x-nx*v,p.y-ny*v*.8],[l.x-nx*5,l.y-ny*5]],z);c.translate(p.x,p.y);c.scale(1,.74);const o=c.createRadialGradient(0,0,8,0,0,74);o.addColorStop(0,`rgba(240,246,255,${.4*dark})`);o.addColorStop(.62,`rgba(228,239,255,${.26*dark})`);o.addColorStop(1,'rgba(215,230,255,0)');dot(c,0,0,74,o);c.restore();}
  const i=PRISON_INTERCOM;if(about(i,a,60)){box(c,i.x-3,i.y-34,6,36,'#626e76',1);box(c,i.x-10,i.y-52,20,27,'#3a454e',3);box(c,i.x-7,i.y-48,14,8,'#a9d1c5',1);for(const v of [0,4,8])line(c,i.x-5,i.y-37+v,i.x+5,i.y-37+v,'#87949b',1.4);}
+ for(const b of VISITOR_BAYS){const x=b.x-9,y=b.y+b.h/2+9;if(!seen({x:x-30,y:y-40,w:60,h:50},a))continue;oval(c,x+3,y+2,7,3,'#1f2a3138');box(c,x-1.6,y-24,3.2,26,'#77828a',1);box(c,x-19,y-37,38,16,'#d9d4c4',2);box(c,x-17.5,y-35.5,35,13,'#27405c',1.5);words(c,'VISITORS',x,y-28.8,7.2,'#fff6e2',32);}
  if(seen({x:9700,y:5740,w:290,h:120},a,20))signBoard(c,9738,5772,214,'HMP NENE VIEW','VISITORS PLEASE USE THE INTERCOM',{face:'#27405c',h:58,size:22});
 }
 export function prisonShadow(c,l,a){
@@ -119,5 +121,8 @@ export function prisonLights(n,g,a,time){
  for(const p of PRISON_BUILDINGS[0].panes)if(hash(p.x,p.y)%5)n.glow(p.x+11,p.y+11,24,warm,.26);
  for(let i=0;i<16;i++)if((i+Math.floor(time*3))%4===0)n.glow(HELIPAD.x+Math.cos(i*TAU/16)*129,HELIPAD.y+Math.sin(i*TAU/16)*129,14,'#8dffb0',.6);n.point(HELIPAD.x,HELIPAD.y,190,ice,.5);n.point(CAGE.x+CAGE.w/2,CAGE.y+CAGE.h/2,260,ice,.7);
 }
-export function prisonBare(c,a){if(!seen(PRISON,a,40))return;c.save();c.globalAlpha=.94;c.beginPath();c.arc(HELIPAD.x,HELIPAD.y,HELIPAD.r+4,0,TAU);c.fill();c.globalAlpha=1;c.fillRect(TUNNEL.x+10,TUNNEL.y-48,56,52);c.restore();}
+export function prisonBare(c,a){if(!seen(PRISON,a,40))return;c.save();
+ // Visitors' wheels have pressed a way in and out of each space; the rest stays white.
+ for(const b of VISITOR_BAYS)for(const s of [-1,1]){const x=b.x+20,l=c.createLinearGradient(x,0,x+230,0);for(const [at,k] of [[0,0],[.12,.2],[.6,.17],[1,0]])l.addColorStop(at,`rgba(0,0,0,${k})`);c.fillStyle=l;for(const w of [10,6])c.fillRect(x,b.y+b.h/2+4+s*13-w/2,230,w);}c.fillStyle='#000';
+ c.globalAlpha=.94;c.beginPath();c.arc(HELIPAD.x,HELIPAD.y,HELIPAD.r+4,0,TAU);c.fill();c.globalAlpha=1;c.fillRect(TUNNEL.x+10,TUNNEL.y-48,56,52);c.restore();}
 export function prisonSnow(c,a){if(!seen(PRISON,a,40))return;const v=OLD_VAN;c.save();c.translate(v.x,v.y);c.rotate(v.a);c.globalAlpha=.95;box(c,-42,-18,84,36,'#f4f8fb',9);c.globalAlpha=1;c.restore();}

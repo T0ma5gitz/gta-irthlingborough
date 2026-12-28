@@ -1,4 +1,4 @@
-import {REC_PITCH} from './borough-layout.mjs?v=116';
+import {REC_PITCH} from './borough-layout.mjs?v=118';
 export const CHIP_FAN=Object.freeze({x:REC_PITCH.x+REC_PITCH.w*.46+14.5,y:REC_PITCH.y-36});
 const shots=new WeakMap(),flights=new WeakMap();
 const near=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.hypot(p.x-CHIP_FAN.x,p.y-CHIP_FAN.y)<120;

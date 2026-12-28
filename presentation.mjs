@@ -98,7 +98,7 @@ function note(audio,midi,at,length,level,type='triangle'){
  const o=audio.ctx.createOscillator(),v=audio.ctx.createGain();
  o.type=type;o.frequency.value=440*2**((midi-69)/12);
  v.gain.setValueAtTime(0,at);v.gain.linearRampToValueAtTime(level,at+.012);v.gain.exponentialRampToValueAtTime(.001,at+length);
- o.connect(v);v.connect(audio.sfx);o.start(at);o.stop(at+length+.02);
+ o.connect(v);v.connect(audio.sfx);o.start(at);o.stop(at+length+.02);o.onended=()=>{o.disconnect();v.disconnect();};
 }
 function tick(audio,i){if(!audio?.ctx||!audio.sfx||audio.ctx.state!=='running')return;note(audio,76+i%5*2,audio.ctx.currentTime,.09,.045,'sine');}
 // A short celebratory phrase for reaching Whilton Mill's 15 and for maximum Respect.

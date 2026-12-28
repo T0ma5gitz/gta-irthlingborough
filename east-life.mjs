@@ -1,9 +1,9 @@
 // What moves by itself over the river: gates that open and shut.
 import {eastOpen} from './act.mjs?v=112';
-import {GATES,PLACES} from './east-places.mjs?v=116';
-import {PodLife} from './pod-life.mjs?v=116';
+import {GATES,PLACES} from './east-places.mjs?v=118';
+import {PodLife} from './pod-life.mjs?v=118';
 import {INTERCOM,POWER} from './power-plan.mjs?v=112';
-import {PRISON_INTERCOM,PRISON} from './prison-plan.mjs?v=116';
+import {PRISON_INTERCOM,PRISON} from './prison-plan.mjs?v=118';
 const BUZZERS=[{id:'power',at:INTERCOM,gate:POWER.gate,out:p=>p.x>POWER.gate.x},{id:'prison',at:PRISON_INTERCOM,gate:PRISON.gate,out:p=>p.y<PRISON.gate.y}];
 const far=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export class EastLife{

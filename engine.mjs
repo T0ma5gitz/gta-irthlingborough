@@ -1,5 +1,5 @@
 import {PANDA_BOOST,SKYLINE_BOOST} from './panda-boost.mjs?v=71';
-import {VEHICLES,VEHICLE_IDS} from './vehicles.mjs?v=116';
+import {VEHICLES,VEHICLE_IDS} from './vehicles.mjs?v=118';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 import {MPH_PER_UNIT} from './speed-units.mjs?v=71';

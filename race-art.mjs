@@ -1,5 +1,5 @@
-import {GRID_BOXES,START_LIGHTS} from './three-lap-race.mjs?v=116';
-import {trackPoint,TRACK_LENGTH,TRACK_EDGE} from './circuit.mjs?v=116';
+import {GRID_BOXES,START_LIGHTS} from './three-lap-race.mjs?v=118';
+import {trackPoint,TRACK_LENGTH,TRACK_EDGE} from './circuit.mjs?v=118';
 export const MARSHAL=(()=>{const p=trackPoint(35/TRACK_LENGTH),offset=TRACK_EDGE+105;return {x:p.x-Math.sin(p.a)*offset,y:p.y+Math.cos(p.a)*offset,a:p.a-Math.PI/2,trackside:true,id:'marshal'};})();
 export function drawFinishMarshal(c,race,time,person){
  if(!race.marshalVisible||race.phase==='results')return;

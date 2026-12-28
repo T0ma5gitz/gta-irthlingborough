@@ -364,7 +364,24 @@ const INST = {
   crash(ctx, mix, e, at, made) { noiseHit(ctx, mix, mix.stems[e.stem], at, 1.6, 'highpass', 4500, 0.5, 0.11 * e.vel, 1.8, made, 0.2); },
 };
 
-function playEvent(ctx, mix, e, at, made) { INST[e.inst](ctx, mix, e, at, made); }
+// Every node a note uses is unplugged the moment the note has finished. Left plugged
+// in they pile up by about eighty a second, and a phone ends up unable to render them
+// all in time: the sound skips like a scratched record until the game is restarted.
+const MAKERS = ['createGain', 'createOscillator', 'createBufferSource', 'createBiquadFilter', 'createStereoPanner'];
+function noteDesk(ctx) {
+  const desk = { bag: null, get currentTime() { return ctx.currentTime; }, createPeriodicWave: (...a) => ctx.createPeriodicWave(...a) };
+  for (const k of MAKERS) desk[k] = () => { const n = ctx[k](); desk.bag.push(n); return n; };
+  return desk;
+}
+const desks = new WeakMap();
+function playEvent(ctx, mix, e, at, made) {
+  let desk = desks.get(ctx); if (!desk) desks.set(ctx, (desk = noteDesk(ctx)));
+  const bag = desk.bag = [], first = made.length;
+  INST[e.inst](desk, mix, e, at, made);
+  let left = made.length - first;
+  const over = () => { if (--left === 0) for (const n of bag) n.disconnect(); };
+  for (let i = first; i < made.length; i++) made[i].onended = over;
+}
 
 // ---------- engine ----------
 const EVENTS = buildScore();
@@ -391,7 +408,7 @@ export function createGameMusic({ audioContext, destination, volume = 0.8 } = {}
         playEvent(ctx, mix, e, startAt + t, made);
       }
     }
-    if (made.length > 900) made = made.slice(-450);
+    if (made.length > 260) made = made.slice(-200);
   }
   // A stem is booked while its level is up, and for 3 s after it is set to zero (so fades finish).
   const audible = (s) => levels[s] > 0 || ctx.currentTime < (quietSince[s] || 0) + 3;

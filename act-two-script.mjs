@@ -39,7 +39,6 @@ export const BANTER={
  snow:[['Isaac','Look at all this snow!'],['Lewis','Mind the corners, Charlie.']],
  lights:[['Lewis','Have you seen everyone’s Christmas lights?'],['Isaac','Ours are still the best.']],
  bridge:[['Isaac','They’ve repaired the bridge again!'],['Lewis','Still looks a bit wobbly.']],
- tree:[['Isaac','Do you think Grandma’s got a Christmas tree?'],['Lewis','If she hasn’t, she’ll have made one.']],
  parked:[['Charlie','Did you see the size of that gate? Gertrude would just bounce off it.']],
  leaving:[['Charlie','I think we have all we need.'],['Isaac','Let’s head back to base.']],
  back:[['Lewis','You know that bridge…'],['Isaac','Yeah?'],['Lewis','What if it broke again?']]

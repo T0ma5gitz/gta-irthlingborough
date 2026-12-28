@@ -1,7 +1,7 @@
-import {glide} from './audio-glide.mjs?v=109';
-import {BIKE} from './bicycle.mjs?v=116';
+import {glide} from './audio-glide.mjs?v=118';
+import {BIKE} from './bicycle.mjs?v=118';
 // A quiet rolling bed, plus a tiny chain/freewheel texture. No engine voice.
-import {NATURE} from './borough-layout.mjs?v=116';
+import {NATURE} from './borough-layout.mjs?v=118';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const profiles={road:{level:.045,hz:680},dirt:{level:.075,hz:1650},grass:{level:.058,hz:520},wood:{level:.043,hz:780}};
 export function bicycleAudioSurface(x,y,surface='road'){const b=NATURE.bridge;return Math.abs(x-b.x)<=b.w/2&&y>=b.y&&y<=b.y+b.h?'wood':surface;}

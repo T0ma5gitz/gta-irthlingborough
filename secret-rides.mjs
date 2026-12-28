@@ -1,5 +1,5 @@
 import {RIDER} from './brother-look.mjs?v=114';
-import {KART_HIDE} from './borough-layout.mjs?v=116';
+import {KART_HIDE} from './borough-layout.mjs?v=118';
 const box=(c,x,y,w,h,color,r=2)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const dot=(c,x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();};
 function bush(c,x,y,r){dot(c,x-7,y,r*.8,'#51766c');dot(c,x+8,y-2,r*.8,'#6e9a7e');dot(c,x,y-10,r*.8,'#93af88');}

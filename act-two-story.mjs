@@ -1,18 +1,18 @@
 // Act 2's story: the tunnel, the ambush, the phone call, the garage and the
 // first visit to HMP Nene View. It runs alongside Act 1's finished story, which
 // stays exactly as it was left; nothing in here changes an Act 1 mission.
-import {CROSS,HOME} from './borough-layout.mjs?v=116';
-import {INTERIORS} from './interiors.mjs?v=117';
+import {CROSS,HOME} from './borough-layout.mjs?v=118';
+import {INTERIORS} from './interiors.mjs?v=118';
 import {ARMCHAIR_POSE,HOME_STANDING_POSE} from './home-scene.mjs?v=112';
 import {Weather} from './weather.mjs?v=112';
 import {footRoute} from './foot-route.mjs?v=96';
-import {A2_LINES,BANTER,OVERHEARD,SKETCH} from './act-two-script.mjs?v=117';
-import {Company,MATES} from './company.mjs?v=117';
+import {A2_LINES,BANTER,OVERHEARD,SKETCH} from './act-two-script.mjs?v=118';
+import {Company,MATES} from './company.mjs?v=118';
 import {SIDE_DOOR,BOARD_SPOT,BOARD_START,BASE_ROOM} from './base-room.mjs?v=114';
 import {BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=116';
-import {PRISON_DOOR,PRISON,VISITOR_BAYS,PULL_UP} from './prison-plan.mjs?v=116';
-import {BOOTH} from './prison-rooms.mjs?v=117';
-import {onBridge,BRIDGE} from './east-plan.mjs?v=116';
+import {PRISON_DOOR,PRISON,VISITOR_BAYS,PULL_UP} from './prison-plan.mjs?v=118';
+import {BOOTH} from './prison-rooms.mjs?v=118';
+import {onBridge,BRIDGE} from './east-plan.mjs?v=118';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const VISITING_TIME='Visiting Time';
 export const A2_PHASES=['dig','cave','climb','ambush','hold','arrest','title','sunday','ringing','call','dug','call2','look','after','out','nobody','quiet','bulb','wheel','plan1','write1','pleased','plan2','minecraft','write2','drive','gate','gateopen','desk','through','sitdown','visit','goodbye','back','passed','sketch','plan','spread','try','free'];
@@ -416,7 +416,7 @@ export class ActTwoStory{
    else if(!this.state.said.bridge){
     if(this.miles>550&&g.clock.light.wet>.3&&this.once('snow'))this.say(g,BANTER.snow,2.6);
     else if(this.miles>2700&&this.once('lights'))this.say(g,BANTER.lights,2.7);
-   }else if(this.miles>2300&&!this.cleared&&this.once('tree'))this.say(g,BANTER.tree,2.8);
+   }
   }
   if(this.phase==='back'){
    if(Math.abs(p.x-PRISON.gate.x)<120&&p.y<PRISON.gate.y+70&&p.y>PRISON.gate.y-500&&this.once('leaving'))this.say(g,BANTER.leaving,2.8);

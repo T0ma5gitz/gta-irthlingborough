@@ -1,4 +1,4 @@
-import {CAR_SPAWNS,CANOPY,KART_HIDE} from './borough-layout.mjs?v=116';
+import {CAR_SPAWNS,CANOPY,KART_HIDE} from './borough-layout.mjs?v=118';
 // Shared identities, handling and tyre footprints for every drivable car.
 export const VEHICLES={
  rs3:{name:'Gertrude',model:'Audi RS3',topMPH:105,reverseSpeed:100,steer:2.32,driftDrag:30,driftGrip:1.6,driftMax:1.25,mass:1.5,length:82,width:37,axle:24,track:20,color:'#969da7',spawn:CAR_SPAWNS.rs3},

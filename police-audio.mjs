@@ -1,4 +1,4 @@
-import {glide} from './audio-glide.mjs?v=109';
+import {glide} from './audio-glide.mjs?v=118';
 // UK wail and yelp on the existing effects bus.
 export function policeSirenNote(time){
  const yelp=time%8>=6,rate=yelp?5.6:.72;
