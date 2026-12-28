@@ -1,11 +1,14 @@
-import {bodyClear} from './npc-driving.mjs?v=103';
-import {bodyShape} from './impact-physics.mjs?v=96';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=96';
+import {bodyClear} from './npc-driving.mjs?v=112';
+import {bodyShape} from './impact-physics.mjs?v=112';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=112';
 import {footRoute,clearFootSegment} from './foot-route.mjs?v=96';
-import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=103';
-import {streetKey,streetProfiles,trafficFinish} from './traffic-models.mjs?v=96';
-import {hopLift} from './pedestrian-hop.mjs?v=103';
-import {sayAmbient} from './speech.mjs?v=97';
+import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=112';
+import {streetKey,streetProfiles,trafficFinish} from './traffic-models.mjs?v=111';
+import {hopLift} from './pedestrian-hop.mjs?v=112';
+import {sayAmbient} from './speech.mjs?v=112';
+
+import {makeTrailer,tow} from './towing.mjs?v=111';
+import {EAST_PARKED} from './parked-east.mjs?v=112';
 
 const pose=p=>({x:p.x,y:p.y,a:p.a});
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -54,11 +57,13 @@ export class VehicleAccess {
    v.name=streetProfiles[streetKey(v)].name;last=v;this.homes.set(v,{...v});
   }
   for(const plot of plots)this.spawn(parked(plot));
+  for(const p of EAST_PARKED)this.spawn({...p,type:'traffic',speed:0,parked:true,name:streetProfiles[streetKey(p)].name});
  }
  spawn(home){
   const g=this.g,v={...home};
   if(!bodyClear(g,v,v,others(g))||!g.interior&&withinVehicle(v,g.player.x,g.player.y,13))return false;
-  (v.parked?this.cars:g.traffic).push(v);this.homes.set(v,home);return true;
+  const t=v.tow&&makeTrailer(v,v.tow);if(t&&!bodyClear(g,t,t,others(g)))return false;
+  (v.parked?this.cars:g.traffic).push(v);if(t)this.cars.push(t);this.homes.set(v,home);return true;
  }
  canTake(){const g=this.g;return !g.circuit.active&&!g.story?.active&&!g.interior&&!g.riding&&!g.arrested&&!g.custody.active&&!g.globo?.active&&!g.repair&&!g.destroyed;}
  nearest(owned){
@@ -78,13 +83,21 @@ export class VehicleAccess {
    panels:v.panels,brokenLights:v.brokenLights,name:streetProfiles[key].name,temporary:true,speed:0,hp:v.hp??100};
   const home=this.homes.get(v);if(home)this.pending.push(home);
   source.splice(source.indexOf(v),1);g.impacts.clear(v);g.collisionFX.clear(v);
-  this.cars.push(car);return car;
+  this.cars.push(car);
+  // The trailer is drawn over the tractor unit, so it stays last in line.
+  const t=v.trailer;if(t){t.cab=car;car.trailer=t;this.cars.splice(this.cars.indexOf(t),1);this.cars.push(t);}
+  return car;
  }
  remove(v){
   const i=this.cars.indexOf(v);if(i<0)return;
   this.cars.splice(i,1);this.g.impacts.clear(v);this.g.collisionFX.clear(v);
+  if(v.trailer)this.remove(v.trailer);
   if(this.g[v.key]===v)this.detach(v);
  }
+ // The car parks across the river take no part in anything until someone is near.
+ awake(){const p=this.g.actor||this.g.player;return this.cars.filter(v=>!(v.cab||v).sleeps||Math.abs(v.x-p.x)<2000&&Math.abs(v.y-p.y)<2000);}
+ // Once everything has been pushed about, bring each trailer back to its pin.
+ follow(){for(const v of this.cars)if(v.trailer){tow(this.g,v,true);v.trailer.speed=this.g.inCar&&this.g.car===v?v.speed:0;v.trailer.blink=v.blink;this.g.impacts.clear(v.trailer);}}
  detach(v){
   const g=this.g;delete g[v.key];g.activeVehicle=this.lastOwned;g.inCar=false;this.onFootLoan=true;
  }
@@ -184,7 +197,7 @@ export class VehicleAccess {
    this.pending=this.pending.filter(p=>distance(g.mapActor,p)<1500||!this.spawn(p));
   }
   for(let i=this.cars.length-1;i>=0;i--){
-   const v=this.cars[i];if(!v.temporary)continue;
+   const v=this.cars[i];if(!v?.temporary)continue;
    if(v.alarmAge!=null){
     const n=Math.floor(v.alarmAge/.36);v.alarmAge+=dt;
     if(v.alarmAge>=3.6){delete v.alarmAge;delete v.alarmLit;}

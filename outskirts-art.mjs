@@ -1,9 +1,9 @@
-import {tone} from './season.mjs?v=103';
-import {meadow} from './season-art.mjs?v=103';
+import {tone} from './season.mjs?v=112';
+import {meadow} from './season-art.mjs?v=112';
 import {polishBuilding} from './building-exteriors.mjs?v=1';
-import {RIM_HEIGHT} from './sports.mjs?v=103';
+import {RIM_HEIGHT} from './sports.mjs?v=112';
 import {signText} from './text-legibility.mjs?v=71';
-import {COURT,FARM,CROP_FIELDS,PADDOCK,WORKS,WORKS_GROUND,OUTSKIRT_BUILDINGS,OUTSKIRT_PAVING,PARK_BENCHES,CONTAINERS,TYRE_ISLANDS,OUTSKIRT_SIGNS,COURT_FENCES,PADDOCK_FENCES,WORKS_FENCES} from './outskirts-plan.mjs?v=71';
+import {COURT,FARM,CROP_FIELDS,PADDOCK,WORKS,WORKS_GROUND,OUTSKIRT_BUILDINGS,OUTSKIRT_PAVING,PARK_BENCHES,CONTAINERS,TYRE_ISLANDS,OUTSKIRT_SIGNS,COURT_FENCES,PADDOCK_FENCES,WORKS_FENCES} from './outskirts-plan.mjs?v=112';
 const TAU=Math.PI*2;
 const box=(c,x,y,w,h,fill,r=2)=>{c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const line=(c,a,b,color,width=2)=>{c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();};

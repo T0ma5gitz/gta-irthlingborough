@@ -1,4 +1,4 @@
-import {createDeveloperWorld,renderDeveloperWorld} from './developer-world.mjs?v=109';
+import {createDeveloperWorld,renderDeveloperWorld} from './developer-world.mjs?v=112';
 import {FloatingStick} from './controls.mjs?v=93';
 
 export class MarkerSession{
@@ -23,7 +23,7 @@ export function installDeveloperMode(api){
  const style=document.createElement('link');style.rel='stylesheet';style.href=new URL('./developer-mode.css?v=dev1',import.meta.url);document.head.append(style);
  let session=null;
  const mode={get active(){return !!session;},frame(t){if(!session)return;const s=session,{width,height,dpr}=api.readView(),dt=Math.min(.05,Math.max(0,(t-s.last)/1000||0));s.last=t;const input={axisX:s.stick.axisX,axisY:s.stick.axisY};for(const key of s.keys)input[directions[key]]=true;s.world.step(document.hidden||s.dialog.open?0:dt,input);renderDeveloperWorld(api.context,s.world,{width,height,dpr},dt,api.painter,api.drawPerson);drawMarkers(s,width,height,dpr);paintLocation(s);}};
- const hold=createHold({available:()=>!session&&api.available(),activate:enter});
+ const hold=createHold({available:()=>!session&&api.available(),activate:()=>api.choose?api.choose(enter):enter()});
  const logo=api.logo;
  logo.addEventListener('pointerdown',e=>{if(e.button>0||e.isPrimary===false)return;if(hold.start(e.pointerId)){e.preventDefault();try{logo.setPointerCapture(e.pointerId);}catch{}}});
  for(const event of ['pointerup','pointercancel','lostpointercapture'])logo.addEventListener(event,e=>hold.release(e.pointerId));

@@ -1,5 +1,5 @@
-import {bluesOn,drawBlues} from './police-art.mjs?v=109';
-import {bodyShape} from './impact-physics.mjs?v=96';
+import {bluesOn,drawBlues} from './police-art.mjs?v=111';
+import {bodyShape} from './impact-physics.mjs?v=112';
 import {workingLights} from './vehicle-lights.mjs?v=95';
 
 const cache=new WeakMap(),scale=2;
@@ -16,8 +16,8 @@ function stroke(c,points,color,width){
  c.strokeStyle=color;c.lineWidth=width;c.stroke();
 }
 function crack(c,v,p,X,Y){
- if(p.dent<.38||['f1','kart','moto'].includes(v.type))return;
- const bus=v.type==='london-bus',van=v.model==='van',side=Math.abs(p.x)<.7&&Math.abs(p.y)>.78;
+ if(p.dent<.38||['f1','kart','moto'].includes(v.type)||v.model==='trailer')return;
+ const bus=v.type==='london-bus',lorry=v.model==='lorry',van=v.model==='van'||lorry,side=Math.abs(p.x)<.7&&Math.abs(p.y)>.78;
  if(van&&p.x<.25)return;
  let x,y,w,h;
  if(side){
@@ -27,7 +27,7 @@ function crack(c,v,p,X,Y){
   if(bus)x=-40+19*Math.round((x+40)/19);
  }else{
   const front=p.x>0;
-  x=bus?(front?50:-55):van?30:v.type==='golf'?(front?17:-26):
+  x=bus?(front?50:-55):lorry?33:van?30:v.type==='golf'?(front?17:-26):
     v.type==='london-taxi'?(front?19:-19):front?(v.model==='coupe'?12:15):(v.model==='suv'?-30:v.model==='hatchback'?-26:-19);
   w=bus?10:van?8:front?10:8;h=Y*1.38;y=0;
  }

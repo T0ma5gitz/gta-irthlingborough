@@ -1,11 +1,11 @@
-import {vehicleExitPose} from './vehicle-exit.mjs?v=96';
-import {TheSting} from './the-sting.mjs?v=109';
-import {GrandTheftAudi} from './grand-theft-audi.mjs?v=109';
-import {FollowingTrail} from './following-trail.mjs?v=109';
-import {HOME} from './borough-layout.mjs?v=71';
-import {VEHICLE_NOTES} from './home-garage.mjs?v=109';
-import {ARMCHAIR_POSE,HOME_STANDING_POSE,RISE_SECONDS,CONTROLLER_DROP_AT,risePose} from './home-scene.mjs?v=71';
-import {FamiliarCar,BROTHERS_POINT,WARD_MISSION_POINT,REPAIR_TRANSPORTER} from './familiar-car.mjs?v=107';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=112';
+import {TheSting} from './the-sting.mjs?v=112';
+import {GrandTheftAudi} from './grand-theft-audi.mjs?v=112';
+import {FollowingTrail} from './following-trail.mjs?v=112';
+import {SIZE,HOME} from './borough-layout.mjs?v=112';
+import {VEHICLE_NOTES} from './home-garage.mjs?v=112';
+import {ARMCHAIR_POSE,HOME_STANDING_POSE,RISE_SECONDS,CONTROLLER_DROP_AT,risePose} from './home-scene.mjs?v=112';
+import {FamiliarCar,BROTHERS_POINT,WARD_MISSION_POINT,REPAIR_TRANSPORTER} from './familiar-car.mjs?v=112';
 
 export const STORY_ID='phase2-the-ball';
 export const STORY_CONFIG={respect:10,pursuitSpeedRatio:.94,openingSpeed:155,boardingSeconds:2.8,pursuitDelay:3};
@@ -39,7 +39,7 @@ export const missionNames=['','THE BALL','A FAMILIAR CAR','FOLLOWING THE TRAIL',
 const PHASES=['dormant','available','opening','opening-dialog','opening-rise','get-car','ball','found','pickup','emergence','confrontation','getaway','chase','failed','complete'];
 const STAGES={dormant:0,available:0,opening:0,'opening-dialog':0,'opening-rise':0,'get-car':1,ball:2,found:3,pickup:3,emergence:4,confrontation:4,getaway:5,chase:6,failed:6,complete:7};
 const copy=v=>JSON.parse(JSON.stringify(v)),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-const pose=p=>p&&[p.x,p.y,p.a??0].every(Number.isFinite)&&p.x>25&&p.x<7975&&p.y>25&&p.y<7175;
+const pose=p=>p&&[p.x,p.y,p.a??0].every(Number.isFinite)&&p.x>25&&p.x<SIZE.width-25&&p.y>25&&p.y<7175;
 const car=(p,i)=>({type:'police',criminal:true,locked:true,name:'Black saloon',color:'#11141d',...p,hp:100,speed:0,path:[],repath:0,stuck:0,last:{x:p.x,y:p.y},id:'mission-saloon-'+i});
 export const isGameSave=s=>!!s&&s.version===4&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<=1000;
 

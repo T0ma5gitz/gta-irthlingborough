@@ -1,8 +1,8 @@
-// One switch for the whole look of the borough. Act 2 is winter: bare trees,
-// frosty grass, Christmas lights, and snow where the summer showers were.
-// Summer is kept whole for later: set SEASON to 'summer' and summer.mjs,
-// rain-art.mjs, wet-ground.mjs and rain-audio.mjs take over again.
-export const SEASON='winter';
+import {ACT} from './act.mjs?v=112';
+// One switch for the whole look of the borough. Act 1 is summer. Act 2 is
+// winter: bare trees, frosty grass, Christmas lights, and snow where the summer
+// showers were.
+export const SEASON=ACT>=2?'winter':'summer';
 export const winter=SEASON==='winter';
 // Presentation state, refreshed once per drawn frame. depth is the lying snow
 // (0–1), fall the snow in the air. Simulation keeps using light.wet and rain.

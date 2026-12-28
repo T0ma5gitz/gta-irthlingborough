@@ -1,4 +1,5 @@
-import {KART_HIDE} from './borough-layout.mjs?v=71';
+import {RIDER} from './brother-look.mjs?v=112';
+import {KART_HIDE} from './borough-layout.mjs?v=112';
 const box=(c,x,y,w,h,color,r=2)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const dot=(c,x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();};
 function bush(c,x,y,r){dot(c,x-7,y,r*.8,'#51766c');dot(c,x+8,y-2,r*.8,'#6e9a7e');dot(c,x,y-10,r*.8,'#93af88');}
@@ -17,7 +18,7 @@ export function drawKart(c,car,rider=false,pookie=false){
  for(const x of [-19,19])for(const y of [-20,13]){box(c,x-7,y,14,8,'#283441',2);box(c,x-3,y+1,6,6,'#758b8f',1);}
  c.strokeStyle='#b9b7a2';c.lineWidth=3;c.beginPath();c.roundRect(-28,-17,58,34,8);c.stroke();box(c,-23,-12,21,24,'#454f5c',4);box(c,-18,-9,16,18,'#253a4c',4);box(c,5,-11,17,22,body,5);box(c,22,-17,11,34,body,4);box(c,-31,-15,7,30,'#ded4b8',3);box(c,-20,12,20,7,'#7e918e',3);box(c,-18,14,4,3,'#d1b789');
  c.strokeStyle='#4b6570';c.lineWidth=3;c.beginPath();c.arc(6,0,6,0,Math.PI*2);c.stroke();
- if(rider){c.strokeStyle='#415b6b';c.lineWidth=5;c.beginPath();c.moveTo(-8,-3);c.lineTo(9,-8);c.moveTo(-8,3);c.lineTo(9,8);c.stroke();dot(c,-9,0,10,'#76d2cf');dot(c,-2,0,7,'#d7b792');dot(c,0,0,6,'#567f94');box(c,3,-5,3,10,'#cad8cd');}
+ if(rider){c.strokeStyle='#415b6b';c.lineWidth=5;c.beginPath();c.moveTo(-8,-3);c.lineTo(9,-8);c.moveTo(-8,3);c.lineTo(9,8);c.stroke();dot(c,-9,0,10,RIDER.top==='#73d3d3'?'#76d2cf':RIDER.top);dot(c,-2,0,7,'#d7b792');dot(c,0,0,6,'#567f94');box(c,3,-5,3,10,'#cad8cd');}
  if(pookie&&rider){dot(c,-23,0,6,'#47515a');box(c,-26,-8,3,7,'#98a5a4');box(c,-21,-8,3,7,'#98a5a4');}
  c.restore();
 }

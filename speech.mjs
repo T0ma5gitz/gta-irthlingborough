@@ -1,4 +1,4 @@
-import {POLICE_ROOM} from './mission-rooms.mjs?v=71';
+import {POLICE_ROOM} from './mission-rooms.mjs?v=112';
 // Ambient speech is always attached to an actor, never a screen-side panel.
 export const SPEECH={width:258,font:14,lineHeight:18,padding:10,gap:24};
 export const AMBIENT_SECONDS=3;
@@ -9,7 +9,7 @@ export function ambientBlocked({playing=true,overlay='game',missionPassed=false,
  return !playing||overlay!=='game'||missionPassed||banner||unlock||cinematic||reveal||destroyed||celebration||countdown;
 }
 export function ambientActors(g){
- const extra=g.story?.fifth&&g.story.sting.started?g.story.sting.visibleActors(g):[];
+ const extra=[...(g.story?.fifth&&g.story.sting.started?g.story.sting.visibleActors(g):[]),...(g.family?.others(g)||[])];
  if(g.interior==='hiroji')return [...g.hiroji.actors,...extra];
  if(g.interior==='police')return [...POLICE_ROOM.actors,...(g.story.fourth?g.story.brothers:[]),...extra];
  if(g.interior==='farm-office')return [...g.story.trail.actors.filter(p=>p.room==='farm-office'),...extra];
@@ -20,6 +20,7 @@ export function ambientActors(g){
 }
 function speakerActor(line,g){
  if(line.actor==='foot-officer')return g.footChase?.officer||null;
+ if(line.actor?.startsWith?.('brother-'))return g.family?.others(g).find(p=>p.id===line.actor)||null;
  if(line.speaker==='Charlie')return g.actor;
  if(line.actor){const car=[...g.cops,...(g.story?.cars||[]),...(g.story?.sting.vehicles||[])].find(c=>c.id===line.actor);if(car)return car;}
  if(line.actor&&g.story?.fifth&&g.story.sting.started){const actor=g.story.sting.visibleActors(g).find(p=>p.id===line.actor);if(actor)return actor;}
@@ -28,6 +29,10 @@ function speakerActor(line,g){
  if(line.speaker==='Lewis'||line.speaker==='Isaac')return g.story.fourth||g.interior==='home'?g.story.brothers.find(p=>p.name===line.speaker)||null:null;
  return ambientActors(g).find(p=>line.actor&&p.id===line.actor)||ambientActors(g).find(p=>p.name===line.speaker)||null;
 }
+// Lines were written for Charlie. Whoever is being played hears his own name,
+// and is told about Charlie where the line would have mentioned him.
+export function asPlayed(g,text){const me=g.family?.name;return !me||me==='Charlie'||!text?text:text.replace(new RegExp('\\b(Charlie|'+me+')\\b','g'),n=>n===me?'Charlie':me);}
+export function linesAsPlayed(g,lines){const me=g.family?.name;return !me||me==='Charlie'?lines:lines.map(l=>l[3]?.exact?l:[l[0]==='Charlie'?me:l[0],l[1],asPlayed(g,l[2]),...l.slice(3)]);}
 export class AmbientSpeech {
  constructor(){this.blocked=false;this.queue=[];this.active=null;this.sequence=0;this.displayClock=false;this.barks=new WeakMap();}
  hasTag(tag){return this.active?.tag===tag||this.queue.some(p=>p.tag===tag);}
@@ -58,7 +63,7 @@ export class AmbientSpeech {
   this.active={actor:car.id,speaker:'Police',text,tag:'pursuit',natural:true,id:++this.sequence,remaining:AMBIENT_SECONDS};
   patrol.seen.add(car);patrol.last=text;patrol.next=g.time+10;
  }
- voices(g){if(this.blocked)return [];const voices=ambientActors(g).filter(p=>p.barkTime>0&&!(p.barkDelay>0)).map(p=>({actor:p,text:p.bark,id:p}));if(this.active){const actor=speakerActor(this.active,g);if(actor)voices.unshift({actor,text:this.active.text,id:this.active.id,player:this.active.speaker==='Charlie'});}if(g.story?.fifth&&g.story.sting.started)voices.push(...g.story.sting.groupVoices(g));return voices;}
+ voices(g){if(this.blocked)return [];const voices=ambientActors(g).filter(p=>p.barkTime>0&&!(p.barkDelay>0)).map(p=>({actor:p,text:p.bark,id:p}));if(this.active){const actor=speakerActor(this.active,g);if(actor)voices.unshift({actor,text:this.active.text,id:this.active.id,player:actor===g.actor});}if(g.story?.fifth&&g.story.sting.started)voices.push(...g.story.sting.groupVoices(g));return g.family?.enabled?voices.map(v=>({...v,text:asPlayed(g,v.text)})):voices;}
 }
 function linesFor(c,text){
  const result=[];let line='';for(const word of text.split(/\s+/)){const next=line?line+' '+word:word;if(line&&c.measureText(next).width>SPEECH.width-SPEECH.padding*2){result.push(line);line=word;}else line=next;}if(line)result.push(line);return result;

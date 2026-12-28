@@ -1,4 +1,4 @@
-import {tone} from './season.mjs?v=103';
+import {tone} from './season.mjs?v=112';
 // Photo-inspired compound footprints. Coordinates remain shared with collision
 // sampling; projecting bays and the attached garage link are real geometry.
 export function houseParts(b){

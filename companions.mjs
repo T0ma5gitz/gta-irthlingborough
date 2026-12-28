@@ -1,5 +1,5 @@
-import {walkingPath} from './following-trail.mjs?v=109';
-import {POOKIE_POINT,FLOWER_POINT} from './borough-layout.mjs?v=71';
+import {walkingPath} from './following-trail.mjs?v=112';
+import {POOKIE_POINT,FLOWER_POINT} from './borough-layout.mjs?v=112';
 export const POOKIE_HOME=POOKIE_POINT;
 export const DANDELIONS=FLOWER_POINT;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);

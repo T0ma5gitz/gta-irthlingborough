@@ -1,11 +1,11 @@
-import {bodyClear,sweepClear,routeSample,treeBlocked,sceneryEpoch,measuredRoute,measuredRouteJob,followRoute,chooseRecovery,stepRecovery,obstacleSpeed,movingSpeed} from './npc-driving.mjs?v=103';
-import {SURFACES,surfaceAt,roadPoint,nodes,route as roadRoute} from './terrain.mjs?v=71';
-import {navigationFences} from './npc-solids.mjs?v=103';
-import {bodyShape,bodyContact} from './impact-physics.mjs?v=96';
-import {ENGINE_VOICES} from './engine.mjs?v=96';
+import {bodyClear,sweepClear,routeSample,treeBlocked,sceneryEpoch,measuredRoute,measuredRouteJob,followRoute,chooseRecovery,stepRecovery,obstacleSpeed,movingSpeed} from './npc-driving.mjs?v=112';
+import {W,SURFACES,surfaceAt,roadPoint,nodes,route as roadRoute} from './terrain.mjs?v=112';
+import {navigationFences} from './npc-solids.mjs?v=112';
+import {bodyShape,bodyContact} from './impact-physics.mjs?v=112';
+import {ENGINE_VOICES} from './engine.mjs?v=112';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const contexts=new WeakMap(),STEP=40;
-export {registerSceneryTrees as registerPursuitTrees} from './npc-driving.mjs?v=103';
+export {registerSceneryTrees as registerPursuitTrees} from './npc-driving.mjs?v=112';
 export const PURSUIT_NAV={workPerFrame:96,refreshSeconds:1.2,failedBackoff:2.5,gridStep:STEP};
 // Transient per-world state: no generators/heaps/caches enter saved car objects.
 function context(g){
@@ -104,7 +104,7 @@ function* searchRoute(ctx,g,c,target,obstacles,allowNarrowStart=true){
   yield;ctx.expansions++;ctx.totalExpansions++;const p=pop(heap);if(seen.get(key(p))!==p||p.closed)continue;p.closed=true;if(distance(p,goal)<1){end=p;break;}
   for(const [dx,dy]of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
    const q={x:p.x+dx*STEP,y:p.y+dy*STEP},k=key(q),cost=p.g+Math.hypot(dx,dy)*STEP/travelSpeed(ctx,g,q,cruise)+(p.parent?Math.abs(Math.atan2(Math.sin(Math.atan2(dy,dx)-Math.atan2(p.y-p.parent.y,p.x-p.parent.x)),Math.cos(Math.atan2(dy,dx)-Math.atan2(p.y-p.parent.y,p.x-p.parent.x))))*.075:0)+(obstacles.taboo?.some(z=>distance(q,z)<65)?1.5:0);
-   if(q.x<-40||q.y<0||q.x>8000||q.y>7200||seen.get(k)?.g<=cost)continue;
+   if(q.x<-40||q.y<0||q.x>W||q.y>7200||seen.get(k)?.g<=cost)continue;
    if(!(yield* cellClear(ctx,g,q.x,q.y,obstacles)))continue;
    // Validate the edge itself. Requiring both unused orthogonal cells to be
    // clear falsely seals diagonal gaps between trunks and fence corners.

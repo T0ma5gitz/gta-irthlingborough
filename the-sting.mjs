@@ -1,24 +1,24 @@
 import {restorePanels} from './vehicle-lights.mjs?v=95';
-import {repairState} from './repair.mjs?v=97';
-import {StingFinaleRecovery} from './sting-finale-recovery.mjs?v=103';
-import {driveStingBoss,pushStingObstruction} from './sting-driving.mjs?v=103';
-import {WORKS} from './outskirts-plan.mjs?v=71';
-import {sweepClear} from './npc-driving.mjs?v=103';
-import {drivePursuer} from './pursuit-driving.mjs?v=103';
-import {beginPursuitFrame} from './pursuit-navigation.mjs?v=103';
-import {trackExitPlan} from './track-exit.mjs?v=96';
+import {repairState} from './repair.mjs?v=112';
+import {StingFinaleRecovery} from './sting-finale-recovery.mjs?v=112';
+import {driveStingBoss,pushStingObstruction} from './sting-driving.mjs?v=112';
+import {WORKS} from './outskirts-plan.mjs?v=112';
+import {sweepClear} from './npc-driving.mjs?v=112';
+import {drivePursuer} from './pursuit-driving.mjs?v=112';
+import {beginPursuitFrame} from './pursuit-navigation.mjs?v=112';
+import {trackExitPlan} from './track-exit.mjs?v=112';
 import {ENDGAME_DIALOGUE,GRANDMA_RADIO} from './endgame-dialogue.mjs?v=71';
-import {stingHomeExitPlan} from './sting-home-exit.mjs?v=96';
+import {stingHomeExitPlan} from './sting-home-exit.mjs?v=112';
 import {footRoute} from './foot-route.mjs?v=96';
-import {stepScriptedCar,scriptedBodyClear} from './scripted-driving.mjs?v=103';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=96';
+import {stepScriptedCar,scriptedBodyClear} from './scripted-driving.mjs?v=112';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=112';
 import {messageState} from './phone-message.mjs?v=107';
-import {HOME,POLICE_DOOR,REPAIR} from './borough-layout.mjs?v=71';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=103';
-import {roads,roadPoint,route} from './terrain.mjs?v=71';
-import {walkingPath} from './following-trail.mjs?v=109';
-import {ARMCHAIR_POSE,HOME_STANDING_POSE} from './home-scene.mjs?v=71';
-import {bodyShape,bodyContact} from './impact-physics.mjs?v=96';
+import {HOME,POLICE_DOOR,REPAIR} from './borough-layout.mjs?v=112';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=112';
+import {roads,roadPoint,route} from './terrain.mjs?v=112';
+import {walkingPath} from './following-trail.mjs?v=112';
+import {ARMCHAIR_POSE,HOME_STANDING_POSE} from './home-scene.mjs?v=112';
+import {bodyShape,bodyContact} from './impact-physics.mjs?v=112';
 import {STING_PARK,STING_STOP,STING_HOME_PARK,STING_POLICE_HIDE,STING_POLICE_FINAL,STING_REVEAL_PARK,STING_BOYS_FINAL,STING_LAUNCH,STING_OFFICER_HIDE,stingTreeBlocked} from './sting-plan.mjs?v=71';
 import {visibleVehicle} from './vehicle-visibility.mjs?v=71';
 
@@ -117,7 +117,7 @@ export class TheSting {
  group(lines,g){this.state.group=lines.map(([speaker,text])=>({speaker,text,remaining:3}));g.emit('save');}
  groupVoices(g){if(!this.state.group||g.speech.blocked)return [];return this.state.group.filter(l=>l.remaining>0).map(l=>({actor:l.speaker==='Charlie'?g.player:this.brothers(g).find(p=>p.name===l.speaker),text:l.text,id:'m5group:'+l.speaker,player:l.speaker==='Charlie'})).filter(l=>l.actor);}
  ageGroup(dt,g){if(g.speech.blocked||!this.state.group)return;for(const l of this.state.group)l.remaining=Math.max(0,l.remaining-dt);if(this.state.group.every(l=>l.remaining<1e-8))this.state.group=null;}
- brothers(g){if(!this.started)return g.story.audi.visibleBrothers(g);if(g.circuit.active)return [];if(this.state.seated){if(g.interior)return [];return this.state.brothers.map((p,i)=>{const c=g.rs3,a=c.a,x=i===0?8:-21,y=11;Object.assign(p,{x:c.x+Math.cos(a)*x-Math.sin(a)*y,y:c.y+Math.sin(a)*x+Math.cos(a)*y,a,passenger:true,room:null});return p;});}return this.state.brothers.filter(p=>(p.room||null)===(g.interior||null));}
+ brothers(g){if(this.complete&&g.family?.enabled)return [];if(!this.started)return g.story.audi.visibleBrothers(g);if(g.circuit.active)return [];if(this.state.seated){if(g.interior)return [];return this.state.brothers.map((p,i)=>{const c=g.rs3,a=c.a,x=i===0?8:-21,y=11;Object.assign(p,{x:c.x+Math.cos(a)*x-Math.sin(a)*y,y:c.y+Math.sin(a)*x+Math.cos(a)*y,a,passenger:true,room:null});return p;});}return this.state.brothers.filter(p=>(p.room||null)===(g.interior||null));}
  visibleActors(g){if(g.circuit.active)return [];const actors=this.state.actors.filter(p=>p.visible!==false&&(p.room||null)===(g.interior||null));if(this.complete){if(g.interior==='home')return [STING_DAD];if(g.interior==='police')return [CELL_GRANDMA];if(g.interior==='grandma')return [GRANDMA_RADIO];}return actors;}
  objective(g){const meta={mission:5,missionTitle:'The Sting',story:true,kind:'interact',totalSteps:9,step:1,progress:.1};if(this.phase==='available')return {...meta,available:true,title:'The Sting',hint:'Meet the boys at Gertrude outside Borough Police.',x:g.rs3.x,y:g.rs3.y};
   if(this.phase==='convoy')return {...meta,step:2,title:distance(g.rs3,STING_PARK)<500?'Park Gertrude in the marked position.':'Lead the police to Nene Works.',hint:'Park Gertrude somewhere visible. Bring her to a complete stop.',...STING_PARK};

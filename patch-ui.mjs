@@ -1,6 +1,6 @@
-import {garageInfo} from './home-garage.mjs?v=109';
-import {raceTime} from './circuit.mjs?v=109';
-import {inventoryPicture,inventoryItem,collectibleNotices} from './inventory.mjs?v=103';
+import {garageInfo} from './home-garage.mjs?v=112';
+import {raceTime} from './circuit.mjs?v=112';
+import {inventoryPicture,inventoryItem,collectibleNotices} from './inventory.mjs?v=112';
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export class PatchUI {
  constructor(api){this.api=api;this.unlocks=[];this.unlock=null;this.item=null;this.items=[];this.tutorial=false;this.garageIndex=0;this.garageTarget=null;this.garageScrollTimer=null;
@@ -22,7 +22,7 @@ export class PatchUI {
  pump(){const g=this.api.game(),intro=g.garageIntro;if(this.api.overlay()!=='game'||g.treasure.revealing||g.destroyed)return;
   if(intro.phase==='waiting'&&!g.circuit.active&&!g.interior&&!g.story.controlLocked){intro.start(this.api.camera());this.api.save();return;}
   if(intro.active){if(intro.phase==='splash'){this.unlock={...intro.state};this.tutorial=true;this.paintUnlock();this.api.setOverlay('unlock');}return;}
-  if(this.items.length){this.item=this.items.shift();const info=inventoryItem(this.item.id);$('itemPickupType').textContent=this.item.typeLabel||'NEW ITEM';$('itemPickupName').textContent=this.item.name;$('itemPickupPicture').innerHTML=inventoryPicture(this.item.id);$('itemPickupDescription').textContent=info.text;this.api.setOverlay('item-pickup');$('itemPickupNext').focus();return;}
+  if(this.items.length){this.item=this.items.shift();const info=inventoryItem(this.item.id);$('itemPickupType').textContent=this.item.typeLabel||'NEW ITEM';$('itemPickupName').textContent=this.item.name;$('itemPickupPicture').innerHTML=this.item.picture||inventoryPicture(this.item.id);$('itemPickupPicture').nextElementSibling.textContent=this.item.added||'ADDED TO INVENTORY';$('itemPickupDescription').textContent=this.item.text||info.text;this.api.setOverlay('item-pickup');$('itemPickupNext').focus();return;}
   if(intro.phase==='pending'&&!this.unlocks.some(e=>e.id===intro.state.id))this.unlocks.unshift({...intro.state});if(!this.unlocks.length)return;this.unlock=this.unlocks.shift();this.tutorial=false;this.paintUnlock();this.api.setOverlay('unlock');}
  nextItem(){if(!this.item)return;this.api.audio.init();const {id,story}=this.item;this.item=null;if(story!==false)this.api.game().story.pickupDone(this.api.game(),id);this.api.setOverlay('game');this.api.process();this.api.update();this.api.save();}
  paintUnlock(){const e=this.unlock,g=this.api.game();$('unlockGraphic').hidden=this.tutorial;$('garageTutorial').hidden=!this.tutorial;$('unlockNext').textContent='NEXT →';

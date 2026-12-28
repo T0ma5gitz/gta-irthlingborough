@@ -1,6 +1,6 @@
 // A single seed and two cursors reconstruct the whole shower, including drying.
 // Fixed day has its own calendar, so a mode switch never consumes a dynamic shower.
-import {winter} from './season.mjs?v=103';
+import {winter} from './season.mjs?v=112';
 const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
 const valid=n=>Number.isSafeInteger(n)&&n>=0?n:0;
 function shower(seed,day){
@@ -21,6 +21,10 @@ function snowfall(seed,day){
  return {day,start,build:360+random()*60,lie:70+random()*30,melt:430+random()*50};
 }
 const plan=winter?snowfall:shower;
+// The minute at which a given day is at its heaviest, or lying at its deepest.
+export function heaviest(snow,seed,day,lying){
+ const e=(snow?snowfall:shower)(seed,day);return Math.round(e.start+(snow?lying?e.build+e.lie*.5:e.build*.6:e.duration*(lying?.85:.5)));
+}
 // Real seconds into the twenty-minute day; the night hours pass twice as fast.
 const elapsed=m=>m<300?m/2:m<1260?m-150:1110+(m-1260)/2;
 // Nearly even from end to end, so no moment of the change stands out.

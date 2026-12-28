@@ -1,5 +1,5 @@
-import {CROSS,NATURE} from './borough-layout.mjs?v=71';
-import {roads,pointOnRoad,onRoad} from './terrain.mjs?v=71';
+import {CROSS,NATURE} from './borough-layout.mjs?v=112';
+import {roads,pointOnRoad,onRoad} from './terrain.mjs?v=112';
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -10,7 +10,7 @@ export function pedestrianAllowed(x,y,safe){
 // are excluded, so a pedestrian turns at the end instead of crossing traffic.
 export function pedestrianPaths(safe){
  const paths=[];
- for(const road of roads.filter(r=>!r.private&&(!r.id.startsWith('cross-ring')))){
+ for(const road of roads.filter(r=>!r.private&&!r.east&&(!r.id.startsWith('cross-ring')))){
   if(road.points.some(p=>p.y>=NATURE.top-110))continue;
   for(const side of (road.surface==='road'?[-1,1]:[0])){
    let run=[];

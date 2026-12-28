@@ -1,7 +1,7 @@
 // The same borough in December. These painters answer to the same names as
 // summer.mjs, so the ground cache and the tree pass only choose a season once.
 import {random,seed,oval,line,sprite,roadTexture,treeShade,buildingShade,shoreline,sparkle} from './summer.mjs?v=103';
-import {cover} from './season.mjs?v=103';
+import {cover} from './season.mjs?v=112';
 export {roadTexture,treeShade,buildingShade,shoreline,sparkle};
 const TAU=Math.PI*2;
 

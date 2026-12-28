@@ -1,17 +1,17 @@
-import {noteTransporterObstruction,driveTransporterDetour} from './transporter-recovery.mjs?v=107';
-import {obstacleSpeed,bodyClear} from './npc-driving.mjs?v=103';
-import {farmCheckpointPose} from './farm-checkpoint.mjs?v=96';
-import {VEHICLE_NOTES} from './home-garage.mjs?v=109';
-import {HOME,CAR_SPAWNS,REPAIR} from './borough-layout.mjs?v=71';
-import {WARD_MISSION_POINT,REPAIR_TRANSPORTER,BROTHERS_POINT} from './familiar-car.mjs?v=107';
+import {noteTransporterObstruction,driveTransporterDetour} from './transporter-recovery.mjs?v=112';
+import {obstacleSpeed,bodyClear} from './npc-driving.mjs?v=112';
+import {farmCheckpointPose} from './farm-checkpoint.mjs?v=112';
+import {VEHICLE_NOTES} from './home-garage.mjs?v=112';
+import {SIZE,HOME,CAR_SPAWNS,REPAIR} from './borough-layout.mjs?v=112';
+import {WARD_MISSION_POINT,REPAIR_TRANSPORTER,BROTHERS_POINT} from './familiar-car.mjs?v=112';
 import {FARM_GATE,FARM_OFFICE_DOOR,VAULT_CRATE,GUARD_ROUTES,ENCOUNTER_GUARDS,CROP_PATCHES,inCrop,inFarm,detects,gateBlocked} from './farm-plan.mjs?v=71';
-import {transporterPath,truckPose,legacyTruckPose} from './trail-route.mjs?v=107';
-export {transporterPath,truckPose} from './trail-route.mjs?v=107';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=103';
-import {PURSUIT} from './pursuit.mjs?v=97';
-import {ENGINE_VOICES} from './engine.mjs?v=96';
-import {VEHICLE_IDS} from './vehicles.mjs?v=96';
-import {BUILDINGS} from './borough-plan.mjs?v=71';
+import {transporterPath,truckPose,legacyTruckPose} from './trail-route.mjs?v=112';
+export {transporterPath,truckPose} from './trail-route.mjs?v=112';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=112';
+import {PURSUIT} from './pursuit.mjs?v=112';
+import {ENGINE_VOICES} from './engine.mjs?v=112';
+import {VEHICLE_IDS} from './vehicles.mjs?v=112';
+import {BUILDINGS} from './borough-plan.mjs?v=112';
 import {WORLD_WEST} from './world-bounds.mjs?v=71';
 export const TRAIL_ID='phase2-following-the-trail';
 export const TRAIL_CONFIG={respect:20,grace:3,near:372,far:880,lostSeconds:8,suspicionRate:.24,drain:.22,cruise:110,guardSpeed:48,pursuerSpeed:145*.9,turnSeconds:1,gateSpeed:ENGINE_VOICES.panda.topSpeed*1.10};
@@ -23,7 +23,7 @@ export const BOARDING_SECONDS=DRIVER_PATH.slice(1).reduce((n,p,i)=>n+Math.hypot(
 export function transporterDriverPose(seconds){let remaining=Math.max(0,seconds)*DRIVER_SPEED;for(let i=1;i<DRIVER_PATH.length;i++){const a=DRIVER_PATH[i-1],b=DRIVER_PATH[i],d=Math.hypot(b.x-a.x,b.y-a.y);if(remaining<=d){const f=remaining/d;return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,a:Math.atan2(b.y-a.y,b.x-a.x),walk:seconds*DRIVER_SPEED/16,alpha:1,clipY:DRIVER_DOOR.y};}remaining-=d;}return {...DRIVER_PATH.at(-1),a:0,walk:0,alpha:Math.max(0,1-remaining/(DRIVER_SPEED*.3)),clipY:DRIVER_DOOR.y};}
 const phases=['available','boarding','tail','arrival','entrance','vault','stealth','office','evidence','leave-office','encounter','guard-warning','confrontation','panda-pan','panda-return','escape-car','gate-pan','gate-return','gates','failed','complete'];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),copy=x=>JSON.parse(JSON.stringify(x));
-const safePose=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>WORLD_WEST&&p.x<7975&&p.y>25&&p.y<7175;
+const safePose=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>WORLD_WEST&&p.x<SIZE.width-25&&p.y>25&&p.y<7175;
 export const guardTurnDuration=angle=>Math.abs(angle)/Math.PI*TRAIL_CONFIG.turnSeconds;
 export function patrolPose(index,time){
  const [a,b]=GUARD_ROUTES[index],heading=Math.atan2(b.y-a.y,b.x-a.x),travel=dist(a,b)/TRAIL_CONFIG.guardSpeed,turn=guardTurnDuration(Math.PI),period=2*(travel+turn),u=(time+index*.7)%period;let p,facing;

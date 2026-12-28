@@ -1,80 +1,86 @@
-import {readPhoneMemory} from './phone-memory.mjs?v=107';
-import {followOfficer,beginTackle} from './foot-pursuit.mjs?v=103';
-import {startIncident,stepIncident,pendingIncident,restoreIncident} from './incident.mjs?v=103';
-import {withinVehicle} from './walk-clearance.mjs?v=103';
-import {VehicleAccess} from './vehicle-access.mjs?v=103';
-import {evade} from './pedestrian-hop.mjs?v=103';
-import {pathPose} from './pedestrians.mjs?v=96';
-import {CollisionEffects} from './collision-effects.mjs?v=96';
-import {Scenery} from './scenery.mjs?v=109';
+import {tow} from './towing.mjs?v=111';
+import {readPhoneMemory} from './phone-memory.mjs?v=112';
+import {followOfficer,beginTackle} from './foot-pursuit.mjs?v=112';
+import {startIncident,stepIncident,pendingIncident,restoreIncident} from './incident.mjs?v=112';
+import {withinVehicle} from './walk-clearance.mjs?v=112';
+import {VehicleAccess} from './vehicle-access.mjs?v=112';
+import {evade} from './pedestrian-hop.mjs?v=112';
+import {pathPose} from './pedestrians.mjs?v=112';
+import {CollisionEffects} from './collision-effects.mjs?v=112';
+import {Scenery} from './scenery.mjs?v=112';
 import {restorePanels} from './vehicle-lights.mjs?v=95';
-import {repairState,advanceRepair} from './repair.mjs?v=97';
+import {repairState,advanceRepair} from './repair.mjs?v=112';
 import {resetGrip,steerVehicle,waterContact} from './tyre-dynamics.mjs?v=93';
-import {wallContact,instaWreck,vehicleContact,sparks} from './contact-response.mjs?v=97';
-import {WorldClock} from './world-clock.mjs?v=105';
+import {wallContact,instaWreck,vehicleContact,sparks} from './contact-response.mjs?v=112';
+import {WorldClock} from './world-clock.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';
-import {recordAcquisition,syncCompletionDiscoveries,recordCleanRaceVictory} from './completion-discoveries.mjs?v=103';
-import {driftLabel,driftAction,driftObjective} from './thomas-drift.mjs?v=103';
-import {lunchLabel,lunchAction,lunchObjective} from './sunday-lunch.mjs?v=103';
-import {optionalContentLabel,optionalContentAction} from './optional-content.mjs?v=103';
-import {policeSpawnPose} from './police-spawn.mjs?v=103';
-import {drivePursuer} from './pursuit-driving.mjs?v=103';
-import {driveTraffic} from './traffic-driver.mjs?v=103';
-import {pursuitPerformance,pursuitProximity,canAdvanceEscape,activePursuit} from './pursuit-policy.mjs?v=96';
+import {recordAcquisition,syncCompletionDiscoveries,recordCleanRaceVictory} from './completion-discoveries.mjs?v=112';
+import {driftLabel,driftAction,driftObjective} from './thomas-drift.mjs?v=112';
+import {lunchLabel,lunchAction,lunchObjective} from './sunday-lunch.mjs?v=112';
+import {optionalContentLabel,optionalContentAction} from './optional-content.mjs?v=112';
+import {policeSpawnPose} from './police-spawn.mjs?v=112';
+import {drivePursuer} from './pursuit-driving.mjs?v=112';
+import {driveTraffic} from './traffic-driver.mjs?v=112';
+import {pursuitPerformance,pursuitProximity,canAdvanceEscape,activePursuit} from './pursuit-policy.mjs?v=112';
 import {AldiMode} from './aldi-mode.mjs?v=72';
 import {stingTreeBlocked} from './sting-plan.mjs?v=71';
 import {staticImpact,slideHeading} from './static-impact.mjs?v=93';
-import {GarageIntro} from './garage-intro.mjs?v=109';
-import {beginPursuitFrame} from './pursuit-navigation.mjs?v=103';
+import {GarageIntro} from './garage-intro.mjs?v=112';
+import {beginPursuitFrame} from './pursuit-navigation.mjs?v=112';
 import {impoundDialogue} from './impound-dialogue.mjs?v=71';
 import {policeActors} from './audi-art.mjs?v=71';
-import {trackExitPlan} from './track-exit.mjs?v=96';
+import {trackExitPlan} from './track-exit.mjs?v=112';
 import {KartBackfire,kartBackfireSmoke} from './kart-backfire.mjs?v=71';
 import {inFarm,FARM_CLUTTER} from './farm-plan.mjs?v=71';
 import {WORLD_WEST} from './world-bounds.mjs?v=71';
-import {recoveryPose} from './recovery.mjs?v=96';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=96';
+import {recoveryPose} from './recovery.mjs?v=112';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=112';
 import {CustodyRelease} from './custody.mjs?v=71';
-import {TrackAccess,trackKioskBlocked,inTrackParking} from './track-access.mjs?v=71';
-import {AmbientSpeech,ambientActors} from './speech.mjs?v=97';
-import {VehicleIncidents} from './vehicle-incidents.mjs?v=97';
-import {MainStory,missions,missionNames,isGameSave,STORY_CONFIG} from './story.mjs?v=109';
+import {TrackAccess,trackKioskBlocked,inTrackParking} from './track-access.mjs?v=112';
+import {AmbientSpeech,ambientActors} from './speech.mjs?v=112';
+import {VehicleIncidents} from './vehicle-incidents.mjs?v=112';
+import {MainStory,missions,missionNames,isGameSave,STORY_CONFIG} from './story.mjs?v=112';
 export {missions,missionNames};
-import {GloboEncounter} from './globo.mjs?v=103';
-import {Hiroji} from './hiroji.mjs?v=103';
+import {GloboEncounter} from './globo.mjs?v=112';
+import {Hiroji} from './hiroji.mjs?v=112';
 import {WildlifeCompendium} from './compendium.mjs?v=71';
-import {inventoryItems,pickupLine} from './inventory.mjs?v=103';
-import {VEHICLE_NOTES,HomeGarage} from './home-garage.mjs?v=109';
-import {healthScale,damageable} from './vehicle-health.mjs?v=102';
-import {ThreeLapRace} from './three-lap-race.mjs?v=109';
-import {TreasureQuest} from './treasure.mjs?v=96';
+import {inventoryItems,pickupLine} from './inventory.mjs?v=112';
+import {VEHICLE_NOTES,HomeGarage} from './home-garage.mjs?v=112';
+import {healthScale,damageable} from './vehicle-health.mjs?v=112';
+import {ThreeLapRace} from './three-lap-race.mjs?v=112';
+import {TreasureQuest} from './treasure.mjs?v=112';
 import {SKYLINE_SPAWN} from './treasure-plan.mjs?v=71';
 import {speedMPH} from './speed-units.mjs?v=71';
-import {Exploration} from './exploration.mjs?v=71';
-import {LivingWorld,flourishBlocked} from './living-world.mjs?v=109';
-import {WoodenSigns} from './wayfinding.mjs?v=71';
+import {Exploration} from './exploration.mjs?v=112';
+import {LivingWorld,flourishBlocked} from './living-world.mjs?v=112';
+import {WoodenSigns} from './wayfinding.mjs?v=112';
 import {PandaBoost,PANDA_BOOST,SkylineBoost,SKYLINE_BOOST} from './panda-boost.mjs?v=71';
-import {WORLD_LAYOUT,HOME,HOME_ROAD_GATE,GRANDMA_DOOR,SCHOOL_DOOR,CHURCH_DOOR,SUB_DOOR,MARKET_DOOR,CROSS,LEWIS,ISAAC,DISTRICTS,POLICE_YARD,REPAIR,REPAIR_BAY,NATURE,CAMPUS,CAR_SPAWNS,isLakes} from './borough-layout.mjs?v=71';
-import {BIKE,MOTO,bikeStats,isTwoWheel,createBike,createMotocross,createBikeMotion,cycle} from './bicycle.mjs?v=109';
-import {BUILDINGS} from './borough-plan.mjs?v=71';
-import {houseParts} from './house-art.mjs?v=103';
-import {INTERIORS,INTERIOR_LAYOUT,EXIT_REACH,roomSpot,interiorBlocked,doorNear,spotNear} from './interiors.mjs?v=103';
-import {outskirtsBlocked,OUTSKIRT_PLACES} from './outskirts-plan.mjs?v=71';
-import {Wildlife} from './wildlife.mjs?v=71';
-import {VEHICLES,VEHICLE_IDS,createVehicle} from './vehicles.mjs?v=96';
+import {WORLD_LAYOUT,HOME,HOME_ROAD_GATE,GRANDMA_DOOR,SCHOOL_DOOR,CHURCH_DOOR,SUB_DOOR,MARKET_DOOR,CROSS,LEWIS,ISAAC,DISTRICTS,POLICE_YARD,REPAIR,REPAIR_BAY,NATURE,CAMPUS,CAR_SPAWNS,isLakes} from './borough-layout.mjs?v=112';
+import {BIKE,MOTO,bikeStats,isTwoWheel,createBike,createMotocross,createBikeMotion,cycle} from './bicycle.mjs?v=112';
+import {BUILDINGS} from './borough-plan.mjs?v=112';
+import {houseParts} from './house-art.mjs?v=112';
+import {INTERIORS,INTERIOR_LAYOUT,EXIT_REACH,roomSpot,interiorBlocked,doorNear,spotNear} from './interiors.mjs?v=112';
+import {squeezed} from './nooks.mjs?v=112';
+import {ACT} from './act.mjs?v=112';
+import {Family} from './family.mjs?v=112';
+import {outskirtsBlocked,OUTSKIRT_PLACES} from './outskirts-plan.mjs?v=112';
+import {eastBlocked} from './east-plan.mjs?v=112';
+import {EastLife} from './east-life.mjs?v=112';
+import {Wildlife} from './wildlife.mjs?v=112';
+import {VEHICLES,VEHICLE_IDS,createVehicle} from './vehicles.mjs?v=112';
 import {BrakeLatch} from './controls.mjs?v=93';
-import {Pookie,POOKIE_HOME,DANDELIONS} from './companions.mjs?v=109';
+import {Pookie,POOKIE_HOME,DANDELIONS} from './companions.mjs?v=112';
 export {POOKIE_HOME,DANDELIONS};
-import {stepPedestrian,pedestrianAllowed,pedestrianPaths,assignPedestrianPath} from './pedestrians.mjs?v=96';
-import {W,H,ROAD,XS,YS,LAKES,roads,bigLake,waters,lake,lake2,inPoly,onRoad,surfaceAt,SURFACES,isWater,nodes,nearestNode,adjacent,connection,roadPoint,route,pointOnRoad} from './terrain.mjs?v=71';
-import {ENGINE_VOICES,MPH_PER_UNIT,accelerationAt} from './engine.mjs?v=96';
+import {stepPedestrian,pedestrianAllowed,pedestrianPaths,assignPedestrianPath} from './pedestrians.mjs?v=112';
+import {W,H,ROAD,XS,YS,LAKES,roads,bigLake,waters,lake,lake2,inPoly,onRoad,surfaceAt,SURFACES,isWater,nodes,nearestNode,adjacent,connection,roadPoint,route,pointOnRoad} from './terrain.mjs?v=112';
+import {ENGINE_VOICES,MPH_PER_UNIT,accelerationAt} from './engine.mjs?v=112';
 import {DriveAssist,DRS_TOP_MPH,LAUNCH_TOP_MPH} from './performance.mjs?v=71';
-import {ImpactPhysics,bodyShape,bodyContact,separateVehicleBodies,VEHICLE_CONTACT_MARGIN} from './impact-physics.mjs?v=96';
-import {stepTraffic,lanePose,trafficRoad} from './traffic.mjs?v=94';
+import {ImpactPhysics,bodyShape,bodyContact,separateVehicleBodies,VEHICLE_CONTACT_MARGIN} from './impact-physics.mjs?v=112';
+import {stepTraffic,lanePose,trafficRoad} from './traffic.mjs?v=112';
 import {GHOST_SECONDS,launchSmoke,TerrainTrails} from './vehicle-effects.mjs?v=103';
-import {CircuitSession,CIRCUIT_GATE,CIRCUIT_CAMPUS,circuitSurface,circuitBlocked} from './circuit.mjs?v=109';
-import {Adventure,JOBS} from './adventure.mjs?v=109';
-import {PURSUIT} from './pursuit.mjs?v=97';
+import {CircuitSession,CIRCUIT_GATE,CIRCUIT_CAMPUS,circuitSurface,circuitBlocked} from './circuit.mjs?v=112';
+import {Adventure,JOBS} from './adventure.mjs?v=112';
+import {PURSUIT} from './pursuit.mjs?v=112';
 import {Wheelie} from './bike-stunts.mjs?v=71';
 export {W,H,ROAD,XS,YS,LAKES,roads,bigLake,waters,lake,lake2,inPoly,onRoad,surfaceAt,SURFACES,isWater,nodes,nearestNode,adjacent,roadPoint,route};
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -92,9 +98,10 @@ export const CAST=[];
 export function blocked(x,y,r=10){
  if(stingTreeBlocked(x,y,r))return true;
  if(x<WORLD_WEST+r||y<25+r||x>W-25-r||y>H-25-r)return true;
- if(r>=19&&y>NATURE.top-24)return true;
+ if(r>=19&&y>NATURE.top-24&&x<NATURE.fenceEnd)return true;
+ if(eastBlocked(x,y,r))return true;
  if(x+r>CAMPUS.x&&x-r<CAMPUS.x+CAMPUS.w&&y+r>CAMPUS.y&&y-r<CAMPUS.y+CAMPUS.h)return true;
- if(Math.abs(y-NATURE.top)<20+r&&Math.abs(x-NATURE.entrance.x)>20-r)return true;
+ if(x<NATURE.fenceEnd&&!squeezed(x,y,r)&&Math.abs(y-NATURE.top)<20+r&&Math.abs(x-NATURE.entrance.x)>20-r)return true;
  if(Math.hypot(x-CROSS.x,y-CROSS.y)<54+r)return true;
  const kiosk=POLICE_YARD.kiosk;if(x+r>kiosk.x&&x-r<kiosk.x+kiosk.w&&y+r>kiosk.y&&y-r<kiosk.y+kiosk.h)return true;
  if(trackKioskBlocked(x,y,r)||outskirtsBlocked(x,y,r)||flourishBlocked(x,y,r))return true;
@@ -116,7 +123,7 @@ export const conversations={
 export class Game {
  static newStory(profile=null){const game=new Game(null,profile);game.story.begin(game);game.events=[];return game;}
  constructor(saved=null,profile=null){
-  this.clock=new WorldClock(saved?.worldMinutes,saved?.weather);
+  this.clock=new WorldClock(saved?.worldMinutes,saved?.weather);this.east=new EastLife();this.family=new Family(saved?.family);
   this.custody=new CustodyRelease(saved?.custody);this.homeCoke=!!saved?.homeCoke;this.stage=0;this.npcFrame=(this.npcFrame||0)+1;this.playerMoving=false;this.cropMovers=[];this.player={...HOME,y:HOME.y+35,a:Math.PI/2,walk:0};
   for(const type of VEHICLE_IDS)this[type]=createVehicle(type);
   this.circuit=new CircuitSession();this.race=new ThreeLapRace();this.repair=null;this.destroyed=null;this.adventure=new Adventure(profile||saved?.extras?.profile,saved?.extras?.job);this.garage=new HomeGarage(this.adventure.data);this.garageIntro=new GarageIntro(saved?.garageIntro,this.adventure.data);this.track=new TrackAccess(this.adventure.data);this.speech=new AmbientSpeech();this.treasure=new TreasureQuest(this.adventure.data);
@@ -160,7 +167,7 @@ export class Game {
  get rideId(){return this.onBike?this.activeBike:this.activeVehicle;}
  get circuitVehicles(){return [...new Set([this.circuit.townVehicle,this.circuit.vehicle,...(this.kartAtTrack?['kart']:[])])].filter(id=>VEHICLE_IDS.includes(id)).map(id=>this[id]).concat(this.race.opponents);}
  get circuitBikes(){return [...new Set([this.circuit.townVehicle,this.circuit.vehicle])].filter(id=>['bicycle','motocross'].includes(id)).map(id=>this[id]);}
- get vehicles(){return this.circuit.active?this.circuitVehicles:VEHICLE_IDS.filter(id=>(id!=='clio'||!this.story?.fourth||!this.story.audi.hideClio(this))&&(id!=='kart'||!this.kartAtTrack)&&(id!=='skyline'||this.treasure.unlocked)).map(id=>this[id]).concat(this.access.cars);}
+ get vehicles(){return this.circuit.active?this.circuitVehicles:VEHICLE_IDS.filter(id=>(id!=='clio'||!this.story?.fourth||!this.story.audi.hideClio(this))&&(id!=='kart'||!this.kartAtTrack)&&(id!=='skyline'||this.treasure.unlocked)).map(id=>this[id]).concat(this.access.awake());}
  get boost(){return this.activeVehicle==='skyline'?this.skylineBoost:this.pandaBoost;}
  get boostSpec(){return this.activeVehicle==='skyline'?SKYLINE_BOOST:PANDA_BOOST;}
  get boostVehicle(){return this.activeVehicle==='panda'||this.activeVehicle==='skyline';}
@@ -195,7 +202,7 @@ export class Game {
   if(id===chosen)return {...this.circuit.returnPose};
   return moves?.find(m=>m.body===this[id])?.pose||{};
  }
- snapshot(){this.adventure.data.exploration=this.exploration.snapshot();const base=this.circuit.townVehicle,foot=this.circuit.active&&!this.riding;return this.access.snapshot({version:4,phone:{...this.phone,photos:{...this.phone.photos}},incident:pendingIncident(this),policeTutorial:this.policeTutorial,worldMinutes:this.clock.minutes,weather:this.clock.weather.snapshot(),repair:this.repair?{...this.repair}:null,custody:this.custody.snapshot(),homeCoke:this.homeCoke,story:this.story?.snapshot(),globoEncounter:!!this.globo?.active,destroyedId:this.destroyed?.id||null,exploration:this.exploration.snapshot(),woodenSigns:this.woodenSigns.snapshot(),pandaHome:'farm-v38',pandaBoost:this.pandaBoost.snapshot(),skylineBoost:this.skylineBoost.snapshot(),aldi:this.aldi.snapshot(),garageIntro:this.garageIntro.snapshot(),worldLayout:WORLD_LAYOUT,interiorLayout:INTERIOR_LAYOUT,interior:this.interior,bike:{...this.bicycle,...this.snapshotPose('bicycle'),speed:0,wheelieLift:0},motocross:{...this.motocross,...this.snapshotPose('motocross'),speed:0,wheelieLift:0},activeBike:foot&&['bicycle','motocross'].includes(base)?base:this.activeBike,kartAtTrack:this.kartAtTrack&&!(this.circuit.active&&this.inCar&&this.activeVehicle==='kart'),onBike:this.onBike,arrestedOnBike:this.arrestedOnBike,stage:this.stage,player:this.circuit.active?{...this.circuit.returnPose,walk:0}:{...this.player},...Object.fromEntries(VEHICLE_IDS.map(id=>[id,{...this[id],...this.snapshotPose(id),speed:0}])),activeVehicle:foot&&VEHICLE_IDS.includes(base)?base:this.activeVehicle,inCar:this.inCar,insideShop:this.insideShop,shopReturn:this.shopReturn,time:this.time,distance:this.distance,crashes:this.crashes,recoveries:this.recoveries,subsCollected:this.subsCollected,wanted:this.wanted,pursuitAge:this.pursuitAge,free:this.free,done:this.done,arrested:this.arrested,impounded:this.impounded,arrests:this.arrests,pookie:this.pookie.snapshot(),dandelionsPicked:this.dandelionsPicked,hasDandelions:this.hasDandelions,extras:this.adventure.snapshot()});}
+ snapshot(){this.adventure.data.exploration=this.exploration.snapshot();const base=this.circuit.townVehicle,foot=this.circuit.active&&!this.riding;return this.access.snapshot({version:4,...(ACT>1?{act:ACT,family:this.family.snapshot()}:{}),phone:{...this.phone,photos:{...this.phone.photos}},incident:pendingIncident(this),policeTutorial:this.policeTutorial,worldMinutes:this.clock.minutes,weather:this.clock.weather.snapshot(),repair:this.repair?{...this.repair}:null,custody:this.custody.snapshot(),homeCoke:this.homeCoke,story:this.story?.snapshot(),globoEncounter:!!this.globo?.active,destroyedId:this.destroyed?.id||null,exploration:this.exploration.snapshot(),woodenSigns:this.woodenSigns.snapshot(),pandaHome:'farm-v38',pandaBoost:this.pandaBoost.snapshot(),skylineBoost:this.skylineBoost.snapshot(),aldi:this.aldi.snapshot(),garageIntro:this.garageIntro.snapshot(),worldLayout:WORLD_LAYOUT,interiorLayout:INTERIOR_LAYOUT,interior:this.interior,bike:{...this.bicycle,...this.snapshotPose('bicycle'),speed:0,wheelieLift:0},motocross:{...this.motocross,...this.snapshotPose('motocross'),speed:0,wheelieLift:0},activeBike:foot&&['bicycle','motocross'].includes(base)?base:this.activeBike,kartAtTrack:this.kartAtTrack&&!(this.circuit.active&&this.inCar&&this.activeVehicle==='kart'),onBike:this.onBike,arrestedOnBike:this.arrestedOnBike,stage:this.stage,player:this.circuit.active?{...this.circuit.returnPose,walk:0}:{...this.player},...Object.fromEntries(VEHICLE_IDS.map(id=>[id,{...this[id],...this.snapshotPose(id),speed:0}])),activeVehicle:foot&&VEHICLE_IDS.includes(base)?base:this.activeVehicle,inCar:this.inCar,insideShop:this.insideShop,shopReturn:this.shopReturn,time:this.time,distance:this.distance,crashes:this.crashes,recoveries:this.recoveries,subsCollected:this.subsCollected,wanted:this.wanted,pursuitAge:this.pursuitAge,free:this.free,done:this.done,arrested:this.arrested,impounded:this.impounded,arrests:this.arrests,pookie:this.pookie.snapshot(),dandelionsPicked:this.dandelionsPicked,hasDandelions:this.hasDandelions,extras:this.adventure.snapshot()});}
  restore(s){
   if(!isGameSave(s))return;
   if(s.worldLayout!==WORLD_LAYOUT){s={...s,worldLayout:WORLD_LAYOUT,player:{...HOME,y:HOME.y+35,a:Math.PI/2,walk:0},inCar:false,insideShop:false,interior:null,wanted:0,...Object.fromEntries(VEHICLE_IDS.map(id=>[id,createVehicle(id)]))};}
@@ -255,7 +262,7 @@ export class Game {
   if(this.inCar&&this.story?.arrivalExitLocked)return this.canRepair()?'REPAIR VEHICLE':'';
   if(this.custody.active||this.story?.controlLocked||this.globo.active||this.destroyed||this.repair||this.race.driving)return '';if(this.treasure.revealing)return '';if(this.story?.fifth&&this.story.sting.active&&this.riding&&this.activeVehicle!=='rs3')return 'RETURN TO GERTRUDE';if(this.canRepair())return 'REPAIR VEHICLE';if(this.garage.near(this))return 'OPEN GARAGE';const treasure=this.treasure.actionLabel(this);if(treasure)return treasure;
   const storyLabel=!this.actor.temporary&&this.story?.actionLabel(this);if(storyLabel)return storyLabel;const farmProp=this.farmPropNear();if(farmProp)return 'CHECK '+farmProp;
-  const living=this.living.actionLabel(this);if(living)return living;
+  const living=this.living.actionLabel(this);if(living)return living;const brother=this.family.actionLabel(this);if(brother)return brother;const east=this.east.actionLabel(this);if(east)return east;
   if(this.arrested)return '';if(this.farmPandaLocked())return 'LOCKED';
   const trackLabel=this.track.actionLabel(this);if(trackLabel)return trackLabel;
   if(this.canEnterCircuit())return 'ENTER CIRCUIT';
@@ -283,7 +290,7 @@ export class Game {
   if(!this.actor.temporary&&this.story?.act(this))return true;if(this.farmPropNear()){this.emit('extraDialog',{lines:[['Charlie','','It’s locked.']]});return true;}if(this.farmPandaLocked()){this.emit('extraDialog',{lines:[['Charlie','LOCKED','Locked']]});return true;}
   if(this.track.interact(this))return true;
   if(this.treasure.act(this))return true;
-  if(this.living.act(this))return true;
+  if(this.living.act(this))return true;if(this.family.act(this))return true;if(this.east.act(this))return true;
   if(this.canEnterCircuit())return this.enterCircuit();
   if(this.onBike)return this.dismountBike();if(this.nearBike())return this.mountBike();
   if(driftAction(this)||lunchAction(this)||optionalContentAction(this))return true;
@@ -413,7 +420,7 @@ export class Game {
   if(!this.interior&&!this.circuit.active){const hits=this.woodenSigns.step(dt,[...this.vehicles,...this.bikes,...this.traffic,...this.cops].filter(b=>dist(b,this.actor)<1250));for(const hit of hits){hit.body.speed*=.94;if(hit.body===this.actor)this.finishWheelie('impact');this.emit('signImpact',{id:hit.id});this.emit('save');}if(hits.length)this.emit('signProgress',this.woodenSigns.progress);}
   this.story?.step(dt,this,{pursuitDriven});
   this.wheelie.animate(dt);this.bike.wheelieLift=this.onBike?this.wheelie.lift:0;
-  this.living.update(dt,this);this.exploration.reveal(this.mapActor,this.circuit.active?'circuit':'town');this.adventure.update(dt,this);this.garage.react(dt,this);this.wildlife.update(dt,this,input);this.pookie.update(dt,this.pookieContext());this.hiroji.update(dt,this);
+  this.living.update(dt,this);this.family.step(this,dt);this.east.step(this,dt);this.exploration.reveal(this.mapActor,this.circuit.active?'circuit':'town');this.adventure.update(dt,this);this.garage.react(dt,this);this.wildlife.update(dt,this,input);this.pookie.update(dt,this.pookieContext());this.hiroji.update(dt,this);
   if(!this.interior){for(const body of [...this.vehicles,...this.bikes,...this.traffic,...this.cops,...this.missionVehicles])if(dist(body,this.actor)<1250)this.particles.push(...this.terrainTrails.sample(body,dt,this.surfaceAt(body.x,body.y),this.rng));}
   this.stepParticles(dt);
   if(cropBefore&&!this.interior&&!this.circuit.active)this.cropMovers=[...cropBefore].filter(([b,p])=>dist(b,p)>.001).map(([b])=>b);
@@ -426,11 +433,22 @@ export class Game {
  walk(dt,input){
   this.walkVX=0;this.walkVY=0;this.playerMoving=false;const previous={x:this.player.x,y:this.player.y};
   let dx=(input.right?1:0)-(input.left?1:0)+(Number.isFinite(input.axisX)?input.axisX:0),dy=(input.down?1:0)-(input.up?1:0)+(Number.isFinite(input.axisY)?input.axisY:0);
-  const magnitude=Math.hypot(dx,dy);if(!magnitude)return;if(magnitude>1){dx/=magnitude;dy/=magnitude;}
-  const v=input.sprint?205:145;
-  this.move(this.player,dx*v*dt,dy*v*dt,11);
+  const magnitude=Math.hypot(dx,dy),wheels=this.family.wheels?this.family.heelys:null;if(!magnitude&&!wheels?.gliding)return void wheels?.stop();if(magnitude>1){dx/=magnitude;dy/=magnitude;}
+  const how=wheels&&{sprint:!!input.sprint,indoor:!!this.interior,facing:this.player.a};let v=input.sprint?205:145;
+  if(wheels){const go=wheels.step(dt,dx,dy,how);dx=go.x;dy=go.y;v=1;if(!dx&&!dy)return;}
+  // A trailer is far too big to stroll across: go round it, one axis at a time.
+  const trailer=this.interior?null:this.access.cars.find(t=>t.cab&&dist(t,this.player)<130&&!withinVehicle(t,this.player.x,this.player.y,9));
+  if(!trailer)this.move(this.player,dx*v*dt,dy*v*dt,11);
+  else for(const [mx,my] of [[dx*v*dt,0],[0,dy*v*dt]]){const {x,y}=this.player;this.move(this.player,mx,my,11);if(withinVehicle(trailer,this.player.x,this.player.y,9)){this.player.x=x;this.player.y=y;}}
   this.walkVX=(this.player.x-previous.x)/(dt||1);this.walkVY=(this.player.y-previous.y)/(dt||1);
-  this.player.a=Math.atan2(dy,dx);const travelled=dist(previous,this.player);this.playerMoving=travelled>.001;this.player.walk+=travelled/16;
+  this.player.a=Math.atan2(dy,dx);const travelled=dist(previous,this.player);this.playerMoving=travelled>.001;
+  if(wheels){
+   const was=wheels.gliding,hit=travelled<Math.hypot(dx,dy)*dt*.6,foot=wheels.moved(travelled,hit,how);if(!was)this.player.walk+=travelled/16;
+   if(foot){this.footstepSide=1-this.footstepSide;this.emit('footstep',{surface:this.interior?'indoor':this.surfaceAt(this.player.x,this.player.y),side:this.footstepSide,sprint:!!input.sprint});}
+   if(!was&&wheels.gliding)this.emit('heelys',{indoor:!!this.interior});
+   return;
+  }
+  this.player.walk+=travelled/16;
   this.footstepDistance+=travelled;const stride=input.sprint?54:50;
   while(this.footstepDistance>=stride){this.footstepDistance-=stride;this.footstepSide=1-this.footstepSide;this.emit('footstep',{surface:this.interior?'indoor':this.surfaceAt(this.player.x,this.player.y),side:this.footstepSide,sprint:!!input.sprint});}
  }
@@ -485,7 +503,12 @@ export class Game {
   m.slip=angleDiff(c.a,m.angle);
   this.scenery.strike(this,c,dt,m.angle);
   if(this.destroyed||c.hp<=0||this.story?.sting?.phase==='failed')return;
-  const v=c.speed,next={x:c.x+Math.cos(m.angle)*v*dt,y:c.y+Math.sin(m.angle)*v*dt};if(!this.circuit.active)this.story.trail.impact(c,next,v,this);const hit=this.move(c,next.x-c.x,next.y-c.y,23);
+  const v=c.speed,next={x:c.x+Math.cos(m.angle)*v*dt,y:c.y+Math.sin(m.angle)*v*dt};if(!this.circuit.active)this.story.trail.impact(c,next,v,this);let hit=this.move(c,next.x-c.x,next.y-c.y,23);
+  if(c.trailer){
+   if(tow(this,c)){c.x=prev.x;c.y=prev.y;c.a=m.angle=prev.a;const s=Math.sign(v)||1;this.staticContacts.set(c,{x:-Math.cos(c.a)*s,y:-Math.sin(c.a)*s});hit=true;}
+   else if(c.trailer.scrape)c.speed*=Math.exp(-dt*1.6);
+   this.scenery.strike(this,c.trailer,dt,c.trailer.a);
+  }
   if(hit){
    this.boost.stop();this.assist.cancelBoost();
    const normal=this.staticContacts.get(c),contact=wallContact(c,m.angle,normal);
@@ -603,9 +626,9 @@ export class Game {
    const hit=this.impacts.resolve(a,b,{aSpeed:speed(a),aAngle:heading(a),bSpeed:speed(b),bAngle:heading(b),move:(body,x,y)=>this.move(body,x,y,isTwoWheel(body)?BIKE.radius:22)});contacts.add(b);this.collisionFX.contact(this,a,b,hit);this.incidents.contact(a,b,hit,this);if(this.story?.fifth)this.story.sting.onContact(a,b,hit,this);
    for(const c of [a,b]){if(parked.includes(c))continue;const v=this.impacts.absorbDrive(c,speed(c),heading(c),c.roadPose||this.isPursuitVehicle(c)?0:-100);if(c.roadPose)c.roadSpeed=v;else c.speed=v;c.pause=Math.max(c.pause||0,.6+hit.strength*.5);}
   }
-  this.resolveSolidVehicles();
+  this.resolveSolidVehicles();this.access.follow();
  }
- trafficInit(){const rng=this.rng,paved=nodes.filter(n=>adjacent(n,true).length);for(let i=0;i<17;i++){const region=i<13?'town':'home',pool=paved.filter(n=>region==='town'?n.y<3500:n.y>=3500),n=pool[Math.floor(rng()*pool.length)],options=adjacent(n,true),q=options[Math.floor(rng()*options.length)];this.traffic.push({from:n,to:q,t:rng()*.8,speed:65+rng()*48,color:['#c1b9a2','#758e8c','#994f42','#3b4c59','#c69b58','#b3bbb0'][i%6],a:0,pause:0,type:'traffic',region,x:0,y:0});}for(const t of this.traffic)Object.assign(t,lanePose(trafficRoad(t.from,t.to),t.t));if(!footways)footways=pedestrianPaths((x,y)=>!blocked(x,y,12));for(let i=0;i<34;i++){
+ trafficInit(){const rng=this.rng,paved=nodes.filter(n=>n.x<7950&&n.links.some(l=>l.road.surface==='road'&&!l.road.private&&!l.road.east));for(let i=0;i<17;i++){const region=i<13?'town':'home',pool=paved.filter(n=>region==='town'?n.y<3500:n.y>=3500),n=pool[Math.floor(rng()*pool.length)],options=adjacent(n,true),q=options[Math.floor(rng()*options.length)];this.traffic.push({from:n,to:q,t:rng()*.8,speed:65+rng()*48,color:['#c1b9a2','#758e8c','#994f42','#3b4c59','#c69b58','#b3bbb0'][i%6],a:0,pause:0,type:'traffic',region,x:0,y:0});}for(const t of this.traffic)Object.assign(t,lanePose(trafficRoad(t.from,t.to),t.t));if(!footways)footways=pedestrianPaths((x,y)=>!blocked(x,y,12));for(let i=0;i<34;i++){
    const p={x:0,y:0,a:0,speed:13+rng()*10,color:['#dcad66','#8eafa1','#b77c74','#7894ab'][i%4],phase:rng()*10,region:i<28?'town':'home'};
    if(assignPedestrianPath(p,footways,rng,i))this.peds.push(p);
   }}
@@ -622,7 +645,7 @@ export class Game {
     p.age=(p.age||0)+dt;
     if(p.age>16){p.fade=Math.max(0,17-p.age);if(!p.fade){this.peds.splice(i,1);continue;}}
    }
-   stepPedestrian(p,dt,{safe:(x,y)=>safe(x,y)&&!this.access.cars.some(v=>Math.abs(v.x-x)<65&&Math.abs(v.y-y)<65&&withinVehicle(v,x,y,11)),car:this.riding?this.actor:null,rng:this.rng});
+   stepPedestrian(p,dt,{safe:(x,y)=>safe(x,y)&&!this.access.cars.some(v=>Math.abs(v.x-x)<110&&Math.abs(v.y-y)<110&&withinVehicle(v,x,y,11)),car:this.riding?this.actor:null,rng:this.rng});
   }
  }
 

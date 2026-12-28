@@ -1,4 +1,4 @@
-import {VEHICLES} from './vehicles.mjs?v=96';
+import {VEHICLES} from './vehicles.mjs?v=112';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dot=(a,b)=>a.x*b.x+a.y*b.y;
 // Impact detection must use the same boundary as continuous separation, or
 // small physics steps can push cars apart before a collision is reported.
@@ -7,7 +7,8 @@ export function bodyShape(body){if(body.type==='bike'||body.type==='moto')return
 function frame(body){const a=body.a||0;return {f:{x:Math.cos(a),y:Math.sin(a)},s:{x:-Math.sin(a),y:Math.cos(a)},...bodyShape(body)};}
 const radius=(b,n)=>Math.abs(dot(b.f,n))*b.length/2+Math.abs(dot(b.s,n))*b.width/2;
 export function bodyContact(a,b,margin=0){
- if(Math.hypot(a.x-b.x,a.y-b.y)>120+margin)return null;
+ const dx=a.x-b.x,dy=a.y-b.y,apart=dx*dx+dy*dy;if(apart>(120+margin)**2&&(apart>(200+margin)**2||a.model!=='trailer'&&b.model!=='trailer'))return null;
+ if(a.cab===b||b.cab===a)return null;
  const fa=frame(a),fb=frame(b),delta={x:b.x-a.x,y:b.y-a.y};let depth=Infinity,normal=null;
  for(const axis of [fa.f,fa.s,fb.f,fb.s]){const d=dot(delta,axis),overlap=radius(fa,axis)+radius(fb,axis)+margin-Math.abs(d);if(overlap<=0)return null;if(overlap<depth){depth=overlap;normal={x:axis.x*(d<0?-1:1),y:axis.y*(d<0?-1:1)};}}
  // Deep overlap can occur in an old checkpoint or a scripted spawn. Resolve

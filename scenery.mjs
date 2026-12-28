@@ -1,14 +1,14 @@
-import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=109';
-import {DECOR} from './christmas.mjs?v=105';
-import {poles} from './street-fixtures.mjs?v=103';
-import {GLOBO_TREES} from './globo.mjs?v=103';
-import {HIGH_STREET_BEDS,HIGH_STREET_BEACONS,plazaBeds} from './living-world-art.mjs?v=109';
-import {PLAZA} from './living-world.mjs?v=109';
-import {PARK_BENCHES} from './outskirts-plan.mjs?v=71';
+import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=112';
+import {DECOR} from './christmas.mjs?v=112';
+import {poles} from './street-fixtures.mjs?v=112';
+import {GLOBO_TREES} from './globo.mjs?v=112';
+import {HIGH_STREET_BEDS,HIGH_STREET_BEACONS,plazaBeds} from './living-world-art.mjs?v=112';
+import {PLAZA} from './living-world.mjs?v=112';
+import {PARK_BENCHES} from './outskirts-plan.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';
-import {lampLevel} from './world-clock.mjs?v=105';
-import {bodyShape} from './impact-physics.mjs?v=96';
-import {Fragments} from './scenery-debris.mjs?v=103';
+import {lampLevel} from './world-clock.mjs?v=112';
+import {bodyShape} from './impact-physics.mjs?v=112';
+import {Fragments} from './scenery-debris.mjs?v=112';
 
 // Breaking load, fraction of normal velocity absorbed, relative inertia.
 const materials={

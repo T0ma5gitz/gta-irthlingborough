@@ -1,4 +1,4 @@
-import {Weather} from './weather.mjs?v=105';
+import {Weather} from './weather.mjs?v=112';
 // Steinfurt's time scale and daylight curves. Keep the display preference
 // separate from the saved world minute, including across a new story.
 const preference='ward-irth-v2-time-mode';

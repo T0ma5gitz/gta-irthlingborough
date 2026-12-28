@@ -1,42 +1,48 @@
-import {tone,winter,cover} from './season.mjs?v=103';
-import {TOWN_TREES,townTree,indoorTree,motif} from './christmas.mjs?v=105';
-import {poles,drawPole} from './street-fixtures.mjs?v=103';
-import {sceneryLayer} from './scenery-debris.mjs?v=103';
-import {PLAZA} from './living-world.mjs?v=109';
-import {PARK_BENCHES} from './outskirts-plan.mjs?v=71';
-import {drawParkBench} from './outskirts-art.mjs?v=103';
-import {drawBeacon,drawBed,drawBench,plazaBeds,HIGH_STREET_BEDS,HIGH_STREET_BEACONS} from './living-world-art.mjs?v=109';
-import {blendColour} from './world-clock.mjs?v=105';
-import {canopy,bed,buildingShade,verge,roadTexture,turf,shoreline,lakeBed,sparkle} from './season-art.mjs?v=103';
+import {tone,winter,cover} from './season.mjs?v=112';
+import {TOWN_TREES,townTree,indoorTree,motif} from './christmas.mjs?v=112';
+import {poles,drawPole} from './street-fixtures.mjs?v=112';
+import {sceneryLayer} from './scenery-debris.mjs?v=112';
+import {PLAZA} from './living-world.mjs?v=112';
+import {PARK_BENCHES} from './outskirts-plan.mjs?v=112';
+import {drawParkBench} from './outskirts-art.mjs?v=112';
+import {drawBeacon,drawBed,drawBench,plazaBeds,HIGH_STREET_BEDS,HIGH_STREET_BEACONS} from './living-world-art.mjs?v=112';
+import {blendColour} from './world-clock.mjs?v=112';
+import {canopy,bed,buildingShade,verge,roadTexture,turf,shoreline,lakeBed,sparkle} from './season-art.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';
-import {TerrainCache} from './terrain-cache.mjs?v=103';
-import {drawOptionalInterior,drawOptionalDoors} from './optional-art.mjs?v=103';
+import {TerrainCache} from './terrain-cache.mjs?v=112';
+import {drawOptionalInterior,drawOptionalDoors} from './optional-art.mjs?v=112';
 import {polishBuilding} from './building-exteriors.mjs?v=1';
-import {drawStingActors,drawStingHomePlayer} from './sting-art.mjs?v=109';
+import {drawStingActors,drawStingHomePlayer} from './sting-art.mjs?v=112';
 import {drawAudiRoomProps,drawAudiPlayer} from './audi-art.mjs?v=71';
 import {WORLD_WEST,shadeWorldPerimeter} from './world-bounds.mjs?v=71';
-import {drawFarmOffice,drawFarmActors} from './farm-art.mjs?v=103';
-import {drawArmchair,drawHomeTV,drawFloorController,drawHomePlayer} from './home-scene.mjs?v=71';
-import {drawGrandmaDetails,drawPoliceDetails} from './mission-rooms.mjs?v=71';
-import {drawStoryInterior} from './story-art.mjs?v=109';
-import {GLOBO_TREES,globoSceneryClear} from './globo.mjs?v=103';
-import {drawHiroji,drawHerojiEntrance} from './hiroji.mjs?v=103';
-import {drawFlourishGround,flourishSceneryClear} from './living-world-art.mjs?v=109';
-import {flowerClearOfRoutes} from './flower-placement.mjs?v=71';
+import {drawFarmOffice,drawFarmActors} from './farm-art.mjs?v=112';
+import {drawArmchair,drawHomeTV,drawFloorController,drawHomePlayer} from './home-scene.mjs?v=112';
+import {drawGrandmaDetails,drawPoliceDetails} from './mission-rooms.mjs?v=112';
+import {drawStoryInterior} from './story-art.mjs?v=112';
+import {GLOBO_TREES,globoSceneryClear} from './globo.mjs?v=112';
+import {drawHiroji,drawHerojiEntrance} from './hiroji.mjs?v=112';
+import {drawFlourishGround,flourishSceneryClear} from './living-world-art.mjs?v=112';
+import {flowerClearOfRoutes} from './flower-placement.mjs?v=112';
 import {drawTreasureInterior} from './treasure-art.mjs?v=71';
-import {WAYFINDING,signBounds} from './wayfinding.mjs?v=71';
+import {WAYFINDING,signBounds} from './wayfinding.mjs?v=112';
 import {signText,readableSize} from './text-legibility.mjs?v=71';
-import {REC_SIGN,drawBuildingSign,drawRoadNames,drawParkSigns,drawClubSign,drawImpoundKiosk} from './world-signs.mjs?v=71';
+import {REC_SIGN,drawBuildingSign,drawRoadNames,drawParkSigns,drawClubSign,drawImpoundKiosk} from './world-signs.mjs?v=112';
 import {ESTABLISHED_TREES} from './established-scenery.mjs?v=71';
-import {sceneryClear,segmentDistance,REC_EXTENSION,FARM,WORKS,PADDOCK} from './outskirts-plan.mjs?v=71';
-import {drawOutskirtsGround,drawOutskirtsStructures,drawOutskirtsForeground,drawOutskirtsMap,drawHorse} from './outskirts-art.mjs?v=103';
-import {drawFamilyHouse,houseParts} from './house-art.mjs?v=103';
-import {HOME,GRANDMA_DOOR,SCHOOL_DOOR,WILDWARD_DOOR,CROSS,REC,REC_PITCH,SCHOOL_FIELD,NATURE,WOODS,CAMPUS,CLUB_GATE,REPAIR_BAY,POLICE_YARD,CANOPY,CAR_SPAWNS,FLOWER_POINT,REWILD_PLOTS,POLICE_DOOR,isLakes} from './borough-layout.mjs?v=71';
-import {BUILDINGS,PAVING,bounds} from './borough-plan.mjs?v=71';
-import {W,H,roads,waters,nodes,junctionPatches,surfaceAt,inPoly,isWater} from './terrain.mjs?v=71';
+import {sceneryClear,segmentDistance,REC_EXTENSION,FARM,WORKS,PADDOCK} from './outskirts-plan.mjs?v=112';
+import {drawOutskirtsGround,drawOutskirtsStructures,drawOutskirtsForeground,drawOutskirtsMap,drawHorse} from './outskirts-art.mjs?v=112';
+import {drawFamilyHouse,houseParts} from './house-art.mjs?v=112';
+import {HOME,GRANDMA_DOOR,SCHOOL_DOOR,WILDWARD_DOOR,CROSS,REC,REC_PITCH,SCHOOL_FIELD,NATURE,WOODS,CAMPUS,CLUB_GATE,REPAIR_BAY,POLICE_YARD,CANOPY,CAR_SPAWNS,FLOWER_POINT,REWILD_PLOTS,POLICE_DOOR,isLakes} from './borough-layout.mjs?v=112';
+import {BUILDINGS,PAVING,bounds} from './borough-plan.mjs?v=112';
+import {W,H,MAP_W,roads,waters,nodes,junctionPatches,surfaceAt,inPoly,isWater} from './terrain.mjs?v=112';
+import {drawEastGround,drawEastWater,drawEastRoadDetail,drawEastForeground,drawEastMap,drawRiverLight,drawClosure} from './east-art.mjs?v=112';
+import {EAST_WOODS,PYLONS,RIVERSIDE} from './east-plan.mjs?v=112';
+import {inPlace} from './east-places.mjs?v=112';
+import {drawPowerInterior} from './power-interior-art.mjs?v=112';
+import {drawStopInterior} from './stop-interior-art.mjs?v=112';
+import {drawPrisonInterior} from './prison-interior-art.mjs?v=112';
 import {makeJunctionPatches} from './road-joins.mjs?v=71';
-import {INTERIORS} from './interiors.mjs?v=103';
-import {drawCircuitOverview} from './expansion-view.mjs?v=109';
+import {INTERIORS} from './interiors.mjs?v=112';
+import {drawCircuitOverview} from './expansion-view.mjs?v=112';
 const TAU=Math.PI*2;
 const box=(c,x,y,w,h,fill,r=3,stroke=null)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke();}};
 const dot=(c,x,y,r,color)=>{c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=color;c.fill();};
@@ -44,7 +50,7 @@ const line=(c,points,color,width,close=false)=>{c.beginPath();points.forEach((p,
 const label=(c,t,x,y,size=13,color='#34455e',maxWidth=Infinity)=>{c.font=`700 ${size}px "Courier New",monospace`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=color;if(Number.isFinite(maxWidth))c.fillText(t,x,y,maxWidth);else c.fillText(t,x,y);};
 const poly=(c,p,color)=>{c.beginPath();p.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fillStyle=color;c.fill();};
 function rng(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
-const extraSegments=roads.filter(r=>r.outskirts||r.id.startsWith('paddock-trail')).flatMap(r=>r.points.slice(1).map((b,i)=>({a:r.points[i],b,width:r.width})));
+const extraSegments=roads.filter(r=>r.outskirts||r.east||r.id.startsWith('paddock-trail')).flatMap(r=>r.points.slice(1).map((b,i)=>({a:r.points[i],b,width:r.width})));
 const propClear=t=>flourishSceneryClear(t.x,t.y,t.r)&&![{...REC_SIGN,h:100},CANOPY,...WAYFINDING.map(signBounds)].some(b=>t.x+t.r+18>b.x&&t.x-t.r-18<b.x+b.w&&t.y+t.r+18>b.y&&t.y-t.r-18<b.y+b.h);
 const newClear=t=>globoSceneryClear(t)&&propClear(t)&&sceneryClear(t.x,t.y,t.r)&&Math.hypot(t.x-FLOWER_POINT.x,t.y-FLOWER_POINT.y)>t.r+52&&!extraSegments.some(s=>segmentDistance(t.x,t.y,s)<s.width/2+t.r+18);
 export const SCENERY_TREES=ESTABLISHED_TREES.filter(newClear).map(t=>({...t})).concat(GLOBO_TREES);const trees=SCENERY_TREES;
@@ -64,6 +70,10 @@ for(const [index,p] of REWILD_PLOTS.entries()){
 }
 // The two council Christmas trees join last, so no planted tree ever moves.
 trees.push(...TOWN_TREES);
+// Woods and hedgerow trees over the river, on their own seed for the same reason.
+{const r=rng(90210),clear=(x,y,s)=>newClear({x,y,r:s})&&surfaceAt(x,y,s+22)==='grass'&&!isWater(x,y)&&!isWater(x-60,y)&&!isWater(x+60,y)&&!inPlace(x,y,s+34)&&!PYLONS.some(p=>Math.hypot(x-p.x,y-p.y)<95)&&!trees.some(t=>t.x>RIVERSIDE-60&&Math.hypot(x-t.x,y-t.y)<t.r+s+10);
+ for(const w of EAST_WOODS)for(let i=0;i<w.rx*w.ry/900;i++){const a=r()*TAU,d=Math.sqrt(r()),x=w.x+Math.cos(a)*w.rx*d,y=w.y+Math.sin(a)*w.ry*d,s=24+r()*15,t=r();if(x<W-60&&y>60&&y<H-60&&clear(x,y,s))trees.push({x,y,r:s,t,east:true});}
+ for(let i=0;i<260;i++){const x=RIVERSIDE+40+r()*(W-RIVERSIDE-110),y=70+r()*(H-140),s=21+r()*14,t=r();if(clear(x,y,s))trees.push({x,y,r:s,t,east:true});}}
 // Shadows stay cached on the ground; opaque foliage is drawn after road users.
 export const PADDOCK_TREES=[...Array.from({length:4},(_,i)=>({x:7540+i*32,y:300,r:27,t:.7})),{x:CAR_SPAWNS.f1.x+18,y:CAR_SPAWNS.f1.y-25,r:37,t:.7}];
 const paddockTrees=PADDOCK_TREES;
@@ -160,7 +170,7 @@ function drawRoads(c,map=false,area){
  if(map)return;
 
  c.save();for(const p of junctions){if((!area||p.x>area.left-131&&p.x<area.right+131&&p.y>area.top-131&&p.y<area.bottom+131)&&p.links.some(l=>l.road.surface==='road')){const radius=p.links.length>2?130:65;c.beginPath();c.rect(0,0,W,H);c.moveTo(p.x+radius,p.y);c.arc(p.x,p.y,radius,0,TAU,true);c.clip('evenodd');}}
- for(const r of visible.filter(r=>r.surface==='road'&&!r.private)){c.setLineDash([22,26]);line(c,r.points,'#fff6d8bb',2);}c.setLineDash([]);
+ for(const r of visible.filter(r=>r.surface==='road'&&(!r.private||r.east&&!r.stub)&&!r.bridge)){c.setLineDash([22,26]);line(c,r.points,'#fff6d8bb',2);}c.setLineDash([]);
  // Restrained uneven impressions read as dirt rather than a second road lane.
  for(const r of visible.filter(r=>r.surface==='dirt')){c.setLineDash([2,37]);line(c,r.points,'#e5cdb72e',2);}c.restore();c.setLineDash([]);
 }
@@ -180,7 +190,7 @@ function paving(c,p,map=false){
 function ground(c,area){
  const {left,top,right,bottom}=area;
  c.fillStyle=tone('#97bf6c');c.fillRect(WORLD_WEST,0,W-WORLD_WEST,H);
- drawOutskirtsGround(c,area);
+ drawOutskirtsGround(c,area);drawEastGround(c,area);
  for(const w of WOODS.filter(w=>w.x>=REC_EXTENSION.x+REC_EXTENSION.w||w.y>=REC_EXTENSION.y+REC_EXTENSION.h)){
  if(w.x+w.rx<left||w.y+w.ry<top||w.x-w.rx>right||w.y-w.ry>bottom)continue;
  c.save();c.translate(w.x,w.y);c.scale(w.rx,w.ry);
@@ -194,7 +204,7 @@ function ground(c,area){
  if(visible(REC_PITCH))footballPitch(c,REC_PITCH);
  // Aprons go under the road ribbon, so road edges stay continuous.
  for(const p of PAVING.filter(p=>!p.id.startsWith('school')))paving(c,p);
- drawRoads(c,false,area);
+ drawEastWater(c,area);drawRoads(c,false,area);drawEastRoadDetail(c,area);
  // All shores first, then all water fills: overlapping lakes and stream
  // form one body of water without internal banks cutting across it.
  for(const water of waters)line(c,water,tone('#649355'),19,true);
@@ -209,7 +219,7 @@ function ground(c,area){
  for(let i=3;i>=0;i--){const rr=57+i*12;poly(c,Array.from({length:8},(_,j)=>({x:CROSS.x+Math.cos(j*TAU/8+TAU/16)*rr,y:CROSS.y+Math.sin(j*TAU/8+TAU/16)*rr})) ,['#c9c2b2','#bab5a9','#d8cbb4','#b1b5ad'][i]);}
  box(c,CROSS.x-18,CROSS.y-58,36,102,'#777e79',3);box(c,CROSS.x-17,CROSS.y-65,34,94,'#f2ddbc',3,'#6b7e83');box(c,CROSS.x-47,CROSS.y-35,94,32,'#f2ddbc',3,'#6b7e83');box(c,CROSS.x-10,CROSS.y-57,8,78,'#fff0d3',2);box(c,CROSS.x-40,CROSS.y-29,79,6,'#fff0d3',2);box(c,CROSS.x-10,CROSS.y+48,20,24,'#555e6c',3);dot(c,CROSS.x+5,CROSS.y+62,1.5,'#d8c6a1');
  // Sanctuary boundary. Only one narrow gap is open to people and bicycles.
- for(const [a,b] of [[WORLD_WEST-16,NATURE.entrance.x-20],[NATURE.entrance.x+20,W-30]]){line(c,[{x:a,y:NATURE.top},{x:b,y:NATURE.top}],'#526e68',10);for(let x=a;x<b;x+=58)box(c,x,NATURE.top-11,9,24,'#6d7e6b',1);}
+ for(const [a,b] of [[WORLD_WEST-16,NATURE.entrance.x-20],[NATURE.entrance.x+20,NATURE.fenceEnd-14]]){line(c,[{x:a,y:NATURE.top},{x:b,y:NATURE.top}],'#526e68',10);for(let x=a;x<b;x+=58)box(c,x,NATURE.top-11,9,24,'#6d7e6b',1);}
  for(const x of [NATURE.entrance.x-27,NATURE.entrance.x+27]){box(c,x-10,NATURE.top-18,20,35,'#e0d2b9',3);box(c,x-10,NATURE.top-13,20,7,'#df91ab',1);}
  const br=NATURE.bridge;buildingShade(c,{x:br.x-br.w/2,y:br.y,w:br.w,h:br.h},13);box(c,br.x-br.w/2,br.y,br.w,br.h,'#bd9469',1);
  for(let y=br.y;y<br.y+br.h-12;y+=15){
@@ -236,7 +246,7 @@ function ground(c,area){
 }
 export const LAKES_SIGN={x:3440,y:5680};
 export function drawBoroughForeground(c,g,camera=null,w=0,h=0){
- if(g.interior||g.circuit.active)return;drawClubSign(c,g);drawParkSigns(c);drawImpoundKiosk(c);drawOutskirtsForeground(c,g,camera,w,h);
+ if(g.interior||g.circuit.active)return;drawClubSign(c,g);drawParkSigns(c);drawImpoundKiosk(c);drawOutskirtsForeground(c,g,camera,w,h);if(camera)drawEastForeground(c,g,{left:camera.x-w/2/camera.zoom,right:camera.x+w/2/camera.zoom,top:camera.y-h/2/camera.zoom,bottom:camera.y+h/2/camera.zoom},c.still?0:g.time);
  const halfW=camera?w/(2*camera.zoom):Infinity,halfH=camera?h/(2*camera.zoom):Infinity;
  for(const b of BUILDINGS){const {x,y,w,h,type}=b;if(camera&&(Math.abs(x+w/2-camera.x)>halfW+w||Math.abs(y+h/2-camera.y)>halfH+h))continue;if(!['home','grandma','garageSmall'].includes(type))drawBuildingSign(c,b);if(['shop','subshop','pub','market','supermarket','restaurant'].includes(type)){box(c,x+8,y+h-73,w-16,b.id==='nightMarket'?50:29,b.id==='nightMarket'?'#1767b3':'#353d59',2);signText(c,b.label,x+w/2,y+h-(b.id==='nightMarket'?47:57),b.id==='nightMarket'?36:22,'#fff8f0','Arial,sans-serif',w-27);}if(type==='restaurant')label(c,'PIZZA · PASTA',x+w/2,y+35,13,'#f0cfae');if(type==='police'){box(c,x,y+h-41,w,26,'#658ea7',0);signText(c,'BOROUGH POLICE',x+w/2,y+h-27,19,'#fff9e6','Arial,sans-serif',w-12);}}
  box(c,3550,1550,170,42,'#617b96',4);box(c,3560,1557,150,24,'#a6d1ce',2);signText(c,'BUS STOP',3635,1570,14,'#293f50','Arial,sans-serif',145);
@@ -256,7 +266,7 @@ export function drawBoroughForeground(c,g,camera=null,w=0,h=0){
 export class BoroughPainter extends TerrainCache {
  constructor(){super(ground,W,H,WORLD_WEST);}
 }
-export function drawBoroughMap(c,w,h){c.fillStyle=tone('#526f70');c.fillRect(0,0,w,h);c.save();c.scale(w/W,h/H);drawOutskirtsMap(c);for(const wood of WOODS.filter(w=>w.x>=REC_EXTENSION.x+REC_EXTENSION.w||w.y>=REC_EXTENSION.y+REC_EXTENSION.h)){c.fillStyle=tone('#588b53');c.beginPath();c.ellipse(wood.x,wood.y,wood.rx,wood.ry,0,0,TAU);c.fill();}for(const p of REWILD_PLOTS){c.fillStyle=tone('#588b53');c.beginPath();c.ellipse(p.x+p.w/2,p.y+p.h/2,p.w*.59,p.h*.57,0,0,TAU);c.fill();}for(const a of waters)poly(c,a,tone('#65babc'));drawRoads(c,true);for(const b of BUILDINGS){if(b.id==='subShop')continue;for(const r of houseParts(b))box(c,r.x,r.y,r.w,r.h,'#dbb6c3',1);}drawCircuitOverview(c);dot(c,CROSS.x,CROSS.y,65,'#f0d6b7');shadeWorldPerimeter(c,{x:W/2,y:H/2,zoom:1},W,H,W,H);c.restore();}
+export function drawBoroughMap(c,w,h){c.fillStyle=tone('#526f70');c.fillRect(0,0,w,h);c.save();c.scale(w/MAP_W,h/H);drawOutskirtsMap(c);drawEastMap(c);for(const wood of WOODS.filter(w=>w.x>=REC_EXTENSION.x+REC_EXTENSION.w||w.y>=REC_EXTENSION.y+REC_EXTENSION.h)){c.fillStyle=tone('#588b53');c.beginPath();c.ellipse(wood.x,wood.y,wood.rx,wood.ry,0,0,TAU);c.fill();}for(const p of REWILD_PLOTS){c.fillStyle=tone('#588b53');c.beginPath();c.ellipse(p.x+p.w/2,p.y+p.h/2,p.w*.59,p.h*.57,0,0,TAU);c.fill();}for(const a of waters)poly(c,a,tone('#65babc'));drawRoads(c,true);for(const b of BUILDINGS){if(b.id==='subShop')continue;for(const r of houseParts(b))box(c,r.x,r.y,r.w,r.h,'#dbb6c3',1);}drawCircuitOverview(c);dot(c,CROSS.x,CROSS.y,65,'#f0d6b7');shadeWorldPerimeter(c,{x:MAP_W/2,y:H/2,zoom:1},MAP_W,H,MAP_W,H);c.restore();}
 const furniture=[
  ...PLAZA.benches.map(p=>[p,drawBench]),...PARK_BENCHES.filter(p=>p.id!=='rec-west-fork').map(p=>[p,drawParkBench]),
  ...[...plazaBeds,...HIGH_STREET_BEDS].map(p=>[p,drawBed]),...HIGH_STREET_BEACONS.map(p=>[p,drawBeacon]),
@@ -274,7 +284,7 @@ export function drawBoroughDetails(c,g,time,area){
   if(area&&(p.x<area.left-85||p.x>area.right+85||p.y<area.top-85||p.y>area.bottom+85))continue;
   sceneryLayer(c,g.scenery,p,ctx=>{paint(ctx,p);if(winter){if(paint===drawPole)motif(ctx,p);if(cover.depth>.2)snowCap(ctx,p,paint);}});
  }
- sparkle(c,bank,area,time);
+ sparkle(c,bank,area,time);if(area){drawRiverLight(c,g,area,time,!time);drawClosure(c,area);}
  c.save();
  const b=CAMPUS;
  if(!area||area.left<=b.x+b.w&&area.right>=b.x&&area.top<=b.y+b.h&&area.bottom>=b.y){
@@ -320,7 +330,7 @@ function cozyFurniture(c,f){const {x,y,w,h,kind}=f;box(c,x+3,y+4,w,h,'#40384b28'
  }
  else if(kind==='subcounter'){box(c,x,y,w,h,'#9b7b8e',4);box(c,x+4,y+4,w-8,h-12,'#bba5a1',2);for(let i=0;i<6;i++){box(c,x+13+i*31,y+9,25,22,['#9d5960','#7d9c7c','#d0bb91','#d4a384','#7f9b83','#c6b894'][i],3);}box(c,x+w-69,y+7,52,31,'#506b75',3);box(c,x+w-61,y+11,34,15,'#a7d3c8',1);}
 }
-export function drawInterior(c,g,time,person,rabbit){if(drawOptionalInterior(c,g,time,person))return;const id=g.interior,a=INTERIORS[id],w=a.width,h=a.height;
+export function drawInterior(c,g,time,person,rabbit){if(drawOptionalInterior(c,g,time,person)||drawPowerInterior(c,g,time,person)||drawPrisonInterior(c,g,time,person)||drawStopInterior(c,g,time,person))return;const id=g.interior,a=INTERIORS[id],w=a.width,h=a.height;
  box(c,5,9,w,h,'#141c2b55',8);box(c,0,0,w,h,id==='cave'?'#2e3047':'#5b566b',5);
  if(id==='farm-office'){drawFarmOffice(c,g);}else if(id==='cave'){
   for(const path of a.paths)line(c,path,'#514d64',132);for(const path of a.paths)line(c,path,'#7e7186',114);for(const path of a.paths)line(c,path,'#a18e9f',104);

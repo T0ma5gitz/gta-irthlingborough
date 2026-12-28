@@ -1,0 +1,58 @@
+// Ready-made saves for the developer menu: any point in the story, built from
+// the real game so nothing here can drift from it. Never used by normal play.
+import {Game} from './world.mjs?v=112';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=112';
+import {ODD_JOBS} from './odd-jobs.mjs?v=34';
+import {SPECIES} from './compendium.mjs?v=71';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=112';
+import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
+import {WAYFINDING} from './wayfinding.mjs?v=112';
+import {CHIP_FAN} from './chips-easter-egg.mjs?v=112';
+import {VEHICLE_IDS} from './vehicles.mjs?v=112';
+import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=112';
+import {HOME} from './borough-layout.mjs?v=112';
+export const CHAPTERS=[
+ {id:'start',act:1,name:'Act 1 from the beginning'},
+ {id:'m1',act:1,name:'Before mission 1 · The Ball'},
+ {id:'m2',act:1,name:'Before mission 2 · A Familiar Car'},
+ {id:'m3',act:1,name:'Before mission 3 · The Following Trail'},
+ {id:'m4',act:1,name:'Before mission 4 · Grand Theft Audi'},
+ {id:'m5',act:1,name:'Before mission 5 · The Sting'},
+ {id:'done',act:1,name:'Act 1 finished, everything else still to do'},
+ {id:'hundred',act:1,name:'Act 1 at 100%'},
+ {id:'act2',act:2,name:'Act 2 · Free roam as all three brothers'}
+];
+const RESPECT=[0,10,15,35,50,75];
+function story(g,missions){
+ const s=g.story;
+ if(missions===0)s.state.phase='available';
+ if(missions>=1)s.state.phase='complete';
+ if(missions>=2)s.followup.state.phase='complete';
+ if(missions>=3)Object.assign(s.trail.state,{phase:'complete',crateUnlocked:true,gatesBroken:true,keys:true,laptop:true});
+ if(missions>=4){Object.assign(s.audi.state,{phase:'complete',laptopLocation:'police',brothersLocation:'police-outside',brothers:[{name:'Lewis',x:5625,y:2600},{name:'Isaac',x:5710,y:2610}]});Object.assign(g.rs3,{x:5700,y:2518,a:Math.PI/2});Object.assign(g.player,{x:5650,y:2560});}
+ s.attach(g);
+ if(missions>=5){Object.assign(s.sting.state,{phase:'complete',started:true});s.sting.settleHome(g);s.sting.sync(g);Object.assign(g.player,{x:HOME.x,y:HOME.y+35,a:Math.PI/2});g.interior=null;}
+ g.adventure.data.respect=RESPECT[missions];g.adventure.data.garageIntroSeen=missions>0;
+}
+function everything(g){
+ const d=g.adventure.data,cells=g.exploration;
+ Object.assign(d,{respect:RESPECT[5]+Object.keys(ODD_JOBS).length*5,wildlifeSeen:Object.keys(SPECIES),treasureStage:4,discoveries:Object.keys(DISCOVERIES),circuitUnlocked:true,circuitAccess:TRACK_ACCESS_VERSION,subCustomer:true,kylianState:'home',oddJobsAccepted:Object.keys(ODD_JOBS),oddJobRewards:Object.keys(ODD_JOBS),completed:{...d.completed,...Object.fromEntries([...Object.keys(ODD_JOBS),...Object.keys(JOBS)].map(id=>[id,{medal:'none',value:0,count:1}]))},hiddenTeaBags:TEA_BAG_REQUIREMENTS.map(t=>t.id),interiorsDiscovered:[...COMPLETION_INTERIORS],itemsDiscovered:[...COMPLETION_ITEMS],cleanRaceVictory:true,garageVehicles:[...VEHICLE_IDS,'bicycle','motocross'],garageUnlocked:true,garageIntroSeen:true,garageTutorialSeen:true,fountainStep:4,environmentEggs:['chips','fishing','lakes-loner','kylian-owner'],
+  chipsLost:{done:true,box:{x:CHIP_FAN.x+20,y:CHIP_FAN.y+22,a:.6},chips:Array.from({length:9},(_,i)=>({x:CHIP_FAN.x+12+i*4,y:CHIP_FAN.y+16+i*7%19,a:i}))}});
+ d.sundayLunch={...d.sundayLunch,phase:'complete',paid:true,items:['lunch-bacon','lunch-eggs','lunch-ribeye']};d.thomasDrift={phase:'complete'};d.completionCelebration={...d.completionCelebration,phase:'complete'};
+ for(const s of g.woodenSigns.states.values())s.hit=s.fall=1;
+ g.homeCoke=false;g.subsCollected=1;g.dandelionsPicked=true;g.pookie.discovered=true;g.pookie.following=true;g.policeTutorial=true;
+ for(const [id,l] of Object.entries(cells.layers))if(id!=='east')l.cells.fill(1);
+}
+export function chapterSave(id){
+ const chapter=CHAPTERS.find(c=>c.id===id);if(!chapter)throw Error('No chapter '+id);
+ let g;
+ if(id==='start')g=Game.newStory();
+ else{
+  g=new Game(null);const n={m1:0,m2:1,m3:2,m4:3,m5:4}[id]??5;story(g,n);
+  if(['hundred','act2'].includes(id)){everything(g);const s=JSON.parse(JSON.stringify(g.snapshot()));s.woodenSigns=WAYFINDING.map(w=>w.id);g=new Game(s,s.extras.profile);}
+ }
+ const save=JSON.parse(JSON.stringify(g.snapshot()));delete save.family;
+ // Six months later it is a bright morning at home.
+ if(chapter.act>1)Object.assign(save,{act:2,worldMinutes:600,interior:null,inCar:false,onBike:false,player:{x:HOME.x,y:HOME.y+35,a:Math.PI/2,walk:0}});else delete save.act;
+ return save;
+}

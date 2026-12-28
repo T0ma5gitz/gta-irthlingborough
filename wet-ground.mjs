@@ -1,10 +1,11 @@
 // A single transparent mask keeps junctions the same shade as straight roads.
 // Cache some extra ground around the camera. No map-sized texture or dry work.
-import {roads,junctionPatches,waters,pointOnRoad} from './terrain.mjs?v=71';
-import {PAVING,BUILDINGS} from './borough-plan.mjs?v=71';
-import {OUTSKIRT_PAVING,OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=71';
-import {trackPoints,CIRCUIT} from './circuit.mjs?v=109';
-import {ripple} from './rain-art.mjs?v=96';
+import {roads,junctionPatches,waters,pointOnRoad} from './terrain.mjs?v=112';
+import {PAVING,BUILDINGS} from './borough-plan.mjs?v=112';
+import {OUTSKIRT_PAVING,OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=112';
+import {trackPoints,CIRCUIT} from './circuit.mjs?v=112';
+import {RIVER} from './east-plan.mjs?v=112';
+import {ripple} from './rain-art.mjs?v=112';
 
 const town=roads.filter(r=>r.surface==='road');
 const track=[{points:trackPoints,width:CIRCUIT.roadWidth}];
@@ -42,7 +43,7 @@ function refresh(v,circuit){
  if(!circuit){
   for(const j of junctionPatches)if(j.surface==='road')patch(c,j);
   c.globalCompositeOperation='destination-out';
-  for(const points of waters){path(c,points);c.fill();}
+  for(const points of [...waters,...RIVER]){path(c,points);c.fill();}
   for(const b of roofs)patch(c,b);
  }
  c.globalCompositeOperation='source-atop';

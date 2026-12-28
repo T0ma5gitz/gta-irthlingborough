@@ -1,4 +1,4 @@
-import {CAR_SPAWNS,CANOPY,KART_HIDE} from './borough-layout.mjs?v=71';
+import {CAR_SPAWNS,CANOPY,KART_HIDE} from './borough-layout.mjs?v=112';
 // Shared identities, handling and tyre footprints for every drivable car.
 export const VEHICLES={
  rs3:{name:'Gertrude',model:'Audi RS3',topMPH:105,reverseSpeed:100,steer:2.32,driftDrag:30,driftGrip:1.6,driftMax:1.25,mass:1.5,length:82,width:37,axle:24,track:20,color:'#969da7',spawn:CAR_SPAWNS.rs3},
@@ -10,7 +10,7 @@ export const VEHICLES={
 };
 export const VEHICLE_IDS=Object.keys(VEHICLES);
 // Handling profiles for civilian models are never collectible vehicle IDs.
-import {streetProfiles} from './traffic-models.mjs?v=96';
+import {streetProfiles} from './traffic-models.mjs?v=111';
 Object.assign(VEHICLES,streetProfiles);
 export const PANDA_CANOPY=CANOPY;
 export function createVehicle(type){const v=VEHICLES[type];return {...v.spawn,type,name:v.name,speed:0,hp:100};}

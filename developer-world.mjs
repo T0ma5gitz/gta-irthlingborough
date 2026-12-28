@@ -1,23 +1,23 @@
 // Read-only world adapter. No Game/mission/traffic/profile constructors or saves.
-import {Game,blocked,W,H} from './world.mjs?v=109';
-import {HOME} from './borough-layout.mjs?v=71';
+import {Game,blocked,W,H} from './world.mjs?v=112';
+import {HOME} from './borough-layout.mjs?v=112';
 import {WORLD_WEST,shadeWorldPerimeter} from './world-bounds.mjs?v=71';
-import {surfaceAt} from './terrain.mjs?v=71';
-import {cameraTarget} from './camera-view.mjs?v=109';
-import {INTERIORS,doorNear,interiorBlocked,EXIT_REACH} from './interiors.mjs?v=103';
-import {TrackAccess,drawTrackAccess} from './track-access.mjs?v=71';
+import {surfaceAt} from './terrain.mjs?v=112';
+import {cameraTarget} from './camera-view.mjs?v=112';
+import {INTERIORS,doorNear,interiorBlocked,EXIT_REACH} from './interiors.mjs?v=112';
+import {TrackAccess,drawTrackAccess} from './track-access.mjs?v=112';
 import {gateBlocked} from './farm-plan.mjs?v=71';
-import {drawBoroughDetails,drawBoroughForeground,drawTreeCanopies,drawInterior} from './borough-view.mjs?v=109';
-import {drawFarmGround,drawFarmCrops} from './farm-art.mjs?v=103';
-import {drawStingGround,drawStingForeground} from './sting-art.mjs?v=109';
-import {WAYFINDING,drawWayfinding} from './wayfinding.mjs?v=71';
-import {drawWorldForeground} from './expansion-view.mjs?v=109';
+import {drawBoroughDetails,drawBoroughForeground,drawTreeCanopies,drawInterior} from './borough-view.mjs?v=112';
+import {drawFarmGround,drawFarmCrops} from './farm-art.mjs?v=112';
+import {drawStingGround,drawStingForeground} from './sting-art.mjs?v=112';
+import {WAYFINDING,drawWayfinding} from './wayfinding.mjs?v=112';
+import {drawWorldForeground} from './expansion-view.mjs?v=112';
 
 export function createDeveloperWorld(){
  const track=Object.freeze({raised:false,lift:0});
  const story=Object.freeze({present:false,third:false,fourth:false,fifth:false,phase:'dormant',brothers:[],seated:false,brothersGaming:false,controlLocked:false,state:Object.freeze({controllerDropped:false}),sting:{state:{grandmaArrested:true}},trail:{phase:'available',actors:[],guards:[],gateDebrisAge:0,state:{gateOpen:0,gatesBroken:false,crateUnlocked:false,keys:true,laptop:true}}});
  const room=INTERIORS.hiroji;
- const g={player:{x:HOME.x,y:HOME.y+35,a:Math.PI/2,walk:0},interior:null,inCar:false,onBike:false,riding:false,playerMoving:false,footstepDistance:0,footstepSide:0,time:0,circuit:{active:false},story,track,custody:{open:0,state:{phase:'inactive'}},adventure:{job:null,data:{respect:0,circuitUnlocked:false},objective:()=>null},navigationObjective:null,pookie:{following:false},treasure:{stage:-1},cropMovers:[],staticContacts:new WeakMap(),woodenSigns:{states:new Map(WAYFINDING.map(p=>[p.id,Object.freeze({fall:0})]))},hiroji:{staff:Object.freeze({x:320,y:104,color:'transparent'}),diners:room.furniture.filter(f=>f.kind==='bistro').flatMap(f=>[-1,1].map(side=>Object.freeze({x:f.x+f.w/2,y:side<0?f.y+9:f.y+f.h-9,color:'transparent'})))},get actor(){return this.player;},emit(){},surfaceAt,worldBlocked(x,y,r){return blocked(x,y,r)||gateBlocked(x,y,r,0,false)||TrackAccess.prototype.blocked.call(track,x,y,r);},isBlocked(x,y,r){return this.interior?interiorBlocked(this.interior,x,y,r,0):this.worldBlocked(x,y,r);},move:Game.prototype.move};
+ const g={family:{enabled:false,wheels:false,active:'charlie',others:()=>[]},player:{x:HOME.x,y:HOME.y+35,a:Math.PI/2,walk:0},interior:null,inCar:false,onBike:false,riding:false,playerMoving:false,footstepDistance:0,footstepSide:0,time:0,circuit:{active:false},story,track,custody:{open:0,state:{phase:'inactive'}},adventure:{job:null,data:{respect:0,circuitUnlocked:false},objective:()=>null},navigationObjective:null,pookie:{following:false},treasure:{stage:-1},cropMovers:[],staticContacts:new WeakMap(),woodenSigns:{states:new Map(WAYFINDING.map(p=>[p.id,Object.freeze({fall:0})]))},hiroji:{staff:Object.freeze({x:320,y:104,color:'transparent'}),diners:room.furniture.filter(f=>f.kind==='bistro').flatMap(f=>[-1,1].map(side=>Object.freeze({x:f.x+f.w/2,y:side<0?f.y+9:f.y+f.h-9,color:'transparent'})))},get actor(){return this.player;},emit(){},surfaceAt,worldBlocked(x,y,r){return blocked(x,y,r)||gateBlocked(x,y,r,0,false)||TrackAccess.prototype.blocked.call(track,x,y,r);},isBlocked(x,y,r){return this.interior?interiorBlocked(this.interior,x,y,r,0):this.worldBlocked(x,y,r);},move:Game.prototype.move};
  return {g,camera:{x:g.player.x,y:g.player.y,zoom:.8},step(dt,controls){Game.prototype.walk.call(g,Math.min(.05,Math.max(0,dt)),controls);},position(){return {x:g.player.x,y:g.player.y,z:0,scene:g.interior||'world'};},sceneAction(){return g.interior?Math.hypot(g.player.x-INTERIORS[g.interior].exit.x,g.player.y-INTERIORS[g.interior].exit.y)<EXIT_REACH?'Leave interior':'':doorNear(g.player)?'Enter '+INTERIORS[doorNear(g.player)].name:'';},interact(){if(!this.sceneAction())return false;if(g.interior){const p=INTERIORS[g.interior].door;g.interior=null;Object.assign(g.player,{...p,a:Math.PI/2,walk:0});}else{g.interior=doorNear(g.player);Object.assign(g.player,{...INTERIORS[g.interior].entry,a:-Math.PI/2,walk:0});}this.camera.x=g.player.x;this.camera.y=g.player.y;return true;}};
 }
 

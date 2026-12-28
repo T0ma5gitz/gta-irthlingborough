@@ -1,8 +1,10 @@
-import {INTERIORS} from './interiors.mjs?v=103';
-import {ITEMS,collectibleNotices} from './inventory.mjs?v=103';
+import {INTERIORS} from './interiors.mjs?v=112';
+import {ITEMS,collectibleNotices} from './inventory.mjs?v=112';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
 // Only live, enterable rooms and genuine acquisitions. Retired job props are excluded.
-export const COMPLETION_INTERIORS=Object.freeze(Object.keys(INTERIORS).filter(id=>INTERIORS[id].door&&INTERIORS[id].entry&&INTERIORS[id].exit));
+// The rooms over the river belong to Act 2, which keeps its own count.
+export const ACT_TWO_ROOMS=Object.freeze(['power-station','power-vents','truck-stop','prison'].filter(id=>INTERIORS[id]));
+export const COMPLETION_INTERIORS=Object.freeze(Object.keys(INTERIORS).filter(id=>!ACT_TWO_ROOMS.includes(id)&&INTERIORS[id].door&&INTERIORS[id].entry&&INTERIORS[id].exit));
 export const COMPLETION_ITEMS=Object.freeze(['coke','story-ball','laptop','panda-keys','silver-shovel','strange-key','dandelions','subs','kylian','lunch-bacon','lunch-eggs','lunch-ribeye'].filter(id=>ITEMS[id]));
 export const cleanInteriorDiscoveries=ids=>[...new Set((Array.isArray(ids)?ids:[]).filter(id=>COMPLETION_INTERIORS.includes(id)))];
 export const cleanItemDiscoveries=ids=>[...new Set((Array.isArray(ids)?ids:[]).filter(id=>COMPLETION_ITEMS.includes(id)))];

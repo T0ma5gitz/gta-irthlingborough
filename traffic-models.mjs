@@ -8,6 +8,8 @@ export const trafficModels={
  van:{length:90,width:40,mass:1.3}
 };
 const models=Object.keys(trafficModels);
+// Heavy goods never join the ordinary traffic, so they stay out of its draw.
+Object.assign(trafficModels,{lorry:{length:90,width:46,mass:4.5},trailer:{length:186,width:50,mass:5}});
 const paints=['#868b90','#efece1','#356999','#ae3935','#e4ae35','#31353b'];
 function pick(options,random,previous){
  const i=options.indexOf(previous),j=Math.floor(random*(options.length-(i<0?0:1)));
@@ -41,3 +43,6 @@ export const streetProfiles=Object.fromEntries(models.map(model=>{
  const name=model==='hatchback'?'Hatchback':model==='standard'?'Family car':spec.name;
  return [streetKey({model}),{...spec,...shape,name,model:name,axle:shape.length/2-14,track:shape.width/2-1}];
 }));
+const heavy=profile('Lorry',60,12,1.3,205,21,86,250,'square');
+streetProfiles['street-lorry']={...heavy,...trafficModels.lorry,name:'Lorry',model:'Articulated lorry',axle:32,track:20};
+streetProfiles['street-trailer']={...heavy,voice:null,...trafficModels.trailer,name:'Trailer',model:'Trailer',axle:51,track:22};

@@ -1,19 +1,21 @@
-import {fixtures as streetFixtures} from './street-fixtures.mjs?v=103';
+import {fixtures as streetFixtures} from './street-fixtures.mjs?v=112';
 import {workingLights} from './vehicle-lights.mjs?v=95';
 // Adapted from Steinfurt Stories. The two light maps are viewport sized,
 // independent of map size. Nothing here writes to the simulation.
-import {lampLevel,blendColour} from './world-clock.mjs?v=105';
-import {bodyShape} from './impact-physics.mjs?v=96';
-import {roads,isWater} from './terrain.mjs?v=71';
-import {NATURE} from './borough-layout.mjs?v=71';
-import {BUILDINGS} from './borough-plan.mjs?v=71';
-import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=71';
-import {houseParts} from './house-art.mjs?v=103';
-import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=109';
+import {lampLevel,blendColour} from './world-clock.mjs?v=112';
+import {bodyShape} from './impact-physics.mjs?v=112';
+import {roads,isWater} from './terrain.mjs?v=112';
+import {NATURE} from './borough-layout.mjs?v=112';
+import {BUILDINGS} from './borough-plan.mjs?v=112';
+import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=112';
+import {EAST_BUILDINGS} from './east-places.mjs?v=112';
+import {sceneLights,sceneShadows} from './east-scenes.mjs?v=112';
+import {houseParts} from './house-art.mjs?v=112';
+import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=112';
 import {STING_TREES} from './sting-plan.mjs?v=71';
-import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=109';
-import {winter} from './season.mjs?v=103';
-import {bare} from './winter.mjs?v=103';
+import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=112';
+import {winter} from './season.mjs?v=112';
+import {bare} from './winter.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';
 const inView=(p,v,r)=>p.x+r>v.x&&p.x-r<v.x+v.w&&p.y+r>v.y&&p.y-r<v.y+v.h;
 // Diffuse light modulates the actual painted surfaces. A separate, much fainter
@@ -109,7 +111,7 @@ class Lighting{
   for(const m of [diffuse,glare]){
    m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.globalAlpha=1;
    m.fillStyle=m===glare?blendColour('#000000',room?'#040307':'#040818',this.dark):
-    blendColour('#ffffff',room?'#77747f':'#354571',this.dark);
+    blendColour('#ffffff',room?'#77747f':'#43557f',this.dark);
    m.fillRect(0,0,w,h);m.globalCompositeOperation='lighter';
    m.setTransform(t.a*w/width,0,0,t.d*h/height,t.e*w/width,t.f*h/height);
   }
@@ -245,7 +247,7 @@ class Lighting{
  }
  vehicle(c,body,vehicle,police=false){
   if(!this.lamps)return;
-  const {x,y,a=0}=body,g=this.g,player=vehicle===g.actor;
+  const {x,y,a=0}=body,g=this.g,player=(vehicle.cab||vehicle)===g.actor;
   if(!inView(body,this.view,320))return;
   if((g.destroyed&&vehicle===g.car)||vehicle.hp===0)return;
   const cycle=body.type==='bike',bike=body.type==='moto'||cycle;
@@ -253,7 +255,8 @@ class Lighting{
   const active=vehicle.alarmAge!=null?vehicle.alarmLit:player||patrol||g.traffic.includes(vehicle)&&!vehicle.trackExitParked||(g.race.active&&g.race.opponents.includes(vehicle))||
     (!vehicle.fixed&&g.missionVehicles.includes(vehicle)&&(Math.abs(vehicle.speed||0)>1||vehicle.emergency||vehicle.criminal&&g.story.getaway||vehicle.scriptArrived===false));
   if(!active||vehicle.lightsOut||vehicle.disabled||vehicle.hidden||vehicle.alpha===0)return;
-  const {head,tail}=workingLights(body);
+  // An articulated lorry has its headlamps at one end and its tail lamps at the other.
+  const lamps=workingLights(body),head=vehicle.cab?0:lamps.head,tail=vehicle.trailer?0:lamps.tail;
   const {length,width}=bodyShape(body);
   const dx=Math.cos(a),dy=Math.sin(a),nose=length/2-2,track=bike?0:width*.31;
   const prev=motion.get(vehicle),dt=this.time-(prev?.time??0);
@@ -338,6 +341,7 @@ class Lighting{
 // Measure glazing once, using the same offsets as the exterior artwork.
 // Keep light out of window frames, roof vents and the solid shop fascia.
 function building(b){
+ if(b.panes)return {...b,parts:[b],outline:[[0,0],[b.w,0],[b.w,b.h],[0,b.h]]};
  const {x,y,w,h,id}=b,type=b.type||b.kind,panes=[],parts=houseParts(b);
  const pane=(x,y,w,h,n=2,inset=2)=>panes.push({x,y,w,h,n,inset});
  const rx=x+9,ry=y+9,rw=w-18,rh=h-52;
@@ -367,7 +371,7 @@ function building(b){
   :[[0,0],[w,0],[w,h],[0,h]];
  return {...b,type,parts,panes,outline,height:type==='church'?79:type==='foundry'?62:type==='house'?39:47};
 }
-export const buildings=[...BUILDINGS,...OUTSKIRT_BUILDINGS].map(building);
+export const buildings=[...BUILDINGS,...OUTSKIRT_BUILDINGS,...EAST_BUILDINGS].map(building);
 const trees=new StaticGrid([...SCENERY_TREES,...PADDOCK_TREES,...gardenTrees,...STING_TREES],
  t=>({x:t.x-110,y:t.y-110,w:220,h:220}));
 
@@ -421,8 +425,9 @@ export function beginLighting(c,g,time,area,handbrake=false,reduced=false){
  const {left,top,right,bottom}=area;
  const blocks=buildings.filter(b=>b.x<right+175&&b.x+b.w>left-175&&b.y<bottom+175&&b.y+b.h>top-175);
  const groves=trees.query(left,top,right,bottom).filter(e=>!g.scenery.gone(e.item));
- sunlight(c,l,blocks,groves);
+ sunlight(c,l,blocks,groves);if(l.sun>0&&right>8000)sceneShadows(c,l,area,time);
  if(!n)return;
+ if(right>8000)sceneLights(n,g,area,time);
  n.ground(c);
  for(const b of blocks){n.roof(b,b.parts);n.facade(c,b);}
  for(const {item:t} of groves)n.caster(t.x,t.y,Math.max(5,t.r*.22),59);

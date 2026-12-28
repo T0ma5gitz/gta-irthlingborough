@@ -1,5 +1,5 @@
 import {box,dot,line} from './effect-draw.mjs?v=95';
-import {cover,winter} from './season.mjs?v=103';
+import {cover,winter} from './season.mjs?v=112';
 import {inArea} from './frame-space.mjs?v=90';
 const leaves=['#55854b','#8fb948','#aec957','#457142','#71974b'];
 const petals={asters:['#e49f39','#bd5b32','#ad7aa3'],wildflowers:['#ffe6ad','#d29897','#ffb343'],roses:['#fbdddb','#ce5474','#fff4c5'],flowerbed:['#b68b63','#d6bc83','#a19169']};

@@ -1,17 +1,18 @@
 // The pages that used to be spread over the journal, map, sound and pause
 // screens. Everything here only reads the game; Handset handles the taps.
-import {completionProgress} from './expansion-view.mjs?v=109';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=103';
-import {INTERIORS} from './interiors.mjs?v=103';
-import {inventoryItem} from './inventory.mjs?v=103';
+import {completionProgress} from './expansion-view.mjs?v=112';
+import {actTwoGroups,actTwoProgress} from './act-two.mjs?v=112';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=112';
+import {INTERIORS} from './interiors.mjs?v=112';
+import {inventoryItem} from './inventory.mjs?v=112';
 import {SPECIES} from './compendium.mjs?v=71';
 import {teaBagProgress} from './tea-bags.mjs?v=1';
 import {ODD_JOBS} from './odd-jobs.mjs?v=34';
-import {DISCOVERIES,DISCOVERY_POINTS} from './adventure.mjs?v=109';
-import {chipsLost} from './chips-easter-egg.mjs?v=39';
-import {missionNames} from './story.mjs?v=109';
-import {RACE_IDS,LAP_TARGETS,clubRecord,raceTime,raceVehicleInfo} from './circuit.mjs?v=109';
-import {direction} from './vehicle-locator.mjs?v=102';
+import {DISCOVERIES,DISCOVERY_POINTS} from './adventure.mjs?v=112';
+import {chipsLost} from './chips-easter-egg.mjs?v=112';
+import {missionNames} from './story.mjs?v=112';
+import {RACE_IDS,LAP_TARGETS,clubRecord,raceTime,raceVehicleInfo} from './circuit.mjs?v=112';
+import {direction} from './vehicle-locator.mjs?v=112';
 export const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const row=(action,title,sub='',extra='')=>'<button class="hs-row" data-go="'+safe(action)+'" '+extra+'><strong>'+safe(title)+'</strong><small>'+safe(sub)+'</small><b>›</b></button>';
 export const para=t=>'<p>'+safe(t)+'</p>';
@@ -52,6 +53,11 @@ export function progressGroups(g){
    page:()=>[note((chipsLost(g)?1:0)+' of 1 lost',chipsLost(g)?'A moment of silence for a perfectly good supper.':'Nobody has lost any chips. Yet.',chipsLost(g)?'Lost':'',chipsLost(g)?'done':'')]}
  ];
 }
+// Act 2 keeps its own list and its own percentage.
+export function secondGroups(g){
+ if(!g.family?.enabled)return [];
+ return actTwoGroups(g).map(x=>({...x,page:()=>[...x.list.map(r=>note(...r)),...(x.rest&&x.n<x.total?[note('???',(x.total-x.n)+' more '+(x.total-x.n===1?x.rest:x.many||x.rest+'s')+' out there somewhere.','','unknown')]:[])]}));
+}
 // The first thing on the page says what the badge was about.
 function latest(groups,fresh){
  const order=[...groups].sort((a,b)=>(b.id==='discoveries')-(a.id==='discoveries')),list=order.flatMap(x=>[...fresh.marks].filter(k=>k.startsWith(x.id+':')).map(k=>{const [title,state]=k.slice(x.id.length+1).split('|');return {x,title,state};}));
@@ -60,11 +66,16 @@ function latest(groups,fresh){
 }
 const gain=(n,unit='')=>n?'<em class="hs-gain">+'+n+unit+'</em>':'';
 export function progressionPage(g,detail,fresh=null){
- const groups=progressGroups(g),group=groups.find(x=>x.id===detail);
+ const first=progressGroups(g),second=secondGroups(g),groups=[...second,...first],group=groups.find(x=>x.id===detail);
  if(group)return back('Progression')+'<h2>'+group.icon+' '+safe(group.title)+'</h2><div class="hs-list">'+group.page().join('')+'</div>';
  const p=completionProgress(g);
+ const entry=x=>{const n=fresh?[...fresh.marks].filter(k=>k.startsWith(x.id+':')).length:0;return '<button class="hs-row hs-category'+(n?' hs-fresh':'')+'" data-go="Progression/'+x.id+'"><i>'+x.icon+'</i><span><strong>'+safe(x.title)+(n?'<em class="hs-new">New</em>':'')+'</strong>'+meter(x.n,x.total)+'</span><small>'+(x.n>=x.total?'✓ ':'')+x.n+' / '+x.total+'</small><b>›</b></button>';};
+ if(second.length){
+  const q=actTwoProgress(g),score=(name,sub,s,up)=>'<div class="hs-act"><span>'+name+'</span><strong>'+s.percent+'%'+gain(up,'%')+'</strong>'+meter(s.done,s.total)+'<small>'+sub+'</small></div>';
+  return '<h2>Progression</h2><div class="hs-acts">'+score('Act 2','Grand Theft Grandma',q,fresh?.second)+score('Act 1',p.percent>=100?'Complete':'Still to finish',p,fresh?.percent)+'</div><div class="hs-respect">Respect <b>'+(g.adventure.data.respect||0)+'</b>'+gain(fresh?.respect)+'</div>'+(fresh?latest(groups,fresh):'')+'<h3>Act 2</h3><div class="hs-list">'+second.map(entry).join('')+'</div><h3>Act 1</h3><div class="hs-list">'+first.map(entry).join('')+'</div>';
+ }
  return '<h2>Progression</h2><div class="hs-score"><span>Borough completion</span><strong>'+p.percent+'%'+gain(fresh?.percent,'%')+'</strong>'+meter(p.done,p.total)+'<span>Respect <b>'+(g.adventure.data.respect||0)+'</b>'+gain(fresh?.respect)+'</span></div>'+(fresh?latest(groups,fresh):'')+'<div class="hs-list">'+
-  groups.map(x=>{const n=fresh?[...fresh.marks].filter(k=>k.startsWith(x.id+':')).length:0;return '<button class="hs-row hs-category'+(n?' hs-fresh':'')+'" data-go="Progression/'+x.id+'"><i>'+x.icon+'</i><span><strong>'+safe(x.title)+(n?'<em class="hs-new">New</em>':'')+'</strong>'+meter(x.n,x.total)+'</span><small>'+(x.n>=x.total?'✓ ':'')+x.n+' / '+x.total+'</small><b>›</b></button>';}).join('')+'</div>';
+  first.map(entry).join('')+'</div>';
 }
 
 // ---- Records -------------------------------------------------------------
@@ -85,7 +96,7 @@ export const canPin=g=>!g.circuit.active&&!g.story.active&&!g.adventure.busy&&(!
 export function mapsPage(g){
  const me=g.mapActor,pin=g.adventure.pin,go=canPin(g);
  const places=g.circuit.active?[]:g.adventure.data.discoveries.filter(k=>DISCOVERY_POINTS[k]&&DISCOVERIES[k]).map(k=>({k,...DISCOVERY_POINTS[k]})).sort((a,b)=>metres(me,a)-metres(me,b));
- return '<h2>Maps</h2><div class="hs-map'+(g.circuit.active?' racing':'')+'"><canvas aria-label="'+(g.circuit.active?'Circuit map':'Town map')+'"></canvas></div><div class="hs-key">'+(g.circuit.active?[['#ffb8d5','Your vehicle'],['#8de7d8','Next sector']]:[['#ff96b7','Objective'],['#8cebe0','Charlie'],['#fff0e5','Gertrude'],['#8fb8ff','Rides']]).map(([c,t])=>'<span><i style="background:'+c+'"></i>'+t+'</span>').join('')+'</div>'+
+ return '<h2>Maps</h2><div class="hs-map'+(g.circuit.active?' racing':'')+'"><canvas aria-label="'+(g.circuit.active?'Circuit map':'Town map')+'"></canvas></div><div class="hs-key">'+(g.circuit.active?[['#ffb8d5','Your vehicle'],['#8de7d8','Next sector']]:[['#ff96b7','Objective'],['#8cebe0',g.family?.name||'Charlie'],...(g.family?.enabled?[['#ea7429','Charlie'],['#3b6fc0','Lewis'],['#3f8f56','Isaac']].filter(([,n])=>n!==g.family.name):[]),['#fff0e5','Gertrude'],['#8fb8ff','Rides']]).map(([c,t])=>'<span><i style="background:'+c+'"></i>'+t+'</span>').join('')+'</div>'+
   (pin?'<div class="hs-list">'+row('unpin','Clear route',pin.title.replace(/^(Visit|Find) |\.$/g,''))+'</div>':'')+
   (places.length?'<h3>Places you know</h3>'+(go?'':para('Your current objective has the route for now.'))+'<div class="hs-list">'+places.map(p=>row('pin/'+p.k,DISCOVERIES[p.k].title,whereabouts(me,p),go?'':'disabled')).join('')+'</div>':
    g.circuit.active?'':para('Places appear here once you have found them.'));

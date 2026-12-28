@@ -1,8 +1,13 @@
 // Shared geometry for the painted world, tyres, navigation and patrols.
-import {SIZE,LAKES_ENTRY,NATURE,PAVING} from './borough-layout.mjs?v=71';
-import {OUTSKIRT_ROADS,OUTSKIRT_PAVING,WORKS_GROUND} from './outskirts-plan.mjs?v=71';
+import {SIZE,LAKES_ENTRY,NATURE,PAVING} from './borough-layout.mjs?v=112';
+import {OUTSKIRT_ROADS,OUTSKIRT_PAVING,WORKS_GROUND} from './outskirts-plan.mjs?v=112';
+import {eastOpen} from './act.mjs?v=112';
+import {EAST_ROADS,isRiver} from './east-plan.mjs?v=112';
+import {eastSurface} from './east-places.mjs?v=112';
 import {makeJunctionPatches} from './road-joins.mjs?v=71';
 export const W=SIZE.width,H=SIZE.height,ROAD=130;
+// Until the bridge opens, Charlie's maps end at the river.
+export const MAP_W=eastOpen?W:8400;
 export const XS=[2400,3100,3800,4500,5200],YS=[1250,1700,2200,2700];
 export const SURFACES={road:{name:'TARMAC',limitMPH:Infinity,roughness:0,settleRate:280},dirt:{name:'DIRT TRACK',limitMPH:65,roughness:.55,settleRate:24},grass:{name:'ROUGH GROUND',limitMPH:40,roughness:1,settleRate:40}};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -80,6 +85,8 @@ D('rec-trail',[[2420,2080],[2150,1700],[1900,1390],[1390,1420],[1150,1870],[1450
 D('paddock-trail',[[7450,1470],[7560,1250],[7680,1080],[7690,900],[7600,730],[7750,630],[7600,540],[7580,430]],72);roads.at(-1).private=true;
 // New roads attach only to already-established endpoints.
 for(const r of OUTSKIRT_ROADS){road(r.id,r.p,r.surface,r.width);Object.assign(roads.at(-1),{private:true,outskirts:true});}
+// Over the river. Ordinary traffic only learns these roads once the bridge opens.
+for(const r of EAST_ROADS){road(r.id,r.p,r.surface,r.width);Object.assign(roads.at(-1),{east:true,private:!eastOpen||!!r.stub,stub:!!r.stub,bridge:!!r.bridge});}
 // Existing driving challenges relocate to the neighbourhood's public roads.
 const shared=new Map();for(const r of roads)for(const p of r.points){const key=p.x.toFixed(3)+','+p.y.toFixed(3);if(!shared.has(key))shared.set(key,new Set());shared.get(key).add(r.id);}
 const split=[];for(const r of roads){const cuts=[0,...r.points.map((p,i)=>i>0&&i<r.points.length-1&&shared.get(p.x.toFixed(3)+','+p.y.toFixed(3)).size>1?i:-1).filter(i=>i>0),r.points.length-1];for(let j=0;j<cuts.length-1;j++){const points=r.points.slice(cuts[j],cuts[j+1]+1),cumulative=[0];for(let i=1;i<points.length;i++)cumulative.push(cumulative.at(-1)+distance(points[i-1],points[i]));if(cumulative.at(-1)>1)split.push({...r,id:j?r.id+':'+j:r.id,points,cumulative,length:cumulative.at(-1)});}}roads.splice(0,roads.length,...split);
@@ -111,6 +118,7 @@ function pavedArea(x,y,extra){
  }return false;
 }
 export function surfaceAt(x,y,extra=0){
+ if(x>8000){const e=eastSurface(x,y,extra);if(e)return e;}
  if(pavedArea(x,y,extra))return 'road';let found=inPoly(x,y,WORKS_GROUND)?'dirt':'grass';for(const s of cells.get(cellKey(x,y))||[]){if(project({x,y},s).d<=s.road.width/2+extra){if(s.road.surface==='road')return 'road';found='dirt';}}
  for(const patch of junctionCells.get(cellKey(x,y))||[])if(inPoly(x,y,patch.points)){
   if(extra<0){let distance=Infinity;for(let i=0;i<patch.points.length;i++){const a=patch.points[i],b=patch.points[(i+1)%patch.points.length],dx=b.x-a.x,dy=b.y-a.y,t=clamp(((x-a.x)*dx+(y-a.y)*dy)/(dx*dx+dy*dy||1),0,1);distance=Math.min(distance,Math.hypot(x-a.x-dx*t,y-a.y-dy*t));}if(distance< -extra)continue;}
@@ -120,6 +128,7 @@ export function surfaceAt(x,y,extra=0){
 export function onRoad(x,y,extra=0){return surfaceAt(x,y,extra)==='road';}
 export function isWater(x,y){
  const br=NATURE.bridge;if(x>br.x-br.w/2&&x<br.x+br.w/2&&y>br.y&&y<br.y+br.h)return false;
+ if(isRiver(x,y))return true;
  if(waters.some((p,i)=>{const b=waterBounds[i];return x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom&&inPoly(x,y,p);}))return true;
  return false;
 }

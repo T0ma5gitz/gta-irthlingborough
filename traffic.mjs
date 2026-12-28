@@ -1,4 +1,4 @@
-import {connection,adjacent,pointOnRoad} from './terrain.mjs?v=71';
+import {connection,adjacent,pointOnRoad} from './terrain.mjs?v=112';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const difference=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 const length=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -24,7 +24,7 @@ export function turnPose(turn,along){
 }
 export function stepTraffic(car,dt,rng=Math.random,safe=null,wet=0){
  car.pause=Math.max(0,(car.pause||0)-dt);let plan=car.junction;
- if(!plan||plan.incoming.from!==car.from||plan.incoming.to!==car.to){const options=(car.to.links?adjacent(car.to,true):[]).filter(n=>n!==car.from&&n.index!==car.from.index&&(!car.region||(car.region==='town'?n.y<3500:n.y>=3070))),choices=options.map(n=>junctionTurn(car.from,car.to,n)).filter(t=>t.curvature<.035&&(!safe||Array.from({length:21},(_,i)=>turnPose(t,t.length*i/20)).every(p=>safe(p.x,p.y)))),next=choices[Math.floor(rng()*choices.length)]||junctionTurn(car.from,car.to,car.from);plan=car.junction=next;car.turnDistance=null;}
+ if(!plan||plan.incoming.from!==car.from||plan.incoming.to!==car.to){const options=(car.to.links?adjacent(car.to,true):[]).filter(n=>n!==car.from&&n.index!==car.from.index&&(!car.region||n.x>7950||(car.region==='town'?n.y<3500:n.y>=3070))),choices=options.map(n=>junctionTurn(car.from,car.to,n)).filter(t=>t.curvature<.035&&(!safe||Array.from({length:21},(_,i)=>turnPose(t,t.length*i/20)).every(p=>safe(p.x,p.y)))),next=choices[Math.floor(rng()*choices.length)]||junctionTurn(car.from,car.to,car.from);plan=car.junction=next;car.turnDistance=null;}
  const until=(1-car.t)*plan.incoming.length-plan.trim,corner=Math.min(1,plan.bend/1.5),approach=clamp(1-until/160,0,1),cornerSpeed=Math.max(2,Math.min(car.speed*(1-.3*corner),1.7/Math.max(.001,plan.curvature))),target=car.pause>0?0:car.speed+(cornerSpeed-car.speed)*approach,old=car.roadSpeed??car.speed;
  car.roadSpeed=old+clamp(target-old,-145*dt*(1-.07*wet*Math.min(1,old*old/10000)),70*dt);let travel=Math.max(0,car.roadSpeed)*dt;
  if(car.turnDistance===null){if(until>travel){car.t+=travel/plan.incoming.length;return car.roadPose=lanePose(plan.incoming,car.t);}travel=Math.max(0,travel-until);car.t=1-plan.trim/plan.incoming.length;car.turnDistance=0;}

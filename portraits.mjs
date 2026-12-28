@@ -1,4 +1,5 @@
 import {warmPortraitMarkup,cachedPortraitSource} from './portrait-cache.mjs?v=71';
+import {winterCast,portraitOf} from './brother-look.mjs?v=112';
 import {animalPortraitHTML,animalSpecies,animalFaceSVG,ANIMAL_PORTRAITS} from './animal-portraits.mjs?v=71';
 // Important spoken dialogue always uses a face. New speakers get a stable,
 // individually coloured portrait in this same illustrated style, never an initial.
@@ -23,6 +24,8 @@ export const PORTRAIT_CAST={
  Dad:{id:'dad',src:'assets/portraits/dad.svg',skin:'#e7b68e',hair:'#554238',eyes:'#8c925e',shirt:'#708da5',beard:true},
  Brian:{id:'brian',src:'assets/portraits/brian.svg',skin:'#e7bd94',hair:'#af8f58',eyes:'#7fa8b7',shirt:'#819da8',teen:true}
 };
+const DRESSED=['Lewis','Charlie','Isaac','Grandma','Dad'];
+if(winterCast)for(const name of DRESSED)PORTRAIT_CAST[name].src=portraitOf(name.toLowerCase());
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function faceSVG(name,d){
  const skin=d.skin,hair=d.hair,eyes=d.eyes,shirt=d.shirt;
@@ -36,6 +39,7 @@ export function faceSVG(name,d){
 function makePortraitHTML(name,role='',extra={}){
  const animal=animalPortraitHTML(name,extra);if(animal)return animal;
  const canonical=Object.keys(PORTRAIT_CAST).find(k=>k.toLowerCase()===name.toLowerCase())||name,alias=/stranger|criminal|guard|bad guy/i.test(name)?'Stranger':/helicopter|pilot/i.test(name)?'Pilot':canonical==='Officer'&&['A FAMILIAR CAR','BOROUGH POLICE'].includes(role)?'Clerk':canonical,design=Object.hasOwn(PORTRAIT_CAST,alias)?PORTRAIT_CAST[alias]:null;
+ if(winterCast&&DRESSED.includes(alias))return `<img src="${cachedPortraitSource(design.src+'?v=112')}" alt="${esc(name)} portrait">`;
  if(alias==='Lewis')return '<img src="assets/lewis-portrait.svg?v=71" alt="Lewis, with blonde hair, blue eyes and glasses">';
  if(design)return `<img src="${cachedPortraitSource(design.src+'?v=71')}" alt="${esc(name)} portrait">`;
  let hash=0;for(const letter of name)hash=(hash*31+letter.charCodeAt(0))>>>0;

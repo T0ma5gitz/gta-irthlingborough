@@ -1,3 +1,4 @@
+import {squeezed} from './nooks.mjs?v=112';
 import {farmStaticBlocked,FARM_OFFICE_DOOR} from './farm-plan.mjs?v=71';
 import {SKYLINE_CONTAINER} from './treasure-plan.mjs?v=71';
 // District geometry and the approved farm-access reroute. Established buildings,
@@ -70,7 +71,7 @@ export function outskirtsBlocked(x,y,r=10){
  const officeThreshold=r<18&&Math.abs(x-FARM_OFFICE_DOOR.x)<25&&y>FARM_OFFICE_DOOR.y-18;
  if(OUTSKIRT_BUILDINGS.some(b=>!(b.id==='farm-cottage'&&officeThreshold)&&rectHit(x,y,r,b))||CONTAINERS.some(b=>rectHit(x,y,r,b)))return true;
  if(TYRE_ISLANDS.some(b=>Math.hypot(x-b.x,y-b.y)<r+b.r))return true;
- return fences.some(s=>segmentDistance(x,y,s)<r+3);
+ return !squeezed(x,y,r)&&fences.some(s=>segmentDistance(x,y,s)<r+3);
 }
 export function outskirtsDistrict(p){if(p.x>WORKS.x&&p.y>WORKS.y&&p.y<WORKS.y+WORKS.h)return'NENE WORKS';if(p.x<FARM.x+FARM.w&&p.y>FARM.y&&p.y<FARM.y+FARM.h)return'CROSS WAY FARM';if(p.x<2390&&p.y<2810)return'THE REC';return null;}
 export const OUTSKIRT_PLACES=[{x:970,y:800,name:'THE REC',type:'park'},{x:900,y:3700,name:'CROSS WAY FARM',type:'farm'},{x:6800,y:4400,name:'NENE WORKS',type:'industrial'}];

@@ -1,8 +1,9 @@
-import {drawDented} from './panel-art.mjs?v=109';
-import {healthScale,drawVehicleDamage} from './vehicle-health.mjs?v=102';
+import {RIDER} from './brother-look.mjs?v=112';
+import {drawDented} from './panel-art.mjs?v=112';
+import {healthScale,drawVehicleDamage} from './vehicle-health.mjs?v=112';
 import {MPH_PER_UNIT} from './speed-units.mjs?v=71';
-import {BIKE_HOME} from './borough-plan.mjs?v=71';
-import {MOTOCROSS_HOME} from './borough-layout.mjs?v=71';
+import {BIKE_HOME} from './borough-plan.mjs?v=112';
+import {MOTOCROSS_HOME} from './borough-layout.mjs?v=112';
 import {wheeliePose} from './bike-stunts.mjs?v=71';
 // Keep the original cycling coefficients for handling. Patch 13 raises only
 // the motocross speed cap; the bicycle retains seventy percent performance.
@@ -54,7 +55,7 @@ export function drawBicycle(c,b,rider=false,pookie=false){
  c.lineCap='round';c.lineJoin='round';c.strokeStyle='#d38ca8';c.lineWidth=4;c.beginPath();c.moveTo(-22,0);c.lineTo(-5,-7);c.lineTo(22,0);c.lineTo(-4,6);c.closePath();c.stroke();
  c.strokeStyle='#d9d7c2';c.lineWidth=2;c.beginPath();c.moveTo(0,-8);c.lineTo(0,8);c.moveTo(22,-12);c.lineTo(22,12);c.stroke();
  c.fillStyle='#3c5262';c.fillRect(-10,-5,12,10);c.fillRect(19,-13,6,4);c.fillRect(19,9,6,4);
- if(rider){const kick=Math.sin(b.pedals)*6;c.strokeStyle='#384f62';c.lineWidth=5;c.beginPath();c.moveTo(-2,-5);c.lineTo(-3+kick,-11);c.moveTo(-2,5);c.lineTo(-3-kick,11);c.stroke();c.fillStyle='#73d3d3';c.beginPath();c.ellipse(-2,0,12,9,0,0,Math.PI*2);c.fill();c.strokeStyle='#79c6c6';c.lineWidth=4;c.beginPath();c.moveTo(4,-7);c.lineTo(20,-10);c.moveTo(4,7);c.lineTo(20,10);c.stroke();c.fillStyle='#d6b28f';c.beginPath();c.arc(8,0,7,0,Math.PI*2);c.fill();c.fillStyle='#5c6682';c.beginPath();c.ellipse(8,-1,7,5,0,0,Math.PI*2);c.fill();}
+ if(rider){const kick=Math.sin(b.pedals)*6;c.strokeStyle='#384f62';c.lineWidth=5;c.beginPath();c.moveTo(-2,-5);c.lineTo(-3+kick,-11);c.moveTo(-2,5);c.lineTo(-3-kick,11);c.stroke();c.fillStyle=RIDER.top;c.beginPath();c.ellipse(-2,0,12,9,0,0,Math.PI*2);c.fill();c.strokeStyle=RIDER.arm;c.lineWidth=4;c.beginPath();c.moveTo(4,-7);c.lineTo(20,-10);c.moveTo(4,7);c.lineTo(20,10);c.stroke();c.fillStyle='#d6b28f';c.beginPath();c.arc(8,0,7,0,Math.PI*2);c.fill();c.fillStyle='#5c6682';c.beginPath();c.ellipse(8,-1,7,5,0,0,Math.PI*2);c.fill();}
  if(pookie&&rider){c.fillStyle='#b59e90';c.fillRect(-25,-9,14,18);c.fillStyle='#414750';c.beginPath();c.ellipse(-18,0,7,5,0,0,Math.PI*2);c.fill();c.fillStyle='#8d969d';c.fillRect(-20,-6,3,6);c.fillRect(-16,-6,3,6);}
  c.restore();
 }
@@ -67,7 +68,7 @@ export function drawMotocross(c,b,rider=false,pookie=false){
  c.fillStyle='#e6a354';c.beginPath();c.roundRect(-22,-9,30,18,5);c.fill();c.fillStyle='#eee5ce';c.fillRect(-26,-6,15,12);c.fillStyle='#d5764a';c.beginPath();c.roundRect(3,-8,18,16,5);c.fill();c.fillStyle='#eab966';c.fillRect(18,-5,16,10);
  c.fillStyle='#364659';c.fillRect(-13,-6,24,12);c.fillStyle='#77908e';c.fillRect(-7,-9,14,3);c.fillStyle='#b1bbb2';c.fillRect(-23,10,21,4);c.fillStyle='#354653';c.fillRect(-27,10,6,5);
  c.strokeStyle='#d0d1bb';c.lineWidth=3;c.beginPath();c.moveTo(20,-14);c.lineTo(20,14);c.stroke();c.fillStyle='#354653';c.fillRect(17,-17,7,5);c.fillRect(17,12,7,5);c.fillStyle='#f5eccf';c.fillRect(22,-5,6,10);
- if(rider){c.strokeStyle='#3d5366';c.lineWidth=5;c.beginPath();c.moveTo(-4,-3);c.lineTo(-8,-14);c.moveTo(-4,3);c.lineTo(-8,14);c.stroke();c.fillStyle='#75d2cf';c.beginPath();c.ellipse(-1,0,13,9,0,0,Math.PI*2);c.fill();c.strokeStyle='#75d2cf';c.lineWidth=4;c.beginPath();c.moveTo(4,-6);c.lineTo(20,-12);c.moveTo(4,6);c.lineTo(20,12);c.stroke();c.fillStyle='#e6c18e';c.beginPath();c.arc(9,0,8,0,Math.PI*2);c.fill();c.fillStyle='#567d93';c.beginPath();c.arc(10,0,7,0,Math.PI*2);c.fill();c.fillStyle='#d4dbca';c.fillRect(13,-5,4,10);}
+ if(rider){c.strokeStyle='#3d5366';c.lineWidth=5;c.beginPath();c.moveTo(-4,-3);c.lineTo(-8,-14);c.moveTo(-4,3);c.lineTo(-8,14);c.stroke();c.fillStyle=(RIDER.top==='#73d3d3'?'#75d2cf':RIDER.top);c.beginPath();c.ellipse(-1,0,13,9,0,0,Math.PI*2);c.fill();c.strokeStyle=(RIDER.top==='#73d3d3'?'#75d2cf':RIDER.top);c.lineWidth=4;c.beginPath();c.moveTo(4,-6);c.lineTo(20,-12);c.moveTo(4,6);c.lineTo(20,12);c.stroke();c.fillStyle='#e6c18e';c.beginPath();c.arc(9,0,8,0,Math.PI*2);c.fill();c.fillStyle='#567d93';c.beginPath();c.arc(10,0,7,0,Math.PI*2);c.fill();c.fillStyle='#d4dbca';c.fillRect(13,-5,4,10);}
  if(pookie&&rider){c.fillStyle='#b9a28a';c.fillRect(-28,-9,12,18);c.fillStyle='#414b52';c.beginPath();c.ellipse(-22,0,7,5,0,0,Math.PI*2);c.fill();c.fillStyle='#98a19e';c.fillRect(-25,-8,3,7);c.fillRect(-20,-8,3,7);}
  c.restore();
 }

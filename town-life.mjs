@@ -1,18 +1,23 @@
 // Version 2.0 town life. Nothing here is solid, saved, counted, spoken or seen
 // by missions, police, traffic or Pookie. The one thing it moves is the handful
 // of named regulars, who used to stand frozen on their spots.
-import {winter} from './season.mjs?v=103';
-import {PLAZA} from './living-world.mjs?v=109';
-import {PARK_BENCHES,OUTSKIRT_NPCS} from './outskirts-plan.mjs?v=71';
-import {NATURE} from './borough-layout.mjs?v=71';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=103';
-import {surfaceAt,onRoad} from './terrain.mjs?v=71';
-import {evade} from './pedestrian-hop.mjs?v=103';
-import {withinVehicle} from './walk-clearance.mjs?v=103';
-import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=109';
+import {winter} from './season.mjs?v=112';
+import {PLAZA} from './living-world.mjs?v=112';
+import {PARK_BENCHES,OUTSKIRT_NPCS as TOWN_NPCS} from './outskirts-plan.mjs?v=112';
+import {EAST_NPCS,strolling} from './east-places.mjs?v=112';
+import {STOP_VISITORS} from './stop-rooms.mjs?v=112';
+import {PRISON_VISITORS} from './prison-rooms.mjs?v=112';
+import {POWER_VISITORS} from './power-rooms.mjs?v=112';
+const OUTSKIRT_NPCS=[...TOWN_NPCS,...EAST_NPCS];
+import {NATURE} from './borough-layout.mjs?v=112';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=112';
+import {surfaceAt,onRoad} from './terrain.mjs?v=112';
+import {evade} from './pedestrian-hop.mjs?v=112';
+import {withinVehicle} from './walk-clearance.mjs?v=112';
+import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=112';
 import {inArea} from './frame-space.mjs?v=90';
-import {umbrella} from './rain-art.mjs?v=96';
-import {contentActors} from './optional-content.mjs?v=103';
+import {umbrella} from './rain-art.mjs?v=112';
+import {contentActors} from './optional-content.mjs?v=112';
 
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -21,6 +26,7 @@ const UP=-Math.PI/2,DOWN=Math.PI/2,LEFT=Math.PI,RIGHT=0;
 // ---- Shop, church and restaurant visitors ---------------------------------
 // Each route is [x, y, seconds to linger, facing while lingering].
 export const VISITORS={
+ 'power-station':POWER_VISITORS,prison:PRISON_VISITORS,'truck-stop':STOP_VISITORS,
  market:[
   {color:'#b98f9e',speed:44,route:[[72,185,5,RIGHT],[72,285,6,RIGHT],[72,362,1.2],[150,362,2.5,UP],[72,362,.2]]},
   {color:'#8f9cc2',speed:40,route:[[220,300,5,RIGHT],[220,190,6,LEFT],[220,124,.2],[262,124,4,UP],[220,124,.2]]},
@@ -49,7 +55,7 @@ const clearLine=(room,a,b)=>{
 function enterRoom(room){
  return (VISITORS[room]||[]).map((plan,i)=>{
   const at=Math.floor(Math.random()*plan.route.length),[x,y,wait,a]=plan.route[at];
-  return {plan,at,x,y,a:a??0,walk:0,wait:wait*Math.random(),stuck:0,color:plan.color,seat:i};
+  return {plan,at,x,y,a:a??0,walk:0,wait:wait*Math.random(),stuck:0,color:plan.color,kit:plan.kit,seat:i};
  });
 }
 function stepVisitor(room,v,dt,others){
@@ -139,7 +145,7 @@ function stepBench(g,b,s,dt,area){
 export const ROAM=62;
 const PARTNER={mick:'terry',terry:'mick'};
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const groundClear=(g,x,y)=>!g.isBlocked(x,y,12)&&!onRoad(x,y,14)&&!HIGH_STREET_BEDS.some(b=>Math.hypot(b.x-x,b.y-y)<28);
+const groundClear=(g,x,y)=>!g.isBlocked(x,y,12)&&(strolling(x,y)??!onRoad(x,y,14))&&!HIGH_STREET_BEDS.some(b=>Math.hypot(b.x-x,b.y-y)<28);
 function pickSpot(p,s,others,clear){
  for(let i=0;i<14;i++){
   const a=Math.random()*Math.PI*2,d=ROAM*Math.sqrt(Math.random()),q={x:s.home.x+Math.cos(a)*d,y:s.home.y+Math.sin(a)*d},n=Math.ceil(gap(p,q)/8);
@@ -155,7 +161,7 @@ function stepRegular(g,p,s,dt,all,clear){
  const gait='walk' in p?'walk':'phase',partner=all.find(o=>o.id&&o.id===PARTNER[p.id]),others=[...all.filter(o=>o!==p),...(g.riding?[]:[g.player])];
  if(s.goal&&!(p.barkTime>0)){
   const d=gap(p,s.goal),step=Math.min(d,s.speed*dt),dx=(s.goal.x-p.x)/(d||1),dy=(s.goal.y-p.y)/(d||1),x=p.x+dx*step,y=p.y+dy*step;
-  const inWay=others.some(o=>Math.hypot(o.x-x,o.y-y)<25&&Math.hypot(o.x-x,o.y-y)<gap(o,p))||!g.interior&&[...g.vehicles,...g.bikes,...g.traffic,...g.cops].some(v=>v.visible!==false&&Math.abs(v.x-x)<90&&Math.abs(v.y-y)<90&&withinVehicle(v,x,y,12));
+  const inWay=others.some(o=>Math.hypot(o.x-x,o.y-y)<25&&Math.hypot(o.x-x,o.y-y)<gap(o,p))||!g.interior&&[...g.vehicles,...g.bikes,...g.traffic,...g.cops].some(v=>v.visible!==false&&Math.abs(v.x-x)<110&&Math.abs(v.y-y)<110&&withinVehicle(v,x,y,12));
   if(d<1||inWay){s.goal=null;s.wait=d<1?2.5+Math.random()*4.5:.6;return;}
   p.a+=wrap(Math.atan2(dy,dx)-p.a)*Math.min(1,dt*8);p.x=x;p.y=y;p[gait]=(p[gait]||0)+step/8;
   return;

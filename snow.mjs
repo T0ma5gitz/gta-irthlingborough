@@ -1,16 +1,19 @@
 // Lying snow. Painted once per ground tile, then thinned by a patchy melt
 // pattern and cut by real tyres and feet, so whatever is underneath shows
 // through. Nothing here is read by the simulation: grip still follows light.wet.
-import {roads,junctionPatches,waters,isWater,surfaceAt} from './terrain.mjs?v=71';
-import {NATURE,CROSS,SCHOOL_FIELD} from './borough-layout.mjs?v=71';
-import {CONTAINERS,TYRE_ISLANDS} from './outskirts-plan.mjs?v=71';
-import {INTERIORS} from './interiors.mjs?v=103';
-import {trackPoints,CIRCUIT} from './circuit.mjs?v=109';
-import {bodyShape} from './impact-physics.mjs?v=96';
+import {roads,junctionPatches,waters,isWater,surfaceAt} from './terrain.mjs?v=112';
+import {NATURE,CROSS,SCHOOL_FIELD} from './borough-layout.mjs?v=112';
+import {RIVER,RIVERSIDE} from './east-plan.mjs?v=112';
+import {eastBare,eastSnow} from './east-art.mjs?v=112';
+import {EAST_LANES} from './east-places.mjs?v=112';
+import {CONTAINERS,TYRE_ISLANDS} from './outskirts-plan.mjs?v=112';
+import {INTERIORS} from './interiors.mjs?v=112';
+import {trackPoints,CIRCUIT} from './circuit.mjs?v=112';
+import {bodyShape} from './impact-physics.mjs?v=112';
 import {random,seed} from './summer.mjs?v=103';
-import {ripple} from './rain-art.mjs?v=96';
-import {snowyShrub} from './winter.mjs?v=103';
-import {buildings} from './lighting.mjs?v=109';
+import {ripple} from './rain-art.mjs?v=112';
+import {snowyShrub} from './winter.mjs?v=112';
+import {buildings} from './lighting.mjs?v=112';
 import {WORLD_WEST} from './world-bounds.mjs?v=71';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;
 const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
@@ -18,7 +21,7 @@ const path=(c,p)=>{c.moveTo(p[0].x,p[0].y);for(let i=1;i<p.length;i++)c.lineTo(p
 const ribbon=(c,p,w)=>{c.beginPath();path(c,p);c.lineWidth=w;c.stroke();};
 
 // ---- What a white tile looks like ------------------------------------------
-const town=roads.filter(r=>r.surface==='road'),lanes=roads.filter(r=>r.surface==='dirt');
+const town=roads.filter(r=>r.surface==='road'),lanes=[...roads.filter(r=>r.surface==='dirt'),...EAST_LANES];
 const extents=new Map();
 function near(points,pad,a){
  let b=extents.get(points);
@@ -113,9 +116,10 @@ function house(c,b){
   c.beginPath();c.moveTo(mx-1,y+27);c.lineTo(mx-8,y+68);c.lineTo(mx-28,y+65);c.closePath();c.fill();
  }else{
   const axis=(type==='house'||type==='cottage')&&s%3!==0;
-  roofSnow(c,x+6,y+6,w-12,h-(type==='foundry'||type==='barn'||type==='warehouse'?46:52),s,axis);
+  if(b.front)roofSnow(c,x+2,y+2,w-4,h-b.front-3,s,false);else roofSnow(c,x+6,y+6,w-12,h-(type==='foundry'||type==='barn'||type==='warehouse'?46:52),s,axis);
  }
  if(id==='grandma'){snowyShrub(c,x+224,y+h+4,25,0);snowyShrub(c,x+254,y+h+4,22,2);}
+ if(b.cuts){c.globalCompositeOperation='destination-out';c.beginPath();for(const [u,v,q,z] of b.cuts){if(z)c.rect(u-2,v-2,q+4,z+4);else{c.moveTo(u+q+2,v);c.arc(u,v,q+2,0,TAU);}}c.fill();c.globalCompositeOperation='source-over';c.fillStyle='#f5fafd';for(const [u,v,q,z] of b.cuts)if(z)c.fillRect(u-2,v-6,q+4,6);}
  // Cut the skylights, dormers and vents back out, then dress the sills.
  for(const p of b.panes){
   c.globalCompositeOperation='destination-out';c.fillRect(p.x-4,p.y-4,p.w+8,p.h+7);c.globalCompositeOperation='source-over';
@@ -171,8 +175,8 @@ function paintTown(c,a){
   c.save();c.translate(p.x,p.y+2);c.scale(1,.7);const g=c.createRadialGradient(0,0,12,0,0,44);g.addColorStop(0,'#000c');g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(-46,-46,92,92);c.restore();
  }
  // Water, solid clutter and fence lines are never buried.
- c.fillStyle='#000';c.beginPath();for(const w of waters)if(near(w,20,a)){path(c,w);c.closePath();}c.fill();
- c.fillRect(a.left,NATURE.top-14,a.right-a.left,18);
+ c.fillStyle='#000';c.beginPath();for(const w of [...waters,...RIVER])if(near(w,20,a)){path(c,w);c.closePath();}c.fill();if(a.right>RIVERSIDE)eastBare(c,a);
+ c.fillRect(a.left,NATURE.top-14,Math.max(0,Math.min(a.right,NATURE.fenceEnd)-a.left),18);
  for(const x of [NATURE.entrance.x-27,NATURE.entrance.x+27])c.fillRect(x-10,NATURE.top-18,20,35);
  const f=SCHOOL_FIELD;c.lineWidth=3;c.strokeRect(f.x,f.y,f.w,f.h);
  for(const t of TYRE_ISLANDS){c.beginPath();c.arc(t.x,t.y,t.r+9,0,TAU);c.fill();}
@@ -199,6 +203,7 @@ function paintTown(c,a){
    for(let i=0;i<3;i++)snowyShrub(c,x+6+i*20,y+h+27,11,n+i);for(let i=0;i<2;i++)snowyShrub(c,x+w-8-i*21,y+h+30,13,n);
   }else if(b.id==='grandma')for(const u of [26,57,186,216])snowyShrub(c,x+u,y+h+39,12,2);
  }
+ if(a.right>RIVERSIDE)eastSnow(c,a,roofSnow);
  for(const b of buildings)if(b.x-12<a.right&&b.x+b.w+75>a.left&&b.y-12<a.bottom&&b.y+b.h+12>a.top)house(c,b);
 }
 function paintTrack(c,a){

@@ -1,5 +1,5 @@
 import {glide} from './audio-glide.mjs?v=109';
-import {ENGINE_VOICES} from './engine.mjs?v=96';
+import {ENGINE_VOICES} from './engine.mjs?v=112';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 
 // Six individual single-cylinder exhaust firings, with small variations in

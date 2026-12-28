@@ -9,6 +9,10 @@ specs.crumple={seconds:.46,level:.88};
 specs.glassScatter={seconds:.78,level:.54};
 specs.metalSlide={seconds:.155,level:.39};
 for(const [name,seconds] of Object.entries({poleHit:.34,hollowTap:.32,poleStrain:.45,wireSnap:.29,woodSnap:.37,earthThud:.35,leafRush:.49,paperRush:.62}))specs[name]={seconds,level:.56};
+specs.switchThud={seconds:.2,level:.65};
+specs.switchInhale={seconds:.28,level:.38};
+specs.switchExhale={seconds:.28,level:.38};
+specs.heelysRoll={seconds:1.7,level:.3};
 specs.shutter={seconds:.44,level:.46};
 specs.wheelGun={seconds:.30,level:.5};
 specs.panelTap={seconds:.27,level:.44};
@@ -22,13 +26,24 @@ specs.carAlarm={seconds:.19,level:.48};
 specs.pedestrianBlip={seconds:.145,level:.34};
 export const EFFECT_SPECS=specs;
 export function effectSamples(kind,sampleRate=48000,surface='road'){
+ if(kind==='switchExhale')return effectSamples('switchInhale',sampleRate).reverse();
  if(kind==='missionPassed')return missionJingleSamples(sampleRate);
  if(MUSIC_CUES[kind])return musicSamples(kind,sampleRate);const spec=specs[kind];if(!spec)throw Error('Unknown effect: '+kind);
  const out=new Float32Array(Math.ceil(spec.seconds*sampleRate));let seed=731,low=0,previous=0,high=0,phase=0;
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296*2-1;};
  for(let i=0;i<out.length;i++){
   const t=i/sampleRate,n=random();let v=0;
-  if(kind==='carAlarm'){
+  if(kind==='switchThud'){
+   phase+=2*Math.PI*(42+85*Math.exp(-24*t))/sampleRate;low+=.035*(n-low);
+   v=(Math.sin(phase)*.85*Math.exp(-19*t)+low*.3*Math.exp(-38*t))*Math.min(1,t/.004)*Math.min(1,(spec.seconds-t)/.04);
+  }else if(kind==='switchInhale'){
+   const u=t/spec.seconds;low+=(.035+.32*u*u)*(n-low);phase+=2*Math.PI*(180+1150*u*u)/sampleRate;
+   v=(low*.75+Math.sin(phase)*.24+Math.sin(phase*1.5)*.07)*Math.sin(Math.PI*u)**1.2*Math.min(1,t/.012)*Math.min(1,(spec.seconds-t)/.025);
+  }else if(kind==='heelysRoll'){
+   // One small hard wheel on tarmac: a low rumble with the grain of the road in it, fading as he slows.
+   const u=t/spec.seconds;low+=(.16-.07*u)*(n-low);phase+=2*Math.PI*(150-62*u)/sampleRate;
+   v=(low*1.5+Math.sin(phase)*.13+Math.sin(phase*3.02)*.05)*(.72+.28*Math.sin(t*(168-60*u)))*Math.min(1,t/.05)*(1-u)**1.25;
+  }else if(kind==='carAlarm'){
    const a=6.283*(690*t+830*t*t);
    v=(Math.sin(a)+.24*Math.sin(3*a))*.52*Math.min(1,t*250,(.19-t)*100);
   }else if(kind==='lockChirp'){

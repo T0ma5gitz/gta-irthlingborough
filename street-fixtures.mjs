@@ -1,12 +1,14 @@
-import {roads,isWater,onRoad} from './terrain.mjs?v=71';
-import {BUILDINGS} from './borough-plan.mjs?v=71';
-import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=71';
+import {roads,isWater,onRoad} from './terrain.mjs?v=112';
+import {eastBlocked} from './east-plan.mjs?v=112';
+import {BUILDINGS} from './borough-plan.mjs?v=112';
+import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=112';
+const px0=(x,dy,d,side)=>x-side*dy*29/d,py0=(y,dx,d,side)=>y+side*dx*29/d;
 const buildings=[...BUILDINGS,...OUTSKIRT_BUILDINGS];
 function makeFixtures(){
  const list=[3930,4250,4590,4800].map(x=>({x:x+3,y:1591,post:true}));
  for(const r of roads){
-  if(r.surface!=='road'||r.driveway||r.private)continue;
-  const step=r.outskirts?326:238;
+  if(r.surface!=='road'||r.driveway||r.private&&!r.east||r.stub||r.bridge)continue;
+  const step=r.outskirts?326:r.east?310:238;
   let next=step*.34,side=1;
   for(let i=1;i<r.points.length;i++){
    const p=r.points[i-1],q=r.points[i],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
@@ -15,7 +17,7 @@ function makeFixtures(){
     const offset=side*(r.width/2-10);
     const x=p.x+(dx*next-dy*offset)/d,y=p.y+(dy*next+dx*offset)/d;
     side=-side;
-    if(isWater(x,y)||list.some(l=>Math.hypot(l.x-x,l.y-y)<135))continue;
+    if(isWater(x,y)||x>7940&&eastBlocked(px0(x,dy,d,side),py0(y,dx,d,side),14)||list.some(l=>Math.hypot(l.x-x,l.y-y)<135))continue;
     // Put the physical pole on the pavement, clear of lanes and junctions.
     const px=x+side*dy*29/d,py=y-side*dx*29/d;
     const pole=!isWater(px,py)&&!onRoad(px,py,12)&&!buildings.some(b=>px>b.x-10&&px<b.x+b.w+10&&py>b.y-5&&py<b.y+b.h+25);

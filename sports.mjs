@@ -1,8 +1,8 @@
-import {markChipShot,observeChipShot} from './chips-easter-egg.mjs?v=39';
-import {environmentSpeakerVisible,environmentAmbientBusy} from './environment-eggs.mjs?v=103';
-import {sayAmbient} from './speech.mjs?v=97';
-import {REC_PITCH} from './borough-layout.mjs?v=71';
-import {COURT} from './outskirts-plan.mjs?v=71';
+import {markChipShot,observeChipShot} from './chips-easter-egg.mjs?v=112';
+import {environmentSpeakerVisible,environmentAmbientBusy} from './environment-eggs.mjs?v=112';
+import {sayAmbient} from './speech.mjs?v=112';
+import {REC_PITCH} from './borough-layout.mjs?v=112';
+import {COURT} from './outskirts-plan.mjs?v=112';
 export const SPORTS={football:{...REC_PITCH,radius:10,drag:1.45},basketball:{x:COURT.x+14,y:COURT.y+14,w:COURT.w-28,h:COURT.h-28,radius:10,drag:1.9}};
 export const GOAL={depth:34,halfWidth:39};
 export const HOOPS=[{x:COURT.x+48,y:COURT.y+COURT.h/2,team:1},{x:COURT.x+COURT.w-48,y:COURT.y+COURT.h/2,team:0}];

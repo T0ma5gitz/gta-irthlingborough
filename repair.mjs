@@ -1,10 +1,10 @@
-import {bodyShape} from './impact-physics.mjs?v=96';
-import {VEHICLES} from './vehicles.mjs?v=96';
+import {bodyShape} from './impact-physics.mjs?v=112';
+import {VEHICLES} from './vehicles.mjs?v=112';
 
-import {BUILDINGS} from './borough-plan.mjs?v=71';
-import {REPAIR_BAY} from './borough-layout.mjs?v=71';
+import {BUILDINGS} from './borough-plan.mjs?v=112';
+import {REPAIR_BAY} from './borough-layout.mjs?v=112';
 import {box,dot,line} from './effect-draw.mjs?v=95';
-import {drawAmbientSpeech} from './speech.mjs?v=97';
+import {drawAmbientSpeech} from './speech.mjs?v=112';
 const building=BUILDINGS.find(b=>b.id==='garage');
 const garage={building,y:building.y+building.h+12};
 const lines=['Did you hit a deer?','Look what the law chased in','Back so soon?','That’ll buff out','Jeez…'];

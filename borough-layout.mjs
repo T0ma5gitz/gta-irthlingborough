@@ -1,8 +1,9 @@
 import {SKYLINE_SPAWN} from './treasure-plan.mjs?v=71';
-import {outskirtsDistrict} from './outskirts-plan.mjs?v=71';
+import {outskirtsDistrict} from './outskirts-plan.mjs?v=112';
+import {WORLD_EAST,eastDistrict} from './east-plan.mjs?v=112';
 // Phase one geography, based on Tom's second paper map. North is up.
 export const WORLD_LAYOUT='ward-borough-2';
-export const SIZE={width:8000,height:7200};
+export const SIZE={width:WORLD_EAST,height:7200};
 export const HOME={x:2880,y:4950};
 export const BICYCLE_HOME={x:3285,y:4915,a:Math.PI/2};
 export const MOTOCROSS_HOME={x:6820,y:5940,a:Math.PI};
@@ -19,7 +20,9 @@ export const REC={x:1730,y:1950};
 export const REC_PITCH={x:1380,y:1660,w:600,h:430};
 export const SCHOOL_FIELD={x:4470,y:350,w:510,h:500};
 export const LAKES_ENTRY={x:3300,y:5740};
-export const NATURE={top:5740,entrance:LAKES_ENTRY,bridge:{x:3300,y:6220,w:58,h:280},west:1000,east:5500};
+export const NATURE={top:5740,entrance:LAKES_ENTRY,bridge:{x:3300,y:6220,w:58,h:280},west:1000,east:5500,
+ // The reserve and its fence stop at the river.
+ fenceEnd:8310};
 export const POLICE_YARD={release:{x:5720,y:2520},desk:{x:6055,y:2482},bay:{x:5940,y:2540,a:Math.PI/2},kiosk:{x:5980,y:2295,w:150,h:150},clerk:{x:6055,y:2391,a:Math.PI/2}};
 export const POLICE_DOOR={x:5760,y:2435};
 export const REPAIR_BAY={x:3980,y:2585,w:180,h:160};
@@ -77,5 +80,5 @@ for(const [i,x,y] of [[0,2070,4330],[1,1860,4770],[2,2150,5200],[3,1500,3800],[4
 BUILDINGS.push(...homes.filter(b=>!REMOVED_HOUSE_IDS.includes(b.id)));
 export const WOODS=[{x:2930,y:4560,rx:800,ry:270},{x:3590,y:5060,rx:250,ry:500},{x:1720,y:1880,rx:670,ry:780},{x:3100,y:6380,rx:2450,ry:700},{x:6050,y:6030,rx:980,ry:310}];
 export const DISTRICTS=[{...HOME,name:'HOME',type:'home'},{...GRANDMA_DOOR,name:'GRANDMA’S HOUSE',type:'home'},{...SCHOOL_DOOR,name:'HUXLOW',type:'school'},{...CHURCH_DOOR,name:'ST PETER’S',type:'church'},{...CROSS,name:'THE CROSS',type:'civic'},{x:4200,y:1740,name:'HIGH STREET',type:'shop'},{...REC,name:'THE REC',type:'park'},{x:3300,y:6530,name:'THE LAKES',type:'lake'},{...POLICE_YARD.release,name:'BOROUGH POLICE',type:'police'},{...REPAIR,name:'WARD AUTOS',type:'garage'},{...MARKET_DOOR,name:'Aldi',type:'shop'},{...CLUB_GATE,name:'WHILTON MILL',type:'circuit'},{...WILDWARD_DOOR,name:'WILDWARD',type:'restaurant'}];
-export const isLakes=(x,y)=>y>=NATURE.top;
-export function districtName(p){const outskirts=outskirtsDistrict(p);if(outskirts)return outskirts;if(Math.hypot(p.x-WILDWARD_DOOR.x,p.y-WILDWARD_DOOR.y)<480)return'WILDWARD';if(isLakes(p.x,p.y))return'THE LAKES';if(Math.hypot(p.x-HOME.x,p.y-HOME.y)<450)return'HOME';if(Math.hypot(p.x-GRANDMA_DOOR.x,p.y-GRANDMA_DOOR.y)<400)return'GRANDMA’S HOUSE';if(p.y>3550)return'THE NEIGHBOURHOOD';if(Math.hypot(p.x-REC.x,p.y-REC.y)<850)return'THE REC';if(p.y<1200&&p.x<4800)return'HUXLOW';if(Math.hypot(p.x-CHURCH_DOOR.x,p.y-CHURCH_DOOR.y)<450)return'ST PETER’S';if(p.x>6300&&p.y<1200)return'WHILTON MILL';if(Math.hypot(p.x-POLICE_YARD.release.x,p.y-POLICE_YARD.release.y)<350)return'BOROUGH POLICE';if(p.x>3600&&p.x<5550&&p.y<2300)return'HIGH STREET';return'IRTHLINGBOROUGH';}
+export const isLakes=(x,y)=>y>=NATURE.top&&x<NATURE.fenceEnd+120;
+export function districtName(p){const outskirts=eastDistrict(p)||outskirtsDistrict(p);if(outskirts)return outskirts;if(Math.hypot(p.x-WILDWARD_DOOR.x,p.y-WILDWARD_DOOR.y)<480)return'WILDWARD';if(isLakes(p.x,p.y))return'THE LAKES';if(Math.hypot(p.x-HOME.x,p.y-HOME.y)<450)return'HOME';if(Math.hypot(p.x-GRANDMA_DOOR.x,p.y-GRANDMA_DOOR.y)<400)return'GRANDMA’S HOUSE';if(p.y>3550)return'THE NEIGHBOURHOOD';if(Math.hypot(p.x-REC.x,p.y-REC.y)<850)return'THE REC';if(p.y<1200&&p.x<4800)return'HUXLOW';if(Math.hypot(p.x-CHURCH_DOOR.x,p.y-CHURCH_DOOR.y)<450)return'ST PETER’S';if(p.x>6300&&p.y<1200)return'WHILTON MILL';if(Math.hypot(p.x-POLICE_YARD.release.x,p.y-POLICE_YARD.release.y)<350)return'BOROUGH POLICE';if(p.x>3600&&p.x<5550&&p.y<2300)return'HIGH STREET';return'IRTHLINGBOROUGH';}

@@ -70,7 +70,10 @@ export class TerrainCache {
    c.save();this.ground(c,area);c.restore();return;
   }
   const made=this.generated;
-  for(const cell of visible)c.drawImage(this.tile(cell),BLEED,BLEED,PIXELS,PIXELS,cell.x,cell.y,SIZE,SIZE);
+  // From high above and moving fast, a soft picture of the whole map stands in
+  // for ground not yet painted, which then sharpens one tile a frame.
+  const {hurry,survey}=this,soft=hurry&&survey?.ready;let spare=1;
+  for(const cell of visible)if(soft&&!this.tiles.has(cell.key)&&spare--<=0)survey.draw(c,cell,SIZE);else c.drawImage(this.tile(cell),BLEED,BLEED,PIXELS,PIXELS,cell.x,cell.y,SIZE,SIZE);
   if(this.bare.size&&made===this.generated)this.dress();
   const prior=this.last;
   if(!prior||Math.abs(camera.x-prior.x)>48||Math.abs(camera.y-prior.y)>48||
