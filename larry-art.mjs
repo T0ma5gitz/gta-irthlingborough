@@ -2,7 +2,7 @@
 // workers can see, the loading yard, and the transporter left at the bridge.
 import {box,dot,line,oval,words,hash,about} from './east-kit.mjs?v=122';
 import {drawTraffic} from './traffic-art.mjs?v=120';
-import {VIEW,COVER,BLOCKADE,BLOCKADE_CONES,GATE,ROOM,ICE,CRANE,hookAt,CRATES,SHUTTER,FOOT,PARKED,CONES,SIGN,HOOK,sightLine} from './larry-plan.mjs?v=122';
+import {VIEW,COVER,BLOCKADE,BLOCKADE_CONES,GATE,ROOM,ICE,CRANE,hookAt,CRATES,SHUTTER,FOOT,PARKED,CONES,HOOK,sightLine} from './larry-plan.mjs?v=123';
 import {cover} from './season.mjs?v=112';
 import {STACKS} from './stacks-art.mjs?v=122';
 const TAU=Math.PI*2,PI=Math.PI;
@@ -51,17 +51,13 @@ function blockade(c,area){
 // The way through, faintly marked, until he has found it.
 function wayIn(c,time){c.save();const wave=.5+.5*Math.sin(time*4);c.globalAlpha=.4+.35*wave;c.strokeStyle='#ffd65a';c.lineWidth=4;c.lineCap=c.lineJoin='round';for(let i=0;i<2;i++){const y=GATE.y-74+i*15+wave*5;c.beginPath();c.moveTo(GATE.x-10,y-7);c.lineTo(GATE.x,y+3);c.lineTo(GATE.x+10,y-7);c.stroke();}c.restore();}
 function roadCone(c,p){oval(c,p.x+3,p.y+4,9,5,'#20283240');box(c,p.x-8,p.y-5,16,11,'#c9541f',2);dot(c,p.x,p.y-2,5.5,'#ef6d2c');dot(c,p.x,p.y-4,3.6,'#fff4e6');dot(c,p.x,p.y-6,2.2,'#ef6d2c');}
-function worksSign(c,p){
- oval(c,p.x+4,p.y+7,38,6,'#20283240');for(const u of [-22,22]){line(c,p.x+u,p.y+7,p.x+u,p.y-10,'#4d5a63',3);box(c,p.x+u-6,p.y+4,12,5,'#39454d',1);}
- box(c,p.x-37,p.y-37,74,31,'#26313a',4);box(c,p.x-35,p.y-35,70,27,'#f1b52f',3);words(c,'BRIDGE',p.x,p.y-27.5,11,'#22282c',64);words(c,'WORKS',p.x,p.y-15.5,11,'#22282c',64);
-}
 const parkedCab={type:'traffic',model:'lorry',color:'#2f6f8f',speed:0},parkedBed={type:'traffic',model:'trailer',color:'#5d6a72',speed:0,flat:true,load:3,ramp:1,sheet:true};
 // ---- On the ground, under everybody -----------------------------------------------
 export function drawLarryGround(c,g,area,time=0){
  const two=g.story?.two;if(!two)return;const q=two.quest;
  for(const b of COVER)if(near(area,b))STACKS[b.kind](c,b);
  if(two.parked&&area.right>PARKED.cab.x-200&&area.top<1100){
-  drawTraffic(c,Object.assign(parkedBed,PARKED.bed));drawTraffic(c,Object.assign(parkedCab,PARKED.cab));const n=q?.phase==='park'?q.arranged:3;if(n>0)roadCone(c,CONES[0]);if(n>1)roadCone(c,CONES[1]);worksSign(c,SIGN);
+  drawTraffic(c,Object.assign(parkedBed,PARKED.bed));drawTraffic(c,Object.assign(parkedCab,PARKED.cab));const n=q?.phase==='park'?q.arranged:3;if(n>0)roadCone(c,CONES[0]);if(n>1)roadCone(c,CONES[1]);
  }
  if(two.sealed)blockade(c,area);
  if(!q||g.interior)return;

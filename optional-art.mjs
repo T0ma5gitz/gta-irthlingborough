@@ -1,4 +1,4 @@
-import {drawPegs,drawCrew} from './larry-art.mjs?v=122';
+import {drawPegs,drawCrew} from './larry-art.mjs?v=123';
 import {crowdOffset} from './crowd-hop.mjs?v=122';
 import {drawObjectiveRing} from './objective-rings.mjs?v=71';
 import {OPTIONAL_INTERIORS} from './optional-interiors.mjs?v=122';

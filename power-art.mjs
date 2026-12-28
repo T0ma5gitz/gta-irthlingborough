@@ -113,6 +113,7 @@ export function drawPowerForeground(c,g,a,time){
  const ch=CHIMNEY;standing(c,g,'chimney',ch.x-46,ch.y-ch.h-14,92,ch.h+40,ch.y-10,chimney);beacons(c,t);
  for(const [i,q] of COOLING.entries()){const k=standing(c,g,'tower'+i,q.x-q.rx-10,q.y-q.h-54,q.rx*2+20,q.h+q.ry+68,q.y,p=>coolingTower(p,q));if(cap>.05){const u=q.rx*.685+1,v=q.ry*.685+1;c.globalAlpha=cap*k;c.strokeStyle='#fafcfd';c.lineWidth=6;c.beginPath();c.ellipse(q.x,q.y-q.h-1,u,v,0,0,TAU);c.stroke();c.globalAlpha=1;}}
  c.save();for(const [i,q] of COOLING.entries())steam(c,q.x,q.y-q.h+4,172,t,{seed:i,alpha:.9,n:13,rise:290,drift:165});steam(c,CHIMNEY.x,CHIMNEY.y-CHIMNEY.h,46,t,{n:7,rise:130,drift:150,alpha:.42,rate:.09});c.restore();
+ if(cap>.05)coalInSnow(c,cap);
  // Conveyor from the coal heap up into the boiler house.
  line(c,COAL.x+6,COAL.y-20,9334,2078,'#1f2a3138',20);for(const v of [.2,.55,.85]){const x=COAL.x+(9325-COAL.x)*v,y=COAL.y-26+(2050-COAL.y+26)*v;line(c,x-8,y,x-12,y+26,'#56616a',3);line(c,x+8,y,x+12,y+26,'#56616a',3);}
  line(c,COAL.x,COAL.y-30,9325,2050,'#4d5963',21);line(c,COAL.x,COAL.y-30,9325,2050,'#23272d',12);for(let k=0;k<7;k++){const u=((still?0:time*.11)+k/7)%1,x=COAL.x+(9325-COAL.x)*u,y=COAL.y-30+(2050-COAL.y+30)*u;oval(c,x,y,6,4,'#4a4f58');}
@@ -139,6 +140,15 @@ export function powerLights(n,g,a,time){
  for(const t of COOLING){n.point(t.x,t.y+24,215,warm,.8);for(const s of [-1,1])n.glow(t.x+s*70,t.y-40,95,warm,.26,130);n.glow(t.x,t.y-150,110,'#ffdcae',.17,150);n.glow(t.x,t.y-t.h,86,'#ffd9a8',.2,40);}
  n.glow(CHIMNEY.x,CHIMNEY.y-60,40,warm,.3,110);if(Math.sin(time*2.4)>-.1)for(const v of [.55,.98])n.glow(CHIMNEY.x,CHIMNEY.y-CHIMNEY.h*v,46,'#ff3b28',.5);
  n.point(POWER_DOOR.x,POWER_DOOR.y+26,190,warm,.95);n.glow(POWER_DOOR.x,POWER_DOOR.y-78,96,'#fff3d2',.4,28);n.point(POWER.gate.x,POWER.gate.y,190,ice,.75);n.glow(INTERCOM.x,INTERCOM.y-44,13,'#a7ffe0',.6);
+}
+// Lying snow hides the ground, but a heap this size still stands up out of it.
+function coalInSnow(c,cap){
+ const q=COAL;c.save();c.globalAlpha=Math.min(1,cap*1.6);oval(c,q.x+5,q.y+9,q.rx+5,q.ry+5,'#5f728655');oval(c,q.x,q.y,q.rx,q.ry,'#24262b');
+ for(let i=0;i<60;i++){const u=hash(i,51)%628/100,r=.9+(hash(i,52)%16)/100;box(c,q.x+Math.cos(u)*q.rx*r-3,q.y+Math.sin(u)*q.ry*r-2,5+i%4,4+i%3,i%4?'#1a1c20':'#4a4f59',1);}
+ // Snow settles in patches, thickest up the sheltered side.
+ c.globalAlpha=cap;for(const [x,y,u,v,k] of [[-48,-14,30,17,'#dfe8ef'],[-20,-34,36,15,'#eef4f8'],[26,-36,30,13,'#eef4f8'],[56,-12,22,16,'#dfe8ef'],[-24,-6,34,18,'#f6fafc'],[18,-14,26,15,'#f6fafc'],[-54,16,18,10,'#d3dee7'],[-14,22,24,10,'#d3dee7'],[34,20,26,11,'#d3dee7'],[4,42,18,6,'#c9d5df']])oval(c,q.x+x,q.y+y,u,v,k,x*.002);
+ for(let i=0;i<46;i++){const u=hash(i,61)%628/100,r=.2+(hash(i,62)%72)/100;box(c,q.x+Math.cos(u)*q.rx*r,q.y-4+Math.sin(u)*q.ry*r,4+i%5,3+i%4,i%3?'#24262b':'#3d4149',1);}
+ c.restore();
 }
 // Walls, cars and coal that lying snow must leave showing.
 export const POWER_BARE=[...TRANSFORMERS.map(t=>({x:t.x-t.w/2,y:t.y,w:t.w,h:t.h})),];

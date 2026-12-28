@@ -11,7 +11,7 @@ export const ISAAC_SAYS={
  gate:'Locked. Rude.',gap:'Too small for Charlie. Too small for Lewis…',
  // Each time he is walked out again.
  oi:['Oi! No kids on site!','You again? Out!','How does he keep getting IN?'],
- fan:'Hmm, how do I…?',landed:'I totally meant to do that.',
+ fan:'Hmm, how do I…?',landed:'I totally meant to do that.',nudged:'Whoa… that worked!',
  door:'Locked. And I haven’t even touched anything yet.'
 };
 // Heard through a grate, above the staff room: when, who, what, how long for.

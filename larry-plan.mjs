@@ -83,8 +83,6 @@ const MID=505;
 export const PULL_IN=bridgePoint(MID+10,-22);
 export const PARKED={cab:{...bridgePoint(MID-110,lane),a:facing},bed:{...bridgePoint(MID,lane),a:facing},foot:{...bridgePoint(MID+117,lane),a:facing}};
 export const CONES=[bridgePoint(MID+169,lane-24),bridgePoint(MID+169,lane+24)];
-// Up on the grass before the bridge, where nobody has to drive round it.
-export const SIGN=bridgePoint(BRIDGE.length+96,124);
 export const LEWIS_AT=bridgePoint(MID+147,-26);
 // Once he is out on the road, that is where he starts again.
 export const SET_OFF={x:6800,y:3292,a:-2.02};

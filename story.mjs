@@ -1,6 +1,6 @@
 import {ACT} from './act.mjs?v=112';
 import {ArmchairSeat} from './armchair.mjs?v=122';
-import {ActTwoStory} from './act-two-story.mjs?v=122';
+import {ActTwoStory} from './act-two-story.mjs?v=123';
 import {vehicleExitPose} from './vehicle-exit.mjs?v=122';
 import {TheSting} from './the-sting.mjs?v=122';
 import {GrandTheftAudi} from './grand-theft-audi.mjs?v=122';

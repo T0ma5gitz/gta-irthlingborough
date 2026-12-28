@@ -1,7 +1,7 @@
 // The keypad on the control room door, which slides up the way the phone does,
 // and the longest close-up in the game.
 import {CODE} from './isaac-plan.mjs?v=122';
-import {HINT,WAIL} from './isaac-script.mjs?v=122';
+import {HINT,WAIL} from './isaac-script.mjs?v=123';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
 // Seven bars: top, top right, bottom right, bottom, bottom left, top left, middle.
 const BARS=['4,1 20,1 17,4.6 7,4.6','21,2 21,18 17.6,15.4 17.6,5','21,21 21,37 17.6,34 17.6,23.600','4,38 20,38 17,34.4 7,34.4','3,21 3,37 6.4,34 6.4,23.6','3,2 3,18 6.4,15.4 6.4,5','5,19.5 7.500,17.6 16.500,17.6 19,19.5 16.500,21.4 7.500,21.4'];
@@ -10,14 +10,17 @@ const digit=d=>'<svg viewBox="0 0 24 39" aria-hidden="true">'+BARS.map((p,i)=>`<
 const LOGO='<svg viewBox="0 0 104 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#1f5f86"/><path d="M21 5 10 21h7l-3 10 12-17h-7z" fill="#ffd257"/><path d="M6 26q4-3 8 0m9 0q4-3 8 0" fill="none" stroke="#d9f0f4" stroke-width="2" stroke-linecap="round"/><text x="40" y="16" fill="#dfe9ec">NENE</text><text x="40" y="31" fill="#f0a24a">POWER</text></svg>';
 export class KeypadScene{
  constructor(layer,kind,g){
-  this.l=layer;this.g=g;this.t=0;this.typed='';this.wait=0;this.solved=0;this.gone=0;
+  this.l=layer;this.g=g;this.t=0;this.typed='';this.wait=0;this.solved=0;this.gone=0;this.finger=-1e9;
   const p=this.pad=document.createElement('div');p.className='keypad';p.setAttribute('role','dialog');p.setAttribute('aria-label','Control room door keypad');
   p.innerHTML='<div class="keypad-head">'+LOGO+'<i class="keypad-lamp"></i></div><div class="keypad-lcd" role="status" aria-label="Code"></div><div class="keypad-keys">'+[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')+'<button type="button" data-n="c" aria-label="Clear">C</button><button type="button" data-n="0">0</button><button type="button" data-n="x" aria-label="Step away from the door">✕</button></div>';
   this.note=document.createElement('p');this.note.className='keypad-note';this.note.textContent=HINT;this.note.setAttribute('role','status');this.note.hidden=true;
   layer.root.append(p,this.note);this.lcd=p.querySelector('.keypad-lcd');this.show();layer.sound.play('panelUp');requestAnimationFrame(()=>requestAnimationFrame(()=>p.classList.add('up')));
+  // A number goes in as the finger lands. The click that follows belongs to that
+  // same tap, and some phones cannot tell it from a screen reader's, so any click
+  // close behind a finger is ignored.
+  const touched=()=>{this.finger=performance.now();};for(const type of ['pointerdown','pointerup','pointercancel','touchstart','touchend'])p.addEventListener(type,touched,{passive:true});
   p.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();layer.audio.init();this.press(b.dataset.n);});
-  // A screen reader's click arrives without a finger.
-  p.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)this.press(b.dataset.n);});
+  p.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&performance.now()-this.finger>700)this.press(b.dataset.n);});
  }
  show(){this.lcd.innerHTML=[0,1,2,3].map(i=>digit(i<this.typed.length?+this.typed[i]:null)).join('');this.lcd.setAttribute('aria-label',this.typed||'Empty');}
  press(k){

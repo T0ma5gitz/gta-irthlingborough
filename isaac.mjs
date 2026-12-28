@@ -4,11 +4,11 @@
 import {INTERIORS} from './interiors.mjs?v=122';
 import {startIncident} from './incident.mjs?v=122';
 import {Errand} from './errand.mjs?v=122';
-import {ISAAC_LINES,ISAAC_SAYS,OVERHEARD_BELOW,LOOKS_AT} from './isaac-script.mjs?v=122';
+import {ISAAC_LINES,ISAAC_SAYS,OVERHEARD_BELOW,LOOKS_AT} from './isaac-script.mjs?v=123';
 import {DO_NOT_PULL,AT_GATE,OUTSIDE_GAP,INSIDE_GAP,VENT_STAND,inCompound,nearPower,NEARLY,FENCE_LINE,YARD_WATCH,YARD_BLOCKS,DOOR,DOOR_SIDE,LEVER_STAND,LANDED,STEVE_AT,DAVE_IN,WALK_OFF,VAN_IN,VAN_OUT,HOP_OUT,WAITING} from './isaac-plan.mjs?v=122';
 import {POWER_GAP,POWER} from './power-plan.mjs?v=122';
 import {HOT_VENTS,WEAK_VENTS,VENT_CHECKS,VENT_END,VENT_FAN,TALK_AT,ventHeat,TOO_HOT} from './power-rooms.mjs?v=122';
-import {spots} from './larry-plan.mjs?v=122';
+import {spots} from './larry-plan.mjs?v=123';
 const LINE=DO_NOT_PULL,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const PHASES=['approach','gate','fence','squeeze','peek','sneak','caught','vents','overheard','fan','creak','landed','control','nudge','out','keypad','steve','dave','face','sorry','leave','home','ask','told','passed','tick'];
 const FREE=new Set(['approach','fence','sneak','vents','fan','control','out']);
@@ -300,7 +300,8 @@ export class Isaac extends Errand{
   this.at('rock',1.05,()=>sound('creak'));this.at('dip',2.05,()=>sound('powerDip'));this.at('back',2.6,()=>sound('gateClunk'));
   const n=Math.sin(e*71)*.5+Math.sin(e*127)*.5;this.dark=e<2.05||e>3.7?0:e<2.6?clamp((e-2.05)/.35)*.72+n*.12:e<3.3?(n>.05?.68:.12):n>.45?.3:0;
   g.east.lever=this.pulled;if(e>2.7)q.a+=turn(-PI*.5+Math.sin(e*5)*.9-q.a)*Math.min(1,dt*6);
-  if(e>4.4){this.dark=0;g.east.lever=0;this.enter('out',g);}
+  this.at('whoa',3.75,()=>this.say(null,ISAAC_SAYS.nudged,2.6));
+  if(e>6.1){this.dark=0;g.east.lever=0;this.enter('out',g);}
  }
 
  // ---- Home -----------------------------------------------------------------------------------------
