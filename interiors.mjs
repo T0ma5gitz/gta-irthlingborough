@@ -1,14 +1,14 @@
-import {OPTIONAL_INTERIORS} from './optional-interiors.mjs?v=122';
+import {OPTIONAL_INTERIORS} from './optional-interiors.mjs?v=124';
 import {FARM_OFFICE_DOOR} from './farm-plan.mjs?v=71';
 import {CELL_DOOR} from './custody.mjs?v=71';
-import {HOME,GRANDMA_DOOR,SCHOOL_DOOR,CHURCH_DOOR,SUB_DOOR,MARKET_DOOR,WILDWARD_DOOR,CROSS} from './borough-layout.mjs?v=122';
-import {HIROJI_ROOM} from './hiroji.mjs?v=122';
+import {HOME,GRANDMA_DOOR,SCHOOL_DOOR,CHURCH_DOOR,SUB_DOOR,MARKET_DOOR,WILDWARD_DOOR,CROSS} from './borough-layout.mjs?v=124';
+import {HIROJI_ROOM} from './hiroji.mjs?v=124';
 import {HOME_ARMCHAIR} from './home-scene.mjs?v=112';
-import {POLICE_ROOM} from './mission-rooms.mjs?v=122';
+import {POLICE_ROOM} from './mission-rooms.mjs?v=124';
 import {POWER_ROOMS} from './power-rooms.mjs?v=122';
 import {STOP_ROOMS} from './stop-rooms.mjs?v=112';
 import {PRISON_ROOMS} from './prison-rooms.mjs?v=118';
-import {BASE_ROOMS} from './base-room.mjs?v=114';
+import {BASE_ROOMS} from './base-room.mjs?v=124';
 export const INTERIOR_LAYOUT='cozy-1',INTERACT_REACH=56,EXIT_REACH=45;
 const wall=(x,y,w,h)=>({x,y,w,h}),f=(kind,x,y,w,h,color)=>({kind,x,y,w,h,color});
 export const INTERIORS={

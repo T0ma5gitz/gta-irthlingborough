@@ -1,6 +1,6 @@
 import {SKYLINE_SPAWN} from './treasure-plan.mjs?v=71';
 import {outskirtsDistrict} from './outskirts-plan.mjs?v=122';
-import {WORLD_EAST,eastDistrict} from './east-plan.mjs?v=122';
+import {WORLD_EAST,eastDistrict} from './east-plan.mjs?v=124';
 // Phase one geography, based on Tom's second paper map. North is up.
 export const WORLD_LAYOUT='ward-borough-2';
 export const SIZE={width:WORLD_EAST,height:7200};

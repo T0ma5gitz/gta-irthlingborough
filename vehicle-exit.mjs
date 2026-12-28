@@ -1,4 +1,4 @@
-import {bodyShape} from './impact-physics.mjs?v=122';
+import {bodyShape} from './impact-physics.mjs?v=124';
 // Check the whole short walk from the seat to the door, not just its landing.
 // Thin fences must not be skipped even when the far side itself is clear.
 export function vehicleExitPose(body,blocked,others=[],offset=58){

@@ -1,9 +1,9 @@
 // The way into Act 2 once Act 1 is finished: a seat at home, a question, and
 // Charlie nodding off to Dad's piano. Nothing here runs once Act 2 has begun.
 import {ARMCHAIR_POSE,HOME_STANDING_POSE,HOME_ARMCHAIR} from './home-scene.mjs?v=112';
-import {interiorBlocked} from './interiors.mjs?v=122';
-import {walkingPath} from './following-trail.mjs?v=122';
-import {HOME} from './borough-layout.mjs?v=122';
+import {interiorBlocked} from './interiors.mjs?v=124';
+import {walkingPath} from './following-trail.mjs?v=124';
+import {HOME} from './borough-layout.mjs?v=124';
 import {actTwo,ACT_W} from './title-letters.mjs?v=114';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const SEAT_TIMES={pan:5.4,sit:1.15,doze:5.3},SEAT_REACH=68;

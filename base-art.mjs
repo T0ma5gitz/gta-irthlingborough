@@ -1,4 +1,5 @@
-import {BASE_ROOM,BOARD_SPOT,BOARD_START,BULB,SIDE_DOOR} from './base-room.mjs?v=114';
+import {drawSheet} from './pod-cars.mjs?v=124';
+import {BASE_ROOM,BOARD_SPOT,BOARD_START,BULB,SIDE_DOOR} from './base-room.mjs?v=124';
 import {drawBoard,BLANK} from './plan-board.mjs?v=120';
 const TAU=Math.PI*2,W=BASE_ROOM.width,H=BASE_ROOM.height,X=28,Y=28;
 const box=(c,x,y,w,h,k,r=2)=>{c.fillStyle=k;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
@@ -24,6 +25,7 @@ function room(){
 }
 const web=(c,x,y,sx,sy,r)=>{c.save();c.translate(x,y);c.scale(sx,sy);c.strokeStyle='#f2f0e855';c.lineWidth=.8;c.beginPath();for(const a of [0,.4,.8,1.2,1.57]){c.moveTo(0,0);c.lineTo(Math.cos(a)*r,Math.sin(a)*r);}for(const q of [.35,.6,.85])for(let i=0;i<4;i++){const a=[0,.4,.8,1.2,1.57];c.moveTo(Math.cos(a[i])*r*q,Math.sin(a[i])*r*q);c.quadraticCurveTo(Math.cos(a[i]+.2)*r*q*.86,Math.sin(a[i]+.2)*r*q*.86,Math.cos(a[i+1])*r*q,Math.sin(a[i+1])*r*q);}c.stroke();c.restore();};
 const paint={
+ sheet(c,f){drawSheet(c,f.x+f.w/2,f.y+f.h/2,-Math.PI/2);},
  board(){},
  mower(c,f){const {x,y}=f;c.fillStyle='#0000002e';c.beginPath();c.ellipse(x+36,y+58,38,42,0,0,TAU);c.fill();for(const [u,v] of [[4,42],[54,42],[4,78],[54,78]])box(c,x+u,y+v,9,15,'#22252b',3);box(c,x+9,y+38,48,54,'#b7352d',8);box(c,x+13,y+42,40,40,'#d2483c',7);dot(c,x+33,y+62,13,'#2d3037');dot(c,x+33,y+62,9,'#4c525c');line(c,x+33,y+62,x+42,y+56,'#c9ced2',2);line(c,x+16,y+42,x+14,y+4,'#30343c',4);line(c,x+50,y+42,x+52,y+4,'#30343c',4);line(c,x+12,y+4,x+54,y+4,'#23262c',6);box(c,x+15,y+16,36,24,'#3f7a4a',5);c.strokeStyle='#2e5c38';c.lineWidth=1;for(let i=0;i<4;i++){c.beginPath();c.moveTo(x+18,y+20+i*5);c.lineTo(x+48,y+20+i*5);c.stroke();}},
  racking(c,f){const {x,y,w,h}=f;box(c,x+4,y+5,w,h,'#0000002e',2);box(c,x,y,w,h,'#7b838a',1);for(let i=0;i<4;i++){const yy=y+4+i*48;box(c,x+4,yy,w-8,42,'#b9a37e',1);line(c,x+4,yy+42,x+w-4,yy+42,'#565d64',2);}

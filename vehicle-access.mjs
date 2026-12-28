@@ -1,14 +1,14 @@
-import {bodyClear} from './npc-driving.mjs?v=122';
-import {bodyShape} from './impact-physics.mjs?v=122';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=122';
+import {bodyClear} from './npc-driving.mjs?v=124';
+import {bodyShape} from './impact-physics.mjs?v=124';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=124';
 import {footRoute,clearFootSegment} from './foot-route.mjs?v=96';
-import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=122';
-import {streetKey,streetProfiles,trafficFinish} from './traffic-models.mjs?v=119';
-import {hopLift} from './pedestrian-hop.mjs?v=122';
-import {sayAmbient} from './speech.mjs?v=122';
+import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=124';
+import {streetKey,streetProfiles,trafficFinish} from './traffic-models.mjs?v=124';
+import {hopLift} from './pedestrian-hop.mjs?v=124';
+import {sayAmbient} from './speech.mjs?v=124';
 
 import {makeTrailer,tow} from './towing.mjs?v=111';
-import {EAST_PARKED} from './parked-east.mjs?v=122';
+import {EAST_PARKED} from './parked-east.mjs?v=124';
 
 const pose=p=>({x:p.x,y:p.y,a:p.a});
 const lerp=(a,b,t)=>a+(b-a)*t;

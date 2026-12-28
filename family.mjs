@@ -3,16 +3,16 @@
 // top-level fields always describe whoever is being played, so nothing else
 // needs to know there are three of them.
 import {ACT} from './act.mjs?v=112';
-import {CAR_SPAWNS,HOME} from './borough-layout.mjs?v=122';
-import {VEHICLE_IDS} from './vehicles.mjs?v=122';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=122';
-import {withinVehicle} from './walk-clearance.mjs?v=122';
-import {freeDoor} from './vehicle-access.mjs?v=122';
+import {CAR_SPAWNS,HOME} from './borough-layout.mjs?v=124';
+import {VEHICLE_IDS} from './vehicles.mjs?v=124';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=124';
+import {withinVehicle} from './walk-clearance.mjs?v=124';
+import {freeDoor} from './vehicle-access.mjs?v=124';
 import {MAZE} from './yards-plan.mjs?v=112';
 import {Heelys} from './heelys.mjs?v=112';
 import {SQUEEZE,cleanNooks,nookAt,NOOKS} from './nooks.mjs?v=122';
 
-import {cleanSeen,lookAround} from './act-two.mjs?v=122';
+import {cleanSeen,lookAround} from './act-two.mjs?v=124';
 
 export const BROTHER_IDS=['charlie','lewis','isaac'];
 export const BROTHERS={
@@ -158,7 +158,7 @@ export class Family{
  stepOut(g,r,v){const p=freeDoor(g,v,BIKES.includes(r.ride)?37:58)||freeDoor(g,v,41);if(!p)return;Object.assign(r,p,{a:v.a,ride:null});g.emit('door',{kind:'vehicle',entering:false});}
  sendBack(g,id){
   const r=this.records[id],hadCar=r.ride==='rs3'||!r.ride&&r.lastVehicle==='rs3'&&dist(g.rs3,r)<700;
-  if(id==='charlie'&&hadCar&&g.impounded!=='rs3'&&!(g.inCar&&g.activeVehicle==='rs3')&&dist(g.rs3,g.mapActor)>UNSEEN&&dist(WASH,g.mapActor)>UNSEEN&&!this.wheelsAt(g,WASH.x,WASH.y,g.rs3,48)){Object.assign(g.rs3,WASH,{speed:0});g.impacts.clear(g.rs3);}
+  if(id==='charlie'&&hadCar&&!g.story?.two?.stowed&&g.impounded!=='rs3'&&!(g.inCar&&g.activeVehicle==='rs3')&&dist(g.rs3,g.mapActor)>UNSEEN&&dist(WASH,g.mapActor)>UNSEEN&&!this.wheelsAt(g,WASH.x,WASH.y,g.rs3,48)){Object.assign(g.rs3,WASH,{speed:0});g.impacts.clear(g.rs3);}
   if(dist(ROUTINES[id],g.mapActor)<UNSEEN*.6)return;
   this.records[id]={...fresh(id),lastVehicle:r.lastVehicle,lastBike:r.lastBike};
  }
@@ -172,7 +172,7 @@ export class Family{
  }
  // Washing Gertrude, one side and then the other. If she is out, the drive.
  charlie(g,r,dt){
-  const home=dist(g.rs3,WASH)<60&&!(g.inCar&&g.activeVehicle==='rs3');
+  const home=!g.story?.two?.stowed&&dist(g.rs3,WASH)<60&&!(g.inCar&&g.activeVehicle==='rs3');
   r.job=(r.job||0)+dt;
   if(home){
    const c=g.rs3,spots=[[-28,36],[2,36],[30,36],[60,40,1],[62,2],[60,-40,1],[30,-36],[0,-36],[-28,-36],[-60,-40,1],[-61,2],[-60,40,1]],k=(r.spot||0)%spots.length,[u,v,pass]=spots[k];

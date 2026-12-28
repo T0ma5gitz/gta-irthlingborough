@@ -1,4 +1,4 @@
-import {POLICE_ROOM} from './mission-rooms.mjs?v=122';
+import {POLICE_ROOM} from './mission-rooms.mjs?v=124';
 // Ambient speech is always attached to an actor, never a screen-side panel.
 export const SPEECH={width:258,font:14,lineHeight:18,padding:10,gap:24};
 export const AMBIENT_SECONDS=3;

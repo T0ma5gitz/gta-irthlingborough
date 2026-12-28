@@ -1,8 +1,8 @@
 import {tone,winter} from './season.mjs?v=112';
-import {crowdOffset} from './crowd-hop.mjs?v=122';
-import {PLAZA,FROG_HOME} from './living-world.mjs?v=122';
-import {isWater,surfaceAt} from './terrain.mjs?v=122';
-import {flowerClearOfRoutes} from './flower-placement.mjs?v=122';
+import {crowdOffset} from './crowd-hop.mjs?v=124';
+import {PLAZA,FROG_HOME} from './living-world.mjs?v=124';
+import {isWater,surfaceAt} from './terrain.mjs?v=124';
+import {flowerClearOfRoutes} from './flower-placement.mjs?v=124';
 const TAU=Math.PI*2,distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const disk=(c,x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};
 function line(c,pts,color,w=2){c.strokeStyle=color;c.lineWidth=w;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();}

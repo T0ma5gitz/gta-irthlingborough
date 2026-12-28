@@ -1,5 +1,5 @@
 import {VAULT_CRATE,inFarm} from './farm-plan.mjs?v=71';
-import {bodyShape} from './impact-physics.mjs?v=122';
+import {bodyShape} from './impact-physics.mjs?v=124';
 export function farmCheckpointPose(g){
  const bodies=[...g.vehicles,...g.bikes,...g.traffic,...g.cops,...g.missionVehicles];
  // Stay on the exterior western strip; never search through/inside the fence.

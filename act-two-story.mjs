@@ -1,26 +1,29 @@
 // Act 2's story: the tunnel, the ambush, the phone call, the garage and the
 // first visit to HMP Nene View. It runs alongside Act 1's finished story, which
 // stays exactly as it was left; nothing in here changes an Act 1 mission.
-import {CROSS,HOME} from './borough-layout.mjs?v=122';
-import {INTERIORS} from './interiors.mjs?v=122';
+import {CROSS,HOME} from './borough-layout.mjs?v=124';
+import {INTERIORS} from './interiors.mjs?v=124';
 import {ARMCHAIR_POSE,HOME_STANDING_POSE} from './home-scene.mjs?v=112';
 import {Weather} from './weather.mjs?v=112';
 import {footRoute} from './foot-route.mjs?v=96';
 import {A2_LINES,BANTER,OVERHEARD,SKETCH} from './act-two-script.mjs?v=118';
-import {Company,MATES} from './company.mjs?v=122';
-import {SIDE_DOOR,BOARD_SPOT,BOARD_START,BASE_ROOM} from './base-room.mjs?v=114';
+import {Company,MATES} from './company.mjs?v=124';
+import {SIDE_DOOR,BOARD_SPOT,BOARD_START,BASE_ROOM,SHEET} from './base-room.mjs?v=124';
 import {BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=120';
 import {PRISON_DOOR,PRISON,VISITOR_BAYS,PULL_UP} from './prison-plan.mjs?v=118';
 import {BOOTH} from './prison-rooms.mjs?v=118';
-import {onBridge,BRIDGE,bridgePoint} from './east-plan.mjs?v=122';
+import {onBridge,BRIDGE,bridgePoint} from './east-plan.mjs?v=124';
 import {LARRY_HOME} from './larry-script.mjs?v=120';
-import {Larry,LARRY,LARRY_GATE,larryReady} from './larry.mjs?v=123';
-import {COVER,PARKED,BLOCKADE,GATE_GAP,ROOM,boxNear} from './larry-plan.mjs?v=123';
-import {Isaac,isaacReady} from './isaac.mjs?v=123';
+import {Larry,LARRY,LARRY_GATE,larryReady} from './larry.mjs?v=124';
+import {COVER,PARKED,BLOCKADE,GATE_GAP,ROOM,boxNear} from './larry-plan.mjs?v=124';
+import {Isaac,isaacReady} from './isaac.mjs?v=124';
 import {ISAAC_HOME} from './isaac-script.mjs?v=123';
 import {DO_NOT_PULL,AT_GATE as POWER_GATE,LANDED} from './isaac-plan.mjs?v=122';
+import {Charlie,POD_DAY,POD_QUOTE,charlieReady} from './charlie.mjs?v=124';
+import {CHARLIE_HOME} from './charlie-script.mjs?v=124';
+import {SHOW} from './pod-plan.mjs?v=124';
 import {VENT_END} from './power-rooms.mjs?v=122';
-import {ROADWORKS} from './traffic.mjs?v=122';
+import {ROADWORKS} from './traffic.mjs?v=124';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const VISITING_TIME='Visiting Time';
 export const A2_PHASES=['dig','cave','climb','ambush','hold','arrest','title','sunday','ringing','call','dug','call2','look','after','out','nobody','quiet','bulb','wheel','plan1','write1','pleased','plan2','minecraft','write2','drive','gate','gateopen','desk','through','sitdown','visit','goodbye','back','passed','sketch','plan','spread','try','free'];
@@ -55,13 +58,14 @@ const spots={charlie:{x:262,y:238},isaac:{x:326,y:250},lewis:{x:222,y:176}};
 // about it afterwards. They can be done in any order.
 const OWN={
  larry:{title:LARRY,who:'lewis',make:Larry,ready:larryReady,home:LARRY_HOME},
- isaac:{title:DO_NOT_PULL,who:'isaac',make:Isaac,ready:isaacReady,home:ISAAC_HOME}
+ isaac:{title:DO_NOT_PULL,who:'isaac',make:Isaac,ready:isaacReady,home:ISAAC_HOME},
+ charlie:{title:POD_DAY,who:'charlie',make:Charlie,ready:charlieReady,home:CHARLIE_HOME}
 };
 export const boardWith=titles=>{const done=Object.values(OWN).filter(o=>titles.includes(o.title)).map(o=>o.who);return done.length?{...PLANNED,done,boom:done.includes('lewis')?1:0}:PLANNED;};
 export class ActTwoStory{
  constructor(raw=null){
   const phase=raw?.phase==='leave'?'spread':A2_PHASES.includes(raw?.phase)?raw.phase:'dig';
-  this.state={phase:AGAIN[phase]||phase,elapsed:0,said:{...(raw?.said||{})},passed:Array.isArray(raw?.passed)?raw.passed.filter(m=>[VISITING_TIME,LARRY,DO_NOT_PULL].includes(m)):[]};
+  this.state={phase:AGAIN[phase]||phase,elapsed:0,said:{...(raw?.said||{})},passed:Array.isArray(raw?.passed)?raw.passed.filter(m=>[VISITING_TIME,LARRY,DO_NOT_PULL,POD_DAY].includes(m)):[]};
   if(phase==='free'&&!raw?.passed)this.state.passed=[VISITING_TIME];
   // A brother's own mission, while there is one. It answers for itself.
   const own=phase==='free'&&OWN[raw?.quest?.id];this.quest=own?new own.make(raw.quest):null;
@@ -78,7 +82,10 @@ export class ActTwoStory{
  get seated(){return SITTING.has(this.phase);}
  get alerting(){return this.phase==='ringing';}
  get cinematic(){return this.duty?this.quest.cinematic:!FREE.has(this.phase);}
- get silent(){return this.grandma||this.phase==='bulb';}
+ get silent(){return this.grandma||this.phase==='bulb'||!!this.quest?.quiet;}
+ // Gertrude is under a sheet in the garage until the big night, or being fitted.
+ get sheeted(){return this.state.passed.includes(POD_DAY)&&!this.quest?.stowed;}
+ get stowed(){return this.sheeted||!!this.quest?.stowed;}
  get piano(){return !this.hush&&!this.grandma&&!(this.phase==='passed');}
  get siren(){return ['ambush','hold'].includes(this.phase)||this.phase==='arrest'&&this.state.elapsed<7;}
  get mission(){if(this.duty)return this.quest.mission;return ['drive','gate','gateopen','desk','through','sitdown','visit','goodbye','back'].includes(this.phase)?1:0;}
@@ -112,8 +119,10 @@ export class ActTwoStory{
  enter(phase,g){
   this.state.phase=phase;this.state.elapsed=0;this.queued=false;this.chorus=null;this.line=null;this.marks={};this.begin(g);g.resetDrivingInputs?.(true);g.emit('save');g.emit('lockInput');
  }
- attach(g){delete g.player.kit;this.begin(g,true);this.quest?.attach(g);this.roadworks(g);this.seal(g);}
+ attach(g){Object.assign(SHOW,{wrecks:true,van:true});delete g.player.kit;this.begin(g,true);this.quest?.attach(g);this.sheet();this.roadworks(g);this.seal(g);}
  // ---- A mission of somebody's own -------------------------------------------
+ // She takes up room, sheet or no sheet.
+ sheet(){const list=BASE_ROOM.furniture,i=list.findIndex(f=>f.kind==='sheet'),on=this.sheeted;if(on&&i<0)list.push({...SHEET});if(!on&&i>=0)list.splice(i,1);}
  pass(title,g){if(!this.state.passed.includes(title))this.state.passed.push(title);g.emit('missionPassed',{title,respect:0,totalRespect:0,tally:'Act 2 · '+this.state.passed.length+' of 5 missions'});}
  startQuest(id,g){this.quest=new OWN[id].make({phase:'approach'});this.quest.begin(g);}
  // Nobody gets into the power station by the front door until Isaac has been.
@@ -125,7 +134,7 @@ export class ActTwoStory{
   const done=OWN[this.quest.id];this.quest.end(g);this.quest=null;const taken=(x,y)=>MATES.concat('charlie').some(id=>{const r=g.family.records[id];return id!==g.family.active&&r?.interior==='base'&&Math.hypot(r.x-x,r.y-y)<44;});
   // Everybody is in, for once.
   for(const id of ['charlie',...MATES])if(id!==g.family.active)Object.assign(g.family.records[id],TRIANGLE[id],{interior:'base',routine:false,away:0,ride:null,walk:0,lift:0,opacity:1,passenger:false,rolling:false,washing:false,lying:false,controller:false});
-  const at=[[250,214],[306,214],[200,236],[340,240]].find(([x,y])=>!taken(x,y))||[250,214];this.inside(g,'base',{x:at[0],y:at[1],a:-PI/2});g.syncPookie();g.emit('scene');g.emit('save');this.home=1.1;this.homeSays=done.home;
+  this.sheet();const at=[[250,214],[306,214],[200,236],[262,262]].find(([x,y])=>!taken(x,y))||[250,214];this.inside(g,'base',{x:at[0],y:at[1],a:-PI/2});g.syncPookie();g.emit('scene');g.emit('save');this.home=1.1;this.homeSays=done.home;
  }
  // The transporter on the far side of the bridge, for as long as it is needed.
  get parked(){return this.state.passed.includes(LARRY)||!!this.quest?.coning&&this.quest.rig===null&&(this.quest.phase!=='park'||this.quest.state.elapsed>.75);}
@@ -342,8 +351,9 @@ export class ActTwoStory{
   if(this.phase==='free'&&todo.length){
    const next={...m,mission:0,available:true,kind:'interact'},mine=todo.find(o=>o.who===g.family.active);
    if(mine?.who==='isaac')return {...next,title:'Get to the power station.',hint:'Over the bridge, then follow the road south.',...(g.interior?{...INTERIORS[g.interior].exit,room:g.interior}:POWER_GATE)};
+   if(mine?.who==='charlie'){const c=g.rs3,out=g.interior?{...INTERIORS[g.interior].exit,room:g.interior}:null;return g.inCar&&g.car===c?{...next,title:'Take Gertrude to Ward Autos.',hint:g.wanted?'Lose the police first.':'Stop on the forecourt.',...POD_QUOTE}:{...next,kind:out?'interact':'car',title:'Get into Gertrude.',hint:'She needs some work before the big night.',x:c.x,y:c.y,...out};}
    if(mine)return {...next,title:'Get to Nene Works.',hint:g.riding?'Park up outside. You’ll have to go in on foot.':'On foot, through the main gate.',...(g.interior?{...INTERIORS[g.interior].exit,room:g.interior}:LARRY_GATE)};
-   const names=todo.map(o=>o.who==='lewis'?'Lewis':'Isaac').sort((a,b)=>a==='Lewis'?-1:1).join(' or '),why=todo.length>1?'They’ve both got jobs to do.':todo[0].who==='lewis'?'He has a truck to find.':'He has the power to turn off.';
+   const order=['charlie','lewis','isaac'],names=todo.map(o=>o.who).sort((a,b)=>order.indexOf(a)-order.indexOf(b)).map(id=>id[0].toUpperCase()+id.slice(1)).join(' or '),why=todo.length>1?'They’ve both got jobs to do.':{lewis:'He has a truck to find.',isaac:'He has the power to turn off.',charlie:'Gertrude needs some work.'}[todo[0].who];
    return {...next,title:'Switch to '+names+'.',hint:why+(g.touching===false?' Press C, or hold the mouse on '+g.family.name+'.':' Hold your thumb on '+g.family.name+'.'),x:g.mapActor.x,y:g.mapActor.y,hideWaypoint:true};
   }
   return null;

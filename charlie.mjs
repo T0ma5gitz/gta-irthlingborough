@@ -1,0 +1,287 @@
+// "A Day at the Pod": Gertrude needs serious work, and serious work costs
+// serious money. The act's story owns this and hands it every question while it
+// is running; when it is over it is thrown away.
+import {Errand} from './errand.mjs?v=122';
+import {POD_LINES,POD_SAYS} from './charlie-script.mjs?v=124';
+import {Derby} from './charlie-derby.mjs?v=124';
+import {POD_DAY,BAY,REPAIR_BAY,DOOR,POSTER,ROLLED_OUT,EVENING,LATE,EVENING_SKY,ARRIVE,PARK,HIS_SPOT,LEANING,MEET,CASH_AT,LANE,GRID,LENGTH,DragCar,RivalDriver,DriftScore,DRIFT_START,DRIFT_TARGET,LANE_SHUT} from './charlie-plan.mjs?v=124';
+import {BOWL,PAD,TREE,ICECREAM,SHOW} from './pod-plan.mjs?v=124';
+import {boxNear} from './larry-plan.mjs?v=124';
+const PI=Math.PI,UP=-PI/2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const PHASES=['quote','poster','drive','rival','drag','dragwon','driftcard','drift','driftdone','lost','derbytalk','derbycard','derby','beaten','cash','reveal','amaze','passed','tick'];
+const FREE=new Set(['drive','drift','derby','cash']);
+// Loading part-way through starts that event again, and never the one before it.
+const AGAIN={poster:'quote',dragwon:'driftcard',drift:'driftcard',driftdone:'derbytalk',lost:'drag',derby:'derbycard',beaten:'cash',amaze:'reveal',passed:'tick'};
+const SCENES={poster:'poster',drag:'drag',driftcard:'podcard',derbycard:'podcard',tick:'tick'};
+// Everything that begins behind black.
+const OPENS=new Set(['drive','rival','drag','dragwon','driftcard','drift','derbytalk','derbycard','derby','beaten','cash','reveal']);
+const AT_POD=new Set(['rival','drag','dragwon','driftcard','drift','driftdone','lost','derbytalk','derbycard','derby','beaten']);
+const HERE=new Set(['quote','poster','reveal','amaze','passed']);
+const someone=(id,p,kit,extra={})=>({id,name:'',role:'worker',kit,color:'#5f7f95',trim:'#2f3b46',walk:0,x:p.x,y:p.y,a:p.a||0,...extra});
+export class Charlie extends Errand{
+ id='charlie';who='charlie';
+ constructor(raw=null){
+  super();const phase=PHASES.includes(raw?.phase)?raw.phase:'quote';
+  let at=AGAIN[phase]||phase;if(phase==='lost')at=raw.back||'drag';
+  const b=raw?.best||{},n=v=>Number.isFinite(v)&&v>0?v:null;
+  this.state={phase:at,elapsed:0,said:{...(raw?.said||{})},best:{drag:n(b.drag),drift:n(b.drift),derby:n(b.derby)}};
+  this.chat=[];this.actors=[];this.vehicles=[];this.line=null;this.marks={};this.clock=0;this.queued=false;
+  this.shutter=0;this.drag=null;this.drift=null;this.derby=null;this.van=null;this.his=null;this.beast=0;this.puffs=[];this.back=null;this.result=null;this.lamps=0;
+ }
+ snapshot(){const s=this.state;return {id:'charlie',phase:s.phase,said:{...s.said},best:{...s.best},...(this.back?{back:this.back}:{})};}
+ get mission(){return this.phase==='tick'?0:4;}
+ get identity(){return this.phase;}
+ get locked(){return !FREE.has(this.phase);}
+ get cinematic(){return this.locked;}
+ get scene(){const s=SCENES[this.phase];return s||null;}
+ get card(){return {drag:'drag',driftcard:'drift',derbycard:'derby'}[this.phase]||null;}
+ get seatLocked(){return this.phase==='drift'||this.phase==='derby';}
+ get solo(){return this.phase==='derby'||this.phase==='drift';}
+ // Gertrude is being worked on, or worn: something else is drawing her.
+ get stowed(){return ['reveal','amaze','passed'].includes(this.phase);}
+ get atPod(){return AT_POD.has(this.phase);}
+ // The van plays all the way through it, so nothing else does.
+ get quiet(){return ['derbycard','derby','beaten'].includes(this.phase)||this.phase==='reveal'&&this.state.elapsed>1.2;}
+ get vanOut(){return !!this.van;}
+ get fade(){
+  const e=this.state.elapsed,p=this.phase,m=this.marks;let f=OPENS.has(p)?1-clamp((e-.12)/.6):0;
+  if(m.cut!=null)f=Math.max(f,clamp((e-m.cut)/.42));
+  if(p==='passed')f=clamp((e-6)/.5);
+  return p==='tick'?1:f;
+ }
+ // Down to black, then on to the next thing.
+ cut(to){if(this.marks.cut==null){this.marks.cut=this.state.elapsed;this.marks.to=to;}}
+
+ // ---- From one moment to the next --------------------------------------------
+ begin(g,loading=false){
+  const p=this.phase,two=g.story.two;g.wanted=0;g.cops=[];
+  if(this.atPod){two.stage(g,EVENING,EVENING_SKY);this.hold(g,true);this.his??={...HIS_SPOT,model:'supercar',type:'traffic',color:'#f4f5f3',speed:0,hp:100,podfather:true};}
+  else{this.hold(g,false);if(g.clock.staged!=null){g.clock.staged=g.clock.stagedSnow=null;if(g.clock.mode==='dynamic')g.clock.minutes=LATE;g.clock.update(0,false);}this.his=null;}
+  if(p!=='derby'&&p!=='beaten'&&p!=='derbycard'&&p!=='derbytalk')this.pack(g);
+  if(HERE.has(p)){this.park(g,p==='quote'||p==='poster'?{...BAY,a:UP}:null);this.clearBay(g);}
+  if(p==='quote'){this.stand(g,{x:3996,y:2676,a:-.1});this.spin=-1.9;this.actors=[someone('pod-mechanic',{x:4070,y:2606},'mechanic')];if(!loading)g.emit('scene');this.inspect(0);}
+  if(p==='poster')this.actors=[someone('pod-mechanic',{x:4030,y:2592,a:UP},'mechanic')];
+  if(p==='drive'){this.actors=[];if(loading||!g.inCar||g.car!==g.rs3)this.mount(g);g.emit('scene');}
+  if(p==='rival'){this.park(g,PARK);this.stand(g,{x:PARK.x+4,y:PARK.y-31,a:UP});this.actors=[this.podfather(LEANING)];g.emit('scene');}
+  if(p==='drag'){this.actors=[];this.toGrid(g);this.drag=null;g.emit('scene');}
+  if(p==='dragwon'){this.park(g,{...PARK});this.stand(g,{x:PARK.x+44,y:PARK.y+38,a:.3});this.actors=[this.podfather({x:10880,y:5000,a:PI})];g.emit('scene');}
+  if(p==='driftcard'||p==='drift'){this.actors=[];if(p==='driftcard'||loading)this.toPad(g);g.emit('scene');}
+  if(p==='driftdone')this.actors=[this.podfather({x:11064,y:4180,a:0})];
+  if(p==='derbytalk')this.enterVan(g);
+  if(p==='derbycard'||p==='derby'){if(p==='derbycard'||!this.derby)this.toBowl(g);this.actors=[];g.emit('scene');}
+  if(p==='beaten')this.beatenAt(g);
+  if(p==='cash'){this.actors=[];this.park(g,CASH_AT);this.mount(g);g.emit('scene');}
+  if(p==='reveal'){this.shutter=1;this.beast=0;this.lamps=0;this.puffs=[];this.stand(g,{x:3978,y:2670,a:-.3});this.actors=[someone('pod-mechanic',{x:4172,y:2624,a:PI*.85},'mechanic')];this.roll={x:DOOR.x+DOOR.w/2,y:2650,a:UP};g.emit('scene');}
+  if(p==='amaze'){this.beast=1;this.lamps=1;this.shutter=1;this.roll={...ROLLED_OUT,a:PI/2};}
+  Object.assign(SHOW,{wrecks:!['derbycard','derby','beaten'].includes(p),van:!this.van});
+  if(p==='passed')two.pass(POD_DAY,g);
+  if(p==='tick'){this.pack(g);this.actors=[];this.stand(g,{x:3978,y:2670,a:0});}
+ }
+ podfather(p){return someone('podfather',p,'podfather',{color:'#f3f1ea',trim:'#2a2f38'});}
+ // The regulars stop what they are doing for as long as this lasts.
+ hold(g,on){const pod=g.east?.pod;if(pod)pod.borrow(on);}
+ park(g,at){if(!at)return;const c=g.rs3;Object.assign(c,at,{speed:0,hp:100,vx:0,vy:0,panels:undefined,brokenLights:0});g.impacts.clear(c);g.collisionFX.clear(c);if(g.impounded==='rs3')g.impounded=null;}
+ // Nobody else's car is left in the way of the doors.
+ clearBay(g){let n=0;const near=v=>v.x>3880&&v.x<4240&&v.y>2560&&v.y<2790;for(const v of [...g.vehicles,...g.bikes])if(v!==g.rs3&&!v.temporary&&near(v)){Object.assign(v,{x:4290+n++*64,y:2650,a:UP,speed:0});g.impacts.clear(v);}for(const v of [...g.access.cars])if(near(v)&&!v.mission&&!v.cab)g.access.remove(v);}
+ mount(g){g.access.sequence=null;g.interior=null;g.onBike=false;g.inCar=true;g.activeVehicle='rs3';g.access.onFootLoan=false;g.seatVehicle?.(g.rs3);Object.assign(g.player,{x:g.rs3.x,y:g.rs3.y,a:g.rs3.a});g.clearGhost();}
+ talk(g,key,role=''){if(this.queued)return;this.queued=true;const lines=POD_LINES[key].map(([who,text])=>[who,role,text,{exact:true}]);lines.at(-1)[3].after='story:a2-pod-'+key;g.emit('extraDialog',{lines});}
+ dialogueDone(key,g){
+  if(!key.startsWith('pod-'))return false;key=key.slice(4);const e=this.state.elapsed;
+  if(key==='quote'&&this.phase==='quote')this.marks.point=e;
+  if(key==='rival'&&this.phase==='rival')this.cut('drag');
+  if(key==='official'&&this.phase==='derbytalk')this.marks.look=e;
+  if(key==='van'&&this.phase==='derbytalk')this.cut('derbycard');
+  if(key==='beaten'&&this.phase==='beaten')this.cut('cash');
+  if(key==='amaze'&&this.phase==='amaze')this.enter('passed',g);
+  return true;
+ }
+ sceneDone(kind,g){
+  const p=this.phase;
+  if(kind==='tick')g.story.two.questDone(g);
+  else if(p==='poster')this.enter('drive',g);
+  else if(p==='drag'){if(this.drag?.won>=2)this.enter('dragwon',g);else this.lose(g,'The Podfather won two runs. Launch on the green and shift in the green.');}
+  else if(p==='driftcard')this.enter('drift',g);
+  else if(p==='derbycard')this.enter('derby',g);
+ }
+ lose(g,reason){this.back={drag:'drag',drift:'driftcard'}[this.phase]||this.phase;const pose=this.phase;this.reason=reason;this.state.phase='lost';this.state.elapsed=0;this.marks={from:pose};this.line=null;g.actor.speed=0;g.resetDrivingInputs?.(true);g.emit('save');g.emit('missionFailed',{reason});}
+ retry(g){if(this.phase!=='lost')return false;const to=this.back||'drag';this.back=null;this.enter(to,g);return true;}
+ // Wasted, or stuck: the same event again, and only that one.
+ again(g){
+  g.destroyed=null;g.repair=null;g.arrested=false;g.interior=null;g.wanted=0;g.cops=[];const p=this.phase;
+  if(p==='drift')this.enter('driftcard',g);else if(p==='derby')this.enter('derbycard',g);
+  else{const at=p==='cash'?CASH_AT:{...BAY,a:PI/2};this.park(g,at);this.mount(g);g.emit('scene');}
+  g.clearGhost();g.emit('save');
+ }
+ pack(g){
+  if(this.derby){for(const v of this.derby.cars){const i=g.access.cars.indexOf(v);if(i>=0)g.access.cars.splice(i,1);g.impacts.clear(v);g.collisionFX.clear(v);}this.derby=null;}
+  if(this.van){delete g[this.van.key];if(g.activeVehicle===this.van.key){g.activeVehicle='rs3';g.inCar=false;}this.van=null;}
+ }
+ end(g){this.pack(g);this.hold(g,false);Object.assign(SHOW,{wrecks:true,van:true});this.his=null;this.actors=[];g.rs3.hp=100;Object.assign(g.rs3,WASH,{speed:0});if(g.clock.staged!=null){g.clock.staged=g.clock.stagedSnow=null;g.clock.update(0,false);}}
+
+ // ---- Ward Autos ----------------------------------------------------------------
+ // Slowly round her, looking at things and not liking them.
+ inspect(dt){const m=this.actors[0];if(!m||this.phase!=='quote'||this.marks.point!=null)return;const stop=Math.max(.12,Math.sin(this.clock*.9)*.7+.62);this.spin+=dt*.42*stop;const x=BAY.x+Math.cos(this.spin)*46,y=BAY.y+Math.sin(this.spin)*66,d=Math.hypot(x-m.x,y-m.y);m.x=x;m.y=y;m.walk+=d/16;const path=Math.atan2(Math.cos(this.spin)*66,-Math.sin(this.spin)*46),at=Math.atan2(BAY.y-y,BAY.x-x);m.a=path+turn(at-path)*(stop<.5?.9:.35);}
+ idle(dt,g){super.idle(dt);if(this.phase==='quote')this.inspect(dt);}
+
+ // ---- One: the strip ---------------------------------------------------------------
+ toGrid(g){this.park(g,{x:LANE.me,y:GRID,a:UP});this.mount(g);Object.assign(this.his??={},{x:LANE.him,y:GRID,a:UP,model:'supercar',type:'traffic',color:'#f4f5f3',speed:0,hp:100,podfather:true});}
+ startDrag(g){this.drag={run:0,won:0,lost:0,times:[],stage:'ready',t:0};this.nextRun(g);}
+ nextRun(g){const d=this.drag;Object.assign(d,{run:d.run+1,stage:'ready',t:0,lights:0,me:new DragCar(1),him:new RivalDriver(d.lost+d.won),mine:null,his:null,foul:false,said:null,saidAt:0,since:0,wait:3.1+Math.random()*.9,slow:0});this.toGrid(g);const pod=g.east.pod;pod.lights=0;pod.phase='rest';}
+ // One tap does everything: away on the green, then up through the box.
+ dragTap(g){
+  const d=this.drag;if(!d)return null;
+  if(d.stage==='ready'){if(d.t<1.5)return null;d.foul=true;d.stage='over';d.t=0;d.verdict='foul';d.lost++;g.east.pod.lights=5;return 'foul';}
+  if(d.stage!=='run'||d.mine!=null)return null;let how;
+  if(d.me.off&&!d.me.v){how=d.me.launch(d.since);d.said={perfect:'PERFECT LAUNCH',good:'GOOD LAUNCH',slow:'SLOW AWAY'}[how];}
+  else{how=d.me.shift();if(!how)return null;d.said={perfect:'PERFECT SHIFT',good:'SHIFT',early:'TOO EARLY',late:'TOO LATE'}[how];}
+  d.how=how;d.saidAt=this.clock;return how;
+ }
+ dragStep(dt,g){
+  const d=this.drag,pod=g.east.pod;if(!d)return;d.t+=dt;this.clock+=dt;g.time+=dt;pod.breathe(dt);
+  if(d.stage==='ready'){d.lights=d.t<1.5?0:Math.min(3,1+Math.floor((d.t-1.5)/.52));pod.phase='stage';pod.lights=d.lights;if(d.t>=d.wait){d.stage='run';d.t=0;d.since=0;d.lights=4;pod.phase='run';pod.t=0;pod.lights=4;pod.cheer=1;}}
+  else if(d.stage==='run'){
+   d.since+=dt;d.him.step(dt,d.since);const m=d.me,h=d.him.car;m.step(dt);
+   for(const [c,k,x] of [[m,'mine',LANE.me],[h,'his',LANE.him]]){if(d[k]==null&&c.s>=LENGTH){d[k]=d.since-(c.s-LENGTH)/Math.max(1,c.v);pod.board[k==='mine'?1:0]={time:d[k],speed:c.v*.24};pod.cheer=1;c.trap=c.v;}if(d[k]!=null)c.brake(dt);if(c.v>0&&(c.kick>0&&c.gear===1||d.since<.9&&c===h)&&Math.random()<dt*46)pod.puff(x+(Math.random()-.5)*30,GRID-c.s+36,14,0,50);}
+   d.slow=d.mine!=null||d.his!=null?d.slow+dt:0;
+   if(d.mine!=null&&d.his!=null||d.slow>(d.mine!=null?2.2:5.5)){d.stage='over';d.t=0;const w=d.mine!=null&&(d.his==null||d.mine<d.his);d.verdict=w?'won':'lost';d[w?'won':'lost']++;if(d.mine!=null){d.times.push(d.mine);if(!this.state.best.drag||d.mine<this.state.best.drag)this.state.best.drag=d.mine;}}
+  }else if(d.stage==='over'){if(!d.foul){d.me.brake(dt);d.him.car.brake(dt);}}
+  Object.assign(g.rs3,{x:LANE.me,y:Math.max(1560,GRID-d.me.s),a:UP,speed:d.me.v});Object.assign(g.player,{x:g.rs3.x,y:g.rs3.y});Object.assign(this.his,{x:LANE.him,y:Math.max(1560,GRID-d.him.car.s),a:UP,speed:d.him.car.v});
+ }
+
+ // ---- Two: the pad ------------------------------------------------------------------
+ toPad(g){this.park(g,DRIFT_START);this.mount(g);this.drift=new DriftScore();this.go=3;this.crashes=g.crashes;}
+ drifting(dt,g,sound){
+  const d=this.drift,c=g.rs3,m=g.motion||{};if(this.go>0){const was=Math.ceil(this.go);this.go-=dt;c.speed=0;if(Math.ceil(this.go)!==was)sound(this.go>0?'countIn':'countGo');return;}
+  this.hit=g.crashes!==this.crashes;this.crashes=g.crashes;c.hp=Math.max(c.hp,40);
+  const what=d.step(dt,c,c.speed,m.slip||0,this.hit);if(what==='up')sound('multUp',{rate:.8+d.mult*.12});if(what==='lost'||what==='hit')sound('multLost');if(what==='gate')sound('gatePing',{rate:.9+.03*(d.gate%4)});if(what==='lap')sound('lapDone');
+  if(d.hot&&Math.random()<dt*34)g.east.pod.puff(c.x-Math.cos(c.a)*30,c.y-Math.sin(c.a)*30,14);
+  if(d.done){const n=Math.floor(d.score);this.state.best.drift=Math.max(this.state.best.drift||0,n);this.result={drift:n};if(n>=DRIFT_TARGET){sound('eventWon');this.enter('driftdone',g);}else this.lose(g,n.toLocaleString('en-GB')+' points. You need '+DRIFT_TARGET.toLocaleString('en-GB')+'.');}
+ }
+
+ // ---- Three: the bowl ----------------------------------------------------------------
+ enterVan(g){
+  this.pack(g);this.park(g,{x:11360,y:3130,a:0});this.stand(g,{x:11414,y:3090,a:-.5});
+  this.actors=[someone('pod-official',{x:11462,y:3078,a:PI},'official',{color:'#d9782f'}),someone('pod-ices',{x:ICECREAM.x+52,y:ICECREAM.y+72,a:PI/2},'ices',{color:'#f3f1ea'})];g.emit('scene');
+ }
+ toBowl(g){
+  this.pack(g);this.park(g,{x:11360,y:3130,a:0});this.derby=new Derby(g.rng||Math.random);this.van=this.derby.van;this.van.name='Ice Cream Van';this.his=null;
+  for(const c of this.derby.cars)if(!g.access.cars.includes(c))g.access.cars.push(c);
+  const v=this.van;g.access.sequence=null;g.access.lastOwned='rs3';g.interior=null;g.onBike=false;g[v.key]=v;g.access.onFootLoan=false;g.seatVehicle(v);Object.assign(g.player,{x:v.x,y:v.y,a:v.a});g.clearGhost();
+ }
+ drive(dt,input,g){
+  if(this.phase!=='derby'||!this.derby||g.car!==this.van)return false;const d=this.derby,sound=(kind,o)=>g.emit('a2Sound',{kind,...o});
+  if(d.over)return true;const was=Math.ceil(d.wait/.8);d.step(dt,input);if(d.wait>0&&Math.ceil(d.wait/.8)!==was)sound('countIn');
+  Object.assign(g.player,{x:this.van.x,y:this.van.y,a:this.van.a});
+  for(const e of d.events){
+   if(e.type==='go')sound('countGo');
+   if(e.type==='hit'){g.collisionFX.contact(g,e.a,e.b,e.contact);if(e.mine)g.emit('crash',{severity:clamp(e.force/330,.12,.9),vehicleContact:true});sound('derbyHit',{level:(e.mine?1:.35)*clamp(e.force/220,.35,1.1),rate:.82+Math.random()*.36});}
+   if(e.type==='wall'&&dist(e.car,this.van)<700)sound('tyreWall',{level:e.car.me?.9:.3});
+   if(e.type==='out'&&!e.car.me){sound('engineOut');g.emit('derbyOut',{left:d.left});}
+  }
+  if(d.over==='won'){this.state.best.derby=Math.min(this.state.best.derby||1e9,d.time);this.marks.won=this.state.elapsed;}
+  return true;
+ }
+ beatenAt(g){
+  // Straight out of the last crash: everything stays exactly where it stopped.
+  if(!this.derby)this.toBowl(g);const d=this.derby,v=this.van,h=d.him;for(const c of d.cars){c.speed=c.kx=c.ky=c.spin=0;if(c!==v)c.hp=0;}v.hp=Math.max(v.hp,14);
+  const s=Math.sin(h.a)*30,q=Math.cos(h.a)*30,side=dist({x:h.x+s,y:h.y-q},v)<dist({x:h.x-s,y:h.y+q},v)?1:-1;this.actors=[this.podfather({x:h.x+s*side,y:h.y-q*side})];
+  const f=Math.atan2(h.y-v.y,h.x-v.x);this.stand(g,{x:v.x-Math.sin(v.a)*32*(Math.sin(f-v.a)>0?1:-1),y:v.y+Math.cos(v.a)*32*(Math.sin(f-v.a)>0?1:-1),a:f});g.emit('scene');
+ }
+
+ // ---- Objectives and buttons -----------------------------------------------------------
+ objective(g){
+  const m={story:true,act:0,mission:4,missionTitle:POD_DAY,totalSteps:5,kind:'interact'},p=this.phase,riding=g.inCar&&g.car===g.rs3,car={kind:'car',title:'Get into Gertrude.',hint:'She’s the one doing the work.',x:g.rs3.x,y:g.rs3.y};
+  if(p==='drive')return {...m,step:1,progress:.1,title:'Drive to Santa Pod.',hint:'Over the bridge, then follow the road south.',...ARRIVE,...(riding?{}:car)};
+  if(p==='drift')return {...m,step:3,progress:.45,title:'Drift for '+DRIFT_TARGET.toLocaleString('en-GB')+' points.',hint:'Follow the line. Turn in and tap '+(g.touching===false?'Space.':'DRIFT.'),x:g.rs3.x,y:g.rs3.y,hideWaypoint:true};
+  if(p==='derby')return {...m,step:4,progress:.65,title:'Be the last car moving.',hint:'Hit them from behind.',x:g.actor.x,y:g.actor.y,hideWaypoint:true};
+  if(p==='cash')return {...m,step:5,progress:.85,title:'Take the money to Ward Autos.',hint:'£9,800 for Gertrude. £200 for you.',...BAY,...(riding?{}:car)};
+  if(p==='passed'||p==='tick')return null;
+  return {...m,step:1,progress:.05,title:POD_DAY,hint:'',x:g.actor.x,y:g.actor.y,hideWaypoint:true};
+ }
+ actionLabel(){return '';}
+ act(){return false;}
+ blocked(x,y,r){
+  if(!this.atPod)return false;
+  if(this.phase==='drift'&&(boxNear(LANE_SHUT,x,y,r)))return true;
+  return false;
+ }
+ onEnterInterior(){}
+ onLeaveInterior(){}
+ doorShut(){return false;}
+
+ // ---- What the camera looks at -------------------------------------------------------------
+ cameraTarget(g,w,h){
+  const p=this.phase,tall=w<h,e=this.state.elapsed;
+  if(p==='quote'||p==='poster')return {x:4056,y:2650+(tall?26:14),zoom:clamp(Math.min(w/330,h/300),.8,1.75),lead:0};
+  if(p==='rival'){return {x:10858,y:4996+(tall?30:18),zoom:clamp(Math.min(w/400,h/330),.7,1.6),lead:0};}
+  if(p==='dragwon')return {x:10850,y:4998+(tall?24:14),zoom:clamp(Math.min(w/400,h/330),.7,1.6),lead:0};
+  if(p==='drag'||p==='lost'&&this.marks.from==='drag'){const zoom=clamp(Math.min(w/360,h/430),.62,1.35),v=g.rs3.speed||0,gap=clamp((this.his?.y??g.rs3.y)-g.rs3.y,-150,150);return {x:(LANE.me+LANE.him)/2,y:g.rs3.y-v*.2+gap*.4-(tall?-20:h*.06/zoom)-(v>5?34:14),zoom,lead:0};}
+  if(p==='driftcard')return {x:PAD.x+PAD.w/2,y:PAD.y+PAD.h/2,zoom:clamp(Math.min(w/900,h/900),.4,.9),lead:0};
+  if(p==='drift'){const c=g.rs3,zoom=clamp(Math.min(w/820,h/600),.5,1);return {x:c.x+Math.cos(c.a)*Math.min(90,Math.abs(c.speed)*.28),y:c.y+Math.sin(c.a)*Math.min(90,Math.abs(c.speed)*.28),zoom,lead:0};}
+  if(p==='driftdone')return {x:g.rs3.x,y:g.rs3.y,zoom:clamp(Math.min(w/620,h/480),.55,1.2),lead:0};
+  if(p==='derbytalk'){const f=this.marks.look!=null?ease((e-this.marks.look-.4)/1.2):0;return {x:11440+f*96,y:3080-f*88+(tall?30:0),zoom:clamp(Math.min(w/400,h/330),.7,1.5),lead:0};}
+  if(p==='derbycard')return {x:BOWL.x,y:BOWL.y,zoom:clamp(Math.min(w/660,h/1100),.42,.8),lead:0};
+  if(p==='derby'){const v=this.van||BOWL,zoom=clamp(Math.min(w/640,h/560),.52,1.05);return {x:BOWL.x+(v.x-BOWL.x)*(w/zoom>640?.35:.8),y:v.y+clamp((v.speed||0)*Math.sin(v.a)*.2,-40,40),zoom,lead:0};}
+  if(p==='beaten'){const q=this.actors[0]||BOWL;return {x:(q.x*2+g.player.x)/3,y:(q.y*2+g.player.y)/3+14,zoom:clamp(Math.min(w/460,h/360),.7,1.5),lead:0};}
+  if(['reveal','amaze','passed'].includes(p)){const f=p==='reveal'?ease((e-9.4)/2.6):1;return {x:4080,y:2596+f*30+(tall?26:12),zoom:clamp(Math.min(w/330,h/300),.8,1.7)*(1+(1-f)*.06),lead:0};}
+  return null;
+ }
+ roomView(){return null;}
+
+ // ---- Every frame -----------------------------------------------------------------------------
+ step(dt,g){
+  const s=this.state,p=s.phase,sound=(kind,o={})=>g.emit('a2Sound',{kind,...o});s.elapsed+=dt;this.clock+=dt;const e=s.elapsed,m=this.marks;if(this.locked)g.time+=dt;
+  this.speak(dt);
+  if(m.cut!=null&&e-m.cut>.5){this.enter(m.to,g);return;}
+  if(this.locked&&this.atPod)g.east.pod.breathe(dt);
+  if(p==='quote'){
+   this.inspect(dt);const q=g.player,w=this.actors[0];if(m.point==null)q.a+=turn(Math.atan2(w.y-q.y,w.x-q.x)-q.a)*Math.min(1,dt*3);
+   if(m.point==null&&e>2.4)this.talk(g,'quote','WARD AUTOS');
+   if(m.point!=null){w.way??=(w.x>BAY.x?w.y>BAY.y?[{x:4120,y:2726},{x:4022,y:2730},{x:4014,y:2620}]:[{x:4060,y:2598}]:[{x:4018,y:2620}]).concat([{x:4030,y:2594}]);
+    if(w.way.length){if(this.walk(w,w.way[0],96,dt))w.way.shift();}else{w.a+=turn(UP-w.a)*Math.min(1,dt*8);m.there??=e;}q.a+=turn(Math.atan2(w.y-q.y,w.x-q.x)-q.a)*Math.min(1,dt*5);if(m.there!=null&&e-m.there>.7)this.enter('poster',g);}
+  }
+  else if(p==='drive'){if(g.inCar&&g.car===g.rs3&&dist(g.rs3,ARRIVE)<120&&Math.abs(g.rs3.speed)<70)this.cut('rival');}
+  else if(p==='rival'){const q=g.player,w=this.actors[0];const there=e>.8&&this.walk(q,MEET,88,dt,Math.atan2(w.y-MEET.y,w.x-MEET.x));if(there){this.at('look',0,()=>{m.saw=e;});w.a+=turn(Math.atan2(q.y-w.y,q.x-w.x)-w.a)*Math.min(1,dt*4);if(e-m.saw>.6)this.talk(g,'rival','SANTA POD');}}
+  else if(p==='dragwon'){const w=this.actors[0];this.at('say',.9,()=>this.say(w,POD_SAYS.drag,2.4));if(e>3.6)this.cut('driftcard');}
+  else if(p==='drift')this.drifting(dt,g,sound);
+  else if(p==='driftdone'){const c=g.rs3;c.speed*=Math.exp(-dt*2.4);if(!g.isBlocked(c.x+Math.cos(c.a)*c.speed*dt,c.y+Math.sin(c.a)*c.speed*dt,23)){c.x+=Math.cos(c.a)*c.speed*dt;c.y+=Math.sin(c.a)*c.speed*dt;}else c.speed=0;const w=this.actors[0];Object.assign(g.player,{x:c.x,y:c.y});this.at('say',1,()=>{Object.assign(w,{x:c.x<11300?11140:c.x-70,y:c.y+14});this.say(w,POD_SAYS.drift,2.4);});if(e>4)this.cut('derbytalk');}
+  else if(p==='derbytalk')this.shrug(dt,g,sound);
+  else if(p==='derby'){if(m.won!=null){for(const c of this.derby.cars){c.speed*=Math.exp(-3*dt);c.kx=c.ky=0;}if(e-m.won>1.1)this.cut('beaten');}}
+  else if(p==='beaten'){const w=this.actors[0],q=g.player,to=Math.atan2(q.y-w.y,q.x-w.x),at={x:q.x-Math.cos(to)*58,y:q.y-Math.sin(to)*58};q.a+=turn(to+PI-q.a)*Math.min(1,dt*5);if(e>1)if(dist(w,q)<64||this.walk(w,at,62,dt)||e>4.6){w.a+=turn(to-w.a)*Math.min(1,dt*7);m.saw??=e;if(e-m.saw>.5)this.talk(g,'beaten','SANTA POD');}}
+  else if(p==='cash'){this.at('money',.9,()=>g.emit('banner',{small:'SANTA POD WINTER SHOWDOWN',big:'£10,000'}));if(charlieHere(g))this.cut('reveal');}
+  else if(p==='reveal')this.reveal(dt,g,sound);
+  else if(p==='amaze'){this.smoke(dt);if(e>.9)this.talk(g,'amaze','WARD AUTOS');}
+  else if(p==='passed'){this.smoke(dt);if(e>6.6)this.enter('tick',g);}
+ }
+ // "Got anything else?" He looks round. There is one thing.
+ shrug(dt,g,sound){
+  const e=this.state.elapsed,m=this.marks,q=g.player,[o,ice]=this.actors;if(e>.9)this.talk(g,'official','SANTA POD');
+  if(m.look==null)return;const t=e-m.look,at=(a,k=6)=>{q.a+=turn(a-q.a)*Math.min(1,dt*k);};
+  if(t<.7)at(PI*.75);else if(t<1.3)at(PI*1.3);else at(Math.atan2(ice.y-q.y,ice.x-q.x),5);
+  if(t>1.4)this.at('chime',0,()=>sound('vanChime'));
+  if(t>1.9){const there=this.walk(q,{x:ice.x-34,y:ice.y+16},112,dt,Math.atan2(ice.y-q.y,ice.x-q.x));o.a+=turn(Math.atan2(q.y-o.y,q.x-o.x)-o.a)*Math.min(1,dt*3);if(there){m.by??=t;ice.a+=turn(Math.atan2(q.y-ice.y,q.x-ice.x)-ice.a)*Math.min(1,dt*6);const k=t-m.by;ice.shrug=clamp(Math.sin(clamp((k-.35)/.9)*PI)*1.4);if(k>1.3)this.queued=!!m.asked,m.asked=true,this.talk(g,'van','SANTA POD');}}
+ }
+ // Shutter down. Sparks, drills, a clang, and then nothing at all.
+ reveal(dt,g,sound){
+  const e=this.state.elapsed,m=this.marks,r=this.roll;
+  if(e<9){const f=ease((e-.7)/1.5);r.y=2650-f*150;}
+  this.at('close',2.3,()=>sound('shutterDown'));if(e<9.4)this.shutter=1-ease((e-2.3)/1.05);
+  this.sparks=e>3.7&&e<7.6?Math.max(0,Math.sin(e*7.3)+Math.sin(e*17.1)*.7+Math.sin(e*41)*.6):0;
+  for(const [k,at,kind,o] of [['d1',3.6,'drill',{}],['s1',4.1,'sparks',{}],['d2',4.9,'drill',{rate:1.22}],['s2',5.6,'sparks',{rate:.9}],['d3',6.2,'drill',{rate:.86}],['h1',5.3,'clank',{}],['h2',6.9,'clank',{}],['bang',7.7,'bigClang',{}],['up',9.5,'shutterUp',{}]])this.at(k,at,()=>sound(kind,o));
+  if(e>9.5){this.shutter=ease((e-9.5)/1.7);if(e<11.6&&Math.random()<dt*42)this.puff(DOOR.x+8+Math.random()*(DOOR.w-16),DOOR.y+DOOR.h-4+Math.random()*8);}
+  if(e>9){this.beast=1;}
+  this.at('fire',10.5,()=>sound('beastStart'));
+  if(e>11){const f=ease((e-11)/2.1);r.a=PI/2;r.y=2486+(ROLLED_OUT.y-2486)*f;}else if(e>9){r.y=2486;r.a=PI/2;}
+  this.at('lamps',13.3,()=>{sound('floodlights');this.lampsAt=e;});this.lamps=m.lamps?clamp((e-13.3)/.12)*(e<13.62&&e>13.46?.35:1):0;
+  this.smoke(dt);
+  this.at('splash',14.6,()=>g.emit('beastUnlocked'));if(e>15)this.enter('amaze',g);
+ }
+ puff(x,y){if(this.puffs.length<70)this.puffs.push({x,y,r:9+Math.random()*9,vx:(Math.random()-.5)*46,vy:26+Math.random()*50,life:1});}
+ smoke(dt){for(const p of this.puffs){p.life-=dt*.5;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=1-dt;p.vy*=1-dt*1.2;p.r+=dt*20;}this.puffs=this.puffs.filter(p=>p.life>0);}
+}
+// Where she always stands, so she is there when the sheet comes off.
+const WASH={x:3160,y:5020,a:PI/2};
+const inBay=(g,e)=>{const c=g.rs3;return g.inCar&&g.car===c&&c.x>REPAIR_BAY.x+e&&c.x<REPAIR_BAY.x+REPAIR_BAY.w-e&&c.y>REPAIR_BAY.y+e&&c.y<REPAIR_BAY.y+REPAIR_BAY.h-e&&Math.abs(c.speed)<30&&!g.repair&&!g.destroyed;};
+const charlieHere=g=>inBay(g,6);
+export const charlieReady=g=>g.family.active==='charlie'&&!g.family.arriving&&!g.wanted&&!g.arrested&&!g.incident&&!g.interior&&!g.circuit.active&&!g.custody.active&&!g.adventure.busy&&!g.access.sequence&&inBay(g,8);
+export {POD_DAY,BAY as POD_QUOTE,TREE,POSTER};

@@ -54,7 +54,7 @@
 @keyframes scene-next{0%,100%{transform:translateY(-2px);opacity:.55}50%{transform:translateY(2px);opacity:1}}
 @media(prefers-reduced-motion:reduce){.scene-next::after{animation:none}}
 #sceneLayer[data-kind=visit]{background:none;backdrop-filter:none}
-#sceneLayer[data-kind=keypad]{background:none;backdrop-filter:none}
+#sceneLayer[data-kind=keypad],#sceneLayer[data-kind=drag],#sceneLayer[data-kind=podcard]{background:none;backdrop-filter:none}
 .keypad{position:absolute;left:50%;bottom:0;box-sizing:border-box;width:min(286px,calc(100% - 40px));padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;border:2px solid #56636b;border-bottom:0;background:linear-gradient(160deg,#39454d,#232c33 60%,#1b2329);box-shadow:0 -12px 46px #000b,inset 0 1px 0 #8494a0;transform:translate(-50%,112%);transition:transform .32s cubic-bezier(.2,.86,.3,1.08);touch-action:none}
 .keypad.up{transform:translate(-50%,0)}.keypad.wrong{animation:keypad-no .32s linear}
 @keyframes keypad-no{0%,100%{translate:0 0}20%,60%{translate:-7px 0}40%,80%{translate:7px 0}}
@@ -71,3 +71,22 @@
 @media(prefers-reduced-motion:reduce){.keypad{transition:none}.keypad.wrong{animation:none}}
 
 .action .long-verb{font-size:.86em;letter-spacing:-.3px}
+.pod-card{position:absolute;left:50%;top:50%;z-index:2;box-sizing:border-box;width:min(430px,calc(100% - 28px));max-height:calc(100% - 20px);overflow:auto;transform:translate(-50%,-46%) scale(.96);opacity:0;transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1.15);border-radius:10px;border:3px solid #17191d;background:#efe2bd;color:#191c22;box-shadow:0 18px 50px #000a;font:400 16px/1.38 Arial,sans-serif;text-align:left}
+.pod-card.up{opacity:1;transform:translate(-50%,-50%)}
+.pod-card header{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 16px;background:#1f3f8f;color:#fff;font:800 11px/1.2 Arial,sans-serif;letter-spacing:.5px}.pod-card header small{font-size:11px;opacity:.9}.pod-card header b{color:#ffd257;white-space:nowrap}
+.pod-card h2{margin:0;padding:12px 16px 9px;background:#d5281f;color:#fff;font:900 clamp(25px,6.6vw,34px)/1 "Arial Black",Impact,Arial,sans-serif;letter-spacing:-.4px;text-shadow:2px 2px 0 #7d1712}
+.pod-card .pod-win{margin:0;padding:11px 16px;background:#ffd257;color:#191c22;font:800 17px/1.3 Arial,sans-serif}
+.pod-card ul{margin:0;padding:12px 18px 4px 34px}.pod-card li{margin:0 0 7px;color:#191c22}
+.pod-card button{display:block;width:calc(100% - 32px);max-width:none;margin:6px 16px 16px;height:50px;border:0;border-radius:8px;background:#17191d;color:#ffd257;font:900 18px/1 Arial,sans-serif;letter-spacing:.6px;touch-action:manipulation}.pod-card button:hover{filter:brightness(1.25)}.pod-card button:focus-visible{outline:3px solid #ff8fab;outline-offset:2px}
+@media(max-height:430px){.pod-card{width:min(560px,calc(100% - 28px));font-size:14.5px;line-height:1.3}.pod-card h2{padding:9px 16px 7px;font-size:25px}.pod-card .pod-win{padding:7px 16px;font-size:15.5px}.pod-card ul{padding:9px 18px 0 32px}.pod-card li{margin-bottom:3px}.pod-card button{height:44px;margin:9px 16px 11px}}
+#podHud{position:absolute;left:50%;top:max(14px,calc(env(safe-area-inset-top) + 8px));transform:translateX(-50%);z-index:7;pointer-events:none;box-sizing:border-box;min-width:212px;padding:8px 14px 9px;border-radius:10px;background:#1c2030e6;color:#fff;font:800 14px/1.2 Arial,sans-serif;text-align:center;display:grid;grid-template-columns:auto 1fr auto;gap:5px 12px;align-items:center}
+#podHud[hidden]{display:none}#podHud .pod-lap{color:#ffd257;letter-spacing:.5px;white-space:nowrap}#podHud strong{font-size:17px;white-space:nowrap}
+#podHud .pod-bar{grid-column:1/-1;height:8px;border-radius:4px;background:#ffffff26;overflow:hidden}#podHud .pod-bar i{display:block;height:100%;width:0;border-radius:4px;background:#ff8fab;transition:width .12s linear}#podHud.done .pod-bar i{background:#5cf07a}
+#podHud .pod-mult{font-size:22px;min-width:34px;color:#c9d1d8;transition:transform .1s}#podHud.hot .pod-mult{color:#5cf07a;transform:scale(1.2)}
+#podHud[data-kind=derby]{grid-template-columns:auto 1fr;min-width:250px}#podHud .pod-engine{min-width:128px}#podHud .pod-engine small{display:block;font:800 10px/1 Arial,sans-serif;letter-spacing:.6px;margin-bottom:4px;text-align:left;color:#c9d1d8}#podHud[data-kind=derby] .pod-bar i{background:#5cf07a}#podHud.low[data-kind=derby] .pod-bar i{background:#ff6a55}
+#podHud em{position:absolute;left:50%;top:calc(100% + 18px);transform:translateX(-50%);font:900 clamp(38px,9vw,66px)/1 "Arial Black",Impact,Arial,sans-serif;color:#fff;text-shadow:0 3px 0 #d5281f,0 6px 18px #000a;white-space:nowrap}#podHud em:empty{display:none}
+@media(max-width:560px){#podHud{top:calc(max(14px,env(safe-area-inset-top)) + 214px)}#podHud em{font-size:44px}}
+@media(prefers-reduced-motion:reduce){.pod-card,#podHud .pod-mult{transition:none}}
+.beast-picture{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
+.mission-item-picture:has(.beast-picture){min-height:0;overflow:hidden}
+.mission-item-picture .beast-picture{max-height:180px}@media(max-width:650px){.mission-item-picture .beast-picture{max-height:155px}}@media(max-height:500px) and (orientation:landscape){.mission-item-picture:has(.beast-picture){height:112px}.mission-item-picture .beast-picture{max-height:112px}}

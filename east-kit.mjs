@@ -102,6 +102,11 @@ export function chequers(c,x,y,w,h,n,m){c.fillStyle='#f3f0e8';c.fillRect(x,y,w,h
 
 // Hard hats, caps and hi-vis, painted over a person already facing east.
 export function workwear(c,kit){
+ // Everybody at Santa Pod has dressed for it.
+ if(kit==='podfather'){c.strokeStyle='#c9c4b6';c.lineWidth=1;c.beginPath();c.moveTo(-6,0);c.lineTo(5,0);c.stroke();box(c,-7,-9.6,3,19.2,'#e2ddd0',1);dot(c,4,0,6.5,'#1b191b');oval(c,2.6,-.6,4.4,4.6,'#38333a');line(c,1,-2.6,6,-2.2,'#5b535c',1);box(c,8,-5,3,10,'#101418',1.4);box(c,8.6,-4.4,1.6,3.6,'#d6ecf4',.6);box(c,8.6,.8,1.6,3.6,'#a9d3e2',.6);return;}
+ if(kit==='mechanic'){box(c,-6.6,-6.4,3,12.8,'#24384c',1);line(c,-4,-6,6,-6,'#24384c',2);line(c,-4,6,6,6,'#24384c',2);box(c,-6,-2.4,2.2,4.8,'#d8402e',.6);dot(c,4.4,0,6.6,'#23323f');dot(c,3.8,0,5.4,'#33495b');box(c,-1.6,-3.6,2.6,7.2,'#1a2731',1);return;}
+ if(kit==='official'){c.fillStyle='#fff';for(let i=0;i<3;i++)for(let j=0;j<6;j++)if((i+j)%2)c.fillRect(-7+i*3,-9.6+j*3.2,3,3.2);dot(c,5,0,6.6,'#b8bdbf');box(c,8,-4.4,5,8.8,'#d7dbdc',2);dot(c,4,0,5.2,'#f7f7f3');box(c,4,-1,5,2,'#d8402e',.6);return;}
+ if(kit==='ices'){for(const u of [-6.6,-2.6,1.4])box(c,u,-9.4,2,18.8,'#f3a5bd',0);dot(c,4.4,0,6.4,'#d9d5c9');dot(c,4,0,5.7,'#ffffff');line(c,-.6,0,8.6,0,'#f3a5bd',2.2);return;}
  // A hat two sizes too big, and blonde hair getting out from under it.
  if(kit==='larry'){workwear(c,'hivis');for(const [x,y] of [[-1.6,-4.6],[-2.6,-1.4],[-2.6,1.8],[-1.4,4.8]])oval(c,x,y,2.6,1.7,'#ecd283',y*.12);return;}
  if(kit==='boss'){workwear(c,'hivis');dot(c,5,0,6.9,'#b9c0c2');dot(c,4.6,-.4,6.1,'#fbfbf7');line(c,0,-.4,9.6,-.4,'#ffffff',1.8);box(c,-9,-3.4,3,6.8,'#fff',1);return;}

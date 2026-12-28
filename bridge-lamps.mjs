@@ -1,6 +1,6 @@
 // Old iron lamps along the Nene Bridge parapets.
-import {BRIDGE_LAMPS} from './east-plan.mjs?v=122';
-import {box,line,dot,oval,about} from './east-kit.mjs?v=122';
+import {BRIDGE_LAMPS} from './east-plan.mjs?v=124';
+import {box,line,dot,oval,about} from './east-kit.mjs?v=124';
 export function drawBridgeLamps(c,g,a){
  const lit=g.clock.light.dark>.25;for(const p of BRIDGE_LAMPS){if(!about(p,a,20,90))continue;const {x,y}=p;oval(c,x+3,y+2,8,4,'#1f2a3140');box(c,x-5,y-8,10,10,'#2b343c',2);line(c,x,y-4,x,y-58,'#2b343c',4);line(c,x-1,y-4,x-1,y-58,'#59656e',1.3);line(c,x-9,y-54,x+9,y-54,'#2b343c',2.4);box(c,x-6,y-72,12,15,'#2b343c',2);box(c,x-4,y-70,8,11,lit?'#ffe9b8':'#c9d6d8',1);oval(c,x,y-73,9,3.4,'#2b343c');dot(c,x,y-77,2.2,'#2b343c');}
 }

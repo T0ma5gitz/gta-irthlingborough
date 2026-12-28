@@ -1,7 +1,7 @@
 // The action at Santa Pod. Two dragsters race whenever the strip is clear and
 // two drift cars lay down smoke until somebody walks onto their pad.
-import {STRIP,PAD,TYRES} from './pod-plan.mjs?v=111';
-import {MOVERS} from './east-places.mjs?v=122';
+import {STRIP,PAD,TYRES} from './pod-plan.mjs?v=124';
+import {MOVERS} from './east-places.mjs?v=124';
 const UP=-Math.PI/2,far=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const HOMES=[{x:10696,y:5030},{x:11012,y:5030}];
 const turn=(a,b,k)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*k;};
@@ -12,16 +12,19 @@ export class PodLife{
   this.drift=[{u:0,k:1,color:'#e9e7e1',trim:'#d63a2e'},{u:Math.PI,k:1,color:'#2b3038',trim:'#7fd06a'}].map(d=>({...d,x:0,y:0,a:0,v:1}));for(const d of this.drift)this.place(d);
   this.solid=[...this.cars,...this.drift].map(car=>({car,parts:[{x:0,y:0,r:17},{x:0,y:0,r:17}]}));
  }
+ // Somebody else needs the place: everything is put away, and brought back after.
+ borrow(on){if(this.held===on)return;this.held=on;for(const s of this.solid)for(const m of s.parts)MOVERS.delete(m);if(on){this.phase='rest';this.t=0;this.lights=0;this.cars.forEach((c,i)=>Object.assign(c,HOMES[i],{a:UP,v:0,flame:0,chute:0,leg:0,done:false}));this.spare=this.drift;this.drift=[];}else{if(this.spare)this.drift=this.spare;this.phase='rest';this.t=0;this.lights=0;}}
+ breathe(dt){this.t+=dt;this.cheer=Math.max(0,this.cheer-dt*.35);this.waft(dt);}
+ waft(dt){for(const p of this.smoke){p.life-=dt*.62;p.x+=(p.vx+14)*dt;p.y+=(p.vy-6)*dt;p.vx*=1-dt*1.6;p.vy*=1-dt*1.6;p.size+=dt*34;}this.smoke=this.smoke.filter(p=>p.life>0);}
  // Figure of eight round the two tyre stacks, tail hanging out.
  place(d){const [p,q]=TYRES,cx=(p.x+q.x)/2,cy=p.y,A=(q.x-p.x)*.86,s=Math.sin(d.u),c=Math.cos(d.u),x=cx+A*c,y=cy+A*.86*s*c*1.25,dx=-A*s,dy=A*.86*1.25*(c*c-s*s),a=Math.atan2(dy,dx),bend=Math.sin(d.u)*Math.sign(c||1);d.x=x;d.y=y;d.path=a;d.a=a-(c>0?-1:1)*.62*Math.min(1,Math.abs(c)*2.2)*d.v;d.rate=Math.hypot(dx,dy);}
  puff(x,y,size,vx=0,vy=0){if(this.smoke.length<90)this.smoke.push({x,y,size,vx,vy,life:1});}
  step(g,dt){
   const near=!g.interior&&!g.circuit.active&&g.actor.x>9400&&g.actor.y>300&&g.actor.y<6400;for(const s of this.solid)for(const m of s.parts)MOVERS.delete(m);
   if(!near){this.smoke.length=0;return;}
-  this.t+=dt;this.cheer=Math.max(0,this.cheer-dt*.35);
-  for(const p of this.smoke){p.life-=dt*.62;p.x+=(p.vx+14)*dt;p.y+=(p.vy-6)*dt;p.vx*=1-dt*1.6;p.vy*=1-dt*1.6;p.size+=dt*34;}this.smoke=this.smoke.filter(p=>p.life>0);
-  this.strip(g,dt);this.pad(g,dt);
-  for(const {car,parts} of this.solid){if(this.cars.includes(car)&&['run','slow'].includes(this.phase))continue;const l=this.cars.includes(car)?30:20;parts.forEach((m,i)=>{m.x=car.x+Math.cos(car.a)*(i?l:-l);m.y=car.y+Math.sin(car.a)*(i?l:-l);if(far(g.actor,m)>44)MOVERS.add(m);});}
+  this.breathe(dt);
+  if(!this.held){this.strip(g,dt);this.pad(g,dt);}
+  for(const {car,parts} of this.solid){if(this.held?!this.cars.includes(car):this.cars.includes(car)&&['run','slow'].includes(this.phase))continue;const l=this.cars.includes(car)?30:20;parts.forEach((m,i)=>{m.x=car.x+Math.cos(car.a)*(i?l:-l);m.y=car.y+Math.sin(car.a)*(i?l:-l);if(far(g.actor,m)>44)MOVERS.add(m);});}
  }
  drive(car,x,y,v,dt){const d=Math.hypot(x-car.x,y-car.y);if(d<3)return true;const a=Math.atan2(y-car.y,x-car.x),s=Math.min(d,v*dt);car.x+=Math.cos(a)*s;car.y+=Math.sin(a)*s;car.a=turn(car.a,a,Math.min(1,dt*5));return d-s<3;}
  strip(g,dt){

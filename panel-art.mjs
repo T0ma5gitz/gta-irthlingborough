@@ -1,5 +1,5 @@
-import {bluesOn,drawBlues} from './police-art.mjs?v=120';
-import {bodyShape} from './impact-physics.mjs?v=122';
+import {bluesOn,drawBlues} from './police-art.mjs?v=124';
+import {bodyShape} from './impact-physics.mjs?v=124';
 import {workingLights} from './vehicle-lights.mjs?v=95';
 
 const cache=new WeakMap(),scale=2;

@@ -1,6 +1,6 @@
 import {winter,tone} from './season.mjs?v=112';
-import {POD,STRIP,STANDS,BANK,PATH,TOWER,TOWER_LEG,GALLERY,TREE,PADDOCK,PITS,GANTRY,BOARD,TURBINE,BOWL,WRECKS,VILLAGE,CHALET,PIZZA,ICECREAM,MONSTERS,TABLES,BINS,HATS,TIPIS,FLAGPOLES,PAD,TYRES,PAD_CARS,CARPARK,DRIFT_LANE,PARKED,CAMPERS,RIGS,STONE,FLOODS,POD_FENCES,STRIP_WALLS,BARRIERS,BANNERS,SITTERS,RUGS,LINERS} from './pod-plan.mjs?v=111';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,tarmac,block,bricks,pane,shutter,fence,car,flood,signBoard,flag,unionFlag,chequers,hatch} from './east-kit.mjs?v=122';
+import {SHOW,POD,STRIP,STANDS,BANK,PATH,TOWER,TOWER_LEG,GALLERY,TREE,PADDOCK,PITS,GANTRY,BOARD,TURBINE,BOWL,WRECKS,VILLAGE,CHALET,PIZZA,ICECREAM,MONSTERS,TABLES,BINS,HATS,TIPIS,FLAGPOLES,PAD,TYRES,PAD_CARS,CARPARK,DRIFT_LANE,PARKED,CAMPERS,RIGS,STONE,FLOODS,POD_FENCES,STRIP_WALLS,BARRIERS,BANNERS,SITTERS,RUGS,LINERS} from './pod-plan.mjs?v=124';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,tarmac,block,bricks,pane,shutter,fence,car,flood,signBoard,flag,unionFlag,chequers,hatch} from './east-kit.mjs?v=124';
 const TAU=Math.PI*2,ink='#191c22',cream='#f6f1e3';
 const coats=['#c14a3f','#3f6c9c','#5a8f63','#d99a3a','#6d5a8c','#38424c','#b9b3a4','#d8693f','#4f8f96','#8f4766','#2f3b57','#c7ad63'];
 const hair=['#4b3527','#2b2320','#8a6239','#c9a566','#6d4a33','#a8a49c'];
@@ -56,7 +56,7 @@ function bowl(c,a){
  // Tyre wall all the way round, then the crowd on the terraces.
  for(let i=0,n=150;i<n;i++){const t=i*TAU/n,x=b.x+Math.cos(t)*(b.rx+8),y=b.y+Math.sin(t)*(b.ry+9);if(Math.abs(x-b.x)<b.gate+4)continue;dot(c,x+2,y+3,9.6,'#0000002e');dot(c,x,y,9.4,'#23272c');dot(c,x,y,4.6,i%6<3?'#d13c30':'#f1ede2');}
  for(let i=0,n=230;i<n;i++){const h=hash(i,57),t=i*TAU/n,k=.35+(h%3)*.27,x=b.x+Math.cos(t)*(b.rx+16+(b.ox-b.rx-22)*k),y=b.y+Math.sin(t)*(b.ry+18+(b.oy-b.ry-24)*k);if(Math.abs(x-b.x)<b.gate+12||h%10<3)continue;fan(c,x,y,h>>>6);}
- for(const w of WRECKS){car(c,w.x,w.y,w.a,w.color);c.save();c.translate(w.x,w.y);c.rotate(w.a);box(c,16,-15,17,30,'#4a4f55',3);line(c,18,-8,31,6,'#9fa7ac',2);line(c,-30,-12,-12,-4,'#00000055',3);words(c,String(hash(w.x,1)%90+9),-6,0,13,cream);dot(c,34,18,7,'#23272c');c.restore();}
+ if(SHOW.wrecks)for(const w of WRECKS){car(c,w.x,w.y,w.a,w.color);c.save();c.translate(w.x,w.y);c.rotate(w.a);box(c,16,-15,17,30,'#4a4f55',3);line(c,18,-8,31,6,'#9fa7ac',2);line(c,-30,-12,-12,-4,'#00000055',3);words(c,String(hash(w.x,1)%90+9),-6,0,13,cream);dot(c,34,18,7,'#23272c');c.restore();}
 }
 function chalet(c){const r=CHALET,{x,y,w,h}=r,f=y+62;box(c,x+6,y+8,w,h,'#1b242a38',2);box(c,x,f,w,h-62,'#8d5a31',1);for(let v=f+5;v<y+h;v+=6)line(c,x,v,x+w,v,'#6b4223',1.6);
  shape(c,[[x-9,f+5],[x-1,y],[x+w+1,y],[x+w+9,f+5]],'#5b3a24');c.save();c.beginPath();c.rect(x-9,y,w+18,67);c.clip();for(let v=y+7,k=0;v<f+3;v+=8,k++)for(let u=x-9+(k%2)*6;u<x+w+9;u+=12)box(c,u,v-5,11,7,k%2?'#7a4f30':'#6c452a',2);c.restore();line(c,x-8,f+5,x+w+8,f+5,'#d9b98a',3);
@@ -72,7 +72,7 @@ export function monster(c,m){c.save();c.translate(m.x,m.y);c.rotate(m.a);const d
  const roof=dark?18:4;for(let k=0;k<6;k++){dot(c,roof,-13+k*5.2,2.9,dark?'#1e3f77':'#2c3038');dot(c,roof+.6,-13+k*5.2,2,dark?'#6fb1ff':'#ffe9a8');}for(const s of [-1,1])box(c,44,s*12-3,4,6,'#fff3c9',1);c.restore();}
 function village(c,a){
  if(!seen(VILLAGE,a,40))return;tarmac(c,{...VILLAGE,r:14},a,'#70757d');
- chalet(c);pizza(c);icecream(c);for(const m of MONSTERS)monster(c,m);
+ chalet(c);pizza(c);if(SHOW.van)icecream(c);for(const m of MONSTERS)monster(c,m);
  box(c,11640,3022,226,5,'#c9302a',1);for(let u=11640;u<=11868;u+=57)box(c,u-3,3012,6,17,'#5b676e',1);
  for(const t of TABLES){box(c,t.x+3,t.y+5,t.w,t.h,'#0000002c',2);for(const v of [0,t.h-8])box(c,t.x,t.y+v,t.w,8,'#3a2a20',1);box(c,t.x+3,t.y+8,t.w-6,t.h-16,'#59402e',1);for(let k=1;k<3;k++)line(c,t.x+3,t.y+8+k*6,t.x+t.w-3,t.y+8+k*6,'#3a2a20',1);const n=hash(t.x,t.y);if(n%3){box(c,t.x+14,t.y+12,13,9,cream,1);dot(c,t.x+20,t.y+16,3,'#d99a3a');dot(c,t.x+40,t.y+16,2.6,'#c14a3f');}}
  for(const b of BINS){dot(c,b.x+2,b.y+3,10,'#0000002e');box(c,b.x-9,b.y-14,18,20,'#23272c',2);chequers(c,b.x-9,b.y-9,18,12,6,4);box(c,b.x-10,b.y-16,20,5,'#3a4149',2);}
@@ -208,7 +208,7 @@ export function podMap(c){box(c,10555,1500,24,3400,'#d9d5c8',4);box(c,10760,1440
 export function podBare(c,a){
  if(!seen(POD,a,60))return;const b=BOWL;
  c.save();c.lineWidth=20;c.beginPath();c.ellipse(b.x,b.y,b.rx+8,b.ry+9,0,0,TAU);c.stroke();c.globalAlpha=.8;c.beginPath();c.ellipse(b.x,b.y,b.rx-4,b.ry-4,0,0,TAU);c.fill();c.globalAlpha=.55;c.fillRect(b.x-50,1462,100,278);c.fillRect(b.x-50,b.y+b.ry-10,100,130);c.globalAlpha=.42;c.beginPath();c.ellipse(b.x,b.y,b.ox-6,b.oy-6,0,0,TAU);c.fill();c.globalAlpha=1;
- for(const w of WRECKS){c.beginPath();c.arc(w.x,w.y,38,0,TAU);c.fill();}
+ if(SHOW.wrecks)for(const w of WRECKS){c.beginPath();c.arc(w.x,w.y,38,0,TAU);c.fill();}
  for(const m of MONSTERS){c.save();c.translate(m.x,m.y);c.rotate(m.a);c.fillRect(-49,-38,98,76);c.restore();}
  for(const t of TIPIS)shape(c,[[t.x,t.y-t.r*1.6],[t.x+t.r+2,t.y+t.r*.34],[t.x+t.r*.5,t.y+t.r*.66],[t.x-t.r*.5,t.y+t.r*.66],[t.x-t.r-2,t.y+t.r*.34]],'#000');
  for(const t of BINS)c.fillRect(t.x-10,t.y-17,20,24);c.fillRect(HATS.x-2,HATS.y-2,HATS.w+4,HATS.h+4);c.globalAlpha=.5;c.fillRect(VILLAGE.x+20,3000,VILLAGE.w-40,230);c.fillRect(11640,3006,230,24);c.restore();

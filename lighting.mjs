@@ -1,19 +1,20 @@
-import {fixtures as streetFixtures} from './street-fixtures.mjs?v=122';
+import {fixtures as streetFixtures} from './street-fixtures.mjs?v=124';
 import {workingLights} from './vehicle-lights.mjs?v=95';
 // Adapted from Steinfurt Stories. The two light maps are viewport sized,
 // independent of map size. Nothing here writes to the simulation.
 import {lampLevel,blendColour} from './world-clock.mjs?v=114';
-import {bodyShape} from './impact-physics.mjs?v=122';
-import {roads,isWater} from './terrain.mjs?v=122';
-import {NATURE} from './borough-layout.mjs?v=122';
-import {BUILDINGS} from './borough-plan.mjs?v=122';
+import {bodyShape} from './impact-physics.mjs?v=124';
+import {roads,isWater} from './terrain.mjs?v=124';
+import {NATURE} from './borough-layout.mjs?v=124';
+import {BUILDINGS} from './borough-plan.mjs?v=124';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';
-import {EAST_BUILDINGS} from './east-places.mjs?v=122';
-import {sceneLights,sceneShadows} from './east-scenes.mjs?v=123';
+import {EAST_BUILDINGS} from './east-places.mjs?v=124';
+import {charlieLights} from './charlie-art.mjs?v=124';
+import {sceneLights,sceneShadows} from './east-scenes.mjs?v=124';
 import {houseParts} from './house-art.mjs?v=112';
-import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=122';
+import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=124';
 import {STING_TREES} from './sting-plan.mjs?v=71';
-import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=123';
+import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=124';
 import {winter} from './season.mjs?v=112';
 import {bare} from './winter.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';
@@ -427,7 +428,7 @@ export function beginLighting(c,g,time,area,handbrake=false,reduced=false){
  const groves=trees.query(left,top,right,bottom).filter(e=>!g.scenery.gone(e.item));
  sunlight(c,l,blocks,groves);if(l.sun>0&&right>8000)sceneShadows(c,l,area,time);
  if(!n)return;
- if(right>8000)sceneLights(n,g,area,time);
+ if(right>8000)sceneLights(n,g,area,time);charlieLights(n,g);
  n.ground(c);
  for(const b of blocks){n.roof(b,b.parts);n.facade(c,b);}
  for(const {item:t} of groves)n.caster(t.x,t.y,Math.max(5,t.r*.22),59);

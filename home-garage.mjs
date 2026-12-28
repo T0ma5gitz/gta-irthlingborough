@@ -1,8 +1,8 @@
-import {sayAmbient} from './speech.mjs?v=122';
-import {VEHICLES,VEHICLE_IDS} from './vehicles.mjs?v=122';
-import {BIKE,MOTO} from './bicycle.mjs?v=122';
-import {ENGINE_VOICES,accelerationAt} from './engine.mjs?v=122';
-import {bodyShape,bodyContact} from './impact-physics.mjs?v=122';
+import {sayAmbient} from './speech.mjs?v=124';
+import {VEHICLES,VEHICLE_IDS} from './vehicles.mjs?v=124';
+import {BIKE,MOTO} from './bicycle.mjs?v=124';
+import {ENGINE_VOICES,accelerationAt} from './engine.mjs?v=124';
+import {bodyShape,bodyContact} from './impact-physics.mjs?v=124';
 export const GARAGE_DOOR={x:3160,y:4960},GARAGE_PARK={x:3160,y:5040,a:Math.PI/2};
 export const GARAGE_IDS=['bicycle','rs3','clio','panda','motocross','kart','f1','skyline'];
 const copy=v=>JSON.parse(JSON.stringify(v));
@@ -30,7 +30,7 @@ export class HomeGarage {
   // Prefer the actual vehicle footprint when the player is standing beside it.
   return [...g.vehicles,...g.bikes].every(b=>{const a=b.a||0,dx=g.player.x-b.x,dy=g.player.y-b.y,s=bodyShape(b),edge=Math.hypot(Math.max(0,Math.abs(dx*Math.cos(a)+dy*Math.sin(a))-s.length/2),Math.max(0,Math.abs(-dx*Math.sin(a)+dy*Math.cos(a))-s.width/2));return d+6<edge;});
  }
- summon(id,g){if(!this.owned.includes(id)||!this.near(g)||g.destroyed||g.repair)return false;
+ summon(id,g){if(!this.owned.includes(id)||id==='rs3'&&g.story?.two?.stowed||!this.near(g)||g.destroyed||g.repair)return false;
   const bike=['bicycle','motocross'].includes(id),body=g[id],others=[...g.vehicles,...g.bikes].filter(v=>v!==body),parking=copy(GARAGE_PARK),candidate={...body,...parking};
   const spaces=Array.from({length:16},(_,i)=>({x:i%2?3290:3030,y:5010+Math.floor(i/2)*82,a:Math.PI/2}));
   for(const other of others)if(bodyContact(candidate,other,16)){const spot=spaces.find(p=>!g.isBlocked(p.x,p.y,35)&&!bodyContact(candidate,{...other,...p},14)&&others.every(v=>v===other||!bodyContact({...other,...p},v,12)));if(spot)Object.assign(other,spot,{speed:0});}
