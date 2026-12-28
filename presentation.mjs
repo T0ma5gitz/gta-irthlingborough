@@ -2,7 +2,7 @@
 // game state and never changes story, mission, input or save state.
 
 const MISSION_TITLES=['','The Ball','A Familiar Car','Following the Trail','Grand Theft Audi','The Sting'];
-const ACT_TWO_TITLES=['','Visiting Time','You Alright, Larry?'];
+const ACT_TWO_TITLES=['','Visiting Time','You Alright, Larry?','Do Not Pull'];
 const TITLE_SECONDS=4.6,DIP_SECONDS=.5,BAR_RELEASE_SECONDS=1,METER_SECONDS=5.2;
 // Five missions (10+5+20+15+25) and three odd jobs (5 each). Display scale only.
 export const RESPECT_MAX=90,RESPECT_MILESTONE=15;

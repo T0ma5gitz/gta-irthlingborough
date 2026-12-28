@@ -105,6 +105,7 @@ export function workwear(c,kit){
  // A hat two sizes too big, and blonde hair getting out from under it.
  if(kit==='larry'){workwear(c,'hivis');for(const [x,y] of [[-1.6,-4.6],[-2.6,-1.4],[-2.6,1.8],[-1.4,4.8]])oval(c,x,y,2.6,1.7,'#ecd283',y*.12);return;}
  if(kit==='boss'){workwear(c,'hivis');dot(c,5,0,6.9,'#b9c0c2');dot(c,4.6,-.4,6.1,'#fbfbf7');line(c,0,-.4,9.6,-.4,'#ffffff',1.8);box(c,-9,-3.4,3,6.8,'#fff',1);return;}
+ if(kit==='bluehat'){dot(c,5,0,6.9,'#2b6480');dot(c,4.6,-.4,6.1,'#4f9fc4');line(c,0,-.4,9.6,-.4,'#8acce6',1.8);return;}
  if(kit==='hivis'||kit==='hat'){if(kit==='hivis'){c.fillStyle='#e9efe4';c.fillRect(-5,-10,2.4,20);c.fillRect(1,-10,2,4);c.fillRect(1,6,2,4);}dot(c,5,0,6.9,'#c98f1c');dot(c,4.6,-.4,6.1,'#f7c83c');line(c,0,-.4,9.6,-.4,'#fbe08a',1.8);}
  else if(kit==='stripes'){c.fillStyle='#23282e';for(const u of [-7,-2.6,1.8])c.fillRect(u,-9.6,2.3,19.2);dot(c,4,0,6.6,'#23282e');dot(c,4,0,5.4,'#eceae2');line(c,2.6,-5,2.6,5,'#23282e',1.8);line(c,6.2,-4.4,6.2,4.4,'#23282e',1.6);}
  else if(kit==='cap'){dot(c,5,0,6.6,'#1f3a63');box(c,8,-4.4,5,8.8,'#16294a',2);dot(c,4,0,4.6,'#2f5590');}

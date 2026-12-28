@@ -1,6 +1,8 @@
 import {winter} from './season.mjs?v=112';
-import {POWER,POWER_HALL,POWER_DOOR,POWER_VENT,POWER_GAP,POWER_BUILDINGS,COOLING,CHIMNEY,COAL,TRANSFORMERS,POWER_FENCES,YARD_FENCES,POWER_FLOODS,POWER_CARS,POWER_VAN,INTERCOM} from './power-plan.mjs?v=112';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,tarmac,hatch,bays,block,bricks,pane,shutter,fan,fence,car,flood,signBoard} from './east-kit.mjs?v=119';
+import {POWER,POWER_HALL,POWER_DOOR,POWER_VENT,POWER_GAP,POWER_BUILDINGS,COOLING,CHIMNEY,COAL,TRANSFORMERS,POWER_FENCES,YARD_FENCES,POWER_FLOODS,POWER_CARS,POWER_VAN,POWER_STACKS,INTERCOM} from './power-plan.mjs?v=122';
+import {STACKS} from './stacks-art.mjs?v=122';
+import {NEARLY} from './isaac-plan.mjs?v=122';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,tarmac,hatch,bays,block,bricks,pane,shutter,fan,fence,car,flood,signBoard} from './east-kit.mjs?v=122';
 const TAU=Math.PI*2;
 // The company mark: a lightning bolt over two river waves.
 export function neneLogo(c,x,y,s=1,text=true,ink='#1f5f86'){
@@ -23,7 +25,7 @@ export function drawPowerGround(c,a){
  for(let i=0;i<150;i++){const n=hash(i,33),u=n%628/100,r=Math.sqrt((n>>>9)%1000/1000)*1.1;const x=COAL.x+Math.cos(u)*COAL.rx*r,y=COAL.y+Math.sin(u)*COAL.ry*r;box(c,x-3,y-2,4+n%4,3+n%3,n%4?'#1a1c20':'#5b616c',1);}
  for(const t of TRANSFORMERS){box(c,t.x-t.w/2-10,t.y-8,t.w+20,t.h+18,'#8e8f88',3);}
  // The loose corner Isaac will find: bent mesh and a worn little path.
- for(let i=0;i<7;i++)oval(c,POWER_GAP.x-46+i*15,POWER_GAP.y+Math.sin(i)*4,11,6,winter?'#8f8a7899':'#8e855f88');
+ for(let i=0;i<8;i++)oval(c,POWER_GAP.x+Math.sin(i*1.3)*5,POWER_GAP.y-44+i*14,7,11,winter?'#8f8a7899':'#8e855f88');
 }
 function hall(c){
  const b=POWER_HALL,{x,y,w,h,front}=b,wall=y+h-front;block(c,b);
@@ -44,6 +46,7 @@ export function drawPowerStructures(c,a){
  if(!seen(POWER,a,60))return;hall(c);
  for(const b of POWER_BUILDINGS.slice(1)){block(c,b);for(const p of b.panes)pane(c,p.x,p.y,p.w,p.h,p.n);}
  shutter(c,9204,2576,78,34,'#a3773f');box(c,10074,2100,20,32,'#48545e',1);dot(c,10079,2118,1.8,'#e9d9a0');
+ for(const b of POWER_STACKS)STACKS[b.kind](c,b);
  for(const t of TRANSFORMERS){const x=t.x-t.w/2,y=t.y;box(c,x+5,y+7,t.w,t.h,'#1f2a3144',3);box(c,x,y,t.w,t.h,'#55665f',3);box(c,x+3,y+3,t.w-6,t.h-18,'#768a80',2);for(let u=x+6;u<x+t.w-6;u+=6)line(c,u,y+6,u,y+t.h-18,'#4d5d56',2);
   for(const u of [12,26,40]){box(c,x+u-4,y+4,8,17,'#8a5a40',2);for(let k=0;k<4;k++)box(c,x+u-6,y+5+k*4,12,2,'#c08a68',1);}shape(c,[[t.x,y+t.h-14],[t.x-9,y+t.h],[t.x+9,y+t.h]],'#f2c230');line(c,t.x,y+t.h-10,t.x,y+t.h-4,'#22262c',2);}
 }
@@ -86,6 +89,11 @@ function gate(c,open){
  c.strokeStyle='#8d9aa1';c.lineWidth=2.4;c.beginPath();for(let v=top+10;v<g.y+g.half-8;v+=11){c.moveTo(x-5,v-26);c.lineTo(x+5,v-2);}c.stroke();box(c,x-9,g.y-24,18,27,'#d43f2f',2);box(c,x-6.5,g.y-14,13,5,'#fff',0);c.restore();
  for(const v of [top-6,g.y+g.half+6]){box(c,x-15,v-46,30,56,'#827f7a',2);box(c,x-13,v-50,26,48,'#c7c2b6',2);hatch(c,x-13,v-14,26,12,'#d9a92c',11,4);dot(c,x,v-54,6,'#7a4b10');dot(c,x,v-56,4.5,open>.02&&open<.98?'#ffb52e':'#a8651c');}
 }
+// Not today, thank you.
+function chain(c){
+ const g=POWER.gate,x=g.x,y=g.y+g.half-13;c.lineCap='round';for(const [col,w] of [['#2b333a',5.4],['#aeb9be',2.6]]){c.strokeStyle=col;c.lineWidth=w;for(const [r,v] of [[10,-9],[12,0]]){c.beginPath();c.ellipse(x,y+v,r,6,0,0,TAU);c.setLineDash(w<3?[4,3]:[]);c.stroke();}}c.setLineDash([]);
+ c.strokeStyle='#5d666c';c.lineWidth=3;c.beginPath();c.arc(x+11,y+4,4.6,Math.PI,0);c.stroke();box(c,x+4,y+4,14,12,'#7b4a10',2);box(c,x+5,y+5,12,10,'#e2a52e',2);dot(c,x+11,y+9.5,1.7,'#3a2608');
+}
 // Tall things are painted once, then fade while Charlie is behind them.
 const sheets=new Map(),veil=new Map();
 function sheet(key,x,y,w,h,paint){let s=sheets.get(key);if(!s){const k=2;s=document.createElement('canvas');s.width=w*k;s.height=h*k;const p=s.getContext('2d');p.scale(k,k);p.translate(-x,-y);paint(p);sheets.set(key,s);}return s;}
@@ -112,8 +120,11 @@ export function drawPowerForeground(c,g,a,time){
  signBoard(c,9892,2268,196,'DANGER OF DEATH','KEEP OUT',{face:'#f0c22f',ink:'#22262c',trim:'#2b3037',h:44,size:19});
  for(const s of POWER_FENCES.slice(1))fence(c,s,'high',a);
  // Bent mesh peeled back at the gap.
- const p=POWER_GAP;c.strokeStyle='#9eabb0';c.lineWidth=1.6;c.beginPath();for(let k=0;k<5;k++){c.moveTo(p.x-1,p.y-18+k*4);c.quadraticCurveTo(p.x-14,p.y-22+k*5,p.x-20-k,p.y-30+k*8);}c.stroke();
- gate(c,g.east?.gates.power||0);
+ const p=POWER_GAP,rag=(x,y,s)=>{c.strokeStyle='#9eabb0';c.lineWidth=1.6;c.beginPath();for(let k=0;k<5;k++)for(const d of [-1,1]){c.moveTo(x+d*(15-k*2.4)*s,y-30*s+k*2);c.quadraticCurveTo(x+d*(17-k*2)*s,y-10*s,x+d*(23-k*4)*s,y+(6-k*1.5)*s);}c.stroke();};
+ rag(p.x,p.y,1);
+ // Two places along the side where somebody else had a go, and gave up.
+ for(const q of NEARLY){const s=q.size,r=15*s;c.fillStyle='#10181cb0';c.beginPath();c.ellipse(q.x,q.y-r*1.1,4.5,r,0,0,TAU);c.fill();c.strokeStyle='#c3cdd1';c.lineWidth=1.5;c.beginPath();for(let k=0;k<5;k++){const v=q.y-r*2+k*r*.46;c.moveTo(q.x,v);c.quadraticCurveTo(q.x+9*s,v+(k-2)*2,q.x+15*s+k%2*3,v+(k-2)*4);}c.stroke();}
+ const open=g.east?.gates.power||0;gate(c,open);if(open<.03&&g.story?.two?.powerShut)chain(c);
  // Main canopy, over the doorstep.
  const d=POWER_DOOR;box(c,d.x-84,d.y-94,168,34,'#28333c',3);box(c,d.x-82,d.y-92,164,29,'#e9e5d8',2);neneLogo(c,d.x-40,d.y-78,.74);
  const i=INTERCOM;box(c,i.x-3,i.y-34,6,36,'#626e76',1);box(c,i.x-10,i.y-52,20,27,'#3a454e',3);box(c,i.x-7,i.y-48,14,8,'#a9d1c5',1);for(const v of [0,4,8])line(c,i.x-5,i.y-37+v,i.x+5,i.y-37+v,'#87949b',1.4);dot(c,i.x,i.y-23+0,0.1,'#000');dot(c,i.x+5,i.y-28,2,'#ff5a3c');

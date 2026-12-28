@@ -54,3 +54,20 @@
 @keyframes scene-next{0%,100%{transform:translateY(-2px);opacity:.55}50%{transform:translateY(2px);opacity:1}}
 @media(prefers-reduced-motion:reduce){.scene-next::after{animation:none}}
 #sceneLayer[data-kind=visit]{background:none;backdrop-filter:none}
+#sceneLayer[data-kind=keypad]{background:none;backdrop-filter:none}
+.keypad{position:absolute;left:50%;bottom:0;box-sizing:border-box;width:min(286px,calc(100% - 40px));padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;border:2px solid #56636b;border-bottom:0;background:linear-gradient(160deg,#39454d,#232c33 60%,#1b2329);box-shadow:0 -12px 46px #000b,inset 0 1px 0 #8494a0;transform:translate(-50%,112%);transition:transform .32s cubic-bezier(.2,.86,.3,1.08);touch-action:none}
+.keypad.up{transform:translate(-50%,0)}.keypad.wrong{animation:keypad-no .32s linear}
+@keyframes keypad-no{0%,100%{translate:0 0}20%,60%{translate:-7px 0}40%,80%{translate:7px 0}}
+.keypad-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.keypad-head svg{width:96px;height:33px;font:800 14px Arial,sans-serif;letter-spacing:.4px}
+.keypad-lamp{width:12px;height:12px;border-radius:50%;background:#ff5b46;box-shadow:0 0 10px #ff5b46aa,inset 0 -2px 3px #0005}.keypad.right .keypad-lamp{background:#74e08e;box-shadow:0 0 14px #74e08e}
+.keypad-lcd{display:flex;justify-content:flex-end;gap:7px;height:46px;box-sizing:border-box;padding:7px 12px;margin-bottom:12px;border-radius:7px;border:2px solid #12181c;background:linear-gradient(#b9c9a8,#a9bb97);box-shadow:inset 0 3px 7px #0006}
+.keypad-lcd svg{height:100%;width:auto}.keypad-lcd polygon{fill:#22301c12}.keypad-lcd polygon.on{fill:#1c2a18}.keypad.wrong .keypad-lcd{background:linear-gradient(#d8a896,#c9907c)}
+.keypad-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.keypad-keys button{height:52px;min-width:0;max-width:none;padding:0;border:0;border-radius:10px;background:linear-gradient(#eef1ec,#cbd2ce);color:#20282e;font:700 24px/1 Arial,sans-serif;box-shadow:0 4px 0 #87928f,0 6px 9px #0007;touch-action:manipulation}
+.keypad-keys button:hover{filter:none}.keypad-keys button.down,.keypad-keys button:active{transform:translateY(3px);box-shadow:0 1px 0 #87928f}.keypad-keys button:focus-visible{outline:3px solid #ffd257;outline-offset:2px}
+.keypad-keys [data-n=c]{background:linear-gradient(#f3b54a,#d9932b);box-shadow:0 4px 0 #99641a,0 6px 9px #0007}.keypad-keys [data-n=x]{background:linear-gradient(#6d7a83,#525e67);color:#eef3f4;font-size:20px;box-shadow:0 4px 0 #343d44,0 6px 9px #0007}
+.keypad-note{position:absolute;left:50%;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 366px);transform:translateX(-50%);margin:0;box-sizing:border-box;width:max-content;max-width:calc(100% - 32px);padding:9px 16px;border-radius:18px;background:#2c2944ed;color:#fbd3df;font:italic 400 15px/1.35 Arial,sans-serif;opacity:0;transition:opacity 1.1s;pointer-events:none}.keypad-note.on{opacity:1}
+@media(max-height:520px){.keypad{width:min(330px,60%);padding:9px 14px calc(9px + env(safe-area-inset-bottom))}.keypad-head{margin-bottom:6px}.keypad-head svg{width:81px;height:28px}.keypad-lcd{height:38px;padding:5px 10px;margin-bottom:9px}.keypad-keys{gap:7px 9px}.keypad-keys button{height:44px;font-size:21px}.keypad-note{left:calc(50% + min(165px,30%) + 12px);right:12px;bottom:max(16px,env(safe-area-inset-bottom));width:auto;transform:none;max-width:none;text-align:left}}
+@media(prefers-reduced-motion:reduce){.keypad{transition:none}.keypad.wrong{animation:none}}
+
+.action .long-verb{font-size:.86em;letter-spacing:-.3px}

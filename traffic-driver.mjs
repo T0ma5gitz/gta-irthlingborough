@@ -1,5 +1,5 @@
-import {bodyShape} from './impact-physics.mjs?v=119';
-import {junctionPermission} from './traffic-junctions.mjs?v=119';
+import {bodyShape} from './impact-physics.mjs?v=122';
+import {junctionPermission} from './traffic-junctions.mjs?v=122';
 // Predict the front bumper's stopping distance and leave a clear footway.
 // A pedestrian waiting in front must not start the stalled-car replan timer.
 function pedestrianLimit(g,c,dt,cruise){
@@ -19,9 +19,9 @@ function pedestrianLimit(g,c,dt,cruise){
  for(const p of g.peds||[])if(!p.hop?.lift)check(p);
  return cap;
 }
-import {stepTraffic,trafficRoad,lanePose,turnPose,heldAtLorry} from './traffic.mjs?v=120';
-import {bodyClear,obstacleSpeed,movingSpeed,distance} from './npc-driving.mjs?v=119';
-import {stepScriptedCar} from './scripted-driving.mjs?v=119';
+import {stepTraffic,trafficRoad,lanePose,turnPose,heldAtLorry} from './traffic.mjs?v=122';
+import {bodyClear,obstacleSpeed,movingSpeed,distance} from './npc-driving.mjs?v=122';
+import {stepScriptedCar} from './scripted-driving.mjs?v=122';
 const states=new WeakMap(),progress=['from','to','t','junction','turnDistance','roadPose'];
 export function trafficDrivingState(c){const s=states.get(c),p=s?.detour?.body;return {blocked:s?.blocked,detour:!!p,reversing:!!s?.reverse,still:s?.still||0,driver:p?{x:p.x,y:p.y,a:p.a,speed:p.speed,path:p.path,scriptPath:p.scriptPath?.length,index:p.scriptIndex,retry:p.scriptRetry}:null};}
 // A car brought round to another road starts with a clean slate.

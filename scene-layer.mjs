@@ -3,10 +3,11 @@
 // when it has finished.
 import {DigScene} from './scene-dig.mjs?v=118';
 import {TitleScene} from './scene-title.mjs?v=114';
-import {WriteScene,PlanScene,TickScene} from './scene-board.mjs?v=120';
+import {WriteScene,PlanScene,TickScene} from './scene-board.mjs?v=122';
 import {VisitScene} from './scene-visit.mjs?v=118';
+import {KeypadScene,FaceScene} from './scene-keypad.mjs?v=122';
 import {portraitOf} from './brother-look.mjs?v=114';
-const KINDS={dig:DigScene,title:TitleScene,write1:WriteScene,write2:WriteScene,plan:PlanScene,visit:VisitScene,tick:TickScene};
+const KINDS={dig:DigScene,title:TitleScene,write1:WriteScene,write2:WriteScene,plan:PlanScene,visit:VisitScene,tick:TickScene,keypad:KeypadScene,face:FaceScene};
 export const readingTime=text=>1.5+text.length*.055;
 const FACES={Guard:'assets/portraits/guard.svg'};
 const faceOf=name=>(FACES[name]||portraitOf(name.toLowerCase()))+'?v=114';
@@ -26,10 +27,10 @@ export class SceneLayer{
  }
  get open(){return !!this.scene;}
  // The visit happens in the real room, so the room has to be drawn behind it.
- get clear(){return this.kind==='visit';}
+ get clear(){return this.kind==='visit'||this.kind==='keypad';}
  begin(kind,g){
   this.kind=kind;this.g=g;this.keys.clear();this.drag=null;this.say(null);this.tip('');this.act('');this.fade(0);this.rest(null);this.root.dataset.kind=kind;for(const n of this.root.querySelectorAll('.scene-next'))n.dataset.word=this.touch()?'TAP':'CLICK';this.t=0;this.resize();
-  this.scene=new KINDS[kind](this,kind);
+  this.scene=new KINDS[kind](this,kind,g);
  }
  close(){this.scene?.leave?.();this.scene=null;this.kind=null;this.say(null);this.tip('');this.act('');}
  finish(){if(!this.scene)return;const kind=this.kind;this.close();this.done(kind);}
@@ -60,7 +61,7 @@ export class SceneLayer{
   // The tap that brought a line up cannot also be the one that clears it.
   if(this.speech&&!this.speech.silent&&(this.scene?.canSkip?.()??true)){if(!this.speech.wait||this.speech.age>.28)this.next();return;}this.scene?.tap?.(x,y,key);}
  key(e,down){
-  if(!this.scene)return false;const arrows={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
+  if(!this.scene)return false;if(this.scene.key?.(e,down))return true;const arrows={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
   if(arrows[e.code]){down?this.keys.add(arrows[e.code]):this.keys.delete(arrows[e.code]);return true;}
   if(!down||e.repeat)return ['Space','Enter','KeyE'].includes(e.code);
   if(['Space','Enter','KeyE'].includes(e.code)){this.audio.init();if(!this.button.hidden)this.scene.action?.();else this.tap(this.w/2,this.h/2,true);return true;}

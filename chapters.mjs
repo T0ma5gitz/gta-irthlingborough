@@ -1,16 +1,17 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
-import {Game} from './world.mjs?v=121';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=120';
+import {Game} from './world.mjs?v=122';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=122';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=71';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=119';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=122';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
-import {WAYFINDING} from './wayfinding.mjs?v=118';
-import {CHIP_FAN} from './chips-easter-egg.mjs?v=118';
-import {VEHICLE_IDS} from './vehicles.mjs?v=119';
-import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=118';
-import {HOME} from './borough-layout.mjs?v=118';
+import {WAYFINDING} from './wayfinding.mjs?v=122';
+import {CHIP_FAN} from './chips-easter-egg.mjs?v=122';
+import {VEHICLE_IDS} from './vehicles.mjs?v=122';
+import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=122';
+import {HOME} from './borough-layout.mjs?v=122';
+const POWER_ROAD={x:10262,y:1880,a:Math.PI*.7};
 export const CHAPTERS=[
  {id:'start',act:1,name:'Act 1 from the beginning'},
  {id:'m1',act:1,name:'Before mission 1 · The Ball'},
@@ -31,7 +32,12 @@ export const CHAPTERS=[
  {id:'larry',act:2,name:'Lewis · Before You Alright, Larry?',two:'free',as:'lewis'},
  {id:'larryyard',act:2,name:'Lewis · The fireworks',two:'free',as:'lewis',quest:{id:'larry',phase:'yard',loaded:0}},
  {id:'larryhaul',act:2,name:'Lewis · The transporter',two:'free',as:'lewis',quest:{id:'larry',phase:'haul',loaded:3}},
- {id:'larrydone',act:2,name:'Lewis · After You Alright, Larry?',two:'free',as:'lewis',done:['You Alright, Larry?']}
+ {id:'larrydone',act:2,name:'Lewis · After You Alright, Larry?',two:'free',as:'lewis',done:['You Alright, Larry?']},
+ {id:'isaac',act:2,name:'Isaac · Before Do Not Pull',two:'free',as:'isaac',at:POWER_ROAD},
+ {id:'isaacyard',act:2,name:'Isaac · Dodging the workers',two:'free',as:'isaac',at:POWER_ROAD,quest:{id:'isaac',phase:'sneak'}},
+ {id:'isaacvents',act:2,name:'Isaac · The vents',two:'free',as:'isaac',at:POWER_ROAD,quest:{id:'isaac',phase:'vents',check:0}},
+ {id:'isaacroom',act:2,name:'Isaac · The control room',two:'free',as:'isaac',at:POWER_ROAD,quest:{id:'isaac',phase:'control',check:4}},
+ {id:'isaacdone',act:2,name:'Lewis and Isaac both finished',two:'free',as:'isaac',done:['You Alright, Larry?','Do Not Pull']}
 ];
 const RESPECT=[0,10,15,35,50,75];
 function story(g,missions){
@@ -68,7 +74,7 @@ export function chapterSave(id){
  if(chapter.two){
   const met=['plan','free'].includes(chapter.two);save.story.two={phase:chapter.two,passed:met?['Visiting Time',...(chapter.done||[])]:[],said:{},...(chapter.quest?{quest:chapter.quest}:{})};
   // One brother's mission starts with that brother, just outside the gate.
-  if(chapter.as){save.family={active:chapter.as,met:['charlie',chapter.as],heelysSeen:true,told:true};Object.assign(save,{player:{x:7040,y:3405,a:Math.PI*.4,walk:0}});}
+  if(chapter.as){save.family={active:chapter.as,met:['charlie',chapter.as],heelysSeen:true,told:true};Object.assign(save,{player:{x:7040,y:3405,a:Math.PI*.4,...(chapter.at||{}),walk:0}});}
   // Later chapters begin on the Sunday the call came.
   if(['quiet','drive','plan'].includes(chapter.two)){save.worldMinutes=790;save.weather={seed:141,day:2,fixed:3660};if(chapter.two==='quiet')Object.assign(save,{interior:'home',player:{x:262,y:300,a:Math.PI*.6,walk:0}});}
  }

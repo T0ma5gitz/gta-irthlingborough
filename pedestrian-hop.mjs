@@ -1,5 +1,5 @@
-import {withinVehicle} from './walk-clearance.mjs?v=119';
-import {staticBlocked} from './npc-driving.mjs?v=119';
+import {withinVehicle} from './walk-clearance.mjs?v=122';
+import {staticBlocked} from './npc-driving.mjs?v=122';
 import {clearFootSegment,footRoute} from './foot-route.mjs?v=96';
 
 export const hopLift=u=>26*4*u*(1-u);

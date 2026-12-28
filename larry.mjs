@@ -1,12 +1,13 @@
 // "You Alright, Larry?" Lewis goes in for a truck and some fireworks, and
 // accidentally gets a job. The act's story owns this and hands it every
 // question while it is running; when it is over it is thrown away.
-import {INTERIORS} from './interiors.mjs?v=119';
+import {INTERIORS} from './interiors.mjs?v=122';
 import {tow,makeTrailer} from './towing.mjs?v=111';
-import {startIncident} from './incident.mjs?v=119';
-import {evade} from './pedestrian-hop.mjs?v=119';
+import {startIncident} from './incident.mjs?v=122';
+import {Errand} from './errand.mjs?v=122';
+import {evade} from './pedestrian-hop.mjs?v=122';
 import {LARRY_LINES,LARRY_SAYS,GOSSIP,PRAISE} from './larry-script.mjs?v=120';
-import {LARRY,GATE,OUTSIDE,INSIDE,RUN_UP,BLOCKADE,GATE_GAP,inWorks,FOUNDRY,HOOK,WATCH,YARD_COVER,ROOM,ROOM_WATCH,ROOM_COVER,ROOM_VIEW,DOORWAY,LOOKING_ON,FOREMAN,DRIVER,YARD,FORK_AT,BESIDE,TRUCK_STOP,TRUCK_OUT,FOOT,DROP,SLOTS,CRATES,CLUTTER,WEST_WAY,ICE,CRANE,hookAt,STROLL,PULL_IN,LEWIS_AT,CONES,SET_OFF,SHUTTER,boxesTouch,boxNear,spots,FORK,forkShapes} from './larry-plan.mjs?v=121';
+import {LARRY,GATE,OUTSIDE,INSIDE,RUN_UP,BLOCKADE,GATE_GAP,inWorks,FOUNDRY,HOOK,WATCH,YARD_COVER,ROOM,ROOM_WATCH,ROOM_COVER,ROOM_VIEW,DOORWAY,LOOKING_ON,FOREMAN,DRIVER,YARD,FORK_AT,BESIDE,TRUCK_STOP,TRUCK_OUT,FOOT,DROP,SLOTS,CRATES,CLUTTER,WEST_WAY,ICE,CRANE,hookAt,STROLL,PULL_IN,LEWIS_AT,CONES,SET_OFF,SHUTTER,boxesTouch,boxNear,spots,FORK,forkShapes} from './larry-plan.mjs?v=122';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const PHASES=['approach','failed','muse','sneak','caught','wear','dressed','larry','yard','reveal','crate','next','tea','keys','easy','cab','haul','park','cone','passed','tick'];
 const FREE=new Set(['approach','sneak','dressed','yard','crate','cab','haul']);
@@ -26,8 +27,10 @@ function trackOf(points){
  return {length:at.at(-1),pose(d){d=clamp(d,0,at.at(-1)-.01);let i=1;while(at[i]<d)i++;const t=(d-at[i-1])/(at[i]-at[i-1]),[a,b]=[out[i-1],out[i]];return {x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,a:Math.atan2(b[1]-a[1],b[0]-a[0])};}};
 }
 const OUT=trackOf(TRUCK_OUT);
-export class Larry{
+export class Larry extends Errand{
+ id='larry';
  constructor(raw=null){
+  super();
   const phase=PHASES.includes(raw?.phase)?raw.phase:'muse';
   this.state={phase:AGAIN[phase]||phase,elapsed:0,loaded:clamp(Math.floor(raw?.loaded)||0,0,3),said:{...(raw?.said||{})}};
   if(this.state.phase==='crate'&&this.state.loaded>2)this.state.phase='tea';
@@ -41,7 +44,6 @@ export class Larry{
  get unsaved(){return this.loose||['failed','caught'].includes(this.phase)&&this.back==='approach';}
  get open(){return OPEN.has(this.phase);}
  snapshot(){const s=this.state;return {id:'larry',phase:s.phase==='failed'?this.back:s.phase,loaded:s.loaded,said:{...s.said}};}
- get phase(){return this.state.phase;}
  get mission(){return this.phase==='tick'||this.loose?0:2;}
  get identity(){return this.phase+(this.phase==='crate'?this.state.loaded+(this.carrying?'+':''):'');}
  get locked(){return !FREE.has(this.phase);}
@@ -70,10 +72,6 @@ export class Larry{
   return p==='tick'?1:0;
  }
  // ---- From one moment to the next --------------------------------------------
- enter(phase,g){this.state.phase=phase;this.state.elapsed=0;this.queued=false;this.marks={};this.line=null;this.chat=[];this.begin(g);g.resetDrivingInputs?.(true);g.emit('save');g.emit('lockInput');}
- // The same, without his hands ever leaving the controls.
- slip(phase,g){this.state.phase=phase;this.state.elapsed=0;this.queued=false;this.marks={};this.fresh=false;g.emit('save');}
- attach(g){this.begin(g,true);}
  begin(g,loading=false){
   const p=this.phase;g.living.offShift=true;this.fresh=false;if(p==='approach'){if(!this.actors.length)this.shift();return;}if(p==='failed')return;
   g.wanted=0;g.cops=[];
@@ -94,7 +92,6 @@ export class Larry{
   if(p==='passed')g.story.two.pass(LARRY,g);
   if(p==='tick'){this.clear(g);if(this.gone){g.traffic.push(...this.gone);this.gone=null;}this.stand(g,{...LEWIS_AT,a:PI});}
  }
- stand(g,pose){g.inCar=false;g.onBike=false;g.interior=null;g.insideShop=false;g.access.sequence=null;Object.assign(g.player,{walk:0},pose);g.family.heelys.stop();}
  talk(g,key,role){if(this.queued)return;this.queued=true;const lines=LARRY_LINES[key].map(([who,text])=>[who,role,text,{exact:true,...(who==='Lewis'&&this.dressed?{kit:'larry'}:{})}]);lines.at(-1)[3].after='story:a2-larry-'+key;g.emit('extraDialog',{lines});}
  dialogueDone(key,g){
   if(!key.startsWith('larry-'))return false;key=key.slice(6);const p=this.phase;
@@ -105,20 +102,11 @@ export class Larry{
   return true;
  }
  sceneDone(kind,g){if(kind==='tick')g.story.two.questDone(g);}
- say(p,text,seconds=2.9){this.line={actor:p,text,left:seconds};}
- // One after another, however many people have something to say. No actor: Lewis.
- tell(actor,text,seconds=2.7,wait=.3){this.chat.push({actor,text,seconds,wait});}
- me(text,seconds=2.6,wait=.3){this.tell(null,text,seconds,wait);}
  mate(n){return this.actors.find(a=>a.id==='larry-mate-'+n);}
- once(key){if(this.state.said[key])return false;this.state.said[key]=true;return true;}
- at(key,when,fn){if(!this.marks[key]&&this.state.elapsed>=when){this.marks[key]=true;fn();}}
- walk(p,to,speed,dt,face){const d=dist(p,to);if(d<2){if(face!==undefined)p.a+=turn(face-p.a)*Math.min(1,dt*8);return true;}const n=Math.min(d,speed*dt);p.a=Math.atan2(to.y-p.y,to.x-p.x);p.x+=Math.cos(p.a)*n;p.y+=Math.sin(p.a)*n;p.walk=(p.walk||0)+n/16;return false;}
 
  // ---- What is lying about -------------------------------------------------------
  shift(){this.actors=WATCH.map((beat,i)=>worker('larry-watch-'+i,{x:beat[0][0],y:beat[0][1],a:Math.atan2(beat[1][1]-beat[0][1],beat[1][0]-beat[0][0])},{beat:beat.map(([x,y])=>({x,y})),to:1,look:0,covers:YARD_COVER}));
-  // Not all setting off on the same foot.
   this.stagger(this.actors);}
- stagger(list){list.forEach((w,i)=>{const f=[.35,.6,.15,.8,.55,.3,.7][i],[a,b]=w.beat;w.x=a.x+(b.x-a.x)*f;w.y=a.y+(b.y-a.y)*f;});}
  // The crew inside: the same idea, in a room full of machinery.
  clockOn(){this.crew=ROOM_WATCH.map((beat,i)=>worker('larry-crew-'+i,{x:beat[0][0],y:beat[0][1],a:Math.atan2(beat[1][1]-beat[0][1],beat[1][0]-beat[0][0])},{beat:beat.map(([x,y])=>({x,y})),to:1,look:0,covers:ROOM_COVER,range:ROOM_VIEW}));this.stagger(this.crew);}
  watchers(g){return g.interior?g.interior===ROOM?this.crew:[]:this.actors;}
@@ -319,15 +307,12 @@ export class Larry{
   if(g.interior!==ROOM||this.phase!=='wear'&&(this.phase!=='dressed'||this.state.elapsed>3.2))return null;
   return {x:w<h?g.player.x:500,y:Math.min(g.player.y+24,240),zoom:clamp(Math.min((w-36)/1000,(h-120)/720),.75,1.4)};
  }
- voices(g){return this.line?[{actor:this.line.actor||g.actor,...(this.line.actor?{}:{player:true}),text:this.line.text,id:'larry-'+this.line.text}]:[];}
 
  // ---- Every frame -----------------------------------------------------------------------
- idle(dt){this.clock+=dt;}
  step(dt,g){
   if(this.coning)for(const c of g.traffic)if(c.x>7300&&c.x<9900&&c.y<1500)c.pause=Math.max(c.pause||0,.3);
   const s=this.state,p=s.phase,sound=kind=>g.emit('a2Sound',{kind});s.elapsed+=dt;this.clock+=dt;const e=s.elapsed;if(this.locked)g.time+=dt;
-  if(this.line&&(this.line.left-=dt)<=0)this.line=null;
-  if(!this.line&&this.chat.length&&(this.chat[0].wait-=dt)<=0){const q=this.chat.shift();this.say(q.actor,q.text,q.seconds);}
+  this.speak(dt);
   if(this.grace>0)this.grace-=dt;
   if(this.fork)this.fork.empty=!(g.inCar&&g.car===this.fork);
   for(const r of this.rockets)r.age+=dt;this.rockets=this.rockets.filter(r=>r.age<1.9);
@@ -360,13 +345,6 @@ export class Larry{
    if(g.inCar&&g.car===c&&e>1&&dist(c,PULL_IN)<96&&Math.abs(c.speed)<22)this.enter('park',g);}
   else if(p==='park')this.parking(dt,g,sound);
   else if(p==='passed'){if(e>6.6)this.enter('tick',g);}
- }
- // Up and down his beat, with a look round at each end.
- patrol(w,dt){
-  if(w.look>0){w.look-=dt;w.a+=Math.cos((1.7-w.look)*3.6)*dt*1.15;if(w.look<=0)w.to=1-w.to;return;}
-  const q=w.beat[w.to],to=Math.atan2(q.y-w.y,q.x-w.x),off=turn(to-w.a);
-  if(Math.abs(off)>.06){w.a+=clamp(off,-2.3*dt,2.3*dt);if(Math.abs(off)>.5)return;}
-  if(this.walk(w,q,50,dt))w.look=1.7;
  }
  // Outside, before anything has started. He can come and go as he likes.
  approach(dt,g){

@@ -1,14 +1,14 @@
 import {ACT} from './act.mjs?v=112';
-import {ArmchairSeat} from './armchair.mjs?v=120';
-import {ActTwoStory} from './act-two-story.mjs?v=121';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=119';
-import {TheSting} from './the-sting.mjs?v=120';
-import {GrandTheftAudi} from './grand-theft-audi.mjs?v=120';
-import {FollowingTrail} from './following-trail.mjs?v=120';
-import {SIZE,HOME} from './borough-layout.mjs?v=118';
-import {VEHICLE_NOTES} from './home-garage.mjs?v=120';
+import {ArmchairSeat} from './armchair.mjs?v=122';
+import {ActTwoStory} from './act-two-story.mjs?v=122';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=122';
+import {TheSting} from './the-sting.mjs?v=122';
+import {GrandTheftAudi} from './grand-theft-audi.mjs?v=122';
+import {FollowingTrail} from './following-trail.mjs?v=122';
+import {SIZE,HOME} from './borough-layout.mjs?v=122';
+import {VEHICLE_NOTES} from './home-garage.mjs?v=122';
 import {ARMCHAIR_POSE,HOME_STANDING_POSE,RISE_SECONDS,CONTROLLER_DROP_AT,risePose} from './home-scene.mjs?v=112';
-import {FamiliarCar,BROTHERS_POINT,WARD_MISSION_POINT,REPAIR_TRANSPORTER} from './familiar-car.mjs?v=119';
+import {FamiliarCar,BROTHERS_POINT,WARD_MISSION_POINT,REPAIR_TRANSPORTER} from './familiar-car.mjs?v=122';
 
 export const STORY_ID='phase2-the-ball';
 export const STORY_CONFIG={respect:10,pursuitSpeedRatio:.94,openingSpeed:155,boardingSeconds:2.8,pursuitDelay:3};
@@ -90,7 +90,7 @@ export class MainStory {
  get missionMarker(){if(this.fifth)return this.sting.phase==='available'?{...this.audi.game.rs3,number:5}:null;return this.third?(this.trail.phase==='available'?{...WARD_MISSION_POINT,number:3}:this.homeMarker):this.homeMarker;}
  get transporter(){return !this.present?null:this.third?this.trail.transporter:this.followup.state.transporterGone?null:{...TRANSPORTER,loaded:true,scale:1,angle:0};}
  get industrialBall(){return this.present&&this.phase!=='complete'&&!this.hasBall;}
- get identity(){if(this.two)return 'a2:'+(this.two.quest?'larry:'+this.two.quest.identity:this.two.phase);if(this.fifth)return 'm5:'+this.sting.phase;if(this.fourth)return 'm4:'+this.audi.phase;if(this.third)return 'm3:'+this.trail.phase;return this.phase==='complete'?'m2:'+this.followup.phase:this.phase;}
+ get identity(){if(this.two)return 'a2:'+(this.two.quest?this.two.quest.id+':'+this.two.quest.identity:this.two.phase);if(this.fifth)return 'm5:'+this.sting.phase;if(this.fourth)return 'm4:'+this.audi.phase;if(this.third)return 'm3:'+this.trail.phase;return this.phase==='complete'?'m2:'+this.followup.phase:this.phase;}
  sync(g){if(!this.present)return;if(this.phase==='complete'){if(this.fifth){this.audi.sync(g);this.sting.sync(g);}else if(this.fourth)this.audi.sync(g);else if(this.third)this.trail.sync(g);else this.followup.sync(g);return;}g.stage=this.stage;g.done=false;g.free=this.phase==='available';}
  transition(phase,g){this.state.phase=phase;this.state.elapsed=0;this.dialogueQueued=false;this.sync(g);g.emit('save');}
  attach(g){if(this.legacyJourney&&this.phase==='ball'&&(!g.inCar||g.activeVehicle!=='rs3'))this.state.arrivalParked=true;this.legacyJourney=false;this.audi.game=g;this.sting.game=g;this.sync(g);this.trail.attach(g,this.third);if(this.fourth)this.audi.attach(g);if(this.fifth)this.sting.attach(g);if(this.two)this.two.attach(g);if(this.phase==='complete'&&g.interior==='home')this.state.brothersGaming=true;if(this.seated||this.phase==='opening-rise'){g.inCar=false;g.onBike=false;g.interior='home';g.insideShop=false;Object.assign(g.player,this.seated?SOFA_POSE:risePose(this.state.elapsed));}if(this.getaway||this.phase==='failed'){g.wanted=0;g.cops=[];g.bust=0;g.escape=0;g.arrested=false;}}

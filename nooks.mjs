@@ -1,11 +1,11 @@
 // Ways in that only the smallest brother can manage. Each is a hole in a fence
 // or a hedge that already stood there. Everyone else sees the hole and walks on.
 import {ACT} from './act.mjs?v=112';
-import {POWER_GAP} from './power-plan.mjs?v=112';
+import {POWER_GAP} from './power-plan.mjs?v=122';
 export const SQUEEZE={small:false};
 // up: the fence runs up and down the map, so the way through runs across it.
 export const NOOKS=ACT<2?[]:[
- {id:'power',name:'The gap in the power station fence',x:POWER_GAP.x,y:POWER_GAP.y,up:true,line:'I fit! Why do I always fit?'},
+ {id:'power',name:'The gap in the power station fence',x:POWER_GAP.x,y:POWER_GAP.y,line:'I fit! Why do I always fit?'},
  {id:'maze',name:'The hole in the maze hedge',x:11282,y:6448,up:true,hedge:true,line:'That’s not cheating. That’s gardening.'},
  {id:'scrap',name:'The back way into the scrapyard',x:8960,y:5286,line:'Who puts a gate at the front and a hole at the back?'},
  {id:'works',name:'The bent mesh at Nene Works',x:5500,y:4700,up:true,line:'Good thing I skipped second breakfast.'},

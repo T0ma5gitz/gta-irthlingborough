@@ -1,6 +1,7 @@
-import {POWER_ROOM,VENT_ROOM,MEZZ,LEVER,HOT_VENTS,WEAK_VENTS,VENT_GRATES,VENT_FAN} from './power-rooms.mjs?v=112';
-import {box,line,dot,oval,shape,hash,words,shade,hatch,pane} from './east-kit.mjs?v=119';
-import {neneLogo} from './power-art.mjs?v=119';
+import {POWER_ROOM,VENT_ROOM,MEZZ,LEVER,HOT_VENTS,WEAK_VENTS,VENT_GRATES,VENT_END,ventHeat} from './power-rooms.mjs?v=122';
+import {box,line,dot,oval,shape,hash,words,shade,hatch,pane} from './east-kit.mjs?v=122';
+import {neneLogo} from './power-art.mjs?v=122';
+import {drawFound,drawVentIsaac,drawVentScene,drawFan} from './isaac-art.mjs?v=122';
 const TAU=Math.PI*2;
 const halo=(c,x,y,r,colour,k=1)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,colour);g.addColorStop(1,colour.slice(0,7)+'00');c.globalAlpha=k;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.globalAlpha=1;};
 function dial(c,x,y,r,v,face='#f1eddc'){dot(c,x,y,r+1.6,'#39434c');dot(c,x,y,r,face);c.strokeStyle='#c5473a';c.lineWidth=r*.22;c.beginPath();c.arc(x,y,r*.72,-.6,.5);c.stroke();const a=-Math.PI*1.15+v*Math.PI*1.3;line(c,x,y,x+Math.cos(a)*r*.78,y+Math.sin(a)*r*.78,'#22292f',Math.max(1,r*.16));dot(c,x,y,r*.16,'#22292f');}
@@ -74,7 +75,7 @@ function hall(c,g,t){
  // Lever: a very red reason to behave.
  const L=LEVER;box(c,L.x-34,32,68,70,'#d9b233',2);hatch(c,L.x-34,32,68,8,'#23282e',11,4);box(c,L.x-28,43,56,54,'#3a444c',2);const on=g.east?.lever||0;c.save();c.translate(L.x,72);box(c,-7,-20,14,40,'#171c20',3);const v=-13+on*26;line(c,0,0,0,v,'#c9d2d5',5);dot(c,0,v,9,'#a51d1d');dot(c,-1,v-2,7,'#ef3a32');dot(c,-3,v-4,2.2,'#ffb5a8');c.restore();box(c,L.x-33,104,66,15,'#f6e7c2',1);words(c,'DO NOT PULL',L.x,112,9,'#b3241f',62);
  for(const f of a.furniture)paint[f.kind]?.(c,f,t);
- if(g.east?.ventBroken)wreck(c);
+ if(g.story?.two?.ventBroken)wreck(c);
  // Front edge of the mezzanine: steel fascia, windows for the two rooms.
  const y=M.y;for(const [x,q] of [[28,460],[572,680]]){c.fillStyle='#00000038';c.fillRect(x,y+M.drop,q,34);box(c,x,y,q,M.drop,'#4a555d',0);box(c,x,y,q,5,'#8b99a1',0);for(let u=x+12;u<x+q-8;u+=40)dot(c,u,y+18,2,'#8b99a1');hatch(c,x,y+M.drop-7,q,7,'#e0b133',14,5);}
  for(const [x,q,n] of [[40,378,6],[636,604,9]]){box(c,x-4,y-13,q+8,15,'#39434b',1);pane(c,x,y-11,q,10,n,'#a7d0d6','#39434b');}
@@ -85,8 +86,11 @@ function hall(c,g,t){
  for(const x of [s.x-4,s.x+s.w+1]){line(c,x+1.5,y-14,x+1.5,s.foot,'#e0b133',5);line(c,x+.6,y-14,x+.6,s.foot,'#f6d567',1.6);}
  for(const q of a.walls.filter(q=>!q.edge)){box(c,q.x+3,q.y+4,q.w,q.h,'#0000002c',0);box(c,q.x,q.y,q.w,q.h,'#5f6d75',1);box(c,q.x,q.y,3,q.h,'#8b99a1',0);}
  // Doors stand open onto the landing; the keypad waits by the control room.
- for(const [x,d] of [[430,-1],[614,1]]){box(c,x+(d<0?-46:10),M.door.y-2,46,6,'#8a5539',1);box(c,x+(d<0?-46:10),M.door.y-2,46,2,'#b2754f',0);}
+ const shut=g.story?.two?.quest?.doorHeld||0;for(const [x,d] of shut>0?[[430,-1]]:[[430,-1],[614,1]]){box(c,x+(d<0?-46:10),M.door.y-2,46,6,'#8a5539',1);box(c,x+(d<0?-46:10),M.door.y-2,46,2,'#b2754f',0);}
  box(c,603,170,9,18,'#232b31',1);for(let i=0;i<6;i++)box(c,604.6+(i%2)*3.4,173+Math.floor(i/2)*4,2.2,2.6,'#a7e0c4',0);
+ if(shut>0){// It slides away into the wall, once it feels like it.
+  c.save();c.beginPath();c.rect(606,M.door.y-1,24,M.door.h+2);c.clip();const v=M.door.y-M.door.h*(1-shut);box(c,612,v,14,M.door.h,'#3a454d',1);box(c,613.5,v+1,11,M.door.h-2,'#a9b5bb',1);hatch(c,613.5,v+1,11,9,'#e0b133',8,3);hatch(c,613.5,v+M.door.h-10,11,9,'#e0b133',8,3);box(c,616,v+24,6,18,'#7a878e',1);c.restore();}
+ box(c,624,M.door.y+M.door.h+6,12,24,'#20282e',2);for(let i=0;i<9;i++)box(c,626+(i%3)*2.8,M.door.y+M.door.h+15+Math.floor(i/3)*4,2,2.8,'#d9e6e2',0);box(c,626,M.door.y+M.door.h+8.5,8,4,shut>.5?'#ff5b46':'#7be39a',0);
  vapour(c,1150,474,t,.2);vapour(c,456,466,t,.6);vapour(c,1150,678,t,.45);
  // Front doors.
  box(c,a.exit.x-64,h-28,128,12,'#c9c1b0',1);box(c,a.exit.x-54,h-24,108,7,'#3f4a52',1);words(c,'↓',a.exit.x,h-14,13,'#f3e6cc');neneLogo(c,a.exit.x-26,h-52,.72);
@@ -94,7 +98,6 @@ function hall(c,g,t){
 function wreck(c){const x=1090,y=236;box(c,x-36,y-40,50,34,'#87949b',2);c.save();c.translate(x,y);c.rotate(.5);box(c,-24,-16,48,32,'#5a666e',2);box(c,-20,-12,40,24,'#99a7ae',1);for(let i=0;i<4;i++)line(c,-16,-8+i*6,16,-8+i*6,'#59656c',2);c.restore();for(let i=0;i<14;i++){const n=hash(i,81);box(c,x-50+n%100,y-34+(n>>>7)%66,3+n%6,2+n%4,n%2?'#d9d6cb':'#8f9a9f',1);}}
 // ---- The vents: sheet metal in the dark ----------------------------------------------------
 const trail=(c,p,colour,width)=>{c.strokeStyle=colour;c.lineWidth=width;c.lineJoin='round';c.lineCap='square';c.beginPath();p.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.stroke();};
-export function ventHeat(t,i){return Math.max(0,Math.min(1,.5+Math.sin(t*1.25+i*2.1)*1.5));}
 function vents(c,g,t){
  const a=VENT_ROOM;c.fillStyle='#040507';c.fillRect(-900,-900,a.width+1800,a.height+1800);
  for(const p of a.paths)trail(c,p,'#0e1418',84);for(const p of a.paths)trail(c,p,'#46535b',72);for(const p of a.paths)trail(c,p,'#77868e',62);for(const p of a.paths)trail(c,p,'#8f9da4',50);
@@ -105,12 +108,15 @@ function vents(c,g,t){
  for(const p of VENT_GRATES){const warm=p.scene==='boiler'?'#ff9a3a':p.scene==='yard'?'#a9c9e8':'#ffe2a3';halo(c,p.x,p.y,70,warm,.4);box(c,p.x-24,p.y-20,48,40,'#2b343a',2);box(c,p.x-21,p.y-17,42,34,warm,1);if(p.scene==='talk')for(const s of [-1,1]){dot(c,p.x+s*10,p.y+Math.sin(t*2+s)*1.2,6.5,'#f08a24');dot(c,p.x+s*8,p.y+Math.sin(t*2+s)*1.2,4.4,'#f7c83c');}if(p.scene==='hall'){box(c,p.x-16,p.y-8,32,15,'#3f7f78',4);}for(let i=0;i<7;i++)box(c,p.x-21+i*6.4,p.y-18,2.6,36,'#3a454c',0);}
  // The way in, and a big slow fan before the last drop.
  const e=a.exit;halo(c,e.x-30,e.y,90,'#bcd9f2',.55);for(let i=0;i<5;i++)box(c,e.x-42,e.y-28+i*12,16,6,'#d8e8f4',1);
- const f=VENT_FAN;c.save();c.translate(f.x,f.y);dot(c,0,0,37,'#1a2126');c.strokeStyle='#5d6b73';c.lineWidth=5;c.beginPath();c.arc(0,0,35,0,TAU);c.stroke();c.rotate(t*.7);for(let i=0;i<4;i++){c.save();c.rotate(i*TAU/4);shape(c,[[4,-4],[31,-13],[33,3],[5,5]],'#aab6bc');line(c,5,-3,30,-11,'#d6dee1',1.5);c.restore();}dot(c,0,0,7,'#59666e');dot(c,0,0,3,'#c9d2d5');c.restore();
- const z=a.paths[0].at(-1);halo(c,z.x,z.y,100,'#c9f0d8',.42);
+ const q=g.story?.two?.quest,gone=g.story?.two?.ventBroken;if(!gone)drawFan(c,q?.id==='isaac'?q:null,t);
+ if(gone){// Where the floor used to be.
+  const z=VENT_END;shape(c,[[z.x-29,z.y-34],[z.x-12,z.y-28],[z.x+6,z.y-37],[z.x+29,z.y-30],[z.x+29,z.y+36],[z.x-29,z.y+36]],'#0a0f12');box(c,z.x-25,z.y-18,50,50,'#b3c0b8',0);for(let i=0;i<4;i++)box(c,z.x-25+(i%2)*25,z.y-18+Math.floor(i/2)*25,25,25,(i+(i>>1))%2?'#c4cec4':'#aebab2',0);halo(c,z.x,z.y,96,'#dff3e6',.4);}
+ else drawVentScene(c,g,t);
 }
 export function drawPowerInterior(c,g,time,person){
  if(g.interior==='power-station')hall(c,g,time);else if(g.interior==='power-vents')vents(c,g,time);else return false;
- c.save();if(g.interior==='power-vents')c.lineCap='butt';person(c,g.player,'#73d3d3',g.interior==='power-vents'?.98:1.1);
+ c.save();if(g.interior==='power-station')drawFound(c,g,person,time);
+ if(g.interior==='power-vents'){c.lineCap='butt';drawVentIsaac(c,g,person,time);}
  if(g.interior==='power-vents'){const p=g.player,k=c.createRadialGradient(p.x,p.y,90,p.x,p.y,330);k.addColorStop(0,'#04050700');k.addColorStop(1,'#040507a8');c.fillStyle=k;c.fillRect(-900,-900,VENT_ROOM.width+1800,VENT_ROOM.height+1800);}
  c.restore();return true;
 }

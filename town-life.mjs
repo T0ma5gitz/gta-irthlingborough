@@ -2,22 +2,22 @@
 // by missions, police, traffic or Pookie. The one thing it moves is the handful
 // of named regulars, who used to stand frozen on their spots.
 import {winter} from './season.mjs?v=112';
-import {PLAZA} from './living-world.mjs?v=120';
-import {PARK_BENCHES,OUTSKIRT_NPCS as TOWN_NPCS} from './outskirts-plan.mjs?v=112';
-import {EAST_NPCS,strolling} from './east-places.mjs?v=118';
+import {PLAZA} from './living-world.mjs?v=122';
+import {PARK_BENCHES,OUTSKIRT_NPCS as TOWN_NPCS} from './outskirts-plan.mjs?v=122';
+import {EAST_NPCS,strolling} from './east-places.mjs?v=122';
 import {STOP_VISITORS} from './stop-rooms.mjs?v=112';
 import {PRISON_VISITORS,PONG,ping} from './prison-rooms.mjs?v=118';
-import {POWER_VISITORS} from './power-rooms.mjs?v=112';
+import {POWER_VISITORS} from './power-rooms.mjs?v=122';
 const OUTSKIRT_NPCS=[...TOWN_NPCS,...EAST_NPCS];
-import {NATURE} from './borough-layout.mjs?v=118';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=119';
-import {surfaceAt,onRoad} from './terrain.mjs?v=118';
-import {evade} from './pedestrian-hop.mjs?v=119';
-import {withinVehicle} from './walk-clearance.mjs?v=119';
-import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=120';
+import {NATURE} from './borough-layout.mjs?v=122';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=122';
+import {surfaceAt,onRoad} from './terrain.mjs?v=122';
+import {evade} from './pedestrian-hop.mjs?v=122';
+import {withinVehicle} from './walk-clearance.mjs?v=122';
+import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=122';
 import {inArea} from './frame-space.mjs?v=90';
-import {umbrella} from './rain-art.mjs?v=119';
-import {contentActors} from './optional-content.mjs?v=120';
+import {umbrella} from './rain-art.mjs?v=122';
+import {contentActors} from './optional-content.mjs?v=122';
 
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -185,8 +185,10 @@ const SHOPPERS={'cod-disorder':[1,2,3],'borough-bakery':[1,2],'ward-workshop':[1
 export class TownLife{
  regulars=new Map();
  outskirts=OUTSKIRT_NPCS.map(p=>({...p}));
+ // Whoever is on patrol in a mission takes the place of the usual staff.
+ about(g){const id=g.story?.two?.quest?.id;return id?this.outskirts.filter(p=>p.shift!==id):this.outskirts;}
  stepRegulars(g,dt){
-  const all=[...g.adventure.npcs,...this.outskirts];
+  const all=[...g.adventure.npcs,...this.about(g)];
   for(const p of all){
    let s=this.regulars.get(p);
    if(!s)this.regulars.set(p,s={home:{x:p.x,y:p.y},goal:null,wait:Math.random()*3,speed:28,look:Math.random()*9,rest:p.a||0});

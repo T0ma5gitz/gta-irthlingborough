@@ -2,8 +2,8 @@
 // Geometry only: collisions, lighting, snow, walkers and maps all read this.
 import {eastOpen} from './act.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';
-import {squeezed} from './nooks.mjs?v=112';
-import {POWER,POWER_BUILDINGS,POWER_SOLIDS,POWER_ROUNDS,POWER_FENCES,YARD_FENCES,POWER_NPCS,POWER_GAP,POWER_LANES} from './power-plan.mjs?v=112';
+import {squeezed} from './nooks.mjs?v=122';
+import {POWER,POWER_BUILDINGS,POWER_SOLIDS,POWER_ROUNDS,POWER_FENCES,YARD_FENCES,POWER_NPCS,POWER_GAP,POWER_LANES} from './power-plan.mjs?v=122';
 import {POD,PITS,POD_SOLIDS,POD_ROUNDS,POD_FENCES,STRIP_WALLS,BARRIERS,BANNERS,POD_LANES,POD_SWEPT,POD_NPCS,TURBINE,podBlocked,podSurface,podRacing} from './pod-plan.mjs?v=111';
 import {PRISON,PRISON_BUILDINGS,PRISON_SOLIDS,PRISON_ROUNDS,PRISON_WALLS,CAGE_FENCES,PRISON_NPCS,PRISON_LANES,PRISON_SWEPT} from './prison-plan.mjs?v=118';
 import * as Y from './yards-plan.mjs?v=112';
@@ -45,5 +45,5 @@ export function placesBlocked(x,y,r=10){
  else if(p.gate&&GATES[p.id]<.97&&near(x,y,gateShut(p))<r+6)return true;
  if(p.blocked?.(x,y,r))return true;
  for(const m of MOVERS)if(Math.hypot(x-m.x,y-m.y)<r+m.r)return true;
- return p.id==='power'&&!squeezed(x,y,r)&&Math.abs(x-POWER_GAP.x)<r+4&&Math.abs(y-POWER_GAP.y)<POWER_GAP.half;
+ return p.id==='power'&&!squeezed(x,y,r)&&Math.abs(y-POWER_GAP.y)<r+4&&Math.abs(x-POWER_GAP.x)<POWER_GAP.half;
 }

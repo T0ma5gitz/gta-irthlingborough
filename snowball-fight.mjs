@@ -4,8 +4,8 @@
 // they are never solid, saved, counted or used by a mission, and everybody
 // still hops out of Charlie's way through crowd-hop.mjs.
 import {cover,winter} from './season.mjs?v=112';
-import {withinVehicle} from './walk-clearance.mjs?v=119';
-import {crowdOffset} from './crowd-hop.mjs?v=119';
+import {withinVehicle} from './walk-clearance.mjs?v=122';
+import {crowdOffset} from './crowd-hop.mjs?v=122';
 const TAU=Math.PI*2,rand=(a,b)=>a+Math.random()*(b-a),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export const PITCHES=[{x:2080,y:1840,r:92,people:6},{x:3030,y:6110,r:86,people:4}];
 const COATS=['#b5474e','#3f7196','#d3a03f','#5b8a63','#7d5a94','#c97548'];

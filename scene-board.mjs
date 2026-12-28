@@ -66,15 +66,18 @@ export class PlanScene extends BoardScene{
  }
  draw(c,w,h){this.board(c,w,h,this.state,this.room);}
 }
-// A job done: the tick, and then Lewis gets carried away.
+// A job done: the tick. Lewis, given a pen, gets carried away.
 export class TickScene extends BoardScene{
- constructor(layer){super(layer);this.state={...PLANNED,done:['lewis'],tick:{lewis:0},boom:0};this.ink='#2f9e57';this.at={x:894,y:514};this.after=0;}
+ constructor(layer,kind,g){
+  super(layer);const who=this.who=g?.story?.two?.quest?.who||'lewis',was=g?.story?.two?.board||PLANNED;this.state={...was,done:[...was.done.filter(id=>id!==who),who],tick:{[who]:0},boom:who==='lewis'?0:was.boom||0};this.draws=who==='lewis';
+  this.ink='#2f9e57';const card=['isaac','charlie','lewis'].indexOf(who);this.at={x:48+card*312+222,y:514};this.after=0;
+ }
  step(dt){
-  this.t+=dt;const s=this.state,ticking=this.t>.8&&s.tick.lewis<1;let on=ticking;
-  if(ticking&&this.ready)s.tick.lewis=clamp(s.tick.lewis+dt/.55);
-  if(s.tick.lewis>=1&&s.boom<1){this.after+=dt;if(this.after>.55){on=true;const there=s.boom>0||this.reachFor({x:1000,y:300},dt);this.ink='#d23b3b';if(this.ready&&there)s.boom=clamp(s.boom+dt/6.2);}}
-  this.writing(dt,on,s.boom>0?.86:1);
-  if(s.boom>=1&&!this.asked&&this.hand<=0){this.asked=true;this.l.rest(()=>{this.away=.001;});}if(this.away)this.away+=dt;
+  this.t+=dt;const s=this.state,who=this.who,ticking=this.t>.8&&s.tick[who]<1;let on=ticking;
+  if(ticking&&this.ready)s.tick[who]=clamp(s.tick[who]+dt/.55);
+  if(this.draws&&s.tick[who]>=1&&s.boom<1){this.after+=dt;if(this.after>.55){on=true;const there=s.boom>0||this.reachFor({x:1000,y:300},dt);this.ink='#d23b3b';if(this.ready&&there)s.boom=clamp(s.boom+dt/6.2);}}
+  this.writing(dt,on,this.draws&&s.boom>0?.86:1);
+  if(s.tick[who]>=1&&(s.boom>=1||!this.draws)&&!this.asked&&this.hand<=0){this.asked=true;this.l.rest(()=>{this.away=.001;});}if(this.away)this.away+=dt;
   this.l.fade(this.t<.4?1-this.t/.4:clamp((this.away||0)/.35));if(this.away>.4)this.l.finish();
  }
  draw(c,w,h){this.board(c,w,h,this.state);}

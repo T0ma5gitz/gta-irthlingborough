@@ -1,36 +1,11 @@
 // Everything Lewis's day at work needs drawing: things to hide behind, what the
 // workers can see, the loading yard, and the transporter left at the bridge.
-import {box,dot,line,oval,words,hash,about} from './east-kit.mjs?v=119';
+import {box,dot,line,oval,words,hash,about} from './east-kit.mjs?v=122';
 import {drawTraffic} from './traffic-art.mjs?v=120';
-import {VIEW,COVER,BLOCKADE,BLOCKADE_CONES,GATE,ROOM,ICE,CRANE,hookAt,CRATES,SHUTTER,FOOT,PARKED,CONES,SIGN,HOOK,sightLine} from './larry-plan.mjs?v=121';
+import {VIEW,COVER,BLOCKADE,BLOCKADE_CONES,GATE,ROOM,ICE,CRANE,hookAt,CRATES,SHUTTER,FOOT,PARKED,CONES,SIGN,HOOK,sightLine} from './larry-plan.mjs?v=122';
 import {cover} from './season.mjs?v=112';
+import {STACKS} from './stacks-art.mjs?v=122';
 const TAU=Math.PI*2,PI=Math.PI;
-const snowOn=(c,x,y,w,h,r=4)=>{if(cover.depth<.12)return;c.save();c.globalAlpha*=Math.min(.95,cover.depth*1.1);box(c,x+2,y+2,w-4,h-4,'#f3f8fb',r);c.restore();};
-// ---- Stacks -----------------------------------------------------------------
-function pallets(c,b){
- const {x,y,w,h}=b,L=x-w/2,T=y-h/2;box(c,L+5,T+8,w,h,'#1d282f45',3);box(c,L,T,w,h,'#7a5733',2);
- for(let v=T+2;v<T+h-3;v+=8)box(c,L+1.5,v,w-3,6,hash(v|0,x|0)%2?'#b98d58':'#c79c66',1);
- for(const u of [.16,.5,.84])box(c,L+w*u-2,T+1,4,h-2,'#8d683f80',0);
- snowOn(c,L,T,w,h,3);
-}
-function pipes(c,b){
- const {x,y,w,h}=b,long=w>h,L=x-w/2,T=y-h/2,n=Math.max(3,Math.round((long?h:w)/12)),step=(long?h:w)/n;box(c,L+5,T+8,w,h,'#1d282f45',4);
- for(let i=0;i<n;i++){const o=i*step,colour=['#8b99a0','#7e8d95','#98a5aa'][i%3];
-  if(long){box(c,L,T+o,w,step-1,colour,4);box(c,L+2,T+o+2,w-4,2.4,'#dbe4e680',1);}else{box(c,L+o,T,step-1,h,colour,4);box(c,L+o+2,T+2,2.4,h-4,'#dbe4e680',1);}}
- for(const k of [.16,.84])long?box(c,L+w*k-3,T-3,6,h+6,'#d99a2b',1):box(c,L-3,T+h*k-3,w+6,6,'#d99a2b',1);
- if(cover.depth>.12)for(let i=0;i<n;i++){c.save();c.globalAlpha*=Math.min(.9,cover.depth);const o=i*step+step*.28;long?box(c,L+3,T+o,w-6,step*.44,'#f3f8fb',3):box(c,L+o,T+3,step*.44,h-6,'#f3f8fb',3);c.restore();}
-}
-function skip(c,b){
- const {x,y,w,h}=b,L=x-w/2,T=y-h/2;box(c,L+5,T+8,w,h,'#1d282f45',5);box(c,L,T,w,h,'#a86a1c',5);box(c,L+3,T+3,w-6,h-6,'#e3a13a',4);box(c,L+7,T+7,w-14,h-14,'#4b4138',3);
- for(let i=0;i<9;i++){const n=hash(i,x|0);c.save();c.translate(L+11+n%(w-24),T+11+(n>>>7)%(h-22));c.rotate(n%6);box(c,-8,-2.4,16,4.8,['#8a99a0','#a87c4e','#75655a','#b7b0a2'][n%4],1);c.restore();}
- if(cover.depth>.2)snowOn(c,L+8,T+8,w-16,h-16,8);
-}
-function barrier(c,b){
- const long=b.w>b.h,L=b.x-b.w/2,T=b.y-b.h/2,n=Math.max(1,Math.round((long?b.w:b.h)/40)),s=(long?b.w:b.h)/n;box(c,L+3,T+6,b.w,b.h,'#1d282f40',2);
- for(let i=0;i<n;i++){const o=i*s;for(let k=0;k<4;k++){const u=o+k*s/4+.5,q=s/4;long?box(c,L+u,T,q-.6,b.h,k%2?'#f1ece0':'#d3452f',1):box(c,L,T+u,b.w,q-.6,k%2?'#f1ece0':'#d3452f',1);}}
- if(cover.depth>.2){c.save();c.globalAlpha*=cover.depth*.8;long?box(c,L+1,T,b.w-2,b.h*.4,'#f6fafc',2):box(c,L+1,T+1,b.w*.45,b.h-2,'#f6fafc',2);c.restore();}
-}
-const STACKS={pallets,pipes,skip,barrier};
 const near=(a,b,pad=24)=>b.x+b.w/2+pad>a.left&&b.x-b.w/2-pad<a.right&&b.y+b.h/2+pad>a.top&&b.y-b.h/2-pad<a.bottom;
 function ice(c,time){
  c.save();c.translate(ICE.x,ICE.y);const outline=k=>{c.beginPath();for(let i=0;i<=26;i++){const a=i/26*TAU,r=k*(1+Math.sin(i*2.4)*.05+Math.sin(i*5.1)*.03);c.lineTo(Math.cos(a)*ICE.rx*r,Math.sin(a)*ICE.ry*r);}c.closePath();};
@@ -45,12 +20,12 @@ export function crateArt(c,x,y,a=0,shadow=true){
  for(const [u,v,k] of [[-14,-17.5,'#e86a9a'],[14,-17.5,'#5bb5e0'],[-14,17.5,'#8ed06a'],[14,17.5,'#f0a53a']])dot(c,u,v,2,k);c.restore();
 }
 // ---- What a worker can see ------------------------------------------------------
-function sight(c,w,hot){
+export function sight(c,w,hot){
  const far=w.range||VIEW.range,n=22,edge=[];for(let i=0;i<=n;i++){const a=w.a-VIEW.half+VIEW.half*2*i/n,r=sightLine(w.x,w.y,a,far,w.covers);edge.push([w.x+Math.cos(a)*r,w.y+Math.sin(a)*r]);}
  const g=c.createRadialGradient(w.x,w.y,10,w.x,w.y,far),k=hot?'255,96,84':'255,214,102';g.addColorStop(0,`rgba(${k},.52)`);g.addColorStop(.7,`rgba(${k},.3)`);g.addColorStop(1,`rgba(${k},.1)`);
  c.fillStyle=g;c.beginPath();c.moveTo(w.x,w.y);for(const p of edge)c.lineTo(...p);c.closePath();c.fill();c.strokeStyle=`rgba(${k},.75)`;c.lineWidth=1.6;c.stroke();
 }
-const WATCHED=new Set(['approach','failed','muse','sneak','caught']);
+const WATCHED=new Set(['approach','failed','muse','sneak','caught','gate','fence','squeeze','peek']);
 const hot=(q,w)=>q.phase==='caught'&&w===q.by||q.seen>0&&w.sees;
 // After dark they carry torches, so what they can see is still plain to see.
 export function drawLarryTorches(c,g,area){
@@ -90,7 +65,7 @@ export function drawLarryGround(c,g,area,time=0){
  }
  if(two.sealed)blockade(c,area);
  if(!q||g.interior)return;
- if(q.phase==='approach'&&!g.riding&&g.player.y<GATE.y)wayIn(c,time);
+ if(q.id==='larry'&&q.phase==='approach'&&!g.riding&&g.player.y<GATE.y)wayIn(c,time);
  if(WATCHED.has(q.phase))for(const w of q.actors)if(about(w,area,220))sight(c,w,hot(q,w));
  if(!q.yardUp||area.right<6600||area.bottom<4500)return;
  ice(c,time);for(const b of q.clutter)if(near(area,b))STACKS[b.kind](c,b);
@@ -138,7 +113,7 @@ function burst(c,x,y,t,hue,size){
 export function fireworks(c,p,age){for(let i=0;i<13;i++){const n=hash(i,41),a=n%628/100,d=24+n%170;burst(c,p.x+Math.cos(a)*d,p.y+Math.sin(a)*d*.8-24,(age-i*.055)/.75,[350,42,190,285,120,18][i%6],.72+n%5*.12);}}
 // ---- The hook by the door in the steelworks -----------------------------------------
 export function drawPegs(c,g,time=0){
- const two=g.story?.two;if(!two||g.interior!==ROOM)return;if(two.quest&&WATCHED.has(two.quest.phase))for(const w of two.quest.crew)sight(c,w,hot(two.quest,w));const {x,y}=HOOK,taken=!!two.quest?.dressed;
+ const two=g.story?.two;if(!two||g.interior!==ROOM)return;if(two.quest?.id==='larry'&&WATCHED.has(two.quest.phase))for(const w of two.quest.crew)sight(c,w,hot(two.quest,w));const {x,y}=HOOK,taken=!!two.quest?.dressed;
  box(c,x-32,y-14,64,7,'#6d4a2b',2);for(const u of [-20,0,20]){line(c,x+u,y-9,x+u,y-3,'#30393f',3);dot(c,x+u,y-2,2.4,'#30393f');}
  if(taken)return;
  c.save();c.translate(x-10,y+12);box(c,-12,-9,27,34,'#1d282f45',4);c.fillStyle='#eb8b39';c.beginPath();c.moveTo(-8,-13);c.lineTo(8,-13);c.lineTo(14,-3);c.lineTo(12,22);c.lineTo(-12,22);c.lineTo(-14,-3);c.closePath();c.fill();c.strokeStyle='#a85a1b';c.lineWidth=1.4;c.stroke();box(c,-12.5,4,25,4.5,'#eef3e6',0);box(c,-12,13,24,4.5,'#eef3e6',0);line(c,0,-12,0,22,'#a85a1b',1.4);c.restore();
@@ -146,4 +121,4 @@ export function drawPegs(c,g,time=0){
  if(two.quest?.phase==='sneak'){c.save();c.globalAlpha=.35+.3*Math.sin(time*4);c.strokeStyle='#ffd65a';c.lineWidth=2.5;c.beginPath();c.roundRect(x-34,y-18,68,58,10);c.stroke();c.restore();}
 }
 // The crew in there, drawn with everybody else.
-export function drawCrew(c,g,person){const q=g.story?.two?.quest;if(q&&g.interior===ROOM)for(const p of q.crew)person(c,p,p.color,1.05,p.trim);}
+export function drawCrew(c,g,person){const q=g.story?.two?.quest;if(q?.id==='larry'&&g.interior===ROOM)for(const p of q.crew)person(c,p,p.color,1.05,p.trim);}

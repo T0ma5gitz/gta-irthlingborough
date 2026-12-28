@@ -1,5 +1,5 @@
-import {BUILDINGS} from './borough-plan.mjs?v=118';
-import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=112';
+import {BUILDINGS} from './borough-plan.mjs?v=122';
+import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';
 const f=(kind,x,y,w,h)=>({kind,x,y,w,h});
 const npc=(x,y,color,a=Math.PI/2)=>({x,y,color,a,walk:0});
 function room(building,name,width,height,furniture,actors,spot,ambient,dialogue){

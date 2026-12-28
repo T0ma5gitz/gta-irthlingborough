@@ -1,4 +1,4 @@
-import {POLICE_ROOM} from './mission-rooms.mjs?v=118';
+import {POLICE_ROOM} from './mission-rooms.mjs?v=122';
 // Ambient speech is always attached to an actor, never a screen-side panel.
 export const SPEECH={width:258,font:14,lineHeight:18,padding:10,gap:24};
 export const AMBIENT_SECONDS=3;
@@ -63,7 +63,7 @@ export class AmbientSpeech {
   this.active={actor:car.id,speaker:'Police',text,tag:'pursuit',natural:true,id:++this.sequence,remaining:AMBIENT_SECONDS};
   patrol.seen.add(car);patrol.last=text;patrol.next=g.time+10;
  }
- voices(g){if(this.blocked)return [];const voices=ambientActors(g).filter(p=>p.barkTime>0&&!(p.barkDelay>0)).map(p=>({actor:p,text:p.bark,id:p}));if(this.active){const actor=speakerActor(this.active,g);if(actor)voices.unshift({actor,text:this.active.text,id:this.active.id,player:actor===g.actor});}if(g.story?.fifth&&g.story.sting.started)voices.push(...g.story.sting.groupVoices(g));if(g.story?.two)voices.push(...g.story.two.voices(g));return g.family?.enabled?voices.map(v=>({...v,text:asPlayed(g,v.text)})):voices;}
+ voices(g){if(this.blocked)return [];const voices=ambientActors(g).filter(p=>p.barkTime>0&&!(p.barkDelay>0)).map(p=>({actor:p,text:p.bark,id:p}));if(this.active){const actor=speakerActor(this.active,g);if(actor)voices.unshift({actor,text:this.active.text,id:this.active.id,player:actor===g.actor});}if(g.story?.fifth&&g.story.sting.started)voices.push(...g.story.sting.groupVoices(g));if(g.story?.two)voices.push(...g.story.two.voices(g));return g.family?.enabled?voices.map(v=>v.exact?v:({...v,text:asPlayed(g,v.text)})):voices;}
 }
 function linesFor(c,text){
  const result=[];let line='';for(const word of text.split(/\s+/)){const next=line?line+' '+word:word;if(line&&c.measureText(next).width>SPEECH.width-SPEECH.padding*2){result.push(line);line=word;}else line=next;}if(line)result.push(line);return result;

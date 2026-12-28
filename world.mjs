@@ -1,86 +1,86 @@
 import {tow} from './towing.mjs?v=111';
 import {readPhoneMemory} from './phone-memory.mjs?v=112';
-import {followOfficer,beginTackle} from './foot-pursuit.mjs?v=119';
-import {startIncident,stepIncident,pendingIncident,restoreIncident} from './incident.mjs?v=119';
-import {withinVehicle} from './walk-clearance.mjs?v=119';
-import {VehicleAccess} from './vehicle-access.mjs?v=119';
-import {evade} from './pedestrian-hop.mjs?v=119';
-import {pathPose} from './pedestrians.mjs?v=118';
-import {CollisionEffects} from './collision-effects.mjs?v=119';
-import {Scenery} from './scenery.mjs?v=121';
+import {followOfficer,beginTackle} from './foot-pursuit.mjs?v=122';
+import {startIncident,stepIncident,pendingIncident,restoreIncident} from './incident.mjs?v=122';
+import {withinVehicle} from './walk-clearance.mjs?v=122';
+import {VehicleAccess} from './vehicle-access.mjs?v=122';
+import {evade} from './pedestrian-hop.mjs?v=122';
+import {pathPose} from './pedestrians.mjs?v=122';
+import {CollisionEffects} from './collision-effects.mjs?v=122';
+import {Scenery} from './scenery.mjs?v=122';
 import {restorePanels} from './vehicle-lights.mjs?v=95';
-import {repairState,advanceRepair} from './repair.mjs?v=119';
+import {repairState,advanceRepair} from './repair.mjs?v=122';
 import {resetGrip,steerVehicle,waterContact} from './tyre-dynamics.mjs?v=93';
-import {wallContact,instaWreck,vehicleContact,sparks} from './contact-response.mjs?v=119';
+import {wallContact,instaWreck,vehicleContact,sparks} from './contact-response.mjs?v=122';
 import {WorldClock} from './world-clock.mjs?v=114';
 import {StaticGrid} from './frame-space.mjs?v=90';
-import {recordAcquisition,syncCompletionDiscoveries,recordCleanRaceVictory} from './completion-discoveries.mjs?v=119';
-import {driftLabel,driftAction,driftObjective} from './thomas-drift.mjs?v=119';
-import {lunchLabel,lunchAction,lunchObjective} from './sunday-lunch.mjs?v=119';
-import {optionalContentLabel,optionalContentAction} from './optional-content.mjs?v=120';
-import {policeSpawnPose} from './police-spawn.mjs?v=120';
-import {drivePursuer} from './pursuit-driving.mjs?v=119';
-import {driveTraffic} from './traffic-driver.mjs?v=120';
-import {pursuitPerformance,pursuitProximity,canAdvanceEscape,activePursuit} from './pursuit-policy.mjs?v=119';
+import {recordAcquisition,syncCompletionDiscoveries,recordCleanRaceVictory} from './completion-discoveries.mjs?v=122';
+import {driftLabel,driftAction,driftObjective} from './thomas-drift.mjs?v=122';
+import {lunchLabel,lunchAction,lunchObjective} from './sunday-lunch.mjs?v=122';
+import {optionalContentLabel,optionalContentAction} from './optional-content.mjs?v=122';
+import {policeSpawnPose} from './police-spawn.mjs?v=122';
+import {drivePursuer} from './pursuit-driving.mjs?v=122';
+import {driveTraffic} from './traffic-driver.mjs?v=122';
+import {pursuitPerformance,pursuitProximity,canAdvanceEscape,activePursuit} from './pursuit-policy.mjs?v=122';
 import {AldiMode} from './aldi-mode.mjs?v=72';
 import {stingTreeBlocked} from './sting-plan.mjs?v=71';
 import {staticImpact,slideHeading} from './static-impact.mjs?v=93';
-import {GarageIntro} from './garage-intro.mjs?v=120';
-import {beginPursuitFrame} from './pursuit-navigation.mjs?v=119';
+import {GarageIntro} from './garage-intro.mjs?v=122';
+import {beginPursuitFrame} from './pursuit-navigation.mjs?v=122';
 import {impoundDialogue} from './impound-dialogue.mjs?v=71';
 import {policeActors} from './audi-art.mjs?v=114';
-import {trackExitPlan} from './track-exit.mjs?v=119';
+import {trackExitPlan} from './track-exit.mjs?v=122';
 import {KartBackfire,kartBackfireSmoke} from './kart-backfire.mjs?v=71';
 import {inFarm,FARM_CLUTTER} from './farm-plan.mjs?v=71';
 import {WORLD_WEST} from './world-bounds.mjs?v=71';
-import {recoveryPose} from './recovery.mjs?v=119';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=119';
+import {recoveryPose} from './recovery.mjs?v=122';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=122';
 import {CustodyRelease} from './custody.mjs?v=71';
-import {TrackAccess,trackKioskBlocked,inTrackParking} from './track-access.mjs?v=118';
-import {AmbientSpeech,ambientActors} from './speech.mjs?v=118';
-import {VehicleIncidents} from './vehicle-incidents.mjs?v=119';
-import {MainStory,missions,missionNames,isGameSave,STORY_CONFIG} from './story.mjs?v=121';
+import {TrackAccess,trackKioskBlocked,inTrackParking} from './track-access.mjs?v=122';
+import {AmbientSpeech,ambientActors} from './speech.mjs?v=122';
+import {VehicleIncidents} from './vehicle-incidents.mjs?v=122';
+import {MainStory,missions,missionNames,isGameSave,STORY_CONFIG} from './story.mjs?v=122';
 export {missions,missionNames};
-import {GloboEncounter} from './globo.mjs?v=119';
-import {Hiroji} from './hiroji.mjs?v=119';
+import {GloboEncounter} from './globo.mjs?v=122';
+import {Hiroji} from './hiroji.mjs?v=122';
 import {WildlifeCompendium} from './compendium.mjs?v=71';
-import {inventoryItems,pickupLine} from './inventory.mjs?v=119';
-import {VEHICLE_NOTES,HomeGarage} from './home-garage.mjs?v=120';
-import {healthScale,damageable} from './vehicle-health.mjs?v=119';
-import {ThreeLapRace} from './three-lap-race.mjs?v=120';
-import {TreasureQuest} from './treasure.mjs?v=119';
+import {inventoryItems,pickupLine} from './inventory.mjs?v=122';
+import {VEHICLE_NOTES,HomeGarage} from './home-garage.mjs?v=122';
+import {healthScale,damageable} from './vehicle-health.mjs?v=122';
+import {ThreeLapRace} from './three-lap-race.mjs?v=122';
+import {TreasureQuest} from './treasure.mjs?v=122';
 import {SKYLINE_SPAWN} from './treasure-plan.mjs?v=71';
 import {speedMPH} from './speed-units.mjs?v=71';
 import {Exploration} from './exploration.mjs?v=112';
-import {LivingWorld,flourishBlocked} from './living-world.mjs?v=120';
-import {WoodenSigns} from './wayfinding.mjs?v=118';
+import {LivingWorld,flourishBlocked} from './living-world.mjs?v=122';
+import {WoodenSigns} from './wayfinding.mjs?v=122';
 import {PandaBoost,PANDA_BOOST,SkylineBoost,SKYLINE_BOOST} from './panda-boost.mjs?v=71';
-import {WORLD_LAYOUT,HOME,HOME_ROAD_GATE,GRANDMA_DOOR,SCHOOL_DOOR,CHURCH_DOOR,SUB_DOOR,MARKET_DOOR,CROSS,LEWIS,ISAAC,DISTRICTS,POLICE_YARD,REPAIR,REPAIR_BAY,NATURE,CAMPUS,CAR_SPAWNS,isLakes} from './borough-layout.mjs?v=118';
-import {BIKE,MOTO,bikeStats,isTwoWheel,createBike,createMotocross,createBikeMotion,cycle} from './bicycle.mjs?v=120';
-import {BUILDINGS} from './borough-plan.mjs?v=118';
+import {WORLD_LAYOUT,HOME,HOME_ROAD_GATE,GRANDMA_DOOR,SCHOOL_DOOR,CHURCH_DOOR,SUB_DOOR,MARKET_DOOR,CROSS,LEWIS,ISAAC,DISTRICTS,POLICE_YARD,REPAIR,REPAIR_BAY,NATURE,CAMPUS,CAR_SPAWNS,isLakes} from './borough-layout.mjs?v=122';
+import {BIKE,MOTO,bikeStats,isTwoWheel,createBike,createMotocross,createBikeMotion,cycle} from './bicycle.mjs?v=122';
+import {BUILDINGS} from './borough-plan.mjs?v=122';
 import {houseParts} from './house-art.mjs?v=112';
-import {INTERIORS,INTERIOR_LAYOUT,EXIT_REACH,roomSpot,interiorBlocked,doorNear,spotNear} from './interiors.mjs?v=119';
-import {squeezed} from './nooks.mjs?v=112';
+import {INTERIORS,INTERIOR_LAYOUT,EXIT_REACH,roomSpot,interiorBlocked,doorNear,spotNear} from './interiors.mjs?v=122';
+import {squeezed} from './nooks.mjs?v=122';
 import {ACT} from './act.mjs?v=112';
-import {Family} from './family.mjs?v=120';
-import {outskirtsBlocked,OUTSKIRT_PLACES} from './outskirts-plan.mjs?v=112';
-import {eastBlocked} from './east-plan.mjs?v=118';
-import {EastLife} from './east-life.mjs?v=118';
-import {Wildlife} from './wildlife.mjs?v=118';
-import {VEHICLES,VEHICLE_IDS,createVehicle} from './vehicles.mjs?v=119';
+import {Family} from './family.mjs?v=122';
+import {outskirtsBlocked,OUTSKIRT_PLACES} from './outskirts-plan.mjs?v=122';
+import {eastBlocked} from './east-plan.mjs?v=122';
+import {EastLife} from './east-life.mjs?v=122';
+import {Wildlife} from './wildlife.mjs?v=122';
+import {VEHICLES,VEHICLE_IDS,createVehicle} from './vehicles.mjs?v=122';
 import {BrakeLatch} from './controls.mjs?v=93';
-import {Pookie,POOKIE_HOME,DANDELIONS} from './companions.mjs?v=120';
+import {Pookie,POOKIE_HOME,DANDELIONS} from './companions.mjs?v=122';
 export {POOKIE_HOME,DANDELIONS};
-import {stepPedestrian,pedestrianAllowed,pedestrianPaths,assignPedestrianPath} from './pedestrians.mjs?v=118';
-import {W,H,ROAD,XS,YS,LAKES,roads,bigLake,waters,lake,lake2,inPoly,onRoad,surfaceAt,SURFACES,isWater,nodes,nearestNode,adjacent,connection,roadPoint,route,pointOnRoad} from './terrain.mjs?v=118';
-import {ENGINE_VOICES,MPH_PER_UNIT,accelerationAt} from './engine.mjs?v=119';
+import {stepPedestrian,pedestrianAllowed,pedestrianPaths,assignPedestrianPath} from './pedestrians.mjs?v=122';
+import {W,H,ROAD,XS,YS,LAKES,roads,bigLake,waters,lake,lake2,inPoly,onRoad,surfaceAt,SURFACES,isWater,nodes,nearestNode,adjacent,connection,roadPoint,route,pointOnRoad} from './terrain.mjs?v=122';
+import {ENGINE_VOICES,MPH_PER_UNIT,accelerationAt} from './engine.mjs?v=122';
 import {DriveAssist,DRS_TOP_MPH,LAUNCH_TOP_MPH} from './performance.mjs?v=71';
-import {ImpactPhysics,bodyShape,bodyContact,separateVehicleBodies,VEHICLE_CONTACT_MARGIN} from './impact-physics.mjs?v=119';
-import {stepTraffic,lanePose,trafficRoad} from './traffic.mjs?v=120';
+import {ImpactPhysics,bodyShape,bodyContact,separateVehicleBodies,VEHICLE_CONTACT_MARGIN} from './impact-physics.mjs?v=122';
+import {stepTraffic,lanePose,trafficRoad} from './traffic.mjs?v=122';
 import {GHOST_SECONDS,launchSmoke,TerrainTrails} from './vehicle-effects.mjs?v=103';
-import {CircuitSession,CIRCUIT_GATE,CIRCUIT_CAMPUS,circuitSurface,circuitBlocked} from './circuit.mjs?v=120';
-import {Adventure,JOBS} from './adventure.mjs?v=120';
-import {PURSUIT} from './pursuit.mjs?v=119';
+import {CircuitSession,CIRCUIT_GATE,CIRCUIT_CAMPUS,circuitSurface,circuitBlocked} from './circuit.mjs?v=122';
+import {Adventure,JOBS} from './adventure.mjs?v=122';
+import {PURSUIT} from './pursuit.mjs?v=122';
 import {Wheelie} from './bike-stunts.mjs?v=71';
 export {W,H,ROAD,XS,YS,LAKES,roads,bigLake,waters,lake,lake2,inPoly,onRoad,surfaceAt,SURFACES,isWater,nodes,nearestNode,adjacent,roadPoint,route};
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -186,7 +186,7 @@ export class Game {
  get navigationObjective(){const main=this.objective;return main?.story&&!main.available&&this.story.phase!=='available'?main:driftObjective(this)||lunchObjective(this)||this.adventure.objective(this)||main;}
  surfaceAt(x,y){return this.circuit.active?circuitSurface(x,y):surfaceAt(x,y);}
  worldBlocked(x,y,r=10,ignore=null){return blocked(x,y,r)||!!this.track?.blocked(x,y,r)||!!this.story?.blocked(x,y,r,ignore);}
- isBlocked(x,y,r=10){if(this.interior)return interiorBlocked(this.interior,x,y,r,this.custody.open);return this.circuit.active?circuitBlocked(x,y,r):this.worldBlocked(x,y,r);}
+ isBlocked(x,y,r=10){if(this.interior)return interiorBlocked(this.interior,x,y,r,this.custody.open)||!!this.story?.two?.quest?.walls?.(x,y,r);return this.circuit.active?circuitBlocked(x,y,r):this.worldBlocked(x,y,r);}
  nearestBike(){const door=!this.circuit.active&&doorNear(this.player);if(this.interior||this.riding||door&&dist(this.player,INTERIORS[door].door)<32)return null;return (this.circuit.active?this.circuitBikes:this.bikes).filter(b=>dist(this.player,b)<65).sort((a,b)=>dist(this.player,a)-dist(this.player,b))[0]||null;}
  nearBike(){return !!this.nearestBike();}
  nearImpoundDesk(){return !this.interior&&!this.riding&&this.player.y>POLICE_YARD.kiosk.y+POLICE_YARD.kiosk.h-8&&dist(this.player,POLICE.desk)<65;}
@@ -275,7 +275,7 @@ export class Game {
   const secret=this.adventure.secretNear(this);if(secret)return secret.label;
   if(this.insideShop){if(dist(this.player,SHOP.counter)<95)return 'COLLECT TOASTED SUB';if(dist(this.player,SHOP.exit)<75)return 'LEAVE 2sub2way';return this.pookie.following?'TALK TO POOKIE':'';}
   const o=this.objective;
-  if(!this.inCar&&!this.circuit.active){const door=doorNear(this.player);if(door&&!this.story?.audi.blocksInteriors&&!(this.story?.fifth&&this.story.sting.blocksInteriors))return door==='cave'?'OPEN SMALL DOOR':'ENTER '+INTERIORS[door].name.toUpperCase();const animal=this.wildlife.nearest(this.player);if(animal&&(animal.kind==='horse'||isLakes(this.player.x,this.player.y))&&!(animal.flee>0))return animal.kind==='muntjac'?'SAY HELLO':'GREET '+animal.kind.toUpperCase();}
+  if(!this.inCar&&!this.circuit.active){const door=doorNear(this.player);if(door&&!(door==='power-station'&&this.story?.two?.doorShut(door,this))&&!this.story?.audi.blocksInteriors&&!(this.story?.fifth&&this.story.sting.blocksInteriors))return door==='cave'?'OPEN SMALL DOOR':'ENTER '+INTERIORS[door].name.toUpperCase();const animal=this.wildlife.nearest(this.player);if(animal&&(animal.kind==='horse'||isLakes(this.player.x,this.player.y))&&!(animal.flee>0))return animal.kind==='muntjac'?'SAY HELLO':'GREET '+animal.kind.toUpperCase();}
   if(this.inCar)return Math.abs(this.car.speed)>55?'SLOW DOWN TO GET OUT':'EXIT '+this.car.name.toUpperCase();
   if(this.interior==='grandma'&&dist(this.player,GRANDMA)<85&&(!this.nearestVehicle()||dist(this.player,GRANDMA)<dist(this.player,this.nearestVehicle())))return 'TALK TO GRANDMA';
   if(dist(this.player,SHOP.door)<75)return 'ENTER 2sub2way';
@@ -436,7 +436,7 @@ export class Game {
   this.walkVX=0;this.walkVY=0;this.playerMoving=false;const previous={x:this.player.x,y:this.player.y};
   let dx=(input.right?1:0)-(input.left?1:0)+(Number.isFinite(input.axisX)?input.axisX:0),dy=(input.down?1:0)-(input.up?1:0)+(Number.isFinite(input.axisY)?input.axisY:0);
   const magnitude=Math.hypot(dx,dy),wheels=this.family.wheels?this.family.heelys:null;if(!magnitude&&!wheels?.gliding)return void wheels?.stop();if(magnitude>1){dx/=magnitude;dy/=magnitude;}
-  const how=wheels&&{sprint:!!input.sprint,indoor:!!this.interior,facing:this.player.a};let v=input.sprint?205:145;
+  const how=wheels&&{sprint:!!input.sprint,indoor:!!this.interior,facing:this.player.a};let v=input.sprint?205:145;if(this.interior==='power-vents')v=input.sprint?126:98;
   if(wheels){const go=wheels.step(dt,dx,dy,how);dx=go.x;dy=go.y;v=1;if(!dx&&!dy)return;}
   // A trailer is far too big to stroll across: go round it, one axis at a time.
   const trailer=this.interior?null:this.access.cars.find(t=>t.cab&&dist(t,this.player)<130&&!withinVehicle(t,this.player.x,this.player.y,9));

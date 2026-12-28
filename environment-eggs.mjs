@@ -1,7 +1,7 @@
-import {crowdOffset} from './crowd-hop.mjs?v=119';
-import {chipsLost,drawChipsFlight,chipsDialogue,chipsDialoguePending} from './chips-easter-egg.mjs?v=118';
-import {REC_PITCH} from './borough-layout.mjs?v=118';
-import {sayAmbient,drawAmbientSpeech,AMBIENT_SECONDS} from './speech.mjs?v=118';
+import {crowdOffset} from './crowd-hop.mjs?v=122';
+import {chipsLost,drawChipsFlight,chipsDialogue,chipsDialoguePending} from './chips-easter-egg.mjs?v=122';
+import {REC_PITCH} from './borough-layout.mjs?v=122';
+import {sayAmbient,drawAmbientSpeech,AMBIENT_SECONDS} from './speech.mjs?v=122';
 
 // Decorative actors only: never added to NPC, collision or navigation lists.
 const views=new WeakMap(),states=new WeakMap();

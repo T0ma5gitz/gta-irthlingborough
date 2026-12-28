@@ -1,6 +1,6 @@
 // Inside Nene Power: the main hall with its mezzanine, and the vents above it.
 import {eastOpen} from './act.mjs?v=112';
-import {POWER_DOOR,POWER_VENT} from './power-plan.mjs?v=112';
+import {POWER_DOOR,POWER_VENT} from './power-plan.mjs?v=122';
 const w=(x,y,w,h,more)=>({x,y,w,h,...more}),f=(kind,x,y,w,h,more)=>({kind,x,y,w,h,...more});
 // The mezzanine runs along the north wall. Its front edge drops to the hall.
 export const MEZZ={y:336,drop:30,stairs:{x:488,w:84,foot:462},office:{x:28,w:402},control:{x:624,w:628},door:{y:196,h:66}};
@@ -22,13 +22,18 @@ export const POWER_ROOM={name:'Nene Power',door:{x:POWER_DOOR.x,y:POWER_DOOR.y+1
 // ---- Vents ----------------------------------------------------------------------
 const at=(c,r)=>({x:115+c*150,y:110+r*140}),path=(...p)=>p.map(q=>at(...q));
 export const VENT_PATHS=[
- path([0,5],[2,5],[2,4],[4,4],[4,3],[3,3],[3,1],[5,1],[5,2],[6,2],[6,0],[8,0],[8,2]),
+ path([0,5],[2,5],[2,4],[4,4],[4,3],[3,3],[3,1],[5,1],[5,2],[6,2],[6,0],[8,0],[8,1.3]),
  path([2,4],[2,2],[3,2]),path([4,4],[6,4],[6,2]),path([0,5],[0,3],[1,3],[1,1],[0,1]),path([1,1],[2,1],[2,0],[4,0],[4,1]),path([6,4],[8,4],[8,3]),path([4,4],[4,5],[5,5])
 ];
-export const HOT_VENTS=[path([2,4],[2,2]),path([2,0],[4,0]),path([5,2],[6,2])];
+// Short of the junctions, so waiting at one is always safe.
+export const HOT_VENTS=[path([2,3.62],[2,2.36]),path([2.34,0],[3.66,0]),path([5.3,2],[5.72,2])];
+// How hot each one is just now, 0 to 1. The drawing and the danger share it.
+export const ventHeat=(t,i)=>Math.max(0,Math.min(1,.5+Math.sin(t*.82+i*2.1)*1.5)),TOO_HOT=.86;
 export const WEAK_VENTS=[at(5,4),at(3,1.95),at(6,.9),at(1,2)].map(p=>({...p,r:34}));
-export const VENT_GRATES=[{...at(1,5),scene:'yard'},{...at(3,4),scene:'talk'},{...at(4.4,1),scene:'boiler'},{...at(8,3.3),scene:'hall'},{...at(7,4),scene:'hall'}];
-export const VENT_FAN=at(8,1);
+export const VENT_GRATES=[{...at(1,5),scene:'yard'},{...at(7,0),scene:'talk'},{...at(4.4,1),scene:'boiler'},{...at(8,3.3),scene:'hall'},{...at(7,4),scene:'hall'}];
+export const VENT_FAN=at(8,1.86),VENT_END=at(8,1.3),TALK_AT=at(7,0);
+// Where he starts again after a burn or a fall, furthest one reached.
+export const VENT_CHECKS=[at(.4,5),at(4,4),at(5,1),at(6,1.5),at(7.5,0)];
 export const VENT_ROOM={name:'The vents',secret:true,door:{x:POWER_VENT.x,y:POWER_VENT.y+8},width:1430,height:920,entry:at(.4,5),exit:{x:at(0,5).x-6,y:at(0,5).y},pathRadius:31,walls:[],furniture:[],spots:[],paths:VENT_PATHS};
 export const POWER_ROOMS=eastOpen?{'power-station':POWER_ROOM,'power-vents':VENT_ROOM}:{};
 export const POWER_VISITORS=[
