@@ -1,6 +1,6 @@
 // The drawing Act 2's opening needs inside the ordinary world: the hole in the
 // cave wall, the welcome at the Cross, and Charlie in his armchair.
-import {TUNNEL,LADDER} from './act-two-story.mjs?v=114';
+import {TUNNEL,LADDER} from './act-two-story.mjs?v=115';
 import {drawSideDoor} from './base-art.mjs?v=114';
 import {ACT} from './act.mjs?v=112';
 const TAU=Math.PI*2;
@@ -22,9 +22,9 @@ export function drawCaveScene(c,g,time){
  for(let i=0;i<44;i++){const a=rnd(i)*TAU,r=30+rnd(i+.4)*26;dot(c,Math.cos(a)*r*.86,Math.sin(a)*r,2+rnd(i+.7)*4.6,['#6b4e3a','#8a6a50','#57402f','#9b7d61'][i%4]);}
  c.fillStyle='#3a271c';c.beginPath();c.ellipse(4,0,30,35,0,0,TAU);c.fill();const g1=c.createRadialGradient(12,0,3,6,0,32);g1.addColorStop(0,'#0b0705');g1.addColorStop(1,'#2a1a12');c.fillStyle=g1;c.beginPath();c.ellipse(7,0,24,29,0,0,TAU);c.fill();
  c.strokeStyle='#a98a69';c.lineWidth=2.5;c.beginPath();c.ellipse(4,0,30,35,0,1.9,4.4);c.stroke();c.restore();
- for(let i=0;i<14;i++)dot(c,TUNNEL.x-34-rnd(i+9)*44,TUNNEL.y-24+rnd(i+9.5)*48,1.6+rnd(i+9.8)*3,i%2?'#6b4e3a':'#8f7156');
+ for(let i=0;i<14;i++)dot(c,TUNNEL.x-24+rnd(i+9.5)*52,TUNNEL.y+36+rnd(i+9)*44,1.6+rnd(i+9.8)*3,i%2?'#6b4e3a':'#8f7156');
  const t=Math.min(1,(two.state.elapsed-.55)/.42),down=two.phase==='cave'&&t<1?Math.max(0,t):1;
- shovel(c,TUNNEL.x-40,TUNNEL.y+34-(1-down)*18,.5+(1-down)*1.2,1+(1-down)*.2);
+ shovel(c,TUNNEL.x+36,TUNNEL.y+48-(1-down)*18,.5+(1-down)*1.2,1+(1-down)*.2);
  // Grey light down the ladder, and snow finding its way in.
  const x=LADDER.x,y=LADDER.y-22;c.save();c.globalCompositeOperation='lighter';const l=c.createRadialGradient(x,y,4,x,y,150);l.addColorStop(0,'rgba(190,214,250,.42)');l.addColorStop(.4,'rgba(160,190,240,.16)');l.addColorStop(1,'rgba(150,180,230,0)');c.fillStyle=l;c.fillRect(x-150,y-150,300,300);c.restore();
  if(!c.still)for(let i=0;i<16;i++){const q=(time*.22+rnd(i+30))%1,a=rnd(i+31)*TAU,r=rnd(i+32)*30;c.globalAlpha=Math.sin(q*Math.PI)*.9;dot(c,x+Math.cos(a+q)*r,y+Math.sin(a+q)*r+q*18,1+rnd(i+33)*1.3,'#fff');}c.globalAlpha=1;

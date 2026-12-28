@@ -1,4 +1,4 @@
-import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=114';
+import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=115';
 import {DECOR} from './christmas.mjs?v=114';
 import {poles} from './street-fixtures.mjs?v=112';
 import {GLOBO_TREES} from './globo.mjs?v=114';

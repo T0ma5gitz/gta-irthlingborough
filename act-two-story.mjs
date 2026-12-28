@@ -23,7 +23,9 @@ const SITTING=new Set(['sunday','ringing','call','look','after','nobody']);
 const GARAGE=new Set(['bulb','wheel','plan1','write1','pleased','plan2','minecraft','write2','passed','plan','leave']);
 // Loading part-way through a scene starts that scene again from its beginning.
 const AGAIN={climb:'cave',hold:'ambush',arrest:'ambush',call:'ringing',look:'ringing',after:'ringing',nobody:'ringing',wheel:'bulb',plan1:'bulb',write1:'bulb',pleased:'bulb',plan2:'bulb',minecraft:'bulb',write2:'bulb',desk:'drive',passed:'plan',leave:'try'};
-export const TUNNEL={x:648,y:366,a:.62},LADDER=INTERIORS.cave.exit;
+// The far end of the left arm, opposite the chest. She must come up on ground
+// she can walk on: START is checked against the cave's own walls.
+export const TUNNEL={x:147,y:150,a:.62},START={x:150,y:174},LADDER=INTERIORS.cave.exit;
 const OUT={x:CROSS.x,y:CROSS.y+92},STAND={x:CROSS.x,y:CROSS.y+118};
 const ring=(x,y,a,path)=>({x,y,a,path});
 // Nose in, all the way round, and the way each one leaves.
@@ -94,8 +96,8 @@ export class ActTwoStory{
   if(TOGETHER.has(p))this.company??=new Company();else this.company=null;
   if(!['ambush','hold','arrest'].includes(p)){this.vehicles=[];this.actors=[];this.heli=null;if(this.gone){g.traffic.push(...this.gone);this.gone=null;}}
   if(this.grandma){g.wanted=0;g.cops=[];}else if(g.clock.staged!=null){g.clock.staged=g.clock.stagedSnow=null;g.clock.update(0,false);}
-  if(p==='dig'||p==='title')this.inside(g,'cave',{x:TUNNEL.x-14,y:TUNNEL.y+8,a:PI-.5});
-  if(p==='cave'){this.stage(g,335,{rain:1,wet:.9,cloud:.6,canopy:0});this.inside(g,'cave',{x:TUNNEL.x+4,y:TUNNEL.y-2,a:PI-.5});g.emit('scene');}
+  if(p==='dig'||p==='title')this.inside(g,'cave',{...START,a:PI/2-.2});
+  if(p==='cave'){this.stage(g,335,{rain:1,wet:.9,cloud:.6,canopy:0});this.inside(g,'cave',{...START,a:PI/2-.2});g.emit('scene');}
   if(p==='ambush')this.ambush(g);
   if(p==='sunday')this.sunday(g);
   if(this.seated)this.settle(g);
@@ -234,8 +236,11 @@ export class ActTwoStory{
  }
  roomView(g,w,h){
   if(this.seated)return {x:330,y:h<520?338:320,zoom:clamp(Math.min(w/690,h/520),.72,1.3)};
-  // On a tall phone, keep her words on the screen as well as her.
-  if(['cave','climb'].includes(this.phase)&&w<h)return {x:g.player.x,y:340,zoom:.75};
+  // Keep her, and what she says, clear of the objective card.
+  if(['cave','climb'].includes(this.phase)){
+   const zoom=clamp(Math.min((w-36)/760,(h-120)/680),.75,1.4),low=680-h/2/zoom;
+   return {x:w<h?g.player.x:Math.min(380,g.player.x+10),y:low<=340?340:clamp(g.player.y,160,low),zoom};
+  }
   if(['bulb','wheel','plan1','pleased','plan2','minecraft','passed','leave'].includes(this.phase))return {x:280,y:216,zoom:clamp(Math.min(w/590,h/540),.6,1.4)};
   return null;
  }
