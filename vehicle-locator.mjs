@@ -1,11 +1,26 @@
 // "Find my car": the ride chirps and flashes like a key fob, and if it is out
-// of sight the usual minimap route leads Charlie to it. It never moves a car.
-import {bodyShape} from './impact-physics.mjs?v=124';
-import {VEHICLES} from './vehicles.mjs?v=124';
+// of sight the usual minimap route leads Charlie to it. Summoning one brings it round.
+import {bodyShape} from './impact-physics.mjs?v=125';
+import {recoveryPose} from './recovery.mjs?v=125';
+import {VEHICLES} from './vehicles.mjs?v=125';
 const flashes=new WeakMap(),compass=['east','south-east','south','south-west','west','north-west','north','north-east'];
 export const rideName=(g,id)=>id==='rs3'?'Gertrude':g[id]?.name||({bicycle:'Mountain bike',motocross:'Motocross bike'})[id]||VEHICLES[id]?.model||id;
 export const rideOutside=(g,id)=>{const v=g[id];return !!v&&[...g.vehicles,...g.bikes].includes(v)&&v.visible!==false&&g.impounded!==id;};
 export function canLocate(g,id){return rideOutside(g,id)&&!g.circuit.active&&!(g.riding&&g.actor===g[id]);}
+// Laid up: in bits at Ward Autos, or under the sheet at home.
+export const laidUp=(g,id)=>id==='rs3'&&!!g.story?.two?.stowed;
+export function canSummon(g,id){
+ return !!g[id]&&g.garage.owned.includes(id)&&!laidUp(g,id)&&g.impounded!==id&&!(g.riding&&g.actor===g[id])&&!g.pursuitActive&&!g.interior&&!g.circuit.active&&!g.repair&&!g.destroyed&&!g.arrested&&!g.incident&&!g.custody.active&&!g.story?.active&&!g.story?.controlLocked;
+}
+// The car comes to him. He does not go anywhere.
+export function summon(g,id,signal){
+ if(!canSummon(g,id))return false;const body=g[id],p=recoveryPose(g,body,g.mapActor);
+ if(!p){g.emit('toast',{text:'Nowhere clear to put it. Try nearer a road.'});return false;}
+ if(id==='kart')g.kartAtTrack=false;Object.assign(body,{x:p.x,y:p.y,a:p.a,speed:0});g.impacts.clear(body);
+ for(const r of Object.values(g.family?.records||{}))if(r.ride===id)r.ride=null;
+ if(!g.riding){if(g.bikes.includes(body))g.activeBike=id;else if(!g.car.temporary)g.activeVehicle=id;g.clearGhost();}
+ g.emit('save');locate(g,id,signal);return true;
+}
 export function direction(from,to){return compass[Math.round(((Math.atan2(to.y-from.y,to.x-from.x)+Math.PI*2)%(Math.PI*2))/(Math.PI/4))%8];}
 export function locate(g,id,{play,onScreen=()=>false,now=()=>performance.now(),later=setTimeout}){
  if(!canLocate(g,id))return false;

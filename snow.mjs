@@ -1,19 +1,19 @@
 // Lying snow. Painted once per ground tile, then thinned by a patchy melt
 // pattern and cut by real tyres and feet, so whatever is underneath shows
 // through. Nothing here is read by the simulation: grip still follows light.wet.
-import {roads,junctionPatches,waters,isWater,surfaceAt} from './terrain.mjs?v=124';
-import {NATURE,CROSS,SCHOOL_FIELD} from './borough-layout.mjs?v=124';
-import {RIVER,RIVERSIDE} from './east-plan.mjs?v=124';
-import {eastBare,eastSnow} from './east-art.mjs?v=124';
-import {EAST_LANES} from './east-places.mjs?v=124';
+import {roads,junctionPatches,waters,isWater,surfaceAt} from './terrain.mjs?v=125';
+import {NATURE,CROSS,SCHOOL_FIELD} from './borough-layout.mjs?v=125';
+import {RIVER,RIVERSIDE} from './east-plan.mjs?v=125';
+import {eastBare,eastSnow} from './east-art.mjs?v=125';
+import {EAST_LANES} from './east-places.mjs?v=125';
 import {CONTAINERS,TYRE_ISLANDS} from './outskirts-plan.mjs?v=122';
-import {INTERIORS} from './interiors.mjs?v=124';
-import {trackPoints,CIRCUIT} from './circuit.mjs?v=124';
-import {bodyShape} from './impact-physics.mjs?v=124';
+import {INTERIORS} from './interiors.mjs?v=125';
+import {trackPoints,CIRCUIT} from './circuit.mjs?v=125';
+import {bodyShape} from './impact-physics.mjs?v=125';
 import {random,seed} from './summer.mjs?v=103';
-import {ripple} from './rain-art.mjs?v=124';
+import {ripple} from './rain-art.mjs?v=125';
 import {snowyShrub} from './winter.mjs?v=112';
-import {buildings} from './lighting.mjs?v=124';
+import {buildings} from './lighting.mjs?v=125';
 import {WORLD_WEST} from './world-bounds.mjs?v=71';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;
 const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};

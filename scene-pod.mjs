@@ -1,7 +1,8 @@
 // Santa Pod's own screens: the poster on the garage wall, the bill for each
 // event, and the drag race, which is one thumb and a needle.
-import {POSTER,CARDS} from './charlie-script.mjs?v=124';
-import {GREEN,LENGTH,DRIFT_TARGET,showTime} from './charlie-plan.mjs?v=124';
+import {POSTER,CARDS} from './charlie-script.mjs?v=125';
+import {GREEN,LENGTH,DRIFT_TARGET,showTime} from './charlie-plan.mjs?v=125';
+import {speechBubble} from './speech.mjs?v=125';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
 const box=(c,x,y,w,h,k,r=3)=>{c.fillStyle=k;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const dot=(c,x,y,r,k)=>{c.fillStyle=k;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};
@@ -56,6 +57,8 @@ class Revs{
  set(me,him,on){const c=this.l.audio.ctx;if(!c)return;const t=c.currentTime;for(const n of this.list){const r=n.side==='me'?me:him,k=clamp(r.rev);n.o.frequency.setTargetAtTime((44+k*142)*n.mul*(r.cut?.86:1),t,.022);n.f.frequency.setTargetAtTime(260+k*k*1900,t,.03);n.v.gain.setTargetAtTime(on?n.level*(.35+.65*k)*(r.cut?.4:1):0,t,.03);}}
  stop(){const c=this.l.audio.ctx;for(const n of this.list){try{n.v.gain.setTargetAtTime(0,c.currentTime,.05);n.o.onended=()=>{n.o.disconnect();n.f.disconnect();n.v.disconnect();};n.o.stop(c.currentTime+.3);}catch{}}this.list=[];}
 }
+// Foot down, clutch in: she sits up near the middle of the dial and shakes.
+const held=(d,t,more=0)=>{const warm=d.stage==='ready'&&d.t<1.45,up=d.stage==='run'?1:ease(d.t/.5);return (warm?.72+.05*Math.sin(t*11):.58+more+.035*Math.sin(t*9.3)+.018*Math.sin(t*23))*up;};
 const RED='#ff5b46',PINK='#ff8fab',GOLD='#ffd257',GO='#5cf07a';
 export class DragScene{
  constructor(l,kind,g){this.l=l;this.g=g;this.t=0;this.out=0;this.dim=1;this.pulse=0;l.fade(1);this.revs=new Revs(l);const q=this.q=g.story.two.quest;q.drag=null;
@@ -73,7 +76,7 @@ export class DragScene{
   const was={lights:d.lights,stage:d.stage,run:d.run,mine:d.mine};q.dragStep(dt,g);
   if(d.lights!==was.lights&&d.lights>0)this.l.sound.play(d.lights===4?'countGo':'countIn');
   if(d.mine!=null&&was.mine==null)this.l.sound.play('lapDone');if(d.stage==='over'&&was.stage!=='over')this.l.sound.play(d.verdict==='won'?'eventWon':'multLost');
-  this.revs.start();const m=d.me,h=d.him.car,wait=d.stage==='ready'?.2+.12*Math.abs(Math.sin(this.t*3.1)):0;this.revs.set({rev:m.off?(d.mine!=null?m.v/500:wait+(d.stage==='run'&&!m.v?.3:0)):m.rev,cut:m.gap>0||m.bog>0},{rev:h.off?wait:h.rev,cut:h.gap>0},d.stage!=='over'||d.t<2);
+  this.revs.start();const m=d.me,h=d.him.car,wait=d.stage==='ready'||d.stage==='run'?held(d,this.t):0,his=d.stage==='ready'||d.stage==='run'?held(d,this.t+1.7,.05):0;this.revs.set({rev:m.off?(d.mine!=null?m.v/500:wait):m.rev,cut:m.gap>0||m.bog>0},{rev:h.off?his:h.rev,cut:h.gap>0},d.stage!=='over'||d.t<2);
   let f=d.t<.5&&d.stage==='ready'?1-ease(d.t/.45):0;
   if(d.stage==='over'){const hold=d.verdict==='foul'?2.2:2.7;if(d.t>hold)f=ease((d.t-hold)/.4);if(d.t>hold+.45){if(d.won>=2||d.lost>=2){this.l.fade(1);this.revs.stop();this.l.finish();return;}q.nextRun(g);f=1;}}
   this.l.fade(f);
@@ -95,8 +98,15 @@ export class DragScene{
   const say=(t,k,size,x,y)=>{c.font='900 '+size+'px Arial,sans-serif';c.textAlign='center';c.lineJoin='round';c.strokeStyle='#14171e';c.lineWidth=size*.24;c.strokeText(t,x,y);c.fillStyle=k;c.fillText(t,x,y);};
   const age=this.q.clock-d.saidAt;if(d.said&&age<1&&d.stage==='run'){c.globalAlpha=clamp(2.6-age*2.6);say(d.said,d.how==='perfect'?GO:d.how==='early'||d.how==='slow'?RED:d.how==='late'?GOLD:'#fff',tall?24:23,X,Y-R-(tall?26:24)-age*12);c.globalAlpha=1;}
   else{const tap=this.l.touch()?'TAP':'SPACE';let t='';if(d.stage==='ready')t=d.t>1.4?'WAIT FOR THE GREEN':'';else if(d.stage==='run'&&m.off&&d.mine==null)t=tap+' TO LAUNCH!';else if(d.stage==='run'&&m.gear<5&&d.mine==null&&m.needle>=GREEN[m.gear][0]-.03)t=tap+' TO SHIFT!';if(t)say(t,d.stage==='run'?GO:'#fff',tall?21:19,X,Y-R-(tall?26:24));}
+  this.crowd(c,w,h);
   if(d.stage==='over'){const k=ease(d.t/.22),y=h*(tall?.42:.36),name={won:'YOU WIN THE RUN',lost:'THE PODFATHER WINS IT',foul:'RED LIGHT'}[d.verdict];c.globalAlpha=k;const bw=Math.min(w-30,440),bx=tall?w/2:w*.5;box(c,bx-bw/2,y-50,bw,d.verdict==='foul'?86:106,'#1c2030f0',10);box(c,bx-bw/2,y-50,bw,5,d.verdict==='won'?GO:RED,3);c.font='900 '+Math.min(27,bw*.066)+'px Arial,sans-serif';c.textAlign='center';c.fillStyle=d.verdict==='won'?GO:'#fff';c.fillText(name,bx,y-18);c.font='700 16px Arial,sans-serif';c.fillStyle='#dfe5ea';
    if(d.verdict==='foul')c.fillText('You went before the green.',bx,y+14);else{c.fillText('Gertrude  '+(d.mine!=null?showTime(d.mine)+' s':'—'),bx,y+13);c.fillText('The Podfather  '+(d.his!=null?showTime(d.his)+' s':'—'),bx,y+36);}c.globalAlpha=1;}
+  c.restore();
+ }
+ // The stands have opinions.
+ crowd(c,w,h){
+  const v=this.q.view;if(!v)return;c.save();c.font='700 14px "Courier New",monospace';c.textAlign='center';c.textBaseline='top';
+  for(const s of this.q.crowd.voice){const b=speechBubble(c,s.actor,s.text,v,w,h),x=clamp(b.left,w>h?w*.09:8,(w>h?w*.655:w-8)-b.width);c.globalAlpha=clamp(Math.min(s.age/.12,s.left/.25));c.fillStyle='#2c2944ed';c.beginPath();c.roundRect(x,b.top,b.width,b.height,6);c.fill();c.beginPath();c.moveTo(b.x-5,b.y-1);c.lineTo(b.x,b.y+7);c.lineTo(b.x+5,b.y-1);c.fill();c.fillStyle='#fbd3df';b.lines.forEach((l,i)=>c.fillText(l,x+b.width/2,b.top+10+i*18));}
   c.restore();
  }
  tree(c,d,x,y,s){
@@ -105,7 +115,7 @@ export class DragScene{
   const foul=d.verdict==='foul'&&d.stage==='over',n=foul?0:d.lights;for(let i=0;i<3;i++)lit(-70+i*34,d.stage==='ready'&&n>i,'#ffb326');lit(32,d.stage==='run','#53ef6c');lit(67,foul,'#ff4634');c.restore();
  }
  dial(c,d,x,y,R){
-  const m=d.me,A=PI*.78,B=PI*2.22,ang=v=>A+(B-A)*clamp(v,0,1.06)/1.06,run=d.stage==='run'&&!m.off,n=m.off?(d.stage==='run'?.12:.1+.05*Math.sin(this.t*7)):m.needle,gear=clamp(m.gear,1,5),band=gear<5?GREEN[gear]:null,hot=run&&band&&n>=band[0]&&n<=band[1];
+  const m=d.me,A=PI*.78,B=PI*2.22,ang=v=>A+(B-A)*clamp(v,0,1.06)/1.06,run=d.stage==='run'&&!m.off,n=m.off?(d.stage==='ready'||d.stage==='run'&&d.mine==null?held(d,this.t):0):m.needle,gear=clamp(m.gear,1,5),band=gear<5?GREEN[gear]:null,hot=run&&band&&n>=band[0]&&n<=band[1];
   c.save();c.translate(x,y);const z=1+this.pulse*.05;c.scale(z,z);dot(c,0,4,R+9,'#0000004d');dot(c,0,0,R+8,'#2a2f3a');dot(c,0,0,R+4,'#12151c');if(hot){c.strokeStyle=GO+'aa';c.lineWidth=7;c.beginPath();c.arc(0,0,R+6,0,TAU);c.stroke();}
   c.lineCap='butt';const arc=(a,b,k,t,r=R*.86)=>{c.strokeStyle=k;c.lineWidth=t;c.beginPath();c.arc(0,0,r,ang(a),ang(b));c.stroke();};arc(0,1.06,'#39404e',R*.13);arc(1,1.06,RED,R*.13);if(band)arc(band[0],band[1],hot?GO:'#35b356',R*.17);
   for(let i=0;i<=8;i++){const a=ang(i/8);c.strokeStyle='#f1f4f6';c.lineWidth=2.4;c.beginPath();c.moveTo(Math.cos(a)*R*.76,Math.sin(a)*R*.76);c.lineTo(Math.cos(a)*R*.66,Math.sin(a)*R*.66);c.stroke();c.font='700 '+R*.12+'px Arial,sans-serif';c.textAlign='center';c.fillStyle='#c5ccd3';c.fillText(String(i),Math.cos(a)*R*.55,Math.sin(a)*R*.55);}

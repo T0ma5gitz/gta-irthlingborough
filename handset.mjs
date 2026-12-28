@@ -1,17 +1,17 @@
 import {portraitOf} from './brother-look.mjs?v=114';
 import {SnakeApp} from './snake.mjs?v=98';
 import {cameras,setCamera} from './phone-preferences.mjs?v=98';
-import {inventoryPicture} from './inventory.mjs?v=124';
+import {inventoryPicture} from './inventory.mjs?v=125';
 import {animalPicture,SPECIES} from './compendium.mjs?v=71';
 import {MESSAGE_HISTORY,PHONE_REPLY} from './phone-message.mjs?v=107';
-import {LEWIS_MESSAGE} from './familiar-car.mjs?v=124';
-import {DAD_HISTORY} from './the-sting.mjs?v=124';
-import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=124';
-import {HOME,CHURCH_DOOR,REPAIR,POLICE_DOOR,MARKET_DOOR,CLUB_GATE,REC} from './borough-layout.mjs?v=124';
-import {VEHICLE_NOTES} from './home-garage.mjs?v=124';
-import {progressionPage,recordsPage,mapsPage,controlsPage,whereabouts,safe,row,para,back} from './phone-pages.mjs?v=124';
-import {openFresh} from './phone-fresh.mjs?v=124';
-import {canLocate,rideOutside,rideName} from './vehicle-locator.mjs?v=124';
+import {LEWIS_MESSAGE} from './familiar-car.mjs?v=125';
+import {DAD_HISTORY} from './the-sting.mjs?v=125';
+import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=125';
+import {HOME,CHURCH_DOOR,REPAIR,POLICE_DOOR,MARKET_DOOR,CLUB_GATE,REC} from './borough-layout.mjs?v=125';
+import {VEHICLE_NOTES} from './home-garage.mjs?v=125';
+import {progressionPage,recordsPage,mapsPage,controlsPage,whereabouts,safe,row,para,back} from './phone-pages.mjs?v=125';
+import {openFresh} from './phone-fresh.mjs?v=125';
+import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=125';
 function displayRows(timeOfDay,touch){
  const rows=[['foot','On-foot camera',cameras.foot],['vehicle','In-vehicle camera',cameras.vehicle],['time','Time of Day',timeOfDay],['touch','Touch controls',touch?'on':'off']];
  return '<section class="hs-group hs-cameras">'+rows.map(([mode,label,current])=>{
@@ -114,7 +114,7 @@ export class Handset{
    track.scrollLeft=Math.max(0,Math.min(n-1,index))*step;
    return;
   }
-  if(['recover','lunch-retry','restart-track','leave-track'].includes(key)||key.startsWith('locate/')){this.close(key);return;}
+  if(['recover','lunch-retry','restart-track','leave-track'].includes(key)||/^(locate|summon)\//.test(key)){this.close(key);return;}
   if(key.startsWith('pin/')){if(this.api.pin(key.slice(4)))this.close();return;}
   if(key==='unpin'){g.adventure.pin=null;this.view('Maps');return;}
   if(key==='replay'){g.adventure.data.replay=!g.adventure.data.replay;this.api.save();const top=this.screen.scrollTop;this.view('Records');this.screen.scrollTop=top;return;}
@@ -184,12 +184,12 @@ export class Handset{
    s.scrollTop=s.scrollHeight;
   }else if(app==='iCar'){
    const current=g.rideId,ids=[...new Set([current,...g.garage.owned])];
-   const can=!g.pursuitActive&&!g.interior&&!g.impounded&&!g.repair;
-   const label=id=>id===g.impounded?'Impounded':g[id].temporary?'Borrowed':current===id&&g.riding?'You’re in it':rideOutside(g,id)?whereabouts(g.mapActor,g[id]):'Away';
-   s.innerHTML+='<div class="hs-cars">'+ids.map(id=>'<article data-mark="'+safe(id)+'"><canvas width="320" height="158" aria-label="'+safe(rideName(g,id))+'"></canvas><small>'+safe(label(id))+'</small><h3>'+safe(rideName(g,id))+'</h3>'+(g[id].hp!=null?'<div class="hs-health"><i style="width:'+Math.round(g[id].hp)+'%"></i></div>':'')+para(VEHICLE_NOTES[id]?.description||'A set of wheels for now.')+'<div class="hs-actions"><button data-go="locate/'+id+'" '+(canLocate(g,id)?'':'disabled')+'>Find it</button>'+(current===id?'<button data-go="recover" '+(can?'':'disabled')+'>Recover</button>':'')+'</div></article>').join('')+'</div>';
+   const down=id=>laidUp(g,id),can=!down(current)&&!g.pursuitActive&&!g.interior&&!g.impounded&&!g.repair;
+   const label=id=>down(id)?(g.story.two.sheeted?'Under the sheet':'At Ward Autos'):id===g.impounded?'Impounded':g[id].temporary?'Borrowed':current===id&&g.riding?'You’re in it':rideOutside(g,id)?whereabouts(g.mapActor,g[id]):'Away';
+   s.innerHTML+='<div class="hs-cars">'+ids.map(id=>'<article '+(down(id)?'class="hs-down" ':'')+'data-mark="'+safe(id)+'"><canvas width="320" height="158" aria-label="'+safe(rideName(g,id))+'"></canvas><small>'+safe(label(id))+'</small><h3>'+safe(rideName(g,id))+'</h3>'+(g[id].hp!=null?'<div class="hs-health"><i style="width:'+Math.round(g[id].hp)+'%"></i></div>':'')+para(down(id)?'Out of action. She can’t be found, recovered or brought round for now.':VEHICLE_NOTES[id]?.description||'A set of wheels for now.')+'<div class="hs-actions">'+(current===id&&g.riding?'':'<button data-go="summon/'+id+'" '+(canSummon(g,id)?'':'disabled')+'>Bring it here</button>')+'<button data-go="locate/'+id+'" '+(canLocate(g,id)&&!down(id)?'':'disabled')+'>Find it</button>'+(current===id&&!down(id)&&(g.riding||g.story.active)?'<button data-go="recover" '+(can?'':'disabled')+'>Recover</button>':'')+'</div></article>').join('')+'</div>';
    if(ids.length>1)s.insertAdjacentHTML('beforeend','<div class="hs-car-nav"><button data-go="prev" aria-label="Previous ride">‹</button><span>'+ids.length+' rides</span><button data-go="next" aria-label="Next ride">›</button></div>');
    s.querySelectorAll('canvas').forEach((c,i)=>this.api.picture(c,ids[i]));
-   s.insertAdjacentHTML('beforeend',para(g.impounded?'Collect your keys at Borough Police.':g.story.active?'Mid-mission, Recover can take you back to the last checkpoint.':can?'Find it chirps the locks and shows the way. Recover puts your current ride back on the nearest road.':'Recovery is unavailable here.'));
+   s.insertAdjacentHTML('beforeend',para(g.impounded?'Collect your keys at Borough Police.':g.story.active?'Mid-mission, Recover can take you back to the last checkpoint.':can||down(current)&&!g.interior?'Bring it here parks it on the nearest road to you. Find it chirps the locks and shows the way.'+(g.riding?' Recover puts the one you’re in back on the road.':''):'Not from in here. Try again outside.'));
   }else if(app==='Bag'||app==='Compendium'){
    s.innerHTML+=collection(g,app,detail);if(app==='Compendium')this.api.guided(app);
   }else if(app==='Photos'&&photosUnlocked(g)){

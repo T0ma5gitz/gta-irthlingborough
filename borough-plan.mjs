@@ -1,5 +1,5 @@
-import {BUILDINGS as draft,CAMPUS,CROSS,HOME,BICYCLE_HOME,NATURE,PAVING,CANOPY,CAR_SPAWNS,LEWIS,ISAAC,POOKIE_POINT,FLOWER_POINT,OPEN_PLOTS} from './borough-layout.mjs?v=124';
-import {roads,waters,inPoly} from './terrain.mjs?v=124';
+import {BUILDINGS as draft,CAMPUS,CROSS,HOME,BICYCLE_HOME,NATURE,PAVING,CANOPY,CAR_SPAWNS,LEWIS,ISAAC,POOKIE_POINT,FLOWER_POINT,OPEN_PLOTS} from './borough-layout.mjs?v=125';
+import {roads,waters,inPoly} from './terrain.mjs?v=125';
 
 // One settled plan feeds rendering, collisions, trees and map thumbnails.
 // Include gardens, fences and roof shadows in spacing, not only solid walls.

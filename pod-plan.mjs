@@ -39,9 +39,11 @@ export const PARKED=[0,1,2].flatMap(r=>Array.from({length:10},(_,i)=>({x:11266+i
 export const CAMPERS=[{x:10622,y:4500,a:Math.PI/2,color:'#efece3'},{x:10700,y:4500,a:Math.PI/2,color:'#e6dcc4'}];
 export const RIGS=[{x:10620,y:4960,a:-Math.PI/2,color:'#c8362f'},{x:11050,y:5010,a:-Math.PI/2,color:'#2f5fa8'}];
 export const STONE=rect(11040,4600,26,14);
-export const FLOODS=[1560,2190,2750,3310,3870,4430].map(y=>({x:10572,y,h:132,flag:true})).concat([[11092,1640],[11868,1660],[11092,2830],[11868,2840],[11094,3560],[11874,3560],[11094,4650],[11874,4650],[11480,5290],[10574,5236],[11060,4920]].map(([x,y])=>({x,y,h:118})));
+export const FLOODS=[1560,2190,2750,3310,3870,4430].map(y=>({x:10572,y,h:132,flag:true})).concat([[11092,1640],[11868,1660],[11092,2830],[11868,2840],[11094,3560],[11874,3560],[11094,4650],[11874,4650],[11480,5290],[10574,5150],[11060,4920]].map(([x,y])=>({x,y,h:118})));
+// Three cars wide, and wide open.
+export const GATEWAY={x:10560,top:5206,bottom:5430};
 export const POD_FENCES=[
- seg(10560,1400,10560,5258),seg(10560,5392,10560,5440),seg(10560,1400,11420,1400),seg(11540,1400,11890,1400),seg(11890,1400,11890,5440),seg(10560,5440,11890,5440)
+ seg(10560,1400,10560,GATEWAY.top),seg(10560,GATEWAY.bottom,10560,5440),seg(10560,1400,11420,1400),seg(11540,1400,11890,1400),seg(11890,1400,11890,5440),seg(10560,5440,11890,5440)
 ];
 export const STRIP_WALLS=[seg(STRIP.wallW,1440,STRIP.wallW,4640),seg(STRIP.wallE,1440,STRIP.wallE,4640),seg(STRIP.wallW,1440,STRIP.wallE,1440)];
 export const BARRIERS=[seg(10975,1500,10975,4560),seg(11100,3560,11100,4640),seg(11226,4640,11870,4640)];
@@ -64,4 +66,8 @@ export const POD_NPCS=strollers.map(([x,y],i)=>({x,y,a:i*1.7,color:coats[i*5%12]
 // People who came to sit on the bank, and people lining the drift fence.
 export const SITTERS=Array.from({length:44},(_,i)=>{const g=i>>1,x=11000+(g*37%46),y=1660+g*132+(g*53%40);return {x:x+(i%2)*19,y:y+(i%2)*7,a:Math.PI+(i*13%9-4)*.07,color:coats[(i*7+3)%12],sit:true,fur:i%9===4?'#f08a6c':null};}).filter(p=>p.y<4520);
 export const RUGS=SITTERS.filter((_,i)=>i%6===0).map((p,i)=>({x:p.x+9,y:p.y+3,color:['#b8433c','#3f6c9c','#5a8f63','#c7913a'][i%4],a:.12*(i%5-2)}));
-export const LINERS=Array.from({length:30},(_,i)=>i<13?{x:11088-(i*7%6),y:3610+i*78+(i*31%28),a:0,color:coats[(i*5+1)%12]}:{x:11250+(i-13)*35+(i*17%12),y:4656+(i*11%9),a:-Math.PI/2,color:coats[(i*7+2)%12],fur:i===19?'#8fc7d6':null});
+const ALONG=Array.from({length:30},(_,i)=>i<13?{x:11088-(i*7%6),y:3610+i*78+(i*31%28),a:0,color:coats[(i*5+1)%12]}:{x:11250+(i-13)*35+(i*17%12),y:4656+(i*11%9),a:-Math.PI/2,color:coats[(i*7+2)%12],fur:i===19?'#8fc7d6':null});
+// A second look for the ones along the north fence and in the gaps down the side.
+export const LINERS=[...ALONG,...Array.from({length:17},(_,i)=>({x:11128+i*44+(i*19%13),y:3540-(i*7%8),a:Math.PI/2,color:coats[(i*7+5)%12],fur:i===6?'#e7a4c4':null})),...Array.from({length:11},(_,i)=>({x:11084-(i*5%7),y:3650+i*84+(i*23%17),a:0,color:coats[(i*5+8)%12],fur:null}))];
+// The front row round the derby bowl: on their feet, and very loud.
+export const TERRACE=Array.from({length:66},(_,i)=>{const t=i/66*Math.PI*2+.03,k=.25+(i*7%5)*.12;return {x:BOWL.x+Math.cos(t)*(BOWL.rx+18+(BOWL.ox-BOWL.rx-22)*k),y:BOWL.y+Math.sin(t)*(BOWL.ry+20+(BOWL.oy-BOWL.ry-24)*k),a:t+Math.PI,n:i*37%97,color:coats[(i*5+2)%12]};}).filter(p=>Math.abs(p.x-BOWL.x)>BOWL.gate+16);

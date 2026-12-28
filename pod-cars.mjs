@@ -34,8 +34,38 @@ export function drawIceCreamVan(c,p){
  for(const s of [-1,1]){box(c,41,s*14-3.4,4.6,6.8,lens(p,1,s,'#fff1c6'),1.5);box(c,-x+.6,s*15-3,3,6,lens(p,-1,s,'#ff5642'),1);}
  box(c,-x-.8,-6,2.6,12,'#ecd088',0);c.restore();
 }
+// A farm pickup: cab at the front, a flat bed with things sliding about in it.
+export function drawPickup(c,p){
+ c.save();c.translate(p.x,p.y);c.rotate(p.a);const paint=p.color||'#4f6f8c';if(!c.night)box(c,-43+5,-19+7,86,38,'#14271d50',7);
+ for(const u of [-27,27])for(const s of [-1,1])box(c,u-9,s*18-3.4,18,6.8,'#15191d',2);
+ box(c,-43,-19,86,38,'#26323b',6);box(c,-42,-18,84,36,paint,5);box(c,-40,-15,37,30,'#2b3136',2);for(let i=0;i<5;i++)line(c,-38,-12+i*6,-5,-12+i*6,'#454e55',1.4);
+ // A hay bale, a spare wheel and somebody's shovel.
+ box(c,-37,-12,16,12,'#d8b75e',1.5);line(c,-33,-12,-33,0,'#a98a3b',1.2);line(c,-26,-12,-26,0,'#a98a3b',1.2);dot(c,-14,6,7.4,'#17191d');dot(c,-14,6,3.4,'#8b979f');line(c,-37,10,-21,7,'#8a6239',2);
+ shape(c,[[12,-15],[21,-13],[23,0],[21,13],[12,15],[14,0]],'#2f4552');shape(c,[[-1,-14],[-4,-12],[-4,12],[-1,14]],'#2f4552');box(c,-1,-14,14,28,paint,3);line(c,1,-11,11,-11,'#ffffff66',1.4);
+ for(const s of [-1,1]){line(c,-41,s*16.6,-4,s*16.6,'#ffffff55',1.2);box(c,38,s*12.5-3.4,4.4,6.8,lens(p,1,s,'#fff1c6'),1);box(c,-42.6,s*14-2.6,2.6,5.2,lens(p,-1,s,'#ff5642'),1);}
+ box(c,40,-9,4,18,'#c9d0d4',1);for(let i=-2;i<3;i++)line(c,41,i*3.2,43.4,i*3.2,'#3a444b',1);c.restore();
+}
+// Somebody has had this on hire since Friday.
+export function drawBoxVan(c,p){
+ c.save();c.translate(p.x,p.y);c.rotate(p.a);const paint=p.color||'#e7e2d3';if(!c.night)box(c,-59+6,-24+9,118,48,'#14271d58',5);
+ for(const [u,l] of [[-38,20],[40,18]])for(const s of [-1,1])box(c,u-l/2,s*22-3.6,l,7.2,'#15191d',2);
+ box(c,30,-20,29,40,'#7e8a90',6);box(c,31,-19,27,38,'#f3efe6',6);shape(c,[[42,-15],[51,-13],[53,0],[51,13],[42,15],[44,0]],'#2f4552');line(c,45,-11,50,-10,'#8fb3c2',1.5);
+ box(c,-59,-24,90,48,'#9a968a',2);box(c,-58,-23,88,46,paint,2);box(c,-58,-23,88,3,'#ffffff88',1);for(let i=1;i<6;i++)line(c,-58+i*14.6,-22,-58+i*14.6,22,'#c9c3b2',1);
+ c.save();c.translate(-14,0);box(c,-31,-10,62,20,'#1f6f5c',2);words(c,'NENE REMOVALS',0,-2.4,6.4,'#fff');words(c,'WE MOVE ANYTHING',0,5,4.6,'#ffd257');c.restore();
+ for(const s of [-1,1]){box(c,54,s*14-3.6,4.4,7.2,lens(p,1,s,'#fff1c6'),1);box(c,-59.4,s*18-2.8,2.6,5.6,lens(p,-1,s,'#ff5642'),1);line(c,44,s*20,47,s*25,'#23292e',2.4);}
+ line(c,-59,0,-56,0,'#6f6b60',1.6);c.restore();
+}
+// It has been to Hunstanton eleven times. This is not one of those times.
+export function drawCaravan(c,p){
+ c.save();c.translate(p.x,p.y);c.rotate(p.a);if(!c.night)box(c,-38+5,-22+8,76,44,'#14271d50',8);if(p.on)line(c,36,0,48,0,'#59636a',3.4);else line(c,36,0,45,5,'#59636a',3.4);
+ for(const s of [-1,1])box(c,-9,s*21-3.4,17,6.8,'#15191d',2);const hurt=1-(p.hp??60)/60;
+ box(c,-38,-22,76,44,'#a9a390',10);box(c,-37,-21,74,42,p.color||'#efe9da',9);box(c,-37,9,74,5,'#c7793b',1);box(c,-37,-14,74,5,'#c7793b',1);box(c,-37,-8.4,74,2,'#7a4a26',0);
+ box(c,-12,-7,20,14,'#d6d0bf',2);box(c,-10,-5,16,10,'#8fb3c2',1.5);line(c,-8,-3,0,-3,'#dff0f5',1.4);shape(c,[[27,-16],[33,-13],[35,0],[33,13],[27,16],[29,0]],'#3d5866');box(c,18,-17,6,6,'#8b979f',1);
+ dot(c,-25,0,5,'#d6d0bf');dot(c,-25,0,3.4,'#9aa4aa');if(hurt>.3){shape(c,[[-37,-20],[-22,-18],[-28,-9],[-38,-7]],'#4a3c2e');line(c,-30,14,-14,17,'#5a4a38',2);}if(!p.on){shape(c,[[8,-21],[24,-12],[14,-5],[5,-14]],'#3b2f25');shape(c,[[-20,12],[-6,7],[-2,20],[-18,21]],'#3b2f25');box(c,-4,24,12,6,'#c7d7dd',1);box(c,14,-30,10,8,'#b8433c',1);}
+ for(const s of [-1,1])box(c,-38.4,s*16-2.6,2.4,5.2,'#ff5642',1);c.restore();
+}
 // Their numbers, sprayed on the roof an hour ago.
-export function roofNumber(c,p){c.save();c.translate(p.x,p.y);c.rotate(p.a);dot(c,-4,0,8.6,'#f3efe2');c.rotate(Math.PI/2);words(c,String(p.no),0,4.6,10,'#1b2024');c.restore();}
+export function roofNumber(c,p){c.save();c.translate(p.x,p.y);c.rotate(p.a);const x={pickup:6,boxvan:20,van:6}[p.model]??-4;dot(c,x,0,8.6,'#f3efe2');c.translate(x,0);c.rotate(Math.PI/2);words(c,String(p.no),0,.6,10,'#1b2024');c.restore();}
 // ---- Gertrude 2.0 -------------------------------------------------------------
 function tyre(c,x,y,turn){
  c.save();c.translate(x,y);c.rotate(turn);box(c,-17,-8.6,34,17.2,'#0c0f11',4);box(c,-16,-7.6,32,15.2,'#1d2226',3.5);

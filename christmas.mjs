@@ -3,14 +3,14 @@
 // is remembered for the frame, then lit again on top of the finished night.
 import {cover,winter} from './season.mjs?v=112';
 import {random,seed,sprite} from './summer.mjs?v=103';
-import {BUILDINGS} from './borough-plan.mjs?v=124';
+import {BUILDINGS} from './borough-plan.mjs?v=125';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';
-import {INTERIORS} from './interiors.mjs?v=124';
-import {onRoad} from './terrain.mjs?v=124';
-import {poles} from './street-fixtures.mjs?v=124';
+import {INTERIORS} from './interiors.mjs?v=125';
+import {onRoad} from './terrain.mjs?v=125';
+import {poles} from './street-fixtures.mjs?v=125';
 import {lampLevel} from './world-clock.mjs?v=114';
 import {sceneryLayer} from './scenery-debris.mjs?v=112';
-import {withinVehicle} from './walk-clearance.mjs?v=124';
+import {withinVehicle} from './walk-clearance.mjs?v=125';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;
 const box=(c,x,y,w,h,f,r=1)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const dot=(c,x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};

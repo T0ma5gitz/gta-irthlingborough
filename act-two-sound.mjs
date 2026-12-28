@@ -72,6 +72,11 @@ const RECIPES={
   return say(t,1.75,430)+say(t-2.02,1.2,390)*.85+(t>1.78&&t<2?(s.noise()-s.soft(.3))*.12*Math.sin((t-1.78)/.22*Math.PI):0);}),
  // ---- Santa Pod and Ward Autos ----
  posterSlap:()=>make(.3,(t,s)=>(s.noise()-s.soft(.35))*.4*Math.exp(-t*34)+Math.sin(t*120*TAU)*.5*Math.exp(-t*40)),
+ posterRip:()=>make(.62,(t,s)=>{const n=s.noise(),d=n-s.soft(.45),w=Math.sin(Math.min(1,t/.5)*Math.PI)**.6;return d*.5*w*(.35+.65*Math.abs(Math.sin(t*(190+t*340))))+(t>.44?n*Math.exp(-(t-.44)*46)*.3:0);}),
+ banked:()=>make(.8,t=>[[523,0],[784,.07],[1047,.14]].reduce((n,[f,at])=>t>at?n+(Math.sin((t-at)*f*TAU)*.2+Math.sin((t-at)*f*2*TAU)*.07)*env(t-at,.004,6):n,0)),
+ cashIn:()=>make(1.5,(t,s)=>{const u=t-.12;return (s.noise()*Math.exp(-t*60)*.35+Math.sin(t*240*TAU)*Math.exp(-t*40)*.4)+(u>0?ring(u,[[2093,.24],[2637,.2],[3136,.16],[4186,.08]],4.6):0)+[[523,.1],[659,.1],[784,.1]].reduce((n,[f,at])=>t>at?n+Math.sin((t-at)*f*TAU)*.12*env(t-at,.01,3):n,0);}),
+ cashLand:()=>make(.45,(t,s)=>ring(t,[[1568,.24],[2349,.16],[3136,.08]],12)+s.noise()*Math.exp(-t*140)*.2),
+ cashTick:()=>make(.07,(t,s)=>Math.sin(t*1750*TAU)*Math.exp(-t*95)*.32+s.noise()*Math.exp(-t*260)*.18),
  cardGo:()=>make(.34,(t,s)=>ring(t,[[196,.5],[392,.3,1.4],[588,.18,2]],13)*.8+s.noise()*.2*Math.exp(-t*90)),
  countIn:()=>make(.3,t=>(Math.sin(t*440*TAU)*.34+Math.sin(t*880*TAU)*.1)*env(t,.004,13)),
  countGo:()=>make(.7,t=>(Math.sin(t*880*TAU)*.34+Math.sin(t*1760*TAU)*.12+Math.sin(t*1320*TAU)*.1)*env(t,.004,5)),
@@ -99,7 +104,7 @@ const RECIPES={
  cell:()=>make(2,(t,s)=>{s.soft(.09);return s.softer(.4)*1.7*env(t,.003,8)+Math.sin(t*58*TAU)*.8*env(t,.003,7)+ring(t,[[176,.4],[263,.34],[391,.26],[587,.2],[911,.12]],3.2)*.55;})
 };
 const hum=t=>Math.sin(t*100*TAU)*.5+Math.sin(t*200*TAU)*.36+Math.sin(t*300*TAU)*.2+Math.sin(t*500*TAU)*.12+Math.sin(t*1100*TAU)*.05;
-const LEVEL={posterSlap:1.1,cardGo:.9,countIn:.75,countGo:.85,shift:1.2,multUp:.8,multLost:.9,gatePing:.6,lapDone:.8,eventWon:.95,chime:.62,vanChime:.75,derbyHit:1.15,tyreWall:1.1,engineOut:1.1,shutterDown:1.05,drill:.75,sparks:.95,bigClang:1.25,beastStart:1.25,floodlights:1.3,rattle:1.1,mesh:1,ventOpen:1.1,tin:.62,creak:1.1,buckle:1.1,ventCrash:1.35,dustOff:1,sizzle:1.2,fallIn:1.15,powerDip:1.15,beep:1,wrong:.95,right:1.05,panelUp:1.1,doorSlide:1.1,wail:.8,vanStop:1,vanBeep:.9,breathIn:1.7,breathOut:.45,scrape:1.7,soil:1.7,clang:1.1,stones:1.6,rumble:1,drip:.9,thud:1.35,tray:1.2,ladder:1.2,buzz:1.3,hangup:1.1,doorShut:1.4,click:1.2,bulb:.8,bulbDie:.8,bulb2:.8,castor:1.5,pen:.75,pin:1.1,gateClunk:1.2,gateHorn:.8,gateMotor:1.15,gateStop:1.35,zip:1.1,alert:1.25,clank:.9,reversing:.7,hoist:1,landed:1.2,fireworks:1.15,whizz:1.1,shutterUp:1.05,diesel:.95,airBrake:.9,rampDown:1.15,teaHorn:.62,keys:1.1,caughtKeys:1.1,cone:1.2,sign:1,look:1.2,caught:1.2,found:1,cell:1.1};
+const LEVEL={posterRip:1.25,banked:.95,cashIn:1,cashLand:.8,cashTick:.8,posterSlap:1.1,cardGo:.9,countIn:.75,countGo:.85,shift:1.2,multUp:.8,multLost:.9,gatePing:.6,lapDone:.8,eventWon:.95,chime:.62,vanChime:.75,derbyHit:1.15,tyreWall:1.1,engineOut:1.1,shutterDown:1.05,drill:.75,sparks:.95,bigClang:1.25,beastStart:1.25,floodlights:1.3,rattle:1.1,mesh:1,ventOpen:1.1,tin:.62,creak:1.1,buckle:1.1,ventCrash:1.35,dustOff:1,sizzle:1.2,fallIn:1.15,powerDip:1.15,beep:1,wrong:.95,right:1.05,panelUp:1.1,doorSlide:1.1,wail:.8,vanStop:1,vanBeep:.9,breathIn:1.7,breathOut:.45,scrape:1.7,soil:1.7,clang:1.1,stones:1.6,rumble:1,drip:.9,thud:1.35,tray:1.2,ladder:1.2,buzz:1.3,hangup:1.1,doorShut:1.4,click:1.2,bulb:.8,bulbDie:.8,bulb2:.8,castor:1.5,pen:.75,pin:1.1,gateClunk:1.2,gateHorn:.8,gateMotor:1.15,gateStop:1.35,zip:1.1,alert:1.25,clank:.9,reversing:.7,hoist:1,landed:1.2,fireworks:1.15,whizz:1.1,shutterUp:1.05,diesel:.95,airBrake:.9,rampDown:1.15,teaHorn:.62,keys:1.1,caughtKeys:1.1,cone:1.2,sign:1,look:1.2,caught:1.2,found:1,cell:1.1};
 export const JINGLE='assets/act-2-jingle.mp3?v=114';
 export class ActTwoSound{
  constructor(audio){this.audio=audio;this.data={};this.buffers=new WeakMap();this.counts={};this.jingle=null;}

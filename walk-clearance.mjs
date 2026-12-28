@@ -1,4 +1,4 @@
-import {bodyShape} from './impact-physics.mjs?v=124';
+import {bodyShape} from './impact-physics.mjs?v=125';
 export const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const facing=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
 export function withinVehicle(body,x,y,radius=0){

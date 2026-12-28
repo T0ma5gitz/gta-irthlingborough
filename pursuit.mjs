@@ -1,4 +1,4 @@
-import {VEHICLES} from './vehicles.mjs?v=124';
+import {VEHICLES} from './vehicles.mjs?v=125';
 
 export const PURSUIT={captureSeconds:3.2,captureRadius:110,footRadius:46,captureDrain:1.8,escapeSeconds:12,lightRange:1600};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

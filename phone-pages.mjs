@@ -1,18 +1,18 @@
 // The pages that used to be spread over the journal, map, sound and pause
 // screens. Everything here only reads the game; Handset handles the taps.
-import {completionProgress} from './expansion-view.mjs?v=124';
-import {actTwoGroups,actTwoProgress} from './act-two.mjs?v=124';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=124';
-import {INTERIORS} from './interiors.mjs?v=124';
-import {inventoryItem} from './inventory.mjs?v=124';
+import {completionProgress} from './expansion-view.mjs?v=125';
+import {actTwoGroups,actTwoProgress} from './act-two.mjs?v=125';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=125';
+import {INTERIORS} from './interiors.mjs?v=125';
+import {inventoryItem} from './inventory.mjs?v=125';
 import {SPECIES} from './compendium.mjs?v=71';
 import {teaBagProgress} from './tea-bags.mjs?v=1';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
-import {DISCOVERIES,DISCOVERY_POINTS} from './adventure.mjs?v=124';
-import {chipsLost} from './chips-easter-egg.mjs?v=124';
-import {missionNames} from './story.mjs?v=124';
-import {RACE_IDS,LAP_TARGETS,clubRecord,raceTime,raceVehicleInfo} from './circuit.mjs?v=124';
-import {direction} from './vehicle-locator.mjs?v=124';
+import {DISCOVERIES,DISCOVERY_POINTS} from './adventure.mjs?v=125';
+import {chipsLost} from './chips-easter-egg.mjs?v=125';
+import {missionNames} from './story.mjs?v=125';
+import {RACE_IDS,LAP_TARGETS,clubRecord,raceTime,raceVehicleInfo} from './circuit.mjs?v=125';
+import {direction} from './vehicle-locator.mjs?v=125';
 export const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const row=(action,title,sub='',extra='')=>'<button class="hs-row" data-go="'+safe(action)+'" '+extra+'><strong>'+safe(title)+'</strong><small>'+safe(sub)+'</small><b>›</b></button>';
 export const para=t=>'<p>'+safe(t)+'</p>';

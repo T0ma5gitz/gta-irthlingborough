@@ -1,7 +1,7 @@
 // An articulated lorry, seen from above: the tractor unit and its trailer are
 // drawn separately because they turn separately.
-import {rr,poly} from './traffic-art.mjs?v=124';
-import {trafficModels} from './traffic-models.mjs?v=124';
+import {rr,poly} from './traffic-art.mjs?v=125';
+import {trafficModels} from './traffic-models.mjs?v=125';
 const wheel='#1b2226',mix=(hex,k)=>{const n=parseInt(hex.slice(1),16),t=k<0?0:255,p=Math.abs(k),f=s=>Math.round(((n>>s)&255)+(t-((n>>s)&255))*p);return '#'+(f(16)<<16|f(8)<<8|f(0)).toString(16).padStart(6,'0');};
 const box=(c,x,y,w,h,fill,r=1)=>rr(c,x,y,w,h,r,fill);
 export function drawCab(c,p){

@@ -1,6 +1,6 @@
-import {isLakes} from './borough-layout.mjs?v=124';
+import {isLakes} from './borough-layout.mjs?v=125';
 import {PADDOCK} from './outskirts-plan.mjs?v=122';
-import {isWater} from './terrain.mjs?v=124';
+import {isWater} from './terrain.mjs?v=125';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export class Wildlife {
  constructor(){this.time=0;this.lastStrength=0;this.animals=[...[[1910,6240],[2200,6540],[4190,6480],[4570,6260]].map(([x,y],i)=>({id:'duck'+i,kind:'duck',x,y,home:{x,y},a:i,age:i*9})),...[[2630,6300],[4030,6360]].map(([x,y],i)=>({id:'swan'+i,kind:'swan',x,y,home:{x,y},a:i+1,age:i*7})),{id:'muntjac',kind:'muntjac',x:3820,y:6100,home:{x:3820,y:6100},a:2,age:0,flee:0}];this.horses=[{id:'horse0',kind:'horse',x:815,y:4070,a:0,age:0,coat:'#94705a',mane:'#4e4941'},{id:'horse1',kind:'horse',x:1040,y:4300,a:2,age:17,coat:'#bab6a4',mane:'#ded6bf'}];}

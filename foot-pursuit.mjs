@@ -1,8 +1,8 @@
-import {hopLift,hopSeconds} from './pedestrian-hop.mjs?v=124';
-import {PURSUIT_BALANCE} from './pursuit-policy.mjs?v=124';
-import {distance,stepWalk,withinVehicle} from './walk-clearance.mjs?v=124';
+import {hopLift,hopSeconds} from './pedestrian-hop.mjs?v=125';
+import {PURSUIT_BALANCE} from './pursuit-policy.mjs?v=125';
+import {distance,stepWalk,withinVehicle} from './walk-clearance.mjs?v=125';
 import {clearFootSegment,footRoute} from './foot-route.mjs?v=96';
-import {freeDoor} from './vehicle-access.mjs?v=124';
+import {freeDoor} from './vehicle-access.mjs?v=125';
 import {box,dot} from './effect-draw.mjs?v=95';
 const FOOT_RUN_SPEED=205;
 function footBlocker(g,vehicles){

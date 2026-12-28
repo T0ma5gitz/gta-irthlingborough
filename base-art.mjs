@@ -1,6 +1,6 @@
-import {drawSheet} from './pod-cars.mjs?v=124';
-import {BASE_ROOM,BOARD_SPOT,BOARD_START,BULB,SIDE_DOOR} from './base-room.mjs?v=124';
-import {drawBoard,BLANK} from './plan-board.mjs?v=120';
+import {drawSheet} from './pod-cars.mjs?v=125';
+import {BASE_ROOM,BOARD_SPOT,BOARD_START,BULB,SIDE_DOOR} from './base-room.mjs?v=125';
+import {drawBoard,BLANK} from './plan-board.mjs?v=125';
 const TAU=Math.PI*2,W=BASE_ROOM.width,H=BASE_ROOM.height,X=28,Y=28;
 const box=(c,x,y,w,h,k,r=2)=>{c.fillStyle=k;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const dot=(c,x,y,r,k)=>{c.fillStyle=k;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};
@@ -17,15 +17,15 @@ function room(){
  for(let i=0;i<620;i++){c.globalAlpha=.05+rnd(i)*.12;dot(c,X+rnd(i+.3)*(W-56),36+rnd(i+.7)*(H-64),.6+rnd(i+.9)*2.6,rnd(i+.5)>.5?'#6d6a64':'#d3cfc4');}
  for(const [x,y,r,a] of [[330,300,46,.2],[352,322,22,.16],[180,240,34,.1],[430,220,26,.14],[250,330,18,.18]]){const g=c.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,'rgba(42,38,34,'+a*2+')');g.addColorStop(1,'rgba(42,38,34,0)');c.globalAlpha=1;c.fillStyle=g;c.beginPath();c.ellipse(x,y,r,r*.7,.3,0,TAU);c.fill();}
  c.globalAlpha=1;c.strokeStyle='#7f7a72';c.lineWidth=1.2;for(const pts of [[[60,300],[96,286],[130,294],[162,276],[204,282]],[[330,120],[352,146],[348,176],[372,196]],[[420,392],[396,372],[402,352]]]){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();}
- for(const x of [X+168,X+336])line(c,x,36,x,H-28,'#8f8b82',1.4);
+ for(const x of [X+168,X+336,X+504])line(c,x,36,x,H-28,'#8f8b82',1.4);
  c.fillStyle='#00000030';c.fillRect(X,36,W-56,9);c.fillRect(X,36,6,H-64);
  // The big roller door the cars would use, shut.
- box(c,300,H-26,196,17,'#8b949a',1);for(let i=0;i<4;i++)line(c,302,H-22+i*4,494,H-22+i*4,'#6c757c',1);
+ box(c,412,H-26,196,17,'#8b949a',1);for(let i=0;i<4;i++)line(c,414,H-22+i*4,606,H-22+i*4,'#6c757c',1);
  return shell;
 }
 const web=(c,x,y,sx,sy,r)=>{c.save();c.translate(x,y);c.scale(sx,sy);c.strokeStyle='#f2f0e855';c.lineWidth=.8;c.beginPath();for(const a of [0,.4,.8,1.2,1.57]){c.moveTo(0,0);c.lineTo(Math.cos(a)*r,Math.sin(a)*r);}for(const q of [.35,.6,.85])for(let i=0;i<4;i++){const a=[0,.4,.8,1.2,1.57];c.moveTo(Math.cos(a[i])*r*q,Math.sin(a[i])*r*q);c.quadraticCurveTo(Math.cos(a[i]+.2)*r*q*.86,Math.sin(a[i]+.2)*r*q*.86,Math.cos(a[i+1])*r*q,Math.sin(a[i+1])*r*q);}c.stroke();c.restore();};
 const paint={
- sheet(c,f){drawSheet(c,f.x+f.w/2,f.y+f.h/2,-Math.PI/2);},
+ sheet(c,f){c.save();c.translate(f.x+f.w/2,f.y+f.h/2);c.scale(2,2.08);drawSheet(c,0,0,-Math.PI/2);c.restore();},
  board(){},
  mower(c,f){const {x,y}=f;c.fillStyle='#0000002e';c.beginPath();c.ellipse(x+36,y+58,38,42,0,0,TAU);c.fill();for(const [u,v] of [[4,42],[54,42],[4,78],[54,78]])box(c,x+u,y+v,9,15,'#22252b',3);box(c,x+9,y+38,48,54,'#b7352d',8);box(c,x+13,y+42,40,40,'#d2483c',7);dot(c,x+33,y+62,13,'#2d3037');dot(c,x+33,y+62,9,'#4c525c');line(c,x+33,y+62,x+42,y+56,'#c9ced2',2);line(c,x+16,y+42,x+14,y+4,'#30343c',4);line(c,x+50,y+42,x+52,y+4,'#30343c',4);line(c,x+12,y+4,x+54,y+4,'#23262c',6);box(c,x+15,y+16,36,24,'#3f7a4a',5);c.strokeStyle='#2e5c38';c.lineWidth=1;for(let i=0;i<4;i++){c.beginPath();c.moveTo(x+18,y+20+i*5);c.lineTo(x+48,y+20+i*5);c.stroke();}},
  racking(c,f){const {x,y,w,h}=f;box(c,x+4,y+5,w,h,'#0000002e',2);box(c,x,y,w,h,'#7b838a',1);for(let i=0;i<4;i++){const yy=y+4+i*48;box(c,x+4,yy,w-8,42,'#b9a37e',1);line(c,x+4,yy+42,x+w-4,yy+42,'#565d64',2);}
@@ -46,7 +46,7 @@ export function drawBaseInterior(c,g,time,person,rabbit){
  if(g.pookie.following||g.pookie.posed)rabbit(c,g.pookie);person(c,g.player,'#73d3d3',1.1);
  // One bulb, and whatever it can reach.
  const lit=s?s.bulb:1,swing=Math.sin(time*1.1)*2.4,x=BULB.x+swing,y=BULB.y-60;
- c.save();c.globalCompositeOperation='multiply';const q=c.createRadialGradient(x,y+58,10,x,y+58,370),v=(a,b,n)=>'rgb('+a.map((k,i)=>Math.round(k+(b[i]-k)*n)).join(',')+')',dark=[7,8,14];
+ c.save();c.globalCompositeOperation='multiply';const q=c.createRadialGradient(x+20,y+58,10,x+20,y+58,470),v=(a,b,n)=>'rgb('+a.map((k,i)=>Math.round(k+(b[i]-k)*n)).join(',')+')',dark=[7,8,14];
  q.addColorStop(0,v(dark,[255,246,222],lit));q.addColorStop(.42,v(dark,[232,205,164],lit));q.addColorStop(.78,v(dark,[126,106,96],lit));q.addColorStop(1,v(dark,[62,54,62],lit));c.fillStyle=q;c.fillRect(-4,-4,W+8,H+12);c.restore();
  // A sliver of daylight under the door, for when it is out.
  const day=c.createRadialGradient(34,e.y,2,34,e.y,74);day.addColorStop(0,'rgba(190,214,236,'+(.34-.2*lit)+')');day.addColorStop(1,'rgba(190,214,236,0)');c.fillStyle=day;c.beginPath();c.rect(28,e.y-80,90,160);c.fill();

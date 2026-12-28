@@ -1,5 +1,5 @@
 import {winter,tone} from './season.mjs?v=112';
-import {SHOW,POD,STRIP,STANDS,BANK,PATH,TOWER,TOWER_LEG,GALLERY,TREE,PADDOCK,PITS,GANTRY,BOARD,TURBINE,BOWL,WRECKS,VILLAGE,CHALET,PIZZA,ICECREAM,MONSTERS,TABLES,BINS,HATS,TIPIS,FLAGPOLES,PAD,TYRES,PAD_CARS,CARPARK,DRIFT_LANE,PARKED,CAMPERS,RIGS,STONE,FLOODS,POD_FENCES,STRIP_WALLS,BARRIERS,BANNERS,SITTERS,RUGS,LINERS} from './pod-plan.mjs?v=124';
+import {SHOW,POD,STRIP,STANDS,BANK,PATH,TOWER,TOWER_LEG,GALLERY,TREE,PADDOCK,PITS,GANTRY,BOARD,TURBINE,BOWL,WRECKS,VILLAGE,CHALET,PIZZA,ICECREAM,MONSTERS,TABLES,BINS,HATS,TIPIS,FLAGPOLES,PAD,TYRES,PAD_CARS,CARPARK,DRIFT_LANE,PARKED,CAMPERS,RIGS,STONE,FLOODS,POD_FENCES,STRIP_WALLS,BARRIERS,BANNERS,SITTERS,RUGS,LINERS,TERRACE,GATEWAY} from './pod-plan.mjs?v=125';
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,tarmac,block,bricks,pane,shutter,fence,car,flood,signBoard,flag,unionFlag,chequers,hatch} from './east-kit.mjs?v=124';
 const TAU=Math.PI*2,ink='#191c22',cream='#f6f1e3';
 const coats=['#c14a3f','#3f6c9c','#5a8f63','#d99a3a','#6d5a8c','#38424c','#b9b3a4','#d8693f','#4f8f96','#8f4766','#2f3b57','#c7ad63'];
@@ -125,7 +125,10 @@ export function drawPodActors(c,g,a,time,person){
  if(!seen(POD,a,60))return;const pod=g.east.pod,wave=pod.t*2.1;
  // Some of the crowd leap up as the cars go by.
  for(const [i,s] of STANDS.entries())if(seen(s,a))for(let k=0;k<34;k++){const n=hash(k,i+200),y=s.y+14+(n>>>4)%(s.h-28);if(y<a.top||y>a.bottom)continue;const lead=pod.cars.reduce((m,q)=>Math.min(m,Math.abs(q.y-y)),1e4),up=Math.max(0,Math.sin(wave*3+k*1.9))*(pod.phase==='run'&&lead<420?7:pod.cheer*5);fan(c,s.x+10+(n%9)*15.3,y,n>>>9,up);if(up>3)for(const z of [-1,1])line(c,s.x+10+(n%9)*15.3,y-up,s.x+14+(n%9)*15.3,y-up+z*8,'#d5b28a',2);}
- for(const p of LINERS)if(about(p,a,30)){person(c,p,p.color,.86);earHat(c,p);}
+ // On their feet whenever there is something worth standing up for.
+ const loud=Math.max(pod.cheer,g.story?.two?.quest?.crowd?.noise||0),jump=(i,k=6)=>loud>.06?Math.max(0,Math.sin(time*9+i*1.9))*loud*k:0;
+ for(const [i,p] of LINERS.entries())if(about(p,a,30)){const up=jump(i),y=p.y;p.y-=up;person(c,p,p.color,.86);earHat(c,p);if(up>1.6)for(const z of [-1,1])line(c,p.x+z*7,p.y,p.x+z*10,p.y-9,'#d5b28a',3);p.y=y;}
+ if(seen({x:BOWL.x-BOWL.ox,y:BOWL.y-BOWL.oy,w:BOWL.ox*2,h:BOWL.oy*2},a,30))for(const [i,p] of TERRACE.entries())if(about(p,a,20)){const up=jump(i,8);fan(c,p.x,p.y,p.n,up);if(up>2)for(const z of [-1,1])line(c,p.x+z*4,p.y-up,p.x+z*7,p.y-up-8,'#d5b28a',2);}
  for(const p of SITTERS)if(about(p,a,30)){person(c,p,p.color,.78);earHat(c,p);}
  for(const q of pod.cars)if(about(q,a,130))dragster(c,q,time);
  for(const d of pod.drift)if(about(d,a,60)){car(c,d.x,d.y,d.a,d.color);c.save();c.translate(d.x,d.y);c.rotate(d.a);box(c,-37,-17,6,34,d.trim,1);line(c,-28,0,32,0,d.trim,3);c.restore();}
@@ -177,6 +180,13 @@ export function podShadow(c,l,a,time){
 }
 function advert(c,s,a){const flat=s.a.y===s.b.y,ads=[['SANTA POD','#1f3f8f'],['WARD AUTOS','#c8322a'],['COD & DISORDER','#2f6f6a'],['2sub2way','#5b3a86'],['NENE POWER','#1f5f86'],['WILDWARD','#a3512e']];if(!flat){const y0=Math.max(s.a.y,a.top-60),y1=Math.min(s.b.y,a.bottom+60);for(let k=Math.floor((y0-s.a.y)/90);s.a.y+k*90<y1;k++)if(k>=0){box(c,s.a.x-4,s.a.y+k*90,8,86,ads[k%6][1],1);box(c,s.a.x-4,s.a.y+k*90,2.4,86,'#ffffff66',0);}return;}
  for(let x=s.a.x,k=0;x<s.b.x-20;x+=128,k++)if(x+128>a.left&&x<a.right){box(c,x+3,s.a.y-16,122,27,'#1b242a30',1);box(c,x+1,s.a.y-24,124,26,ads[k%6][1],1);box(c,x+1,s.a.y-24,124,3,'#ffffff55',0);words(c,ads[k%6][0],x+63,s.a.y-10,14,'#fff',112);}}
+// Both leaves folded right back: one flat along the fence, one along the drive.
+function gateway(c){
+ const {x,top,bottom}=GATEWAY;
+ for(let i=0;i<9;i++){box(c,x+9,top-112+i*12,4,11,i%2?'#dfe4e8':'#1f3f8f',0);}box(c,x+8,top-114,2,110,'#5f86d1',0);
+ box(c,x+8,bottom-22,108,3,'#5f86d1',1);box(c,x+8,bottom-7,108,3,'#1f3f8f',1);for(let i=0;i<10;i++)box(c,x+10+i*11.4,bottom-22,2,18,'#a9b6bf',0);
+ for(const [y,h] of [[top+6,44],[bottom+8,30]]){oval(c,x+4,y+1,14,5,'#00000030');box(c,x-9,y-h,18,h,'#b9b3a4',2);box(c,x-9,y-h,18,8,'#1f3f8f',2);box(c,x-9,y-h+8,18,2,'#f3efe2',0);}
+}
 export function drawPodForeground(c,g,a,time){
  const t=c.still?0:time,cap=winter?g.clock.light.wet:0,pod=g.east.pod,lit=g.clock.light.dark>.3;
  if(about(TURBINE,a,200,640,200,40))turbine(c,g,t,cap);
@@ -186,7 +196,7 @@ export function drawPodForeground(c,g,a,time){
  if(seen({x:10600,y:1780,w:560,h:240},a,20))gantry(c,pod);
  if(seen({x:10560,y:4560,w:560,h:360},a,20))gallery(c,pod);
  if(seen(VILLAGE,a,260)){const p=PIZZA;box(c,p.x+8,p.y-34,p.w-16,38,'#d9b98a',2);box(c,p.x+11,p.y-31,p.w-22,32,'#5e1f26',1);words(c,'PIZZERIA',p.x+p.w/2,p.y-15,25,'#f4dfb8',p.w-34);for(const l of LINES)festoon(c,...l,t,lit);for(const f of FLAGPOLES)bannerPole(c,f,t);}
- if(seen({x:10300,y:5000,w:380,h:440},a,60)){for(const y of [5250,5400]){box(c,10553,y-86,12,92,'#1f3f8f',1);box(c,10553,y-86,4,92,'#5f86d1',0);oval(c,10561,y+5,10,4,'#00000030');}box(c,10548,5150,22,226,'#1b242a00',0);signBoard(c,10316,5030,214,'SANTA POD RACEWAY','HOME OF BRITISH DRAG RACING',{face:'#1f3f8f',trim:'#e8e4d8',h:62,size:18});}
+ if(seen({x:10300,y:5000,w:380,h:440},a,60)){gateway(c);signBoard(c,10316,5030,214,'SANTA POD RACEWAY','HOME OF BRITISH DRAG RACING',{face:'#1f3f8f',trim:'#e8e4d8',h:62,size:18});}
  for(const f of FLOODS)if(about(f,a,60,150,60,20)){flood(c,f);if(f.flag)flag(c,f.x+3,f.y-f.h-40,34,20,t,unionFlag),line(c,f.x,f.y-f.h,f.x,f.y-f.h-42,'#a8b4ba',2.4);}
  for(const p of pod.smoke){const k=Math.min(1,p.life*1.4)*.34;c.globalAlpha=k;dot(c,p.x,p.y,p.size*.62,'#eef1f2');c.globalAlpha=k*.6;dot(c,p.x+p.size*.2,p.y-p.size*.16,p.size,'#e4e8ea');}c.globalAlpha=1;
 }

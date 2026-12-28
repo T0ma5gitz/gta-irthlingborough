@@ -1,20 +1,20 @@
-import {fixtures as streetFixtures} from './street-fixtures.mjs?v=124';
+import {fixtures as streetFixtures} from './street-fixtures.mjs?v=125';
 import {workingLights} from './vehicle-lights.mjs?v=95';
 // Adapted from Steinfurt Stories. The two light maps are viewport sized,
 // independent of map size. Nothing here writes to the simulation.
 import {lampLevel,blendColour} from './world-clock.mjs?v=114';
-import {bodyShape} from './impact-physics.mjs?v=124';
-import {roads,isWater} from './terrain.mjs?v=124';
-import {NATURE} from './borough-layout.mjs?v=124';
-import {BUILDINGS} from './borough-plan.mjs?v=124';
+import {bodyShape} from './impact-physics.mjs?v=125';
+import {roads,isWater} from './terrain.mjs?v=125';
+import {NATURE} from './borough-layout.mjs?v=125';
+import {BUILDINGS} from './borough-plan.mjs?v=125';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';
-import {EAST_BUILDINGS} from './east-places.mjs?v=124';
-import {charlieLights} from './charlie-art.mjs?v=124';
-import {sceneLights,sceneShadows} from './east-scenes.mjs?v=124';
+import {EAST_BUILDINGS} from './east-places.mjs?v=125';
+import {charlieLights} from './charlie-art.mjs?v=125';
+import {sceneLights,sceneShadows} from './east-scenes.mjs?v=125';
 import {houseParts} from './house-art.mjs?v=112';
-import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=124';
+import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=125';
 import {STING_TREES} from './sting-plan.mjs?v=71';
-import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=124';
+import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=125';
 import {winter} from './season.mjs?v=112';
 import {bare} from './winter.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';

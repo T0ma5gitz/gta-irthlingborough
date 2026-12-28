@@ -50,6 +50,13 @@ export function warmBoard(){for(const [id] of CARDS)face(id);if(typeof document!
 // What Lewis added when he got back. It did not need to be this big.
 const star=(x,y,r,k,n,turn=0)=>Array.from({length:n*2+1},(_,i)=>{const a=i/n*Math.PI+turn,q=(i%2?k:1)*r*(1+Math.sin(i*4.3)*.12);return [x+Math.cos(a)*q*1.2,y+Math.sin(a)*q];});
 const BOOM=[[star(822,272,160,.56,11,.1),'#d23b3b',11],[star(822,272,112,.55,10,.3),'#e88a1a',11],[star(822,272,64,.5,8,.2),'#f2c230',12],...[[640,150,592,96],[1000,170,966,92],[650,376,600,402],[985,390,984,440],[820,92,826,48]].map(([a,b,x,y])=>[[[a,b],[(a+x)/2+9,(b+y)/2],[x,y]],'#e88a1a',9]),[ring(664,196,15),'#23262e',6],[ring(966,226,13),'#23262e',6]];
+// And what he did to Gertrude. Drawn over the card, and a good way past the edge of it.
+const G=pts=>pts.map(([x,y])=>[378+x,250+y]),knobs=(x,y,r)=>Array.from({length:29},(_,i)=>{const a=i/28*TAU,q=i%2?r+7:r-1;return [x+Math.cos(a)*q,y+Math.sin(a)*q];}),ray=(x,y,a,l)=>G([[x,y],[x+Math.cos(a)*l,y+Math.sin(a)*l]]);
+const BEAST=[[G(knobs(34,116,27)),'#23262e',9],[G(ring(34,116,12)),'#6b7280',6],[G(knobs(116,116,27)),'#23262e',9],[G(ring(116,116,12)),'#6b7280',6],
+ [G([[2,96],[8,62],[44,30],[108,30],[132,62],[148,92]]),'#e88a1a',8],[G([[44,30],[52,76]]),'#e88a1a',7],[G([[108,30],[98,76]]),'#e88a1a',7],[G([[46,34],[100,74]]),'#e88a1a',5],[G([[104,34],[52,74]]),'#e88a1a',5],
+ [G([[142,60],[164,66],[166,112],[144,116]]),'#23262e',8],...[52,70,88,106].map(x=>[G(ring(x,17,8)),'#d99a00',6]),...[[52,-1.9],[70,-1.65],[88,-1.35],[112,-1],[118,-.55],[122,-.1]].map(([x,a])=>[ray(x+Math.cos(a)*13,15+Math.sin(a)*13,a,30),'#f2b51e',7]),
+ [G([[-4,92],[-30,82],[-20,96],[-44,100],[-20,106],[-32,120],[-2,108]]),'#d23b3b',7],[G([[-6,98],[-18,99],[-6,103]]),'#f2c230',6]];
+export function beastPen(c,f){let pen=null;const k=f*BEAST.length;BEAST.forEach(([pts,color,width],i)=>{const q=ink(c,pts,clamp(k-i),color,width);if(q)pen=q;});return pen;}
 export const BLANK={words:0,title:0,cross:0,plan:[0,0,0],cards:0,done:[]};
 export const WRITTEN={...BLANK,words:1},TITLED={...WRITTEN,title:1},PLANNED={words:1,title:1,cross:1,plan:[1,1,1],cards:3,done:[]};
 export function boomPen(c,f){let pen=null;const k=f*BOOM.length;BOOM.forEach(([pts,color,width],i)=>{const q=ink(c,pts,clamp(k-i),color,width);if(q)pen=q;});return pen;}
@@ -79,6 +86,7 @@ export function paintBoard(c,s){
   dot(c,140,8,9,'#a32a30');dot(c,137,5,3,'#f0a0a0');c.restore();
  }
  if(s.boom>0){c.save();c.globalAlpha=.92;p(boomPen(c,s.boom));if(s.boom>.96){c.globalAlpha=clamp((s.boom-.96)/.04);c.translate(822,272);c.rotate(-.12);c.font='700 74px '+FONT;c.textAlign='center';c.textBaseline='middle';c.lineWidth=12;c.lineJoin='round';c.strokeStyle='#fff8e4';c.strokeText('BOOM!',0,4);c.fillStyle='#c22f3d';c.fillText('BOOM!',0,4);}c.restore();}
+ if(s.beast>0){c.save();c.globalAlpha=.95;p(beastPen(c,s.beast));if(s.beast>.96){c.globalAlpha=clamp((s.beast-.96)/.04);c.translate(606,224);c.rotate(.12);c.font='700 54px '+FONT;c.textAlign='center';c.textBaseline='middle';c.lineWidth=12;c.lineJoin='round';c.strokeStyle='#fff8e4';c.strokeText('2.0!',0,4);c.fillStyle='#c22f3d';c.fillText('2.0!',0,4);}c.restore();}
  return pen;
 }
 // Seen across the garage: the same board on its stand, w units wide.

@@ -1,5 +1,5 @@
 // The board, close up: Lewis writing on it, and later the whole plan going up.
-import {BOARD,paintBoard,warmBoard,BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=120';
+import {BOARD,paintBoard,warmBoard,BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=125';
 import {PLAN_TALK} from './act-two-script.mjs?v=118';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
 const rnd=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s);};
@@ -66,18 +66,24 @@ export class PlanScene extends BoardScene{
  }
  draw(c,w,h){this.board(c,w,h,this.state,this.room);}
 }
+// A good look at it, for as long as he likes.
+export class LookScene extends BoardScene{
+ constructor(layer,kind,g){super(layer);this.state=g?.story?.two?.board||PLANNED;}
+ step(dt){this.t+=dt;if(this.t>.35&&!this.asked){this.asked=true;this.l.rest(()=>{this.away=.001;});}if(this.away)this.away+=dt;this.l.fade(this.t<.3?1-this.t/.3:clamp((this.away||0)/.25));if(this.away>.28)this.l.finish();}
+ draw(c,w,h){this.board(c,w,h,this.state);}
+}
 // A job done: the tick. Lewis, given a pen, gets carried away.
 export class TickScene extends BoardScene{
  constructor(layer,kind,g){
-  super(layer);const who=this.who=g?.story?.two?.quest?.who||'lewis',was=g?.story?.two?.board||PLANNED;this.state={...was,done:[...was.done.filter(id=>id!==who),who],tick:{[who]:0},boom:who==='lewis'?0:was.boom||0};this.draws=who==='lewis';
+  super(layer);const who=this.who=g?.story?.two?.quest?.who||'lewis',was=g?.story?.two?.board||PLANNED;this.state={...was,done:[...was.done.filter(id=>id!==who),who],tick:{[who]:0},boom:who==='lewis'?0:was.boom||0,beast:who==='charlie'?0:was.beast||0};this.extra={lewis:'boom',charlie:'beast'}[who];this.draws=!!this.extra;
   this.ink='#2f9e57';const card=['isaac','charlie','lewis'].indexOf(who);this.at={x:48+card*312+222,y:514};this.after=0;
  }
  step(dt){
   this.t+=dt;const s=this.state,who=this.who,ticking=this.t>.8&&s.tick[who]<1;let on=ticking;
   if(ticking&&this.ready)s.tick[who]=clamp(s.tick[who]+dt/.55);
-  if(this.draws&&s.tick[who]>=1&&s.boom<1){this.after+=dt;if(this.after>.55){on=true;const there=s.boom>0||this.reachFor({x:1000,y:300},dt);this.ink='#d23b3b';if(this.ready&&there)s.boom=clamp(s.boom+dt/6.2);}}
-  this.writing(dt,on,this.draws&&s.boom>0?.86:1);
-  if(s.tick[who]>=1&&(s.boom>=1||!this.draws)&&!this.asked&&this.hand<=0){this.asked=true;this.l.rest(()=>{this.away=.001;});}if(this.away)this.away+=dt;
+  if(this.draws&&s.tick[who]>=1&&s[this.extra]<1){this.after+=dt;if(this.after>.55){on=true;const k=this.extra,there=s[k]>0||this.reachFor(k==='boom'?{x:1000,y:300}:{x:440,y:366},dt);this.ink=k==='boom'?'#d23b3b':s[k]<.15?'#23262e':s[k]<.42?'#e88a1a':s[k]<.9?'#d99a00':'#d23b3b';if(this.ready&&there)s[k]=clamp(s[k]+dt/(k==='boom'?6.2:6.8));}}
+  this.writing(dt,on,this.draws&&s[this.extra]>0?.86:1);
+  if(s.tick[who]>=1&&(!this.draws||s[this.extra]>=1)&&!this.asked&&this.hand<=0){this.asked=true;this.l.rest(()=>{this.away=.001;});}if(this.away)this.away+=dt;
   this.l.fade(this.t<.4?1-this.t/.4:clamp((this.away||0)/.35));if(this.away>.4)this.l.finish();
  }
  draw(c,w,h){this.board(c,w,h,this.state);}

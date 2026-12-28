@@ -12,8 +12,8 @@ export const POD_SAYS={hers:'…',drag:'Beginner’s luck.',drift:'Anyone can go
 // The three bills, and the big one on the garage wall.
 export const POSTER={top:'SANTA POD',title:['WINTER','SHOWDOWN'],prize:'FIRST PRIZE',money:'£10,000',when:'TONIGHT'};
 export const CARDS={
- drag:{n:1,title:'DRAG RACE',win:'Beat The Podfather. Best of three.',how:['Wait for the green light, then {tap} to launch.','{Tap} to change gear when the needle is in the green.','Too early and she bogs down.'],button:'TO THE LINE'},
- drift:{n:2,title:'DRIFT',win:'Two laps. Score {target} or more.',how:['Follow the painted line through each gate.','Turn in and {drift} to slide.','Keep sliding and your multiplier climbs to ×5.','Grip up or hit something and it drops back to ×1.'],button:'START'},
+ drag:{n:1,title:'DRAG RACE',win:'Beat The Podfather. Best of three.',how:['Wait for the green light, then {tap} to launch.','{Tap} to change gear when the needle is in the green.','He doesn’t make mistakes. You can only afford one.'],button:'TO THE LINE'},
+ drift:{n:2,title:'DRIFT',win:'Two laps. Score {target} or more.',how:['Turn in and {drift} to slide. The longer the slide, the more it’s worth.','Straighten up and those points are banked.','Or go straight into another slide and multiply them, up to ×5.','Leave the track or hit something before you bank, and you lose the lot.'],button:'START'},
  derby:{n:3,title:'DESTRUCTION DERBY',win:'Be the last one moving.',how:['Ram the others. Hits from behind do the most damage.','Look after your own engine.','Keep moving. Anybody sitting still is a target.'],button:'KNOCK YOURSELF OUT'}
 };
 // Back in the garage.

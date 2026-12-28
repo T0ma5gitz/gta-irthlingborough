@@ -1,6 +1,6 @@
-import {bodyShape,bodyContact} from './impact-physics.mjs?v=124';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=124';
-import {surfaceAt} from './terrain.mjs?v=124';
+import {bodyShape,bodyContact} from './impact-physics.mjs?v=125';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=125';
+import {surfaceAt} from './terrain.mjs?v=125';
 
 // Plan every displacement before changing the town. The reserved returning
 // vehicle and earlier grass placements participate in every clearance test.
