@@ -1,5 +1,5 @@
 import {warmPortraitMarkup,cachedPortraitSource} from './portrait-cache.mjs?v=71';
-import {winterCast,portraitOf} from './brother-look.mjs?v=112';
+import {winterCast,portraitOf} from './brother-look.mjs?v=113';
 import {animalPortraitHTML,animalSpecies,animalFaceSVG,ANIMAL_PORTRAITS} from './animal-portraits.mjs?v=71';
 // Important spoken dialogue always uses a face. New speakers get a stable,
 // individually coloured portrait in this same illustrated style, never an initial.

@@ -103,7 +103,7 @@ export function drawPowerForeground(c,g,a,time){
  const cap=winter?g.clock.light.wet:0,still=c.still,t=still?20:time;
  for(const s of POWER_FENCES.slice(0,1))fence(c,s,'high',a);
  const ch=CHIMNEY;standing(c,g,'chimney',ch.x-46,ch.y-ch.h-14,92,ch.h+40,ch.y-10,chimney);beacons(c,t);
- for(const [i,q] of COOLING.entries()){const k=standing(c,g,'tower'+i,q.x-q.rx-10,q.y-q.h-30,q.rx*2+20,q.h+q.ry+44,q.y,p=>coolingTower(p,q));if(cap>.05){const u=q.rx*.685+1,v=q.ry*.685+1;c.globalAlpha=cap*k;c.strokeStyle='#fafcfd';c.lineWidth=6;c.beginPath();c.ellipse(q.x,q.y-q.h-1,u,v,0,0,TAU);c.stroke();c.globalAlpha=1;}}
+ for(const [i,q] of COOLING.entries()){const k=standing(c,g,'tower'+i,q.x-q.rx-10,q.y-q.h-54,q.rx*2+20,q.h+q.ry+68,q.y,p=>coolingTower(p,q));if(cap>.05){const u=q.rx*.685+1,v=q.ry*.685+1;c.globalAlpha=cap*k;c.strokeStyle='#fafcfd';c.lineWidth=6;c.beginPath();c.ellipse(q.x,q.y-q.h-1,u,v,0,0,TAU);c.stroke();c.globalAlpha=1;}}
  c.save();for(const [i,q] of COOLING.entries())steam(c,q.x,q.y-q.h+4,172,t,{seed:i,alpha:.9,n:13,rise:290,drift:165});steam(c,CHIMNEY.x,CHIMNEY.y-CHIMNEY.h,46,t,{n:7,rise:130,drift:150,alpha:.42,rate:.09});c.restore();
  // Conveyor from the coal heap up into the boiler house.
  line(c,COAL.x+6,COAL.y-20,9334,2078,'#1f2a3138',20);for(const v of [.2,.55,.85]){const x=COAL.x+(9325-COAL.x)*v,y=COAL.y-26+(2050-COAL.y+26)*v;line(c,x-8,y,x-12,y+26,'#56616a',3);line(c,x+8,y,x+12,y+26,'#56616a',3);}

@@ -1,4 +1,4 @@
-import {RIDER} from './brother-look.mjs?v=112';
+import {RIDER} from './brother-look.mjs?v=113';
 import {drawDented} from './panel-art.mjs?v=112';
 import {healthScale,drawVehicleDamage} from './vehicle-health.mjs?v=112';
 import {MPH_PER_UNIT} from './speed-units.mjs?v=71';
