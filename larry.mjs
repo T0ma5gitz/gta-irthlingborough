@@ -6,14 +6,14 @@ import {tow,makeTrailer} from './towing.mjs?v=111';
 import {startIncident} from './incident.mjs?v=119';
 import {evade} from './pedestrian-hop.mjs?v=119';
 import {LARRY_LINES,LARRY_SAYS,GOSSIP,PRAISE} from './larry-script.mjs?v=120';
-import {LARRY,GATE,OUTSIDE,INSIDE,RUN_UP,BLOCKADE,GATE_GAP,inWorks,FOUNDRY,HOOK,WATCH,YARD_COVER,ROOM,ROOM_WATCH,ROOM_COVER,ROOM_VIEW,DOORWAY,LOOKING_ON,FOREMAN,DRIVER,YARD,FORK_AT,TRUCK_STOP,TRUCK_OUT,FOOT,DROP,SLOTS,CRATES,CLUTTER,WEST_WAY,ICE,CRANE,hookAt,STROLL,PULL_IN,LEWIS_AT,CONES,SET_OFF,SHUTTER,boxesTouch,boxNear,spots,FORK,forkShapes} from './larry-plan.mjs?v=120';
+import {LARRY,GATE,OUTSIDE,INSIDE,RUN_UP,BLOCKADE,GATE_GAP,inWorks,FOUNDRY,HOOK,WATCH,YARD_COVER,ROOM,ROOM_WATCH,ROOM_COVER,ROOM_VIEW,DOORWAY,LOOKING_ON,FOREMAN,DRIVER,YARD,FORK_AT,BESIDE,TRUCK_STOP,TRUCK_OUT,FOOT,DROP,SLOTS,CRATES,CLUTTER,WEST_WAY,ICE,CRANE,hookAt,STROLL,PULL_IN,LEWIS_AT,CONES,SET_OFF,SHUTTER,boxesTouch,boxNear,spots,FORK,forkShapes} from './larry-plan.mjs?v=121';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
-const PHASES=['approach','failed','muse','sneak','caught','wear','dressed','larry','yard','try','weird','reveal','crate','next','tea','keys','easy','cab','haul','park','cone','passed','tick'];
-const FREE=new Set(['approach','sneak','dressed','yard','try','weird','crate','cab','haul']);
+const PHASES=['approach','failed','muse','sneak','caught','wear','dressed','larry','yard','reveal','crate','next','tea','keys','easy','cab','haul','park','cone','passed','tick'];
+const FREE=new Set(['approach','sneak','dressed','yard','crate','cab','haul']);
 // Loading part-way through a scene starts that scene again from its beginning.
 const AGAIN={failed:'approach',caught:'sneak',wear:'sneak',try:'yard',weird:'yard',next:'crate',keys:'tea',easy:'tea',cone:'park',passed:'tick'};
-const YARD_UP=new Set(['yard','try','weird','reveal','crate','next','tea','keys','easy','cab']);
-const FORKED=new Set(['try','weird','reveal','crate','next']),AFTER=new Set(['crate','next','tea','keys','easy','cab','haul']);
+const YARD_UP=new Set(['yard','reveal','crate','next','tea','keys','easy','cab']);
+const FORKED=new Set(['reveal','crate','next']),AFTER=new Set(['crate','next','tea','keys','easy','cab','haul']);
 // He has the keys: whatever was in the way has been moved.
 const OPEN=new Set(['cab','haul','park','cone','passed','tick']);
 const GATE_SOLID=[...BLOCKADE,GATE_GAP],RAM=45;
@@ -60,9 +60,8 @@ export class Larry{
   if(p==='caught')return e<2.4?clamp((e-1.6)/.5):1-clamp((e-2.6)/.6);
   if(p==='larry')return this.marks.off?clamp((e-this.marks.off)/.5):0;
   if(p==='yard')return 1-clamp((e-.15)/.7);
-  if(p==='weird')return this.marks.off!=null?clamp((e-this.marks.off)/.45):0;
   if(p==='tea')return this.fresh?1-clamp(e/.5):0;
-  if(p==='reveal')return e<.5?1-ease(e/.5):0;
+  if(p==='reveal')return this.marks.still!=null?ease((e-this.marks.still-2.1)/.45):0;
   if(p==='next')return e<.45?clamp((e-.12)/.3):1-clamp((e-.55)/.35);
   if(p==='crate')return this.fresh?1-clamp(e/.5):0;
   if(p==='haul')return this.fresh?1-clamp((e-.1)/.8):0;
@@ -141,7 +140,7 @@ export class Larry{
   g.access.onFootLoan=false;
   const c=g.clock,h=c.display/60;if(c.mode==='dynamic'&&(h<8.5||h>14.5)){c.minutes=600;c.update(0,false);}
   this.actors=[worker('larry-foreman',FOREMAN,{kit:'boss',foreman:true}),...LOOKING_ON.map((p,i)=>worker('larry-mate-'+i,p,{face:p.a,home:p})),worker('larry-stroller',{x:STROLL.x1,y:STROLL.y},{stroller:true}),worker('larry-driver',DRIVER,{kit:'cap',color:'#5b7f9c',driver:true,visible:AFTER.has(this.phase)})];
-  if(this.phase==='yard')Object.assign(this.actors[0],{x:YARD.x-42,y:YARD.y+16,a:0});
+  if(this.phase==='yard')Object.assign(this.actors[0],{x:YARD.x-42,y:YARD.y+16,a:0});else if(this.learning)Object.assign(this.actors[0],BESIDE);
   this.fork=this.add(g,this.car('forklift',FORK_AT,'#efb52f','Forklift'));
   if(AFTER.has(this.phase)){this.shutter=1;this.park(g);}
  }
@@ -155,7 +154,7 @@ export class Larry{
  end(g){this.clear(g);g.living.offShift=false;delete g.player.kit;}
  setCrate(g,now){
   this.carrying=false;this.fresh=now;if(!now)return;this.aboard=false;this.fork.raise=0;
-  const {fork}=CRATES[Math.min(2,this.state.loaded)];Object.assign(this.fork,fork,{speed:0,hp:100,steer:0,vx:0,vy:0,load:false,panels:undefined});this.rig.trailer.load=this.state.loaded;
+  this.driven=this.steered=0;const {fork}=CRATES[Math.min(2,this.state.loaded)];Object.assign(this.fork,fork,{speed:0,hp:100,steer:0,vx:0,vy:0,load:false,panels:undefined});this.rig.trailer.load=this.state.loaded;
   if(!g.inCar||g.car!==this.fork)this.sit(g,this.fork);Object.assign(g.player,{x:fork.x,y:fork.y,a:fork.a});this.lift=0;this.safe=.6;this.clock=this.state.loaded===2?1.1:0;
  }
  get crate(){return CRATES[Math.min(2,this.state.loaded)].crate;}
@@ -166,7 +165,7 @@ export class Larry{
  touching(g,p,loaded){
   const shapes=forkShapes(p,loaded),all=[...this.clutter,...(this.rig&&g.access.cars.includes(this.rig)?this.bed():[])];
   for(const b of all)for(const s of shapes)if(boxesTouch(s,b))return b;
-  if(loaded){for(const w of this.actors)if(w.visible!==false)for(const s of shapes)if(boxNear(s,w.x,w.y,7))return w;
+  if(loaded){for(const w of this.actors)if(w.visible!==false&&!w.minding)for(const s of shapes)if(boxNear(s,w.x,w.y,7))return w;
    if(this.state.loaded===2){const h=hookAt(this.clock);for(const s of shapes)if(boxNear(s,h.x,h.y,CRANE.r-3))return {...h,hook:true};}}
   for(const s of shapes){const c=Math.cos(s.a),n=Math.sin(s.a);for(const [u,v] of [[1,1],[1,0],[1,-1],[0,1],[0,-1],[-1,1],[-1,0],[-1,-1]])if(g.isBlocked(s.x+c*u*s.w/2-n*v*s.h/2,s.y+n*u*s.w/2+c*v*s.h/2,1))return {wall:true};}
   return null;
@@ -247,8 +246,7 @@ export class Larry{
  // The wasted screen has had its moment: back to whatever he was doing.
  again(g){
   g.destroyed=null;g.repair=null;g.arrested=false;g.interior=null;g.wanted=0;g.cops=[];
-  if(['try','weird'].includes(this.phase)){Object.assign(this.fork,FORK_AT,{speed:0,vx:0,vy:0,steer:0,hp:100});Object.assign(g.player,FORK_AT);}
-  else if(this.phase==='haul'){this.drop(g,this.rig);this.rig=null;this.state.elapsed=0;this.setOff(g);this.fresh=true;}
+  if(this.phase==='haul'){this.drop(g,this.rig);this.rig=null;this.state.elapsed=0;this.setOff(g);this.fresh=true;}
   else if(!FORKED.has(this.phase)){g.emit('scene');g.clearGhost();return;}
   else{this.state.phase='crate';this.state.elapsed=9;this.setCrate(g,true);this.fresh=false;}
   g.resetDrivingInputs(true);g.clearGhost();g.emit('scene');g.emit('save');
@@ -274,8 +272,7 @@ export class Larry{
    return {...v,step:1,progress:.05,title:g.interior==='nene-metalworks'?'Find something to wear.':'Sneak into the steelworks.',hint:g.interior?'They’re keeping an eye out in here too.':'Stay out of the workers’ sight. Use the stacks to hide.',...at};}
   if(p==='dressed')return {...v,step:1,progress:.2,title:'Go back outside.',hint:'Walk like you’re on the clock.',...INTERIORS['nene-metalworks'].exit,room:'nene-metalworks'};
   if(p==='yard')return {...v,step:2,progress:.25,kind:'car',title:'Get in the forklift.',hint:'How hard can it be?',x:this.fork.x,y:this.fork.y};
-  if(p==='try'||p==='weird')return {...v,step:2,progress:.3,title:'Drive the forklift.',hint:'It steers from the back: the wrong way round.',x:g.actor.x,y:g.actor.y,hideWaypoint:true};
-  if(p==='crate'||p==='next'){const at=this.aboard?{x:SLOTS[Math.min(2,n)]-8,y:TRUCK_STOP.y}:this.carrying?DROP:this.crate;return {...v,step:3,progress:.35+n*.13,title:'Load the fireworks. Don’t bump anything.',hint:'Crate '+Math.min(3,n+1)+' of 3. '+(this.aboard?'Along to the far end.':this.carrying?'Up the ramp, forks first.':'Steers the wrong way round, remember.'),x:at.x,y:at.y};}
+  if(p==='crate'||p==='next'){const at=this.aboard?{x:SLOTS[Math.min(2,n)]-8,y:TRUCK_STOP.y}:this.carrying?DROP:this.crate;return {...v,step:3,progress:.35+n*.13,title:'Load the fireworks. Don’t bump anything.',hint:'Crate '+Math.min(3,n+1)+' of 3. '+(this.aboard?'Along to the far end.':this.carrying?'Up the ramp, forks first.':this.learning?'It steers from the back: the wrong way round.':'Steers the wrong way round, remember.'),x:at.x,y:at.y};}
   if(p==='cab')return {...v,step:4,progress:.75,kind:'car',title:'Get in the transporter.',hint:'Before anybody asks.',x:this.rig.x,y:this.rig.y};
   if(p==='haul'&&!this.state.said.out)return {...v,step:4,progress:.78,kind:'drive',title:'Drive out of the front gate.',hint:'Nice and steady. The back end takes its time.',x:7030,y:3560};
   if(p==='haul')return {...v,step:4,progress:.82,kind:'drive',title:'Park the transporter on the bridge.',hint:'Half-way across. It’s long, it’s slow and it’s full of fireworks.',x:PULL_IN.x,y:PULL_IN.y};
@@ -349,18 +346,9 @@ export class Larry{
    g.player.a=-PI/2+(e>.35&&e<.95?(e-.35)/.6*PI*2:0);g.player.lift=e>.5&&e<.9?Math.sin((e-.5)/.4*PI)*9:0;if(e>1.35){g.player.lift=0;this.enter('dressed',g);}
   }
   else if(p==='larry')this.mistaken(dt,g,sound);
-  else if(p==='yard'){this.yardLife(dt,g,true);if(g.inCar&&g.car===this.fork){this.driven=0;this.steered=0;this.enter('try',g);}}
-  // Not until he has turned the wheel and gone somewhere he did not mean to.
-  else if(p==='try'){this.yardLife(dt,g,true);if(this.driven>16&&this.steered>.28)this.slip('weird',g);}
-  else if(p==='weird'){
-   this.yardLife(dt,g,true);const f=this.actors[0];const k=this.fork,by=[[24,92],[-70,70],[70,70],[-92,0],[92,0],[-50,-84],[50,-84]].map(([x,y])=>({x:k.x+x,y:k.y+y})).find(q=>!g.isBlocked(q.x,q.y,12));
-   if(!f.hop&&by&&dist(f,k)>108)this.walk(f,by,150,dt);
-   this.at('chat',.1,()=>LARRY_SAYS.weird.forEach(([who,text],i)=>this.tell(who==='me'?null:f,text,2.3,i?.25:0)));
-   if(this.marks.off==null&&e>1&&!this.chat.length&&!this.line)this.marks.off=e+.35;
-   if(this.marks.off!=null&&e-this.marks.off>.5)this.enter('reveal',g);
-  }
+  else if(p==='yard'){this.yardLife(dt,g,true);if(g.inCar&&g.car===this.fork){this.enter('reveal',g);}}
   else if(p==='reveal')this.reveal(dt,g,sound);
-  else if(p==='crate')this.yardLife(dt,g);
+  else if(p==='crate'){this.mind(dt,g);this.yardLife(dt,g);}
   else if(p==='next'){this.yardLife(dt,g);if(e>.5){const said=this.chat;this.enter(this.state.loaded>=3?'tea':'crate',g);this.chat=said;this.fresh=true;}}
   else if(p==='tea')this.tea(dt,g,sound);
   else if(p==='keys')this.keys(dt,g,sound);
@@ -436,8 +424,20 @@ export class Larry{
    else if(g.riding){const want=Math.atan2(g.actor.y-w.y,g.actor.x-w.x);w.a+=turn(want-w.a)*Math.min(1,dt*2.4);}
   }
   if(this.phase==='yard'){const f=this.actors[0];if(!f.hop)this.walk(f,{x:YARD.x-46,y:YARD.y+60},60,dt,-.9);}
-  else if(blocked!==undefined&&!['try','weird'].includes(this.phase)){const f=this.actors[0];if(dist(f,FOREMAN)>3&&!this.carrying)Object.assign(f,{x:FOREMAN.x,y:FOREMAN.y});}
+  else if(blocked!==undefined){const f=this.actors[0];if(!f.minding&&dist(f,FOREMAN)>3&&!this.carrying)Object.assign(f,{x:FOREMAN.x,y:FOREMAN.y});}
  }
+ // The boss keeps an eye on Larry until he has got the hang of it, then goes
+ // back to his spot. Nobody walks into the forks: he steps out of the way.
+ mind(dt,g){
+  const f=this.actors[0],k=this.fork;if(this.learning)f.minding=true;if(!f.minding)return;
+  if(this.driven>16&&this.steered>.28&&this.once('weird'))LARRY_SAYS.weird.forEach(([who,text],i)=>this.tell(who==='me'?null:f,text,2.3,i?.25:0));
+  if(f.hop||evade(g,f,dt,(x,y)=>!g.isBlocked(x,y,8)))return;
+  const chat=this.line||this.chat.length;
+  if(this.learning){if(dist(f,BESIDE)>3)this.walk(f,BESIDE,60,dt);return;}
+  if(chat){const by=[[-84,0],[-70,-70],[-70,70],[70,70],[92,0],[0,-92],[50,-84]].map(([x,y])=>({x:k.x+x,y:k.y+y})).find(q=>!g.isBlocked(q.x,q.y,12));if(by&&dist(f,k)>116)this.walk(f,by,150,dt);else f.a+=turn(Math.atan2(k.y-f.y,k.x-f.x)-f.a)*Math.min(1,dt*6);}
+  else if(this.walk(f,FOREMAN,105,dt))f.minding=false;
+ }
+ get learning(){return this.phase==='crate'&&!this.state.loaded&&!this.state.said.weird||this.phase==='reveal';}
  reveal(dt,g,sound){
   const e=this.state.elapsed,m=this.marks,r=this.rig,bed=r.trailer;
   this.at('up',.7,()=>sound('shutterUp'));this.shutter=ease((e-.7)/2.3);
@@ -447,7 +447,7 @@ export class Larry{
   if(m.out>=OUT.length){m.still??=e;r.speed=0;Object.assign(r,TRUCK_STOP);
    this.at('air',m.still+.1,()=>sound('airBrake'));this.at('ramp',m.still+.5,()=>sound('rampDown'));bed.ramp=ease((e-m.still-.5)/1.2);
    const d=this.actors.find(a=>a.driver);if(e>m.still+.7){if(!m.outside){m.outside=true;Object.assign(d,{visible:true,x:r.x-6,y:r.y+34,a:PI/2});}this.walk(d,DRIVER,60,dt,-.7);}
-   if(e>m.still+2.6){Object.assign(bed,{ramp:1});this.straighten();this.add(g,r);this.enter('crate',g);this.fresh=true;}
+   if(e>m.still+2.6){Object.assign(bed,{ramp:1});this.straighten();this.add(g,r);this.enter('crate',g);this.fresh=true;Object.assign(this.actors[0],BESIDE);}
   }
  }
  straighten(){const r=this.rig,b=r.trailer,fresh=this.makeRig(TRUCK_STOP).trailer;for(const k of ['x','y','a','hx','hy'])b[k]=fresh[k];}

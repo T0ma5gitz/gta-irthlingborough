@@ -2,7 +2,7 @@
 // workers can see, the loading yard, and the transporter left at the bridge.
 import {box,dot,line,oval,words,hash,about} from './east-kit.mjs?v=119';
 import {drawTraffic} from './traffic-art.mjs?v=120';
-import {VIEW,COVER,BLOCKADE,BLOCKADE_CONES,GATE,ROOM,ICE,CRANE,hookAt,CRATES,SHUTTER,FOOT,PARKED,CONES,SIGN,HOOK,sightLine} from './larry-plan.mjs?v=120';
+import {VIEW,COVER,BLOCKADE,BLOCKADE_CONES,GATE,ROOM,ICE,CRANE,hookAt,CRATES,SHUTTER,FOOT,PARKED,CONES,SIGN,HOOK,sightLine} from './larry-plan.mjs?v=121';
 import {cover} from './season.mjs?v=112';
 const TAU=Math.PI*2,PI=Math.PI;
 const snowOn=(c,x,y,w,h,r=4)=>{if(cover.depth<.12)return;c.save();c.globalAlpha*=Math.min(.95,cover.depth*1.1);box(c,x+2,y+2,w-4,h-4,'#f3f8fb',r);c.restore();};

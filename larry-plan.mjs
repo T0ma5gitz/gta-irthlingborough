@@ -49,6 +49,8 @@ export const LOOKING_ON=[{x:7486,y:5078,a:.2},{x:7470,y:5112,a:-.1},{x:7122,y:52
 export const FOREMAN={x:7520,y:5506,a:-1.6},DRIVER={x:7150,y:5488,a:-.7};
 // ---- The loading yard -----------------------------------------------------
 export const YARD={x:7560,y:4850},FORK_AT={x:7600,y:4796,a:PI/2};
+// Where the boss stands while Larry finds his feet.
+export const BESIDE={x:7506,y:4872,a:-.5};
 export const SHUTTER={x:7745,y:5068,w:90,h:32};
 export const TRUCK_STOP={x:7215,y:5420,a:PI},TAIL=TRUCK_STOP.x+25+178,FOOT={x:TAIL+44,y:TRUCK_STOP.y},DROP={x:FOOT.x+62,y:FOOT.y};
 // Where each crate ends up along the deck: the far end first.
