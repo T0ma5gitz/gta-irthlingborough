@@ -1,8 +1,8 @@
-import {drawPegs} from './larry-art.mjs?v=119';
+import {drawPegs,drawCrew} from './larry-art.mjs?v=120';
 import {crowdOffset} from './crowd-hop.mjs?v=119';
 import {drawObjectiveRing} from './objective-rings.mjs?v=71';
 import {OPTIONAL_INTERIORS} from './optional-interiors.mjs?v=118';
-import {contentActors,optionalWorldActors} from './optional-content.mjs?v=119';
+import {contentActors,optionalWorldActors} from './optional-content.mjs?v=120';
 const box=(c,x,y,w,h,col,r=2)=>{c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const disk=(c,x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();};
 const line=(c,pts,col,w=2)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();};
@@ -78,6 +78,7 @@ export function drawOptionalInterior(c,g,time,person){
  c.restore();text(c,room.name.toUpperCase(),w/2,13,13,'#f0dec1');
  // Only decorative NPCs: not registered with physics/navigation. Charlie draws last.
  if(g.speech)for(const [i,p]of contentActors(g).entries()){person(c,p,p.color,.95);const o=crowdOffset(p);c.save();c.translate(o.x,o.y-o.lift);if(p.id==='blind'){c.save();c.translate(p.x,p.y);c.rotate(p.a);c.fillStyle='#624735';c.beginPath();c.moveTo(0,-5);for(const [x,y]of [[4,-7],[5,-5],[9,-6],[9,-2],[12,0],[9,2],[10,5],[5,5],[2,7],[0,3]])c.lineTo(x,y);c.closePath();c.fill();c.restore();}if(i===0&&['cod-disorder','borough-bakery'].includes(g.interior))box(c,p.x-7,p.y-8,14,6,'#eee0c3');if(work){disk(c,p.x+Math.cos(p.a)*5,p.y+Math.sin(p.a)*5,5,'#d4bd76');line(c,[[p.x-4,p.y-8],[p.x-4,p.y+8]],'#e1d2a2',2);}c.restore();}
+ drawCrew(c,g,person);
  const e=room.exit;box(c,e.x-27,h-29,54,11,'#a68e79');box(c,e.x-22,h-26,44,6,'#ddc8a8');text(c,'↓',e.x,h-17,14);person(c,g.player,'#73d3d3',1.1);c.restore();return true;
 }
 export function drawOptionalDoors(c){for(const room of Object.values(OPTIONAL_INTERIORS)){const p=room.door,x=p.x,y=p.y-18;c.save();box(c,x-12,y-32,24,32,'#495f69');box(c,x-9,y-29,18,27,'#88aaa9');line(c,[[x-7,y-27],[x+6,y-27]],'#c6c8b3',2);disk(c,x+5,y-12,1.5,'#e4c28c');c.restore();}}

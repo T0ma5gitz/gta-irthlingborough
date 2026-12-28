@@ -19,7 +19,7 @@ function pedestrianLimit(g,c,dt,cruise){
  for(const p of g.peds||[])if(!p.hop?.lift)check(p);
  return cap;
 }
-import {stepTraffic,trafficRoad,lanePose,turnPose} from './traffic.mjs?v=119';
+import {stepTraffic,trafficRoad,lanePose,turnPose,heldAtLorry} from './traffic.mjs?v=120';
 import {bodyClear,obstacleSpeed,movingSpeed,distance} from './npc-driving.mjs?v=119';
 import {stepScriptedCar} from './scripted-driving.mjs?v=119';
 const states=new WeakMap(),progress=['from','to','t','junction','turnDistance','roadPose'];
@@ -66,21 +66,22 @@ function replan(g,c,s,others,cruise){
 }
 export function driveTraffic(g,c,dt){
  let s=states.get(c);if(!s){s={blocked:0,detour:null,still:0,reverse:0,rest:0,order:arrivals++};states.set(c,s);}const others=othersFor(g,c),cruise=c.speed;
+ const held=heldAtLorry(c,g.traffic,g.riding?g.actor:null);if(held)c.pause=Math.max(c.pause||0,.25);
  const walkLimit=pedestrianLimit(g,c,dt,cruise);
  if(walkLimit<cruise)s.blocked=0;
  if(!walkLimit){c.roadSpeed=0;g.impacts.stepFree(c,dt,(body,x,y)=>g.move(body,x,y,19));return;}
  if(!g.story?.active){
   if(!s.reverse)s.rest=Math.max(0,s.rest-dt);
-  standstill(c,s,dt,walkLimit<cruise);
+  standstill(c,s,dt,walkLimit<cruise||held);
   if(s.still>4)giveWay(g,c,s);
   if(backUp(g,c,s,dt,others))return;
  }else s.reverse=0;
  if(s.detour){
   const p=s.detour.body;Object.assign(p,{x:c.x,y:c.y,a:c.a,speed:c.roadSpeed||0});
-  if(stepScriptedCar(g,p,dt,{speed:Math.min(walkLimit,95),others,steerRate:2.7})){Object.assign(c,s.detour.progress);s.detour=null;s.blocked=0;}
+  if(stepScriptedCar(g,p,dt,{speed:held?0:Math.min(walkLimit,95),others,steerRate:2.7})){Object.assign(c,s.detour.progress);s.detour=null;s.blocked=0;}
   const moved=Math.hypot(p.x-c.x,p.y-c.y);Object.assign(c,{x:p.x,y:p.y,a:p.a,roadSpeed:p.speed});g.impacts.clear(c);
   // The cars it was steering around have moved on: look at the road afresh.
-  if(s.detour&&!g.story?.active){const d=s.detour;d.still=moved<.02?(d.still||0)+dt:0;if(d.still>3){d.still=0;d.tries=(d.tries||0)+1;if(d.tries<3||!replan(g,c,s,others,cruise)){p.path=p.path.map(v=>({...v}));delete p.scriptPath;delete p.scriptIndex;}}}
+  if(s.detour&&!g.story?.active){const d=s.detour;d.still=moved<.02&&!held?(d.still||0)+dt:0;if(d.still>3){d.still=0;d.tries=(d.tries||0)+1;if(d.tries<3||!replan(g,c,s,others,cruise)){p.path=p.path.map(v=>({...v}));delete p.scriptPath;delete p.scriptIndex;}}}
   return;
  }
  const permission=junctionPermission(g,c,dt),allowed=obstacleSpeed({...c,speed:movingSpeed(c)},others,cruise);
@@ -93,7 +94,7 @@ export function driveTraffic(g,c,dt){
   // advance hundreds of units ahead and snap a blocked body to the route.
   g.impacts.follow(c,p,dt,(body,x,y)=>g.move(body,x,y,19));s.blocked=cruise>0&&!waitingForTruck&&(distance(c,p)>35||distance(c,before)<.01)?s.blocked+dt:0;
  }else{const planned=c.junction;Object.assign(c,old);if(!old.junction&&planned?.incoming.from===c.from&&planned?.incoming.to===c.to)c.junction=planned;c.roadSpeed=Math.max(0,(c.roadSpeed||0)-145*dt);c.pause=Math.max(c.pause||0,.12);s.blocked+=dt;g.impacts.stepFree(c,dt,(body,x,y)=>g.move(body,x,y,19));}
- if(!permission||walkLimit<cruise||waitingForTruck)s.blocked=0;
+ if(!permission||walkLimit<cruise||waitingForTruck||held)s.blocked=0;
  if(s.blocked>2.5){
   // Rejoin the same lane farther ahead by a visibly driven, collision-checked
   // route. The lane cursor moves only after the real body has arrived there.

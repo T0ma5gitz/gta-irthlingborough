@@ -10,7 +10,10 @@ export const KYLIAN_CENTER={x:WORKS.x+WORKS.w-130,y:WORKS.y+WORKS.h-145};
 export const FOUNTAIN_LINES=['Apparently there’s a secret tunnel','Really? Where?','Under the Cross…','I don’t believe you'];
 const getState=g=>{let s=sessions.get(g);if(!s){s={rooms:{},dog:{...KYLIAN_CENTER,a:0},owner:{...KYLIAN_OWNER},nextBark:0,nextRoom:0,lastRoom:null,lastLine:{},pending:null,fountain:null,petting:false};sessions.set(g,s);}return s;};
 export function kylianPose(time){const phase=((time%12)+12)%12,u=phase<6?phase/6:(12-phase)/6,angle=u*u*(3-2*u)*Math.PI*2,turn=Math.PI/2*Math.tanh(Math.sin(phase*Math.PI/6)*12);return {x:KYLIAN_CENTER.x+Math.cos(angle)*24,y:KYLIAN_CENTER.y+Math.sin(angle)*24,a:angle+turn,walk:time*4};}
-export function contentActors(g,id=g.interior){const room=OPTIONAL_INTERIORS[id];if(!room)return [];const s=getState(g);return s.rooms[id]||(s.rooms[id]=room.actors.map((p,i)=>({...p,id:id+'-'+i})).concat(id==='mot-shop'?[{...BLIND,id:'blind'}]:[]));}
+export function contentActors(g,id=g.interior){
+ // On Lewis's shift the steelworks has its own crew.
+ if(id==='nene-metalworks'&&g.story?.two?.quest?.crew?.length)return [];
+ const room=OPTIONAL_INTERIORS[id];if(!room)return [];const s=getState(g);return s.rooms[id]||(s.rooms[id]=room.actors.map((p,i)=>({...p,id:id+'-'+i})).concat(id==='mot-shop'?[{...BLIND,id:'blind'}]:[]));}
 export function optionalContentLabel(g){
  if(g.riding||g.circuit.active||g.arrested||g.destroyed||g.repair||g.story?.controlLocked||g.custody.active||g.globo.active||g.treasure.revealing)return '';
  const room=OPTIONAL_INTERIORS[g.interior];if(room)return dist(g.player,room.spots[0])<=56?'TALK':'';

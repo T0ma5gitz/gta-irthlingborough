@@ -1,7 +1,7 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
-import {Game} from './world.mjs?v=119';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=119';
+import {Game} from './world.mjs?v=120';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=120';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=71';
 import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=119';

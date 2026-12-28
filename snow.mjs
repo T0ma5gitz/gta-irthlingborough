@@ -8,12 +8,12 @@ import {eastBare,eastSnow} from './east-art.mjs?v=119';
 import {EAST_LANES} from './east-places.mjs?v=118';
 import {CONTAINERS,TYRE_ISLANDS} from './outskirts-plan.mjs?v=112';
 import {INTERIORS} from './interiors.mjs?v=119';
-import {trackPoints,CIRCUIT} from './circuit.mjs?v=119';
+import {trackPoints,CIRCUIT} from './circuit.mjs?v=120';
 import {bodyShape} from './impact-physics.mjs?v=119';
 import {random,seed} from './summer.mjs?v=103';
 import {ripple} from './rain-art.mjs?v=119';
 import {snowyShrub} from './winter.mjs?v=112';
-import {buildings} from './lighting.mjs?v=119';
+import {buildings} from './lighting.mjs?v=120';
 import {WORLD_WEST} from './world-bounds.mjs?v=71';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;
 const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
@@ -300,10 +300,13 @@ function rolled(p,v,exact){
  m.x=x;m.y=y;m.a=a;m.ca=ca;m.sa=sa;
 }
 // Called by whatever draws a person or an animal, with where they really stand.
-export function tread(p,x=p.x,y=p.y,size=1){
+// Somebody on wheels leaves one thin line instead of footprints.
+export function tread(p,x=p.x,y=p.y,size=1,wheels=false){
  if(!scene)return;const m=movers.get(p);
  if(!m){movers.set(p,{x,y,side:1});return;}
- const dx=x-m.x,dy=y-m.y,d=Math.hypot(dx,dy);if(d<13*size)return;
+ const dx=x-m.x,dy=y-m.y,d=Math.hypot(dx,dy);
+ if(wheels){if(d<6)return;if(d<60&&!p.hop?.lift)tyreAt=put(tyres,tyreAt,MAX_TYRE,{x:m.x,y:m.y,u:x,v:y,w:1.9,at:filled});m.x=x;m.y=y;return;}
+ if(d<13*size)return;
  if(d<60&&!p.hop?.lift){const a=Math.atan2(dy,dx);m.side=-m.side;footAt=put(feet,footAt,MAX_FOOT,{x,y,a,side:m.side,size,at:filled});}
  m.x=x;m.y=y;
 }
@@ -318,7 +321,7 @@ function cut(c,v){
   for(const pass of [0,1]){
    // First press a cool shadow into the snow, then open it down to the ground.
    c.globalCompositeOperation=pass?'destination-out':'source-atop';c.globalAlpha=strength*(pass?.74:.8);c.strokeStyle=c.fillStyle=pass?'#000':'#9fb6c8';
-   for(const w of [2.6,5.6,8]){let any=false;c.beginPath();for(const q of bands[i])if(q.w===w){any=true;c.moveTo(q.x,q.y+(pass?0:-.8));c.lineTo(q.u,q.v+(pass?0:-.8));}if(any){c.lineWidth=w+(pass?-.4:2.2);c.stroke();}}
+   for(const w of [1.9,2.6,5.6,8]){let any=false;c.beginPath();for(const q of bands[i])if(q.w===w){any=true;c.moveTo(q.x,q.y+(pass?0:-.8));c.lineTo(q.u,q.v+(pass?0:-.8));}if(any){c.lineWidth=w+(pass?-.4:2.2);c.stroke();}}
    if(steps[i].length){c.beginPath();for(const q of steps[i])prints(c,q.x,q.y-(pass?0:.7),q.a,q.side,q.size*(pass?.92:1.25));c.fill();}
   }
  }

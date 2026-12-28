@@ -1,5 +1,5 @@
 // The board, close up: Lewis writing on it, and later the whole plan going up.
-import {BOARD,paintBoard,warmBoard,BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=119';
+import {BOARD,paintBoard,warmBoard,BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=120';
 import {PLAN_TALK} from './act-two-script.mjs?v=118';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
 const rnd=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s);};
@@ -68,7 +68,7 @@ export class PlanScene extends BoardScene{
 }
 // A job done: the tick, and then Lewis gets carried away.
 export class TickScene extends BoardScene{
- constructor(layer){super(layer);this.state={...PLANNED,done:['lewis'],tick:{lewis:0},boom:0};this.ink='#2f9e57';this.at={x:270,y:514};this.after=0;}
+ constructor(layer){super(layer);this.state={...PLANNED,done:['lewis'],tick:{lewis:0},boom:0};this.ink='#2f9e57';this.at={x:894,y:514};this.after=0;}
  step(dt){
   this.t+=dt;const s=this.state,ticking=this.t>.8&&s.tick.lewis<1;let on=ticking;
   if(ticking&&this.ready)s.tick.lewis=clamp(s.tick.lewis+dt/.55);

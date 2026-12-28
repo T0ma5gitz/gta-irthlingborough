@@ -1,4 +1,4 @@
-import {bluesOn,drawBlues} from './police-art.mjs?v=119';
+import {bluesOn,drawBlues} from './police-art.mjs?v=120';
 import {bodyShape} from './impact-physics.mjs?v=119';
 import {workingLights} from './vehicle-lights.mjs?v=95';
 

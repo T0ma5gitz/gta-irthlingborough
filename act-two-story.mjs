@@ -9,13 +9,14 @@ import {footRoute} from './foot-route.mjs?v=96';
 import {A2_LINES,BANTER,OVERHEARD,SKETCH} from './act-two-script.mjs?v=118';
 import {Company,MATES} from './company.mjs?v=119';
 import {SIDE_DOOR,BOARD_SPOT,BOARD_START,BASE_ROOM} from './base-room.mjs?v=114';
-import {BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=119';
+import {BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=120';
 import {PRISON_DOOR,PRISON,VISITOR_BAYS,PULL_UP} from './prison-plan.mjs?v=118';
 import {BOOTH} from './prison-rooms.mjs?v=118';
 import {onBridge,BRIDGE,bridgePoint} from './east-plan.mjs?v=118';
-import {Larry,LARRY,LARRY_GATE,larryReady} from './larry.mjs?v=119';
-import {COVER,PARKED,CONES,SIGN,boxNear} from './larry-plan.mjs?v=119';
-import {ROADWORKS} from './traffic.mjs?v=119';
+import {LARRY_HOME} from './larry-script.mjs?v=120';
+import {Larry,LARRY,LARRY_GATE,larryReady} from './larry.mjs?v=120';
+import {COVER,PARKED,BLOCKADE,GATE_GAP,ROOM,boxNear} from './larry-plan.mjs?v=120';
+import {ROADWORKS} from './traffic.mjs?v=120';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const VISITING_TIME='Visiting Time';
 export const A2_PHASES=['dig','cave','climb','ambush','hold','arrest','title','sunday','ringing','call','dug','call2','look','after','out','nobody','quiet','bulb','wheel','plan1','write1','pleased','plan2','minecraft','write2','drive','gate','gateopen','desk','through','sitdown','visit','goodbye','back','passed','sketch','plan','spread','try','free'];
@@ -56,24 +57,26 @@ export class ActTwoStory{
   this.quest=phase==='free'&&raw?.quest?.id==='larry'?new Larry(raw.quest):null;
   this.company=null;this.vehicles=[];this.actors=[];this.heli=null;this.hush=false;this.chorus=null;this.dust=[];this.gone=null;this.boardAt=null;this.line=null;this.booth=null;this.walkOff=null;this.glance=330;this.queued=false;this.marks={};
  }
- snapshot(){const s=this.state;return {phase:s.phase,said:{...s.said},passed:[...s.passed],...(this.quest?{quest:this.quest.snapshot()}:{})};}
+ snapshot(){const s=this.state;return {phase:s.phase,said:{...s.said},passed:[...s.passed],...(this.quest&&!this.quest.unsaved?{quest:this.quest.snapshot()}:{})};}
+ // Lewis hanging about outside the works is still free roam.
+ get duty(){return this.quest&&!this.quest.loose?this.quest:null;}
  get phase(){return this.state.phase;}
- get active(){return !!this.quest||!['try','free'].includes(this.phase);}
- get locked(){if(this.quest)return this.quest.locked;return !FREE.has(this.phase)||this.phase==='cave'&&this.state.elapsed<1.9||!!this.company?.holding;}
- get scene(){return this.quest?this.quest.scene:SCENES[this.phase]||null;}
+ get active(){return !!this.duty||!['try','free'].includes(this.phase);}
+ get locked(){if(this.duty)return this.quest.locked;return !FREE.has(this.phase)||this.phase==='cave'&&this.state.elapsed<1.9||!!this.company?.holding;}
+ get scene(){return this.duty?this.quest.scene:SCENES[this.phase]||null;}
  get grandma(){return GRANDMA.has(this.phase);}
  get seated(){return SITTING.has(this.phase);}
  get alerting(){return this.phase==='ringing';}
- get cinematic(){return this.quest?this.quest.cinematic:!FREE.has(this.phase);}
+ get cinematic(){return this.duty?this.quest.cinematic:!FREE.has(this.phase);}
  get silent(){return this.grandma||this.phase==='bulb';}
  get piano(){return !this.hush&&!this.grandma&&!(this.phase==='passed');}
  get siren(){return ['ambush','hold'].includes(this.phase)||this.phase==='arrest'&&this.state.elapsed<7;}
- get mission(){if(this.quest)return this.quest.mission;return ['drive','gate','gateopen','desk','through','sitdown','visit','goodbye','back'].includes(this.phase)?1:0;}
- get switching(){return !this.quest&&['try','free'].includes(this.phase);}
+ get mission(){if(this.duty)return this.quest.mission;return ['drive','gate','gateopen','desk','through','sitdown','visit','goodbye','back'].includes(this.phase)?1:0;}
+ get switching(){return !this.duty&&['try','free'].includes(this.phase);}
  get garageOpen(){return !this.grandma&&!SITTING.has(this.phase);}
  get ambient(){return true;}
  get fade(){
-  if(this.quest)return this.quest.fade;
+  if(this.duty)return this.quest.fade;
   const e=this.state.elapsed;
   if(this.phase==='cave')return 1-clamp(e/1.1);
   if(this.phase==='climb')return clamp(e/.8);
@@ -99,22 +102,34 @@ export class ActTwoStory{
  enter(phase,g){
   this.state.phase=phase;this.state.elapsed=0;this.queued=false;this.chorus=null;this.line=null;this.marks={};this.begin(g);g.resetDrivingInputs?.(true);g.emit('save');g.emit('lockInput');
  }
- attach(g){delete g.player.kit;this.begin(g,true);this.quest?.attach(g);this.roadworks(g);}
+ attach(g){delete g.player.kit;this.begin(g,true);this.quest?.attach(g);this.roadworks(g);this.seal(g);}
  // ---- A mission of somebody's own -------------------------------------------
  pass(title,g){if(!this.state.passed.includes(title))this.state.passed.push(title);g.emit('missionPassed',{title,respect:0,totalRespect:0,tally:'Act 2 · '+this.state.passed.length+' of 5 missions'});}
- startLarry(g){this.quest=new Larry();this.quest.begin(g);g.resetDrivingInputs?.(true);g.emit('save');g.emit('lockInput');}
+ startLarry(g){this.quest=new Larry({phase:'approach'});this.quest.begin(g);}
  dropQuest(g){this.quest?.end(g);this.quest=null;g.emit('save');}
  // Back in the garage, admiring the board.
  questDone(g){
   this.quest.end(g);this.quest=null;const taken=(x,y)=>MATES.concat('charlie').some(id=>{const r=g.family.records[id];return id!==g.family.active&&r?.interior==='base'&&Math.hypot(r.x-x,r.y-y)<44;});
-  const at=[[250,214],[306,214],[200,236],[340,240]].find(([x,y])=>!taken(x,y))||[250,214];this.inside(g,'base',{x:at[0],y:at[1],a:-PI/2});g.syncPookie();g.emit('scene');g.emit('save');
+  // Everybody is in, for once.
+  for(const id of ['charlie',...MATES])if(id!==g.family.active)Object.assign(g.family.records[id],TRIANGLE[id],{interior:'base',routine:false,away:0,ride:null,walk:0,lift:0,opacity:1,passenger:false,rolling:false,washing:false,lying:false,controller:false});
+  const at=[[250,214],[306,214],[200,236],[340,240]].find(([x,y])=>!taken(x,y))||[250,214];this.inside(g,'base',{x:at[0],y:at[1],a:-PI/2});g.syncPookie();g.emit('scene');g.emit('save');this.home=1.1;
  }
  // The transporter on the far side of the bridge, for as long as it is needed.
  get parked(){return this.state.passed.includes(LARRY)||!!this.quest?.coning&&this.quest.rig===null&&(this.quest.phase!=='park'||this.quest.state.elapsed>.75);}
+ // Vans across the works gate, for as long as Lewis still has to get past them.
+ gateShut(g){return this.phase==='free'&&!this.state.passed.includes(LARRY)&&g.family.active==='lewis'&&!this.quest?.open;}
+ seal(g){
+  const on=this.gateShut(g);if(on&&!this.sealed){
+   const under=v=>[...BLOCKADE,GATE_GAP].some(b=>boxNear(b,v.x,v.y,52));let n=0;
+   for(const v of [...g.vehicles,...g.bikes])if(!v.temporary&&under(v)){Object.assign(v,{x:7330+n++*62,y:3400,a:-PI/2,speed:0});g.impacts.clear(v);if(g.riding&&v===g.actor)Object.assign(g.player,{x:v.x,y:v.y,a:v.a});}
+   for(const v of [...g.access.cars])if(under(v)&&!v.mission&&!v.cab)g.access.remove(v);
+  }
+  this.sealed=on;
+ }
  roadworks(g){
   const on=this.parked;if(on&&!ROADWORKS.on){
    // Anybody already coming that way has thought better of it.
-   const near=c=>dist(c,PARKED.bed)<420;for(const c of g.traffic)if(near(c)&&c.from?.x>c.to?.x)Object.assign(c,{from:c.to,to:c.from,t:1-c.t,junction:null,turnDistance:null,roadPose:null});
+   const near=c=>dist(c,PARKED.bed)<420;for(const c of g.traffic)if(c.from?.x>9000&&c.to?.x<8100)Object.assign(c,{from:c.to,to:c.from,t:1-c.t,junction:null,turnDistance:null,roadPose:null});
    // Nobody's car ends up underneath it.
    let n=0;for(const v of [...g.vehicles,...g.bikes])if(v!==g.car&&dist(v,PARKED.bed)<250){Object.assign(v,bridgePoint(1500+n++*110,-44),{a:BRIDGE.angle,speed:0});}
    for(const v of [...g.access.cars])if(!v.mission&&!v.cab&&near(v))g.access.remove(v);}
@@ -124,7 +139,8 @@ export class ActTwoStory{
   if(this.grandma)return false;
   if(x>5800&&x<7000&&y>3500&&y<4200)for(const b of COVER)if(boxNear(b,x,y,r))return true;
   if(this.quest?.blocked(x,y,r))return true;
-  if(this.parked&&x>8850&&y<1050)for(const [b,w,h] of [[PARKED.cab,90,46],[PARKED.bed,186,50],[PARKED.foot,48,46]])if(boxNear({...b,w,h},x,y,r))return true;
+  if(this.sealed&&x>6900&&x<7260&&y>3470&&y<3650){for(const b of BLOCKADE)if(boxNear(b,x,y,r))return true;if(r>11.5&&boxNear(GATE_GAP,x,y,r))return true;}
+  if(this.parked&&x>8250&&x<8900&&y<1100)for(const [b,w,h] of [[PARKED.cab,90,46],[PARKED.bed,186,50],[PARKED.foot,48,46]])if(boxNear({...b,w,h},x,y,r))return true;
   return false;
  }
  stage(g,minutes,snow=null){g.clock.staged=minutes;g.clock.stagedSnow=snow;g.clock.update(0,false);}
@@ -290,7 +306,7 @@ export class ActTwoStory{
 
  // ---- Objectives and buttons ----------------------------------------------
  objective(g){
-  if(this.quest)return this.quest.objective(g);
+  if(this.quest){const next=this.quest.objective(g);if(next||this.duty)return next;}
   const m={story:true,act:2,mission:1,missionTitle:'Grand Theft Grandma'};
   if(this.phase==='cave'&&!this.locked)return {...m,mission:0,kind:'interact',title:'Climb the ladder.',hint:'Back up to the fresh air.',x:LADDER.x,y:LADDER.y-22,room:'cave'};
   if(this.phase==='quiet'){const at=g.interior==='home'?{...INTERIORS.home.exit,room:'home'}:g.interior?{...INTERIORS[g.interior].exit,room:g.interior}:{x:SIDE_DOOR.x,y:SIDE_DOOR.y};return {...m,mission:0,kind:'interact',title:'Talk somewhere Dad can’t hear.',hint:g.interior?'Somewhere outside, away from the piano.':'Round the side of the garage.',...at};}
@@ -311,7 +327,7 @@ export class ActTwoStory{
   if(this.phase==='back'){const at=g.interior?{...INTERIORS[g.interior].exit,room:g.interior}:!g.inCar&&dist(g.player,g.rs3)<1500&&dist(g.player,SIDE_DOOR)>1500?{x:g.rs3.x,y:g.rs3.y,kind:'car'}:{x:SIDE_DOOR.x,y:SIDE_DOOR.y};return {...v,step:3,progress:.7,kind:'interact',title:'Get back to the garage.',hint:'You all need to see that board.',...at};}
   if(this.phase==='free'&&!this.state.passed.includes(LARRY)){
    const next={...m,mission:0,available:true,kind:'interact'};
-   if(g.family.active==='lewis')return {...next,title:'Get to Nene Works.',hint:g.riding?'Park up and walk in the front gate.':'On foot, through the main gate.',...(g.interior?{...INTERIORS[g.interior].exit,room:g.interior}:LARRY_GATE)};
+   if(g.family.active==='lewis')return {...next,title:'Get to Nene Works.',hint:g.riding?'Park up outside. You’ll have to go in on foot.':'On foot, through the main gate.',...(g.interior?{...INTERIORS[g.interior].exit,room:g.interior}:LARRY_GATE)};
    return {...next,title:'Switch to Lewis.',hint:g.touching===false?'He has a truck to find. Press C, or hold the mouse on '+g.family.name+'.':'He has a truck to find. Hold your thumb on '+g.family.name+'.',x:g.mapActor.x,y:g.mapActor.y,hideWaypoint:true};
   }
   return null;
@@ -319,7 +335,7 @@ export class ActTwoStory{
  atPrison(p){return p.x>PRISON.x-40&&p.x<PRISON.x+PRISON.w+40&&p.y>PRISON.y-30&&p.y<PRISON.y+PRISON.h+40;}
  nearGarage(g){return this.garageOpen&&!g.interior&&!g.riding&&!g.circuit.active&&!g.wanted&&dist(g.player,SIDE_DOOR)<50;}
  actionLabel(g){
-  if(this.quest)return this.quest.actionLabel(g);
+  if(this.duty)return this.quest.actionLabel(g);
   if(this.locked)return '';
   if(this.phase==='cave')return dist(g.player,LADDER)<88?'CLIMB THE LADDER':'';
   if(this.nearGarage(g))return 'GO INTO THE GARAGE';
@@ -328,7 +344,7 @@ export class ActTwoStory{
   return '';
  }
  act(g){
-  if(this.quest)return this.quest.act(g);
+  if(this.duty)return this.quest.act(g);
   const label=this.actionLabel(g);if(!label)return false;
   if(label==='CLIMB THE LADDER'){this.enter('climb',g);g.emit('a2Sound',{kind:'ladder'});return true;}
   if(label==='GO INTO THE GARAGE')return g.enterInterior('base');
@@ -337,25 +353,25 @@ export class ActTwoStory{
   return false;
  }
  onEnterInterior(id,g){
-  if(this.quest){this.quest.onEnterInterior(id,g);return;}
+  if(this.duty){this.quest.onEnterInterior(id,g);return;}
   this.company?.gather(g);
   if(id!=='base')return;
   if(this.phase==='quiet')this.enter('bulb',g);
   else if(this.phase==='back')this.enter('passed',g);
  }
- onLeaveInterior(id,g){if(this.quest){this.quest.onLeaveInterior(id,g);return;}this.company?.gather(g);if(id==='base'&&this.phase==='drive'&&g.pookie.following)this.pookieHome(g);}
+ onLeaveInterior(id,g){if(this.duty){this.quest.onLeaveInterior(id,g);return;}this.company?.gather(g);if(id==='base'&&this.phase==='drive'&&g.pookie.following)this.pookieHome(g);}
  // Nobody visits until the car is where it was told to go.
- doorShut(id,g){if(this.quest)return this.quest.doorShut(id,g);return id==='prison'&&this.phase==='drive'&&!this.state.said.parked;}
+ doorShut(id,g){if(this.duty)return this.quest.doorShut(id,g);if(this.quest&&id===ROOM)return true;return id==='prison'&&this.phase==='drive'&&!this.state.said.parked;}
 
  // ---- What the camera looks at --------------------------------------------
  cameraTarget(g,w,h){
-  if(this.quest)return this.quest.cameraTarget(g,w,h);
+  if(this.duty)return this.quest.cameraTarget(g,w,h);
   if(AT_GATE.has(this.phase)){const e=this.phase==='gateopen'?ease((this.state.elapsed-1.2)/3.4):0,zoom=clamp(Math.min(w/470,h/390),.6,1.5)*(1-.17*e);return {x:PRISON.gate.x,y:PRISON.gate.y-(h<520?92:86)+e*46,zoom,lead:0};}
   if(!['ambush','hold','arrest'].includes(this.phase))return null;
   const zoom=clamp(Math.min(w/640,h/590),.5,1.25);return {x:CROSS.x+6,y:CROSS.y+(w<h?100:82),zoom,lead:0};
  }
  roomView(g,w,h){
-  if(this.quest)return null;
+  if(this.duty)return this.quest.roomView(g,w,h);
   // A tall phone cannot fit the whole room, so it looks at whoever is talking.
   if(this.seated)return {x:w<h?this.glance:330,y:h<520?338:320,zoom:clamp(Math.min(w/690,h/520),.72,1.3)};
   // Keep her, and what she says, clear of the objective card.
@@ -373,14 +389,21 @@ export class ActTwoStory{
   if(!this.chorus)return [];return [{actor:g.actor,text:this.chorus,id:'a2-charlie',player:true},...g.family.others(g).map(p=>({actor:p,text:this.chorus,id:'a2-'+p.who}))];}
 
  // ---- Every frame ---------------------------------------------------------
- say(g,lines,seconds=2.5){for(const [who,text] of lines)g.speech.enqueue({speaker:who,text,tag:'a2',remaining:seconds,...(who==='Charlie'||who==='Grandma'?{}:{actor:'brother-'+who.toLowerCase()})});}
+ // Whoever is being played speaks for himself; anybody else has to be found.
+ say(g,lines,seconds=2.5){for(const [who,text] of lines){const me=who==='Grandma'||who===g.family.name;g.speech.enqueue({speaker:me&&who!=='Grandma'?'Charlie':who,text,tag:'a2',remaining:seconds,...(me?{}:{actor:'brother-'+who.toLowerCase()})});}}
  once(key){if(this.state.said[key])return false;this.state.said[key]=true;return true;}
  at(key,when,fn){if(!this.marks[key]&&this.state.elapsed>=when){this.marks[key]=true;fn();}}
  walkTo(g,p,to,speed,dt,face){const d=dist(p,to);if(d<2){if(face!==undefined)p.a+=Math.atan2(Math.sin(face-p.a),Math.cos(face-p.a))*Math.min(1,dt*8);return true;}const n=Math.min(d,speed*dt);p.a=Math.atan2(to.y-p.y,to.x-p.x);p.x+=Math.cos(p.a)*n;p.y+=Math.sin(p.a)*n;p.walk=(p.walk||0)+n/16;return false;}
  huddle(g,dt,lewis=spots.lewis){const r=g.family.records;this.walkTo(g,g.player,spots.charlie,120,dt,-PI/2);this.walkTo(g,r.isaac,spots.isaac,112,dt,-PI/2-.2);return this.walkTo(g,r.lewis,lewis,130,dt,PI/2+.2);}
  step(dt,g){
-  if(this.quest){this.quest.step(dt,g);if(this.parked!==ROADWORKS.on)this.roadworks(g);return;}
-  if(this.phase==='free'&&!this.state.passed.includes(LARRY)&&larryReady(g)){this.startLarry(g);return;}
+  this.seal(g);
+  if(this.quest){this.quest.step(dt,g);if(this.parked!==ROADWORKS.on)this.roadworks(g);if(this.duty)return;}
+  else if(this.phase==='free'&&!this.state.passed.includes(LARRY)&&larryReady(g))this.startLarry(g);
+  if(this.phase==='free'){
+   if(this.home>0&&(this.home-=dt)<=0)this.say(g,LARRY_HOME,2.6);
+   // The first time he is trusted with anything that has an engine.
+   if(!g.family.drove&&g.family.active==='lewis'&&!g.family.arriving&&!g.access.sequence&&(g.inCar||g.onBike&&g.activeBike==='motocross')&&Math.abs(g.actor.speed)>55){g.family.drove=true;this.say(g,[['Lewis','Whoa, this is cool.']],2.8);g.emit('save');}
+  }
   const s=this.state,p=s.phase,held=this.locked;s.elapsed+=dt;const e=s.elapsed,sound=kind=>g.emit('a2Sound',{kind});
   if(held)g.time+=dt;
   if(p==='cave')this.cave(dt,g,sound);

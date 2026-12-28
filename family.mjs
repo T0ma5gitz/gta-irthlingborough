@@ -61,13 +61,13 @@ export class Family{
   this.active=this.enabled&&BROTHER_IDS.includes(saved?.active)?saved.active:'charlie';
   this.records=Object.fromEntries(BROTHER_IDS.map(id=>[id,clean(id,saved?.records?.[id])]));
   this.met=new Set((Array.isArray(saved?.met)?saved.met:[]).filter(id=>BROTHER_IDS.includes(id)));this.met.add(this.active);
-  this.told=!!saved?.told;this.heelysSeen=!!saved?.heelysSeen;this.chats={...(saved?.chats||{})};this.nooks=cleanNooks(saved?.nooks);this.seen=cleanSeen(saved?.seen);
+  this.told=!!saved?.told;this.heelysSeen=!!saved?.heelysSeen;this.drove=!!saved?.drove;this.chats={...(saved?.chats||{})};this.nooks=cleanNooks(saved?.nooks);this.seen=cleanSeen(saved?.seen);
   this.heelys=new Heelys();this.clock=0;
   // Set by the story: who he appears to be, whether it is minding the other
   // two, and whether he is out of sight altogether.
   this.guise=null;this.held=false;this.hidden=false;this.sync();
  }
- snapshot(){return {active:this.active,met:[...this.met],told:this.told,heelysSeen:this.heelysSeen,chats:{...this.chats},nooks:[...this.nooks],seen:[...this.seen],records:Object.fromEntries(BROTHER_IDS.map(id=>{const {x,y,a,interior,ride,lastVehicle,lastBike,onFootLoan,routine,away}=this.records[id];return [id,{x,y,a,interior,ride,lastVehicle,lastBike,onFootLoan,routine,away}];}))};}
+ snapshot(){return {active:this.active,met:[...this.met],told:this.told,heelysSeen:this.heelysSeen,drove:this.drove,chats:{...this.chats},nooks:[...this.nooks],seen:[...this.seen],records:Object.fromEntries(BROTHER_IDS.map(id=>{const {x,y,a,interior,ride,lastVehicle,lastBike,onFootLoan,routine,away}=this.records[id];return [id,{x,y,a,interior,ride,lastVehicle,lastBike,onFootLoan,routine,away}];}))};}
  sync(){SQUEEZE.small=this.enabled&&this.active==='isaac';}
  get name(){return this.guise?'Grandma':BROTHERS[this.active].name;}
  get wheels(){return this.enabled&&!this.guise&&this.active==='lewis';}

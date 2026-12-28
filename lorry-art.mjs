@@ -1,6 +1,6 @@
 // An articulated lorry, seen from above: the tractor unit and its trailer are
 // drawn separately because they turn separately.
-import {rr,poly} from './traffic-art.mjs?v=119';
+import {rr,poly} from './traffic-art.mjs?v=120';
 import {trafficModels} from './traffic-models.mjs?v=119';
 const wheel='#1b2226',mix=(hex,k)=>{const n=parseInt(hex.slice(1),16),t=k<0?0:255,p=Math.abs(k),f=s=>Math.round(((n>>s)&255)+(t-((n>>s)&255))*p);return '#'+(f(16)<<16|f(8)<<8|f(0)).toString(16).padStart(6,'0');};
 const box=(c,x,y,w,h,fill,r=1)=>rr(c,x,y,w,h,r,fill);
@@ -54,7 +54,8 @@ function drawFlatbed(c,p){
 }
 export function drawForklift(c,p){
  const {length,width}=trafficModels.forklift,X=length/2,Y=width/2,paint=p.color,s1=(p.steer||0)*.65;
- c.save();c.translate(p.x,p.y);c.rotate(p.a);rr(c,-X+4,-Y+7,length+2,width,8,'#14233255');
+ const up=1+(p.raise||0)*.07;
+ c.save();c.translate(p.x,p.y);c.rotate(p.a);c.scale(up,up);rr(c,-X+4,-Y+7,length+2,width,8,'#14233255');
  // Fixed wheels at the front, the steering ones at the back.
  for(const s of [-1,1]){box(c,8,s*(Y-1)-4,18,8,wheel,2);c.save();c.translate(-X+12,s*(Y-3));c.rotate(s1);box(c,-7,-4,14,8,wheel,2);c.restore();}
  for(const s of [-1,1]){box(c,X-2,s*9-2.6,30,5.2,'#3b464d',1);box(c,X-2,s*9-2.6,29,1.6,'#93a1a8',0);}

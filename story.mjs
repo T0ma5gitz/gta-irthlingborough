@@ -1,12 +1,12 @@
 import {ACT} from './act.mjs?v=112';
-import {ArmchairSeat} from './armchair.mjs?v=119';
-import {ActTwoStory} from './act-two-story.mjs?v=119';
+import {ArmchairSeat} from './armchair.mjs?v=120';
+import {ActTwoStory} from './act-two-story.mjs?v=120';
 import {vehicleExitPose} from './vehicle-exit.mjs?v=119';
-import {TheSting} from './the-sting.mjs?v=119';
-import {GrandTheftAudi} from './grand-theft-audi.mjs?v=119';
-import {FollowingTrail} from './following-trail.mjs?v=119';
+import {TheSting} from './the-sting.mjs?v=120';
+import {GrandTheftAudi} from './grand-theft-audi.mjs?v=120';
+import {FollowingTrail} from './following-trail.mjs?v=120';
 import {SIZE,HOME} from './borough-layout.mjs?v=118';
-import {VEHICLE_NOTES} from './home-garage.mjs?v=119';
+import {VEHICLE_NOTES} from './home-garage.mjs?v=120';
 import {ARMCHAIR_POSE,HOME_STANDING_POSE,RISE_SECONDS,CONTROLLER_DROP_AT,risePose} from './home-scene.mjs?v=112';
 import {FamiliarCar,BROTHERS_POINT,WARD_MISSION_POINT,REPAIR_TRANSPORTER} from './familiar-car.mjs?v=119';
 
@@ -170,7 +170,7 @@ export class MainStory {
   if(this.fifth)return this.sting.fail(g,reason);if(this.fourth)return this.audi.fail(g,reason);if(this.third)return this.trail.fail(g,reason);
   if(!this.getaway)return false;this.state.reason=reason;this.transition('failed',g);for(const c of this.cars)c.speed=0;g.actor.speed=0;g.wanted=0;g.cops=[];g.resetDrivingInputs(true);g.emit('missionFailed',{reason});return true;
  }
- retry(g){if(this.fifth)return this.sting.retry(g);if(this.fourth)return this.audi.retry(g);if(this.third)return this.trail.retry(g);if(this.phase!=='failed'||!this.state.checkpoint)return false;const checkpoint=this.state.checkpoint;g.interior=null;g.insideShop=false;g.inCar=false;g.onBike=false;g.arrested=false;g.destroyed=null;g.impounded=null;g.activeVehicle='rs3';Object.assign(g.player,checkpoint.player,{walk:0});Object.assign(g.rs3,checkpoint.rs3,{speed:0});g.impacts.clear(g.rs3);g.clearGhost();g.wanted=0;g.cops=[];g.bust=0;g.escape=0;this.cars=SALOON_PARKS.map(car);this.state.attempts++;this.release(g);g.syncPookie();g.emit('scene');g.emit('toast',{text:'Checkpoint restored · get back to Gertrude!'});return true;}
+ retry(g){if(this.two?.quest?.retry(g))return true;if(this.fifth)return this.sting.retry(g);if(this.fourth)return this.audi.retry(g);if(this.third)return this.trail.retry(g);if(this.phase!=='failed'||!this.state.checkpoint)return false;const checkpoint=this.state.checkpoint;g.interior=null;g.insideShop=false;g.inCar=false;g.onBike=false;g.arrested=false;g.destroyed=null;g.impounded=null;g.activeVehicle='rs3';Object.assign(g.player,checkpoint.player,{walk:0});Object.assign(g.rs3,checkpoint.rs3,{speed:0});g.impacts.clear(g.rs3);g.clearGhost();g.wanted=0;g.cops=[];g.bust=0;g.escape=0;this.cars=SALOON_PARKS.map(car);this.state.attempts++;this.release(g);g.syncPookie();g.emit('scene');g.emit('toast',{text:'Checkpoint restored · get back to Gertrude!'});return true;}
  complete(g){if(this.phase==='complete')return false;const d=g.adventure.data;d.missionAwards??={};const awarded=d.missionAwards[STORY_ID]?0:STORY_CONFIG.respect;if(awarded){d.respect=(Number.isFinite(d.respect)?d.respect:0)+awarded;d.missionAwards[STORY_ID]=awarded;}this.transition('complete',g);for(const c of this.cars)c.speed=0;this.pursuit.bust=0;this.pursuit.escape=0;g.emit('ambient',{speaker:'Charlie',text:'Phew! That was close. I think I’ve lost them.'});g.emit('missionPassed',{title:'The Ball',respect:awarded,totalRespect:d.respect||0});g.emit('save');return true;}
  step(dt,g,{pursuitDriven=false}={}){
   if(this.two){this.two.step(dt,g);if(this.two.locked)return;}

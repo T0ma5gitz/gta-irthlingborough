@@ -42,7 +42,8 @@ const DRAWINGS=[
   [[[122,130],[108,104],[90,108],[104,90],[88,74],[112,82],[122,62],[134,84],[158,74],[144,92],[162,108],[138,104],[122,130]],'#e88a1a',6],[ring(123,98,12),'#f2c230',6],[[[60,60],[78,48]],'#6b7280',4],[[[52,48],[72,38]],'#6b7280',4]]
 ];
 const LABELS=['1. POWER OFF','2. SMASH','3. KABOOM'];
-const CARDS=[['lewis','LEWIS','Get a ramp.','Get the fireworks.'],['isaac','ISAAC','Get into the','power station.'],['charlie','CHARLIE','Get Gertrude','ready.']];
+// Each card goes up under the drawing it belongs to.
+const CARDS=[['isaac','ISAAC','Get into the','power station.'],['charlie','CHARLIE','Get Gertrude','ready.'],['lewis','LEWIS','Get a ramp.','Get the fireworks.']];
 const faces={};
 function face(id){if(typeof Image==='undefined')return null;if(!faces[id]){faces[id]=new Image();faces[id].src=portraitOf(id)+'?v=112';}return faces[id].complete&&faces[id].naturalWidth?faces[id]:null;}
 export function warmBoard(){for(const [id] of CARDS)face(id);if(typeof document!=='undefined')document.fonts?.load('60px "Village Hand"').catch(()=>{});}

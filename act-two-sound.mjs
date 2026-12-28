@@ -43,6 +43,7 @@ const RECIPES={
  whizz:()=>make(1.7,(t,s)=>{const n=s.noise(),soft=s.soft(.2);let v=0;if(t<.72)v+=Math.sin(t*(900+t*2100)*TAU)*.15*Math.sin(Math.min(1,t/.72)*Math.PI)+(n-soft)*.13*Math.sin(t/.72*Math.PI);const u=t-.7;if(u>0)v+=Math.sin(u*84*TAU)*Math.exp(-u*13)*.8+n*Math.exp(-u*30)*.3+(Math.sin(t*2700)*Math.sin(t*37)>.6?n:0)*.22*Math.exp(-u*4);return v;}),
  shutterUp:()=>make(2.6,(t,s)=>{s.soft(.12);const w=Math.min(1,t/.08,(2.6-t)/.2),r=(t*17)%1;return (Math.exp(-r*9)*(s.noise()*.34+Math.sin(r*300)*.2)+s.softer(.5)*.7+Math.sin(t*92*TAU)*.16)*w+(t>2.35?ring(t-2.35,metal,12)*.35:0);}),
  diesel:()=>make(4.6,(t,s)=>{s.soft(.05);const w=Math.min(1,t/.7,(4.6-t)/1.1),f=31+9*Math.sin(Math.min(1,t/4)*Math.PI);let v=0;for(let n=1;n<7;n++)v+=Math.sin(t*f*n*TAU+n)/n;return (v*.3*(.75+.25*Math.sin(t*f*.5*TAU))+s.softer(.3)*1.2)*w;}),
+ airGasp:()=>make(.42,(t,s)=>{const n=s.noise()-s.soft(.35);return n*.34*env(t,.012,11)+Math.sin(t*(2100-t*2600)*TAU)*.035*env(t,.02,9);}),
  airBrake:()=>make(1,(t,s)=>{const n=s.noise()-s.soft(.3);return n*.42*env(t,.01,5.5)+(t>.5?n*.24*Math.exp(-(t-.5)*14):0);}),
  rampDown:()=>make(1.7,(t,s)=>{s.soft(.08);const u=t-1.15;return (t<1.15?(Math.sin(t*(150-t*20)*TAU)*.17+s.softer(.4)*.8)*Math.min(1,t/.1):0)+(u>0?Math.sin(u*52*TAU)*Math.exp(-u*9)*.95+ring(u,metal,7)*.4+s.noise()*Math.exp(-u*50)*.35:0);}),
  teaHorn:()=>make(2.1,t=>{const w=Math.min(1,t/.06,(2.1-t)/.16);return [1,2,3,4,5,6,8].reduce((n,k)=>n+Math.sin(t*196*k*TAU)/k+Math.sin(t*247*k*TAU)/k*.8,0)*.2*w;}),

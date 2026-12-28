@@ -1,5 +1,5 @@
-import {garageInfo} from './home-garage.mjs?v=119';
-import {raceTime} from './circuit.mjs?v=119';
+import {garageInfo} from './home-garage.mjs?v=120';
+import {raceTime} from './circuit.mjs?v=120';
 import {inventoryPicture,inventoryItem,collectibleNotices} from './inventory.mjs?v=119';
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export class PatchUI {
