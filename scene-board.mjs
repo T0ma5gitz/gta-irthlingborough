@@ -1,0 +1,61 @@
+// The board, close up: Lewis writing on it, and later the whole plan going up.
+import {BOARD,paintBoard,warmBoard,BLANK,WRITTEN,TITLED} from './plan-board.mjs?v=114';
+import {PLAN_TALK} from './act-two-script.mjs?v=114';
+const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
+const rnd=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s);};
+let wall=null;
+function bricks(){
+ if(wall)return wall;wall=document.createElement('canvas');wall.width=wall.height=480;const c=wall.getContext('2d');c.fillStyle='#4b3b35';c.fillRect(0,0,480,480);
+ for(let r=0;r<12;r++)for(let i=-1;i<6;i++){const x=i*96+(r%2)*48,y=r*40,q=rnd((((i%5)+5)%5)*7+r*13+r%2);c.fillStyle=['#73402f','#7d4836','#69392b','#784332','#5f3428'][Math.floor(q*5)];for(const u of [0,480,-480]){c.beginPath();c.roundRect(x+u+2,y+2,92,36,4);c.fill();}}
+ return wall;
+}
+class BoardScene{
+ constructor(layer){this.l=layer;warmBoard();this.t=0;this.pen=null;this.hand=0;this.squeak=0;this.at={x:760,y:420};}
+ view(w,h,room=0){const k=Math.min((w-28)/(BOARD.w+70),(h-room-26)/(BOARD.h+70));return {k,x:(w-BOARD.w*k)/2,y:Math.max(16,(h-room-BOARD.h*k)/2)};}
+ backdrop(c,w,h){c.fillStyle=c.createPattern(bricks(),'repeat');c.fillRect(0,0,w,h);const g=c.createRadialGradient(w/2,-h*.08,20,w/2,h*.2,Math.max(w,h)*.85);g.addColorStop(0,'rgba(255,214,140,.2)');g.addColorStop(.4,'rgba(60,34,24,.35)');g.addColorStop(1,'rgba(12,8,14,.88)');c.fillStyle=g;c.fillRect(0,0,w,h);}
+ board(c,w,h,state,room=0){
+  this.backdrop(c,w,h);const v=this.view(w,h,room);c.save();c.translate(v.x,v.y);c.scale(v.k,v.k);c.fillStyle='#0000004d';c.beginPath();c.roundRect(-14,-4,BOARD.w+46,BOARD.h+44,16);c.fill();
+  const pen=paintBoard(c,state);if(pen){this.pen=pen;this.at.x+=(pen.x-this.at.x)*.5;this.at.y+=(pen.y-this.at.y)*.5;}this.reach=Math.max(520,(h-v.y)/v.k-this.at.y+90);this.arm(c);c.restore();const g=c.createRadialGradient(w/2,h*.36,w*.2,w/2,h*.4,Math.max(w,h)*.72);g.addColorStop(0,'rgba(255,226,170,.05)');g.addColorStop(1,'rgba(14,8,18,.5)');c.fillStyle=g;c.fillRect(0,0,w,h);
+ }
+ // Lewis's hand, and the sleeve of his blue hoodie.
+ arm(c){
+  if(this.hand<=.01)return;const off=(1-ease(this.hand))*(this.reach||520),x=this.at.x+off*.8,y=this.at.y+off;c.save();c.translate(x,y);
+  c.save();c.globalAlpha=.2;c.translate(14,22);c.fillStyle='#000';c.beginPath();c.ellipse(92,120,64,34,.9,0,TAU);c.fill();c.restore();
+  c.lineCap='round';c.strokeStyle='#27477c';c.lineWidth=124;c.beginPath();c.moveTo(172,226);c.lineTo(1300,2018);c.stroke();c.strokeStyle='#3b6fc0';c.lineWidth=112;c.beginPath();c.moveTo(172,226);c.lineTo(1300,2018);c.stroke();c.strokeStyle='#335fa6';c.lineWidth=5;for(const q of [.12,.24,.37]){c.beginPath();const u=172+248*q,v=226+394*q;c.moveTo(u-46,v+32);c.quadraticCurveTo(u+4,v+12,u+48,v-28);c.stroke();}
+  c.strokeStyle='#335fa6';c.lineWidth=26;c.beginPath();c.moveTo(118,226);c.lineTo(204,172);c.stroke();
+  c.strokeStyle='#22252c';c.lineWidth=17;c.beginPath();c.moveTo(12,14);c.lineTo(106,112);c.stroke();c.strokeStyle=this.ink||'#2b3c66';c.lineWidth=17;c.beginPath();c.moveTo(12,14);c.lineTo(30,33);c.stroke();c.fillStyle='#22252c';c.beginPath();c.moveTo(-1,-1);c.lineTo(17,7);c.lineTo(6,19);c.fill();
+  c.fillStyle='#f0cba6';c.strokeStyle='#c1956f';c.lineWidth=3;c.beginPath();c.ellipse(110,134,55,46,.75,0,TAU);c.fill();c.stroke();for(const [a,b,l,q] of [[56,72,46,.86],[70,104,46,.72],[84,134,42,.6],[104,160,34,.5]]){c.save();c.translate(a,b);c.rotate(q);c.beginPath();c.roundRect(-8,-13,l+14,26,13);c.fill();c.stroke();c.restore();}
+  c.save();c.translate(80,58);c.rotate(1.25);c.beginPath();c.roundRect(-10,-14,66,28,14);c.fill();c.stroke();c.restore();c.fillStyle='#f0cba6';c.beginPath();c.ellipse(120,130,38,34,.75,0,TAU);c.fill();c.restore();
+ }
+ writing(dt,on,rate=1){this.hand=clamp(this.hand+dt*(on?3:-2.4));if(on&&(this.squeak-=dt)<=0){this.squeak=.12+Math.random()*.13;this.l.sound.play('pen',{rate:(.82+Math.random()*.4)*rate,level:.7+Math.random()*.4});}}
+}
+export class WriteScene extends BoardScene{
+ constructor(layer,kind){super(layer);this.first=kind==='write1';this.span=this.first?4.2:3.1;this.ink=this.first?'#27375f':'#c22f3d';this.state=this.first?{...BLANK}:{...WRITTEN};this.at=this.first?{x:150,y:158}:{x:150,y:68};}
+ step(dt){
+  this.t+=dt;const f=clamp((this.t-.9)/this.span),on=this.t>.45&&f<1;this.writing(dt,on&&f>0||this.t>.45&&f<=0,1);if(this.first)this.state.words=f;else this.state.title=f;
+  this.l.fade(this.t<.35?1-this.t/.35:clamp((this.t-this.span-2.5)/.35));if(this.t>this.span+2.9)this.l.finish();
+ }
+ draw(c,w,h){const p=this.l.reduced()?0:ease(this.t/6)*.03;c.translate(w/2,h/2);c.scale(1+p,1+p);c.translate(-w/2,-h/2);this.board(c,w,h,this.state);}
+}
+export class PlanScene extends BoardScene{
+ constructor(layer){super(layer);this.state={...TITLED,plan:[0,0,0]};this.ink='#c22f3d';this.at={x:150,y:166};this.drawing=-1;this.step1=0;this.room=0;}
+ canSkip(){return this.t>1;}
+ step(dt){
+  this.t+=dt;this.room+=((this.l.speech&&!this.l.speech.silent||this.talking?this.space():0)-this.room)*Math.min(1,dt*5);
+  if(this.t<.35)this.l.fade(1-this.t/.35);else if(!this.leaving)this.l.fade(0);
+  let on=false;
+  if(this.t>.9&&this.state.cross<1){on=true;this.state.cross=clamp(this.state.cross+dt/1.35);if(this.state.cross>=1)this.pause=.7;}
+  else if(this.pause>0){this.pause-=dt;if(this.pause<=0)this.speak();}
+  if(this.drawing>=0){const i=this.drawing;this.ink='#d23b3b';if(this.state.plan[i]<1){on=true;this.state.plan[i]=clamp(this.state.plan[i]+dt/3.4);}}
+  this.writing(dt,on);
+  if(this.cards){this.cards+=dt;const n=clamp(this.cards/.95,0,3),was=Math.ceil(this.state.cards);this.state.cards=n;if(Math.floor(n+.72)>(this.pinned||0)&&this.pinned<3){this.pinned++;this.l.sound.play('pin',{rate:.92+this.pinned*.06});}if(n>=3&&this.cards>3.6)this.l.act('RIGHT THEN',false);}
+  if(this.leaving){this.leaving+=dt;this.l.fade(clamp(this.leaving/.4));if(this.leaving>.45)this.l.finish();}
+ }
+ space(){return Math.min(112,this.l.h*.27);}
+ action(){if(this.cards>3.6&&!this.leaving)this.leaving=.001;}
+ speak(){
+  this.talking=true;const list=PLAN_TALK.slice(),l=this.l;let n=0;
+  const go=()=>{const line=list.shift();if(!line){l.say(null);this.talking=false;this.cards=.001;this.pinned=0;for(let i=0;i<3;i++)this.state.plan[i]=1;return;}if(!line[1]){l.say(null);this.drawing=-1;for(let i=0;i<3;i++)this.state.plan[i]=1;l.speech={left:2.3,then:go,silent:true};return;}if(n<3){if(n)this.state.plan[n-1]=1;this.drawing=n;}l.say(line,{seconds:n<3?4.2:null,then:go});n++;};go();
+ }
+ draw(c,w,h){this.board(c,w,h,this.state,this.room);}
+}

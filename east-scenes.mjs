@@ -1,15 +1,15 @@
 // The painters for each place over the river, called in one fixed order.
 import {eastOpen} from './act.mjs?v=112';
-import {drawPowerGround,drawPowerStructures,drawPowerForeground,drawPowerActors,powerLights,powerSnow,powerShadow} from './power-art.mjs?v=113';
-import {drawPodGround,drawPodActors,drawPodForeground,podShadow,podLights,podMap,podBare,podSnow} from './pod-art.mjs?v=112';
-import {drawPrisonGround,drawPrisonStructures,drawPrisonActors,drawPrisonForeground,prisonLights,prisonShadow,prisonSnow,prisonBare} from './prison-art.mjs?v=113';
-import {drawStopGround,drawStopStructures,drawStopForeground,stopShadow,stopLights,stopBare} from './stop-art.mjs?v=113';
-import {drawScrapGround,drawScrapStructures,drawScrapActors,drawScrapForeground,scrapShadow,scrapLights,scrapBare} from './scrap-art.mjs?v=112';
-import {drawBoatGround,drawBoatStructures,drawBoatActors,drawBoatForeground,boatShadow,boatLights,boatBare} from './boat-art.mjs?v=113';
-import {drawTreeFarmGround,drawTreeFarmStructures,drawTreeFarmActors,drawTreeFarmForeground,treeFarmLights,treeFarmBare} from './treefarm-art.mjs?v=113';
-import {drawBridgeLamps,bridgeLampLights} from './bridge-lamps.mjs?v=112';
+import {drawPowerGround,drawPowerStructures,drawPowerForeground,drawPowerActors,powerLights,powerSnow,powerShadow} from './power-art.mjs?v=114';
+import {drawPodGround,drawPodActors,drawPodForeground,podShadow,podLights,podMap,podBare,podSnow} from './pod-art.mjs?v=114';
+import {drawPrisonGround,drawPrisonStructures,drawPrisonActors,drawPrisonForeground,prisonLights,prisonShadow,prisonSnow,prisonBare} from './prison-art.mjs?v=114';
+import {drawStopGround,drawStopStructures,drawStopForeground,stopShadow,stopLights,stopBare} from './stop-art.mjs?v=114';
+import {drawScrapGround,drawScrapStructures,drawScrapActors,drawScrapForeground,scrapShadow,scrapLights,scrapBare} from './scrap-art.mjs?v=114';
+import {drawBoatGround,drawBoatStructures,drawBoatActors,drawBoatForeground,boatShadow,boatLights,boatBare} from './boat-art.mjs?v=114';
+import {drawTreeFarmGround,drawTreeFarmStructures,drawTreeFarmActors,drawTreeFarmForeground,treeFarmLights,treeFarmBare} from './treefarm-art.mjs?v=114';
+import {drawBridgeLamps,bridgeLampLights} from './bridge-lamps.mjs?v=114';
 import {PLACES} from './east-places.mjs?v=112';
-import {box,cleared} from './east-kit.mjs?v=111';
+import {box,cleared} from './east-kit.mjs?v=114';
 const run=list=>eastOpen?(...args)=>{for(const f of list)f(...args);}:()=>{};
 // Lights and shadows follow the game clock, so whatever casts them must too.
 const timed=list=>{const f=run(list);return (c,g,a,_,...rest)=>f(c,g,a,g.time,...rest);};

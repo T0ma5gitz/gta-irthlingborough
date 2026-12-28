@@ -1,4 +1,4 @@
-import {RIDER} from './brother-look.mjs?v=113';
+import {RIDER} from './brother-look.mjs?v=114';
 import {KART_HIDE} from './borough-layout.mjs?v=112';
 const box=(c,x,y,w,h,color,r=2)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const dot=(c,x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();};

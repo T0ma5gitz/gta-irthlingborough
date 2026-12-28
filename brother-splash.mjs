@@ -1,18 +1,17 @@
 // Pictures for the two splash screens that introduce the brothers.
-import {portraitOf} from './brother-look.mjs?v=113';
-// Lewis's own pair: black mesh, black laces, silver eyelets, the big stitched
-// lettering up the side, and a wheel tucked into the lifted heel.
-const LETTERS='M446 1006L473 982L505 1042L526 1027L496 962L523 940L594 1124L574 1133L544 1068L524 1080L556 1141L536 1150zM536 930L598 883L612 933L577 956L587 988L613 972L626 1018L601 1032L612 1064L643 1048L656 1098L605 1120zM610 875L669 837L680 891L647 910L656 946L681 933L692 984L668 996L676 1032L707 1018L719 1072L667 1093zM680 830L702 818L737 1002L765 990L776 1049L729 1068zM742 799L764 789L786 866L781 783L803 776L808 921L826 1030L802 1039L784 930zM858 766L822 772L817 806L831 890L844 919L862 914L869 955L842 964L851 1020L884 1008L888 974L876 893L863 863L845 868L838 826L866 821z';
-const shoe=`<circle cx="800" cy="1176" r="46" fill="#0b0c0f" stroke="#4a4e58" stroke-width="6"/><circle cx="800" cy="1176" r="17" fill="#9aa0aa"/>
-<path d="M4 1172c-6 48 8 88 60 100 130 20 250 20 378 4 130-18 210-52 318-86 26-8 44-2 72-8 44-10 80-34 84-108z" fill="#f6f6f3" stroke="#c9ccd1" stroke-width="5"/><path d="M350 1254l-8 24M392 1252l-6 26M434 1250l-4 24M476 1240l-2 24M516 1232v22M772 1148c30-20 80-26 134-36" stroke="#b9bdc4" stroke-width="5" fill="none"/>
-<path d="M5 1160c140 46 290 70 432 84 130-16 262-74 346-104 60-20 104-22 130-50l-10-64-460 90z" fill="#0d0e11"/>
-<path d="M10 1172c-10-60 30-108 88-130 44-16 78-22 100-54 40-80 82-176 152-242 60-46 130-86 200-84 40 2 74 26 92 50 14-10 40-16 70-12 60 6 112 16 134 58 24 60 40 150 58 266-150 84-300 170-470 186-160-6-300-22-424-38z" fill="#191a1f"/>
-<path d="M660 736c24-28 74-34 122-20 32 10 50 32 60 62-54 4-116-6-182-42z" fill="#08090b"/><path d="M350 746c44-44 96-70 150-82 60-10 112 14 134 48-54 24-88 58-112 96-60-34-116-52-172-62z" fill="#24262c"/>
-<path d="M352 1000c44 18 78 30 100 22l68 130c-46 20-90 26-132 22-24-54-36-112-36-174z" fill="#131418"/><path d="M12 1166c130 38 252 54 374 58M352 1000c0 62 12 120 36 174M590 744c62-36 156 14 250 36" stroke="#34373f" stroke-width="5" fill="none"/>
-<text x="0" y="0" transform="translate(446 742) rotate(9) skewX(-14)" font-family="Arial,sans-serif" font-weight="900" font-size="38" fill="#f4f4f1">HEELYS</text>
-<g stroke="#050608" stroke-width="36" stroke-linecap="round" fill="none"><path d="M352 786c70 0 150 16 214 38M308 838c70 4 142 22 206 38M262 892c70 2 132 24 194 36M216 946c70-4 124 16 180 34"/></g><g stroke="#2d3037" stroke-width="5" fill="none" stroke-linecap="round"><path d="M352 776c70 0 150 16 214 38M308 828c70 4 142 22 206 38M262 882c70 2 132 24 194 36M216 936c70-4 124 16 180 34"/></g>
-<g fill="#0a0b0d" stroke="#aeb4bd" stroke-width="7"><circle cx="624" cy="774" r="13"/><circle cx="572" cy="822" r="11"/><circle cx="516" cy="874" r="11"/><circle cx="458" cy="926" r="11"/><circle cx="402" cy="980" r="11"/></g>
-<path d="${LETTERS}" fill="#191a1f" stroke="#f7f7f4" stroke-width="10" stroke-linejoin="round"/><path d="M60 1080c50-34 130-34 190-84" stroke="#3a3d46" stroke-width="7" fill="none" opacity=".7"/>`;
-const placed=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s}) translate(0 -650)">${shoe}</g>`;
-export const HEELYS_PICTURE=`<svg viewBox="0 0 250 150" role="img" aria-label="Lewis’s black and white Heelys, with a wheel in the heel"><defs><radialGradient id="heelyGlow"><stop offset="0" stop-color="#cfe8f2" stop-opacity=".5"/><stop offset="1" stop-color="#cfe8f2" stop-opacity="0"/></radialGradient></defs><ellipse cx="118" cy="78" rx="118" ry="74" fill="url(#heelyGlow)"/><ellipse cx="112" cy="142" rx="98" ry="6" fill="#0b1f2a66"/><g stroke="#9df0d5" stroke-width="3.4" stroke-linecap="round"><path d="M219 72h26M224 92h18M219 112h22"/></g>${placed(16,8,.215)}</svg>`;
+import {portraitOf} from './brother-look.mjs?v=114';
+// Lewis's own pair, drawn like everything else in the borough: flat colours, one
+// thick dark outline, and the thing that matters, a wheel in the heel.
+const shoe=`<g stroke="#17131f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<circle cx="42" cy="107" r="14" fill="#ff8fab"/><circle cx="42" cy="107" r="4.5" fill="#fff1e8" stroke-width="3"/>
+<path d="M21 42Q18 27 31 27Q39 27 43 34Q62 44 81 36L95 15Q103 7 112 15L123 35L160 59Q192 65 196 91H20Q11 66 21 42Z" fill="#343441"/>
+<path d="M160 59Q192 65 196 91H150Q145 71 160 59Z" fill="#fff7ee"/>
+<path d="M21 42Q16 66 20 91H48Q52 72 40 60Q28 54 21 42Z" fill="#fff7ee"/>
+<path d="M14 88H198Q206 88 204 98Q201 111 187 111H74Q66 111 63 104Q57 90 42 90Q27 90 22 103Q12 102 14 88Z" fill="#fff7ee"/></g>
+<path d="M62 78Q84 80 102 66T140 64" stroke="#fff7ee" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M92 24L82 42M29 34Q34 33 38 39" stroke="#5a5a6d" stroke-width="4" stroke-linecap="round" fill="none"/>
+<g stroke="#17131f" stroke-width="9" stroke-linecap="round"><path d="M104 38L122 30M114 48L132 40M126 57L143 49"/></g><g stroke="#fff7ee" stroke-width="5" stroke-linecap="round"><path d="M104 38L122 30M114 48L132 40M126 57L143 49"/></g>
+<path d="M76 101H186" stroke="#c9c3d1" stroke-width="4" stroke-linecap="round"/>`;
+const placed=(x,y,s,a)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">${shoe}</g>`;
+export const HEELYS_PICTURE=`<svg viewBox="0 0 250 150" role="img" aria-label="Lewis’s black and white Heelys, with a wheel in the heel"><ellipse cx="132" cy="138" rx="92" ry="7" fill="#0d0a1655"/><g stroke="#77ded8" stroke-width="5" stroke-linecap="round"><path d="M8 58H34M2 80H26M12 102H30"/></g>${placed(66,2,.8,-7)}${placed(38,24,.94,-4)}</svg>`;
 export const switchDemo=touch=>`<div class="switch-demo" aria-hidden="true"><i class="sd-me"><img src="${portraitOf('charlie')}?v=112" alt=""></i><i class="sd-a"><img src="${portraitOf('lewis')}?v=112" alt=""></i><i class="sd-b"><img src="${portraitOf('isaac')}?v=112" alt=""></i><b class="${touch?'':'mouse'}"></b></div>`;

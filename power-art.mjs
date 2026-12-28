@@ -1,6 +1,6 @@
 import {winter} from './season.mjs?v=112';
 import {POWER,POWER_HALL,POWER_DOOR,POWER_VENT,POWER_GAP,POWER_BUILDINGS,COOLING,CHIMNEY,COAL,TRANSFORMERS,POWER_FENCES,YARD_FENCES,POWER_FLOODS,POWER_CARS,POWER_VAN,INTERCOM} from './power-plan.mjs?v=112';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,tarmac,hatch,bays,block,bricks,pane,shutter,fan,fence,car,flood,signBoard} from './east-kit.mjs?v=111';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,tarmac,hatch,bays,block,bricks,pane,shutter,fan,fence,car,flood,signBoard} from './east-kit.mjs?v=114';
 const TAU=Math.PI*2;
 // The company mark: a lightning bolt over two river waves.
 export function neneLogo(c,x,y,s=1,text=true,ink='#1f5f86'){

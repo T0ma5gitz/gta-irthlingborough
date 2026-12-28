@@ -4,7 +4,7 @@
 import {eastOpen} from './act.mjs?v=112';
 import {tone,winter} from './season.mjs?v=112';
 import {signText} from './text-legibility.mjs?v=71';
-import {sceneGround,sceneStructures,sceneForeground,sceneBare,sceneSnow,sceneMap} from './east-scenes.mjs?v=113';
+import {sceneGround,sceneStructures,sceneForeground,sceneBare,sceneSnow,sceneMap} from './east-scenes.mjs?v=114';
 import {RIVER,WEST_BANK,EAST_BANK,RIVERSIDE,WORLD_EAST,riverAt,isRiver,BRIDGE,bridgePoint,BRIDGE_LAMPS,CLOSURE,EAST_WOODS,EAST_FIELDS,PYLONS} from './east-plan.mjs?v=112';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;
 export const box=(c,x,y,w,h,fill,r=2)=>{c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};

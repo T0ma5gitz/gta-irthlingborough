@@ -14,11 +14,6 @@ export const LOOKS={
 export function dressRider(id){const k=winterCast?LOOKS[id]:null;RIDER.top=k?.color||'#73d3d3';RIDER.arm=k?({charlie:'#d2621d',lewis:'#335fa6',isaac:'#367b4a'}[id]):'#79c6c6';}
 // Everything below is drawn in the person's own turned frame: x forward, the
 // jacket is the rounded box from (-8,-10) to (7,10).
-export function feet(c,k,walk,rolling){
- if(!k.heelys)return false;
- for(const [y,w] of [[-8,-walk],[3,walk]]){const x=rolling?(y<0?-9:-5):-7,dy=rolling?0:w;c.fillStyle='#f4f4f1';c.beginPath();c.roundRect(x-.3,y+dy-.4,14,6.8,3.3);c.fill();c.fillStyle='#17181c';c.beginPath();c.roundRect(x+.5,y+dy+.4,12.1,5.2,2.6);c.fill();c.strokeStyle='#f4f4f1';c.lineWidth=.6;c.beginPath();for(const u of [1.6,3.1,4.6]){c.moveTo(x+u,y+dy+(y<0?.9:3.4));c.lineTo(x+u,y+dy+(y<0?2.6:5.1));}c.stroke();}
- return true;
-}
 export function clothes(c,who){
  c.save();c.lineCap='round';
  if(who==='charlie'){

@@ -1,4 +1,4 @@
-import {LUNCH_ITEMS} from './sunday-lunch.mjs?v=112';
+import {LUNCH_ITEMS} from './sunday-lunch.mjs?v=114';
 import {LOCKED_SCREEN_SVG,PANDA_KEY_SVG} from './item-sprites.mjs?v=71';
 export const ITEMS={
  ...Object.fromEntries(LUNCH_ITEMS.map(i=>[i.id,{name:i.name,text:i.text}])),

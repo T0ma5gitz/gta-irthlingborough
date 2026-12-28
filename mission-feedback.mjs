@@ -18,7 +18,7 @@ export function missionJingleSamples(rate=48000){
 
 export class MissionPassedFeedback {
  constructor(element){this.element=element;this.remaining=0;}
- show(event){this.remaining=MISSION_PASSED_SECONDS;this.element.querySelector('[data-mission-title]').textContent=event.title;this.element.querySelector('[data-respect-earned]').textContent=event.respect?String(event.respect):'';this.element.querySelector('[data-respect-total]').textContent='Total respect: '+event.totalRespect;}
+ show(event){this.remaining=MISSION_PASSED_SECONDS;this.element.querySelector('[data-mission-title]').textContent=event.title;this.element.querySelector('[data-respect-earned]').textContent=event.respect?String(event.respect):'';this.element.querySelector('[data-respect-total]').textContent=event.tally||'Total respect: '+event.totalRespect;this.element.querySelector('p').hidden=!!event.tally;}
  step(dt,visible){if(visible)this.remaining=Math.max(0,this.remaining-Math.max(0,dt));const shown=visible&&this.remaining>0;this.element.hidden=!shown;if(shown){const age=MISSION_PASSED_SECONDS-this.remaining;this.element.style.opacity=String(Math.min(1,age/.25,this.remaining/.85));}return shown;}
  reset(){this.remaining=0;this.element.hidden=true;}
 }

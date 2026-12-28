@@ -1,10 +1,10 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
-import {Game} from './world.mjs?v=113';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=113';
+import {Game} from './world.mjs?v=114';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=114';
 import {ODD_JOBS} from './odd-jobs.mjs?v=34';
 import {SPECIES} from './compendium.mjs?v=71';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=112';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=114';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
 import {WAYFINDING} from './wayfinding.mjs?v=112';
 import {CHIP_FAN} from './chips-easter-egg.mjs?v=112';
@@ -20,7 +20,14 @@ export const CHAPTERS=[
  {id:'m5',act:1,name:'Before mission 5 · The Sting'},
  {id:'done',act:1,name:'Act 1 finished, everything else still to do'},
  {id:'hundred',act:1,name:'Act 1 at 100%'},
- {id:'act2',act:2,name:'Act 2 · Free roam as all three brothers'}
+ {id:'a2start',act:2,name:'Act 2 from the beginning',two:'dig'},
+ {id:'a2cross',act:2,name:'Act 2 · Under the Cross',two:'cave'},
+ {id:'a2title',act:2,name:'Act 2 · The title',two:'title'},
+ {id:'a2call',act:2,name:'Act 2 · Sunday, one o’clock',two:'sunday'},
+ {id:'a2garage',act:2,name:'Act 2 · Before the garage',two:'quiet'},
+ {id:'a2visit',act:2,name:'Act 2 · Before Visiting Time',two:'drive'},
+ {id:'a2board',act:2,name:'Act 2 · The plan goes up',two:'plan'},
+ {id:'act2',act:2,name:'Act 2 · Free roam as all three brothers',two:'free'}
 ];
 const RESPECT=[0,10,15,35,50,75];
 function story(g,missions){
@@ -49,10 +56,15 @@ export function chapterSave(id){
  if(id==='start')g=Game.newStory();
  else{
   g=new Game(null);const n={m1:0,m2:1,m3:2,m4:3,m5:4}[id]??5;story(g,n);
-  if(['hundred','act2'].includes(id)){everything(g);const s=JSON.parse(JSON.stringify(g.snapshot()));s.woodenSigns=WAYFINDING.map(w=>w.id);g=new Game(s,s.extras.profile);}
+  if(id==='hundred'||chapter.act>1){everything(g);const s=JSON.parse(JSON.stringify(g.snapshot()));s.woodenSigns=WAYFINDING.map(w=>w.id);g=new Game(s,s.extras.profile);}
  }
  const save=JSON.parse(JSON.stringify(g.snapshot()));delete save.family;
  // Six months later it is a bright morning at home.
  if(chapter.act>1)Object.assign(save,{act:2,worldMinutes:600,interior:null,inCar:false,onBike:false,player:{x:HOME.x,y:HOME.y+35,a:Math.PI/2,walk:0}});else delete save.act;
+ if(chapter.two){
+  const met=['plan','free'].includes(chapter.two);save.story.two={phase:chapter.two,passed:met?['Visiting Time']:[],said:{}};
+  // Later chapters begin on the Sunday the call came.
+  if(['quiet','drive','plan'].includes(chapter.two)){save.worldMinutes=790;save.weather={seed:141,day:2,fixed:3660};if(chapter.two==='quiet')Object.assign(save,{interior:'home',player:{x:262,y:300,a:Math.PI*.6,walk:0}});}
+ }
  return save;
 }

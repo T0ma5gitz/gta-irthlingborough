@@ -1,11 +1,14 @@
+import {ACT} from './act.mjs?v=112';
+import {ArmchairSeat} from './armchair.mjs?v=114';
+import {ActTwoStory} from './act-two-story.mjs?v=114';
 import {vehicleExitPose} from './vehicle-exit.mjs?v=112';
-import {TheSting} from './the-sting.mjs?v=113';
-import {GrandTheftAudi} from './grand-theft-audi.mjs?v=113';
-import {FollowingTrail} from './following-trail.mjs?v=113';
+import {TheSting} from './the-sting.mjs?v=114';
+import {GrandTheftAudi} from './grand-theft-audi.mjs?v=114';
+import {FollowingTrail} from './following-trail.mjs?v=114';
 import {SIZE,HOME} from './borough-layout.mjs?v=112';
-import {VEHICLE_NOTES} from './home-garage.mjs?v=113';
+import {VEHICLE_NOTES} from './home-garage.mjs?v=114';
 import {ARMCHAIR_POSE,HOME_STANDING_POSE,RISE_SECONDS,CONTROLLER_DROP_AT,risePose} from './home-scene.mjs?v=112';
-import {FamiliarCar,BROTHERS_POINT,WARD_MISSION_POINT,REPAIR_TRANSPORTER} from './familiar-car.mjs?v=112';
+import {FamiliarCar,BROTHERS_POINT,WARD_MISSION_POINT,REPAIR_TRANSPORTER} from './familiar-car.mjs?v=114';
 
 export const STORY_ID='phase2-the-ball';
 export const STORY_CONFIG={respect:10,pursuitSpeedRatio:.94,openingSpeed:155,boardingSeconds:2.8,pursuitDelay:3};
@@ -52,6 +55,10 @@ export class MainStory {
   this.state.version=3;this.state.arrivalParked=valid&&raw.arrivalParked===true;this.legacyJourney=valid&&(raw.version||1)<3;this.state.controllerDropped=valid&&(raw.controllerDropped===true||raw.controllerDropped===undefined&&!['dormant','available','opening','opening-dialog'].includes(raw.phase));
   this.state.brothersGaming=valid&&raw.brothersGaming===true;
   this.followup=new FamiliarCar(valid&&raw.phase==='complete'?raw.mission2:null);this.trail=new FollowingTrail(valid?raw.mission3:null);this.audi=new GrandTheftAudi(valid?raw.mission4:null);this.sting=new TheSting(valid?raw.mission5:null);
+  // Act 2 carries on where Act 1's finished story stopped.
+  this.two=ACT>1&&this.sting.complete?new ActTwoStory(raw?.two):null;
+  // Before that, a seat at home is the way into it.
+  this.seat=ACT>1?null:new ArmchairSeat(raw?.seat);
   this.cars=SALOON_PARKS.map(car);
   if(valid&&Array.isArray(raw.cars))for(let i=0;i<2;i++)if(pose(raw.cars[i]))Object.assign(this.cars[i],{x:raw.cars[i].x,y:raw.cars[i].y,a:raw.cars[i].a,speed:0});
   this.pursuit={cars:this.cars,grace:3,bust:0,escape:0,seen:false,age:0};
@@ -64,17 +71,17 @@ export class MainStory {
  get phase(){return this.state.phase;}
  get fifth(){return this.fourth&&this.audi.phase==='complete';}
  get fourth(){return this.third&&(this.trail.phase==='complete'||this.trail.phase==='vault'&&this.trail.state.vaultReturn==='complete');}
- get ambientAllowed(){return this.fifth?this.sting.ambientAllowed:this.fourth?this.audi.ambientAllowed:this.third?this.trail.ambientAllowed:this.phase==='complete'&&(this.followup.waiting||this.followup.alerting);}
+ get ambientAllowed(){if(this.two)return this.two.ambient;return this.fifth?this.sting.ambientAllowed:this.fourth?this.audi.ambientAllowed:this.third?this.trail.ambientAllowed:this.phase==='complete'&&(this.followup.waiting||this.followup.alerting);}
  get third(){return this.phase==='complete'&&this.followup.phase==='complete';}
  get pursuit(){return this.third&&this.trail.pursued?this.trail.pursuit:this._pursuit;}
  set pursuit(value){this._pursuit=value;}
  get stage(){return STAGES[this.phase];}
  get present(){return this.phase!=='dormant';}
  get hasBall(){return this.state.ball;}
- get active(){return this.phase==='complete'?(this.fifth?this.sting.active:this.fourth?this.audi.active:this.third?this.trail.active:this.followup.active):this.present&&this.phase!=='available';}
+ get active(){if(this.two?.active)return true;return this.phase==='complete'?(this.fifth?this.sting.active:this.fourth?this.audi.active:this.third?this.trail.active:this.followup.active):this.present&&this.phase!=='available';}
  get chasing(){return this.phase==='chase'||this.third&&this.trail.pursued;}
  get getaway(){return this.phase==='getaway'||this.chasing;}
- get controlLocked(){if(this.fourth&&this.trail.phase==='vault')return true;return ['opening','opening-dialog','opening-rise','found','pickup','emergence','confrontation','failed'].includes(this.phase)||this.phase==='complete'&&(this.fifth?this.sting.locked:this.fourth?this.audi.locked:this.third?this.trail.locked:this.followup.locked);}
+ get controlLocked(){if(this.two?.locked||this.seat?.locked)return true;if(this.fourth&&this.trail.phase==='vault')return true;return ['opening','opening-dialog','opening-rise','found','pickup','emergence','confrontation','failed'].includes(this.phase)||this.phase==='complete'&&(this.fifth?this.sting.locked:this.fourth?this.audi.locked:this.third?this.trail.locked:this.followup.locked);}
  get arrivalExitLocked(){return this.phase==='ball'&&!this.state.arrivalParked;}
  get parkingMarker(){return this.arrivalExitLocked?BALL_PARK:null;}
  get seated(){return this.phase==='opening'||this.phase==='opening-dialog';}
@@ -83,10 +90,10 @@ export class MainStory {
  get missionMarker(){if(this.fifth)return this.sting.phase==='available'?{...this.audi.game.rs3,number:5}:null;return this.third?(this.trail.phase==='available'?{...WARD_MISSION_POINT,number:3}:this.homeMarker):this.homeMarker;}
  get transporter(){return !this.present?null:this.third?this.trail.transporter:this.followup.state.transporterGone?null:{...TRANSPORTER,loaded:true,scale:1,angle:0};}
  get industrialBall(){return this.present&&this.phase!=='complete'&&!this.hasBall;}
- get identity(){if(this.fifth)return 'm5:'+this.sting.phase;if(this.fourth)return 'm4:'+this.audi.phase;if(this.third)return 'm3:'+this.trail.phase;return this.phase==='complete'?'m2:'+this.followup.phase:this.phase;}
+ get identity(){if(this.two)return 'a2:'+this.two.phase;if(this.fifth)return 'm5:'+this.sting.phase;if(this.fourth)return 'm4:'+this.audi.phase;if(this.third)return 'm3:'+this.trail.phase;return this.phase==='complete'?'m2:'+this.followup.phase:this.phase;}
  sync(g){if(!this.present)return;if(this.phase==='complete'){if(this.fifth){this.audi.sync(g);this.sting.sync(g);}else if(this.fourth)this.audi.sync(g);else if(this.third)this.trail.sync(g);else this.followup.sync(g);return;}g.stage=this.stage;g.done=false;g.free=this.phase==='available';}
  transition(phase,g){this.state.phase=phase;this.state.elapsed=0;this.dialogueQueued=false;this.sync(g);g.emit('save');}
- attach(g){if(this.legacyJourney&&this.phase==='ball'&&(!g.inCar||g.activeVehicle!=='rs3'))this.state.arrivalParked=true;this.legacyJourney=false;this.audi.game=g;this.sting.game=g;this.sync(g);this.trail.attach(g,this.third);if(this.fourth)this.audi.attach(g);if(this.fifth)this.sting.attach(g);if(this.phase==='complete'&&g.interior==='home')this.state.brothersGaming=true;if(this.seated||this.phase==='opening-rise'){g.inCar=false;g.onBike=false;g.interior='home';g.insideShop=false;Object.assign(g.player,this.seated?SOFA_POSE:risePose(this.state.elapsed));}if(this.getaway||this.phase==='failed'){g.wanted=0;g.cops=[];g.bust=0;g.escape=0;g.arrested=false;}}
+ attach(g){if(this.legacyJourney&&this.phase==='ball'&&(!g.inCar||g.activeVehicle!=='rs3'))this.state.arrivalParked=true;this.legacyJourney=false;this.audi.game=g;this.sting.game=g;this.sync(g);this.trail.attach(g,this.third);if(this.fourth)this.audi.attach(g);if(this.fifth)this.sting.attach(g);if(this.two)this.two.attach(g);if(this.phase==='complete'&&g.interior==='home')this.state.brothersGaming=true;if(this.seated||this.phase==='opening-rise'){g.inCar=false;g.onBike=false;g.interior='home';g.insideShop=false;Object.assign(g.player,this.seated?SOFA_POSE:risePose(this.state.elapsed));}if(this.getaway||this.phase==='failed'){g.wanted=0;g.cops=[];g.bust=0;g.escape=0;g.arrested=false;}}
  begin(g){g.inCar=false;g.onBike=false;g.interior='home';g.insideShop=false;g.shopReturn=HOME;g.wanted=0;g.cops=[];g.resetDrivingInputs(true);Object.assign(g.player,SOFA_POSE);this.transition('opening',g);g.syncPookie();g.emit('scene');}
  start(g){if(this.phase==='dormant'||this.phase==='available')this.begin(g);else this.resume(g);}
  resume(g){
@@ -97,6 +104,7 @@ export class MainStory {
  }
  beat(key,g){if(this.dialogueQueued)return;this.dialogueQueued=true;const lines=copy(STORY_DIALOGUE[key]);lines.at(-1).push({after:'story:'+key});g.emit('extraDialog',{lines});}
  dialogueDone(key,g){
+  if(key.startsWith('a2-')){this.two?.dialogueDone(key.slice(3),g);return;}
   if(key.startsWith('m5-')&&this.fifth){this.sting.dialogueDone(key.slice(3),g);return;}
   if(key.startsWith('m4-')&&this.fourth){this.audi.dialogueDone(key.slice(3),g);return;}
   if(key.startsWith('m3-')&&this.third){this.trail.dialogueDone(key.slice(3),g);return;}
@@ -108,6 +116,7 @@ export class MainStory {
  pickupDone(g,id){if(this.third){this.trail.pickupDone(id,g);return;}if(this.phase==='pickup')this.transition('emergence',g);}
  onVehicleEnter(id,g){if(this.fifth){this.sting.onVehicleEnter(id,g);return;}if(this.third){this.trail.onVehicleEnter(id,g);return;}if(this.phase!=='get-car'||id!=='rs3')return;this.state.introduced=true;this.state.arrivalParked=false;this.state.carOrigin={x:g.rs3.x,y:g.rs3.y,a:g.rs3.a};g.adventure.data.garageUnlocked=true;g.emit('vehicleUnlock',{id:'rs3',first:false,line:VEHICLE_NOTES.rs3.line});this.transition('ball',g);}
  objective(g){
+  if(this.two){const next=this.two.objective(g);if(next||this.two.active)return next;}
   if(this.phase==='complete')return this.fifth?this.sting.objective(g):this.fourth?this.audi.objective(g):this.third?this.trail.objective(g):this.followup.objective(g);
   if(this.phase==='available')return {mission:1,story:true,kind:'interact',title:'The Ball',hint:'Return home and speak to Lewis and Isaac to start the new story.',...(g.interior==='home'?{x:242,y:205,room:'home'}:{...HOME,room:'home'})};
   if(this.phase==='get-car')return {...missions[1],story:true,step:1,totalSteps:4,progress:0,x:g.rs3.x,y:g.rs3.y};
@@ -117,7 +126,9 @@ export class MainStory {
   return null;
  }
  actionLabel(g){
+  if(this.two){const label=this.two.actionLabel(g);if(label||this.two.grandma)return label;}
   if(this.controlLocked)return '';
+  if(this.seat?.seen){const label=this.seat.actionLabel(g);if(label)return label;}
   if(this.phase==='complete'){const label=this.fifth?(this.sting.actionLabel(g)||this.audi.actionLabel(g)||(this.trail.actionLabel(g)==='CLIMB CRATE'?'CLIMB CRATE':'')):this.fourth?(this.audi.actionLabel(g)||(this.trail.actionLabel(g)==='CLIMB CRATE'?'CLIMB CRATE':'')):this.third?this.trail.actionLabel(g):this.followup.actionLabel(g);if(label)return label;return !g.interior&&!g.circuit.active&&!g.riding&&this.transporter?.loaded&&distance(g.player,TRANSPORTER)<150?'LOOK AT YELLOW CAR':'';}
   if(g.interior==='home'&&!g.riding&&distance(g.player,BROTHERS_POINT)<85&&this.phase==='available')return 'TALK TO LEWIS & ISAAC';
   if(g.interior||g.circuit.active||g.riding||!this.present)return '';
@@ -128,6 +139,8 @@ export class MainStory {
   return '';
  }
  act(g){const label=this.actionLabel(g);if(!label)return false;
+  if(this.two?.actionLabel(g)===label)return this.two.act(g);
+  if(this.seat?.actionLabel(g)===label)return this.seat.act(g);
   if(this.fourth&&label==='CLIMB CRATE')return this.trail.act(g);
   if(this.phase==='complete'&&label!=='LOOK AT YELLOW CAR')return this.fifth?(this.sting.act(g)||this.audi.act(g)):this.fourth?this.audi.act(g):this.third?this.trail.act(g):this.followup.act(g);
   if(label==='TALK TO LEWIS & ISAAC'){this.begin(g);return true;}
@@ -140,8 +153,8 @@ export class MainStory {
  }
  blocked(x,y,r,ignore=null){if(this.fifth&&this.sting.blocked(x,y,r))return true;if(this.third)return this.trail.blocked(x,y,r,ignore);if(this.trail.blocked(x,y,r)&&Math.abs(x-1570)<r+8)return true;const t=this.transporter;return !!t&&x+r>t.x-t.w/2&&x-r<t.x+t.w/2&&y+r>t.y-t.h/2&&y-r<t.y+t.h/2;}
  get brothers(){if(this.fifth&&this.sting.started)return this.sting.brothers(this.audi.game);if(this.fourth)return this.audi.visibleBrothers(this.audi.game);if(!this.present)return [];if(this.brothersGaming)return BROTHERS.map(b=>b.name==='Lewis'?{...b,...SOFA_POSE,seated:true,controller:true}:{...b,x:158,y:355,a:Math.PI,walk:0,lying:true});return BROTHERS.map(b=>{if(this.phase!=='opening')return {...b,...b.end,a:Math.atan2(SOFA_POSE.y-b.end.y,SOFA_POSE.x-b.end.x),walk:0};const path=[{x:340,y:430},{x:328,y:402},{x:328,y:282},{x:445,y:282},{x:445,y:212},{x:270,y:212},{x:242,y:245},{x:210,y:259},b.end];return {...b,...travel(path,Math.max(0,this.state.elapsed-b.delay)*STORY_CONFIG.openingSpeed)};});}
- onEnterInterior(id,g){if(this.fifth){this.sting.onEnterInterior(id,g);return;}if(this.fourth){this.audi.onEnterInterior(id,g);return;}if(this.third){this.trail.onEnterInterior(id,g);return;}if(this.phase==='complete'){if(id==='home'){this.state.brothersGaming=true;g.emit('save');}this.followup.onEnterInterior(id,g);}}
- onLeaveInterior(id,g){if(this.fifth){this.sting.onLeaveInterior(id,g);return;}if(this.fourth){this.audi.onLeaveInterior(id,g);return;}if(this.third){this.trail.onLeaveInterior(id,g);return;}if(this.phase==='complete')this.followup.onLeaveInterior(id,g);}
+ onEnterInterior(id,g){this.two?.onEnterInterior(id,g);if(this.fifth){this.sting.onEnterInterior(id,g);return;}if(this.fourth){this.audi.onEnterInterior(id,g);return;}if(this.third){this.trail.onEnterInterior(id,g);return;}if(this.phase==='complete'){if(id==='home'){this.state.brothersGaming=true;g.emit('save');}this.followup.onEnterInterior(id,g);}}
+ onLeaveInterior(id,g){this.two?.onLeaveInterior(id,g);if(this.fifth){this.sting.onLeaveInterior(id,g);return;}if(this.fourth){this.audi.onLeaveInterior(id,g);return;}if(this.third){this.trail.onLeaveInterior(id,g);return;}if(this.phase==='complete')this.followup.onLeaveInterior(id,g);}
  get masked(){
   if(this.fifth&&this.sting.started)return this.sting.visibleActors(this.audi.game).filter(p=>p.kind==='masked');
   if(this.third)return this.trail.actors;
@@ -160,6 +173,8 @@ export class MainStory {
  retry(g){if(this.fifth)return this.sting.retry(g);if(this.fourth)return this.audi.retry(g);if(this.third)return this.trail.retry(g);if(this.phase!=='failed'||!this.state.checkpoint)return false;const checkpoint=this.state.checkpoint;g.interior=null;g.insideShop=false;g.inCar=false;g.onBike=false;g.arrested=false;g.destroyed=null;g.impounded=null;g.activeVehicle='rs3';Object.assign(g.player,checkpoint.player,{walk:0});Object.assign(g.rs3,checkpoint.rs3,{speed:0});g.impacts.clear(g.rs3);g.clearGhost();g.wanted=0;g.cops=[];g.bust=0;g.escape=0;this.cars=SALOON_PARKS.map(car);this.state.attempts++;this.release(g);g.syncPookie();g.emit('scene');g.emit('toast',{text:'Checkpoint restored · get back to Gertrude!'});return true;}
  complete(g){if(this.phase==='complete')return false;const d=g.adventure.data;d.missionAwards??={};const awarded=d.missionAwards[STORY_ID]?0:STORY_CONFIG.respect;if(awarded){d.respect=(Number.isFinite(d.respect)?d.respect:0)+awarded;d.missionAwards[STORY_ID]=awarded;}this.transition('complete',g);for(const c of this.cars)c.speed=0;this.pursuit.bust=0;this.pursuit.escape=0;g.emit('ambient',{speaker:'Charlie',text:'Phew! That was close. I think I’ve lost them.'});g.emit('missionPassed',{title:'The Ball',respect:awarded,totalRespect:d.respect||0});g.emit('save');return true;}
  step(dt,g,{pursuitDriven=false}={}){
+  if(this.two){this.two.step(dt,g);if(this.two.locked)return;}
+  else if(this.fifth&&this.sting.complete){this.seat.step(dt,g);if(this.seat.locked)return;}
   if(!this.present)return;if(this.phase==='complete'){if(this.fifth){if(this.trail.phase==='vault')this.trail.step(dt,g);this.sting.step(dt,g);this.sting.sync(g);}else if(this.fourth){if(this.trail.phase==='vault')this.trail.step(dt,g);this.audi.step(dt,g);this.audi.sync(g);}else if(this.third)this.trail.step(dt,g);else this.followup.step(dt,g);return;}this.state.elapsed+=dt;
   if(this.phase==='opening'&&this.brothers.every(b=>b.arrived)){this.transition('opening-dialog',g);this.beat('opening',g);}
   else if(this.phase==='opening-rise'){Object.assign(g.player,risePose(this.state.elapsed));g.syncPookie();if(!this.state.controllerDropped&&this.state.elapsed>=CONTROLLER_DROP_AT){this.state.controllerDropped=true;g.emit('controllerDrop');g.emit('save');}if(this.state.elapsed>=RISE_SECONDS){Object.assign(g.player,STANDING_POSE);this.transition('get-car',g);g.emit('ambient',{speaker:'Charlie',text:'Dad leaves me in charge for one day…'});}}
@@ -174,5 +189,5 @@ export class MainStory {
    if(this.state.elapsed>=STORY_CONFIG.pursuitDelay-1e-8)this.transition('chase',g);
   }else if(this.chasing&&!pursuitDriven){this.pursuit.grace=Math.max(0,this.pursuit.grace-dt);g.updatePolice(dt,this.pursuit);}
  }
- snapshot(){return {...copy(this.state),mission2:this.followup.snapshot(),mission3:this.trail.snapshot(),mission4:this.audi.snapshot(),mission5:this.sting.snapshot(),cars:this.cars.map(c=>({x:c.x,y:c.y,a:c.a})),pursuit:{bust:this.pursuit.bust,escape:this.pursuit.escape,grace:this.pursuit.grace,age:this.pursuit.age}};}
+ snapshot(){return {...copy(this.state),mission2:this.followup.snapshot(),mission3:this.trail.snapshot(),mission4:this.audi.snapshot(),mission5:this.sting.snapshot(),...(this.two?{two:this.two.snapshot()}:{}),...(this.seat?.seen?{seat:true}:{}),cars:this.cars.map(c=>({x:c.x,y:c.y,a:c.a})),pursuit:{bust:this.pursuit.bust,escape:this.pursuit.escape,grace:this.pursuit.grace,age:this.pursuit.age}};}
 }

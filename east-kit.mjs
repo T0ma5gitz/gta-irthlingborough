@@ -105,5 +105,6 @@ export function workwear(c,kit){
  if(kit==='hivis'||kit==='hat'){if(kit==='hivis'){c.fillStyle='#e9efe4';c.fillRect(-5,-10,2.4,20);c.fillRect(1,-10,2,4);c.fillRect(1,6,2,4);}dot(c,5,0,6.9,'#c98f1c');dot(c,4.6,-.4,6.1,'#f7c83c');line(c,0,-.4,9.6,-.4,'#fbe08a',1.8);}
  else if(kit==='stripes'){c.fillStyle='#23282e';for(const u of [-7,-2.6,1.8])c.fillRect(u,-9.6,2.3,19.2);dot(c,4,0,6.6,'#23282e');dot(c,4,0,5.4,'#eceae2');line(c,2.6,-5,2.6,5,'#23282e',1.8);line(c,6.2,-4.4,6.2,4.4,'#23282e',1.6);}
  else if(kit==='cap'){dot(c,5,0,6.6,'#1f3a63');box(c,8,-4.4,5,8.8,'#16294a',2);dot(c,4,0,4.6,'#2f5590');}
+ else if(kit==='police'){box(c,-6.4,-8.4,11,16.8,'#151d2b',3);box(c,-4.6,-8.4,2.4,16.8,'#e8ea62',0);box(c,-1.6,-8.4,1.6,16.8,'#dfe6ea',0);for(const y of [-9.6,7])box(c,-3,y,5,2.6,'#e8ea62',1);dot(c,5,0,6.8,'#141b27');box(c,8,-4.6,5,9.2,'#0c1119',2);dot(c,4,0,5,'#24344b');box(c,8.4,-1.4,1.6,2.8,'#cfd6d8',.6);for(let i=0;i<8;i+=2)box(c,4+Math.cos(i*.785)*5.6-.8,Math.sin(i*.785)*5.6-.8,1.6,1.6,'#f1f4f6',0);}
  else if(kit==='guard'){dot(c,5,0,6.6,'#1d2631');box(c,7,-4.6,5,9.2,'#141b24',2);dot(c,4,0,4.8,'#2e3b49');box(c,-5,-3,3,6,'#cfd6d8',1);}
 }

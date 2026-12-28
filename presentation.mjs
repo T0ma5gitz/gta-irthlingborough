@@ -2,13 +2,14 @@
 // game state and never changes story, mission, input or save state.
 
 const MISSION_TITLES=['','The Ball','A Familiar Car','Following the Trail','Grand Theft Audi','The Sting'];
+const ACT_TWO_TITLES=['','Visiting Time'];
 const TITLE_SECONDS=4.6,DIP_SECONDS=.5,BAR_RELEASE_SECONDS=1,METER_SECONDS=5.2;
 // Five missions (10+5+20+15+25) and three odd jobs (5 each). Display scale only.
 export const RESPECT_MAX=90,RESPECT_MILESTONE=15;
 
 // Which story mission is running right now (0 = none).
 export function runningMission(g){
- const s=g?.story;if(!s)return 0;
+ const s=g?.story;if(!s)return 0;if(s.two)return s.two.mission?20+s.two.mission:0;
  if(s.phase!=='complete')return s.active?1:0;
  if(s.fifth)return s.sting.active?5:0;
  if(s.fourth)return s.audi.active?4:0;
@@ -44,8 +45,8 @@ export class Presentation{
   // Wait for a clear screen (no dialogue, phone or cutscene lock) before titling.
   if(this.pending&&playing&&clear&&this.cardAge<0){
    const n=this.pending;this.pending=0;this.cardAge=0;
-   this.card.querySelector('small').textContent='MISSION '+n;
-   this.card.querySelector('strong').textContent=MISSION_TITLES[n];
+   this.card.querySelector('small').textContent=n>20?'ACT 2 · MISSION '+(n-20):'MISSION '+n;
+   this.card.querySelector('strong').textContent=n>20?ACT_TWO_TITLES[n-20]:MISSION_TITLES[n];
   }
   if(this.cardAge>=0&&playing){this.cardAge+=dt;if(this.cardAge>TITLE_SECONDS)this.cardAge=-1;}
   // Respect: animate from the old total to the new one once the screen is clear.

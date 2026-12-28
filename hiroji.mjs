@@ -1,5 +1,5 @@
-import {environmentAmbientBusy} from './environment-eggs.mjs?v=112';
-import {sayAmbient,ageAmbient} from './speech.mjs?v=112';
+import {environmentAmbientBusy} from './environment-eggs.mjs?v=114';
+import {sayAmbient,ageAmbient} from './speech.mjs?v=114';
 import {BUILDINGS} from './borough-plan.mjs?v=112';
 const building=BUILDINGS.find(b=>b.id==='pub');
 export const HIROJI_DOOR={x:building.x+building.w/2,y:building.y+building.h+24};

@@ -1,6 +1,6 @@
 import {CAMPUS,CLUB_GATE} from './borough-layout.mjs?v=112';
 import {VEHICLES,VEHICLE_IDS,tyrePoints} from './vehicles.mjs?v=112';
-import {BIKE,MOTO} from './bicycle.mjs?v=113';
+import {BIKE,MOTO} from './bicycle.mjs?v=114';
 export const RACE_IDS=[...VEHICLE_IDS,'bicycle','motocross'];
 export const raceVehicleInfo=id=>(VEHICLES[id]?.displayName?{...VEHICLES[id],model:VEHICLES[id].displayName}:VEHICLES[id])||(id==='motocross'?{model:MOTO.name,color:'#e6a354'}:{model:BIKE.name,color:'#d38ca8'});
 export const CIRCUIT_GATE=CLUB_GATE;

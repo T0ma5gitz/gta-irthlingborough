@@ -19,7 +19,7 @@ export class WorldClock{
   this.light={};
   this.update(0);
  }
- get display(){return this.mode==='day'?720:this.mode==='night'?0:this.minutes;}
+ get display(){return this.staged!=null?this.staged:this.mode==='day'?720:this.mode==='night'?0:this.minutes;}
  get text(){
   const n=Math.floor(this.display+1e-8)%1440;
   return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
@@ -32,7 +32,7 @@ export class WorldClock{
  }
  update(dt,advance=true){
   const before=this.minutes;
-  if(advance&&this.mode==='dynamic'){
+  if(advance&&this.staged==null&&this.mode==='dynamic'){
    // Map to elapsed seconds in the 20-minute cycle to split boundary frames exactly.
    const seconds=(before<300?before/2:before<1260?before-150:1110+(before-1260)/2);
    const next=(seconds+dt)%1200;
@@ -50,6 +50,8 @@ export class WorldClock{
   l.sun=ease((h-5.7)/1.8)*(1-ease((h-18)/1.8));
   l.soft=Math.abs(arc);
   this.weather.update(l,this.mode,this.minutes,advance?dt:0,this.minutes<before);
+  // A scene can set its own hour and its own sky; the real ones wait.
+  if(this.stagedSnow)Object.assign(l,this.stagedSnow);
   if(this.from){
    const t=ease((this.elapsed+=dt)/1.65);
    for(const key in l)l[key]=mix(this.from[key],l[key],t);

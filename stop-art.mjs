@@ -1,8 +1,8 @@
 // The truck stop: a British petrol station with a shop, a lorry park, a jet
 // wash and a price sign that nobody likes looking at.
 import {STOP,STOP_SHOP,STOP_DOOR,FORECOURT,PUMPS,LEGS,TOTEM,STOP_FLOODS,WASH,AIR,STOP_FENCES} from './yards-plan.mjs?v=112';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,tarmac,hatch,bays,block,pane,fence,flood} from './east-kit.mjs?v=111';
-import {standing} from './power-art.mjs?v=113';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,tarmac,hatch,bays,block,pane,fence,flood} from './east-kit.mjs?v=114';
+import {standing} from './power-art.mjs?v=114';
 const TAU=Math.PI*2,navy='#1f3a63',gold='#ffc93f',cream='#f6f1e3';
 export function star(c,x,y,r,fill=gold,a=-Math.PI/2){c.fillStyle=fill;c.beginPath();for(let i=0;i<10;i++){const q=i%2?r*.44:r,u=a+i*TAU/10;i?c.lineTo(x+Math.cos(u)*q,y+Math.sin(u)*q):c.moveTo(x+Math.cos(u)*q,y+Math.sin(u)*q);}c.closePath();c.fill();}
 export function wardstar(c,x,y,s=1,ink=cream){star(c,x-52*s,y,13*s);words(c,'WARDSTAR',x+10*s,y+.5*s,19*s,ink,100*s);}

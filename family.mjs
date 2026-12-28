@@ -5,14 +5,14 @@
 import {ACT} from './act.mjs?v=112';
 import {CAR_SPAWNS,HOME} from './borough-layout.mjs?v=112';
 import {VEHICLE_IDS} from './vehicles.mjs?v=112';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=112';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=114';
 import {withinVehicle} from './walk-clearance.mjs?v=112';
-import {freeDoor} from './vehicle-access.mjs?v=112';
+import {freeDoor} from './vehicle-access.mjs?v=114';
 import {MAZE} from './yards-plan.mjs?v=112';
 import {Heelys} from './heelys.mjs?v=112';
 import {SQUEEZE,cleanNooks,nookAt,NOOKS} from './nooks.mjs?v=112';
 
-import {cleanSeen,lookAround} from './act-two.mjs?v=112';
+import {cleanSeen,lookAround} from './act-two.mjs?v=114';
 
 export const BROTHER_IDS=['charlie','lewis','isaac'];
 export const BROTHERS={
@@ -61,26 +61,31 @@ export class Family{
   this.records=Object.fromEntries(BROTHER_IDS.map(id=>[id,clean(id,saved?.records?.[id])]));
   this.met=new Set((Array.isArray(saved?.met)?saved.met:[]).filter(id=>BROTHER_IDS.includes(id)));this.met.add(this.active);
   this.told=!!saved?.told;this.heelysSeen=!!saved?.heelysSeen;this.chats={...(saved?.chats||{})};this.nooks=cleanNooks(saved?.nooks);this.seen=cleanSeen(saved?.seen);
-  this.heelys=new Heelys();this.clock=0;this.sync();
+  this.heelys=new Heelys();this.clock=0;
+  // Set by the story: who he appears to be, whether it is minding the other
+  // two, and whether he is out of sight altogether.
+  this.guise=null;this.held=false;this.hidden=false;this.sync();
  }
  snapshot(){return {active:this.active,met:[...this.met],told:this.told,heelysSeen:this.heelysSeen,chats:{...this.chats},nooks:[...this.nooks],seen:[...this.seen],records:Object.fromEntries(BROTHER_IDS.map(id=>{const {x,y,a,interior,ride,lastVehicle,lastBike,onFootLoan,routine,away}=this.records[id];return [id,{x,y,a,interior,ride,lastVehicle,lastBike,onFootLoan,routine,away}];}))};}
  sync(){SQUEEZE.small=this.enabled&&this.active==='isaac';}
- get name(){return BROTHERS[this.active].name;}
- get wheels(){return this.enabled&&this.active==='lewis';}
+ get name(){return this.guise?'Grandma':BROTHERS[this.active].name;}
+ get wheels(){return this.enabled&&!this.guise&&this.active==='lewis';}
  // The other two, wherever they are. The same objects every frame, so hopping,
  // idling and speech stay attached to them.
  others(g){
-  if(!this.enabled||g.circuit.active)return [];
+  if(!this.enabled||this.guise||g.circuit.active)return [];
   return BROTHER_IDS.filter(id=>id!==this.active).map(id=>this.person(id)).filter(p=>!p.record.ride&&(p.record.interior||null)===(g.interior||null));
  }
  person(id){
   const p=(this.people??={})[id]??={id:'brother-'+id,who:id,...BROTHERS[id],id:'brother-'+id,walk:0};
-  const r=this.records[id];p.record=r;p.x=r.x;p.y=r.y;p.a=r.a;p.walk=r.walk||0;p.rolling=!!r.rolling;p.washing=!!r.washing;p.sweeping=!!r.sweeping;p.scale=BROTHERS[id].scale;return p;
+  const r=this.records[id];p.record=r;p.x=r.x;p.y=r.y;p.a=r.a;p.walk=r.walk||0;p.rolling=!!r.rolling;p.washing=!!r.washing;p.sweeping=!!r.sweeping;p.lying=!!r.lying;p.controller=!!r.controller;p.seated=!!r.controller;p.passenger=!!r.passenger;p.lift=r.lift||0;p.scale=BROTHERS[id].scale;return p;
  }
  // Where a brother can be found, wherever he is. Used by the camera and map.
  place(g,id){if(id===this.active)return g.mapActor;const r=this.records[id];return r.interior?INTERIORS[r.interior].door:r;}
 
  // ---- Switching -----------------------------------------------------------
+ // The story has finished with them: back to their own lives.
+ sendOut(){for(const id of BROTHER_IDS)if(id!==this.active)this.records[id]={...fresh(id),lastVehicle:this.records[id].lastVehicle,lastBike:this.records[id].lastBike};}
  refusal(g){
   if(!this.enabled)return 'off';
   if(g.wanted||g.pursuitActive)return 'Lose the police first.';
@@ -131,7 +136,7 @@ export class Family{
 
  // ---- Everyday life -------------------------------------------------------
  step(g,dt){
-  if(!this.enabled||g.circuit.active)return;
+  if(!this.enabled||this.held||g.circuit.active)return;
   this.clock+=dt;const me=g.mapActor;
   for(const id of BROTHER_IDS){
    if(id===this.active)continue;const r=this.records[id],at=r.interior?INTERIORS[r.interior].door:r,d=dist(at,me);
@@ -198,7 +203,7 @@ export class Family{
  }
 
  // ---- Talking to one another ---------------------------------------------
- near(g){return g.riding?null:this.others(g).filter(p=>dist(p,g.player)<58).sort((a,b)=>dist(a,g.player)-dist(b,g.player))[0]||null;}
+ near(g){return g.riding||this.held?null:this.others(g).filter(p=>dist(p,g.player)<58).sort((a,b)=>dist(a,g.player)-dist(b,g.player))[0]||null;}
  actionLabel(g){const p=this.near(g);return p?'TALK TO '+p.name.toUpperCase():'';}
  act(g){
   const p=this.near(g);if(!p)return false;

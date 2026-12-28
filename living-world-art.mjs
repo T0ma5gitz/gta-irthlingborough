@@ -1,6 +1,6 @@
 import {tone,winter} from './season.mjs?v=112';
-import {crowdOffset} from './crowd-hop.mjs?v=112';
-import {PLAZA,FROG_HOME} from './living-world.mjs?v=113';
+import {crowdOffset} from './crowd-hop.mjs?v=114';
+import {PLAZA,FROG_HOME} from './living-world.mjs?v=114';
 import {isWater,surfaceAt} from './terrain.mjs?v=112';
 import {flowerClearOfRoutes} from './flower-placement.mjs?v=112';
 const TAU=Math.PI*2,distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);

@@ -1,10 +1,10 @@
 import {cameras} from './phone-preferences.mjs?v=98';
-import {START_LIGHTS} from './three-lap-race.mjs?v=113';
+import {START_LIGHTS} from './three-lap-race.mjs?v=114';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Both vehicles use their own velocity and heading. A faster ride opens the
 // view and puts more space ahead of the rider, independent of the parked car.
 export function cameraTarget(g,width,height){
- const garage=g.garageIntro?.camera(width,height);if(garage)return garage;
+ const garage=g.garageIntro?.camera(width,height);if(garage)return garage;const two=g.story?.two?.cameraTarget(g,width,height);if(two)return two;
  const actor=g.actor,base=clamp(Math.min(width/980,height/690),.55,1.15),trail=g.story?.third?g.story.trail:null,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
  const audi=g.story?.fourth?g.story.audi:null;
  const sting=g.story?.fifth?g.story.sting:null;if(sting?.active){const focus=sting.cameraTarget?.(g,width,height);if(focus)return focus;}
@@ -24,4 +24,4 @@ export function cameraTarget(g,width,height){
  return {x:actor.x+Math.cos(actor.a)*lead,y:actor.y+Math.sin(actor.a)*lead,
   zoom:base*(cameras.vehicle==="close"?(bike?1.48:1.08):(bike?1.28:.88))*(1-ratio*(bike?.14:.09)),lead};
 }
-import {bikeStats} from './bicycle.mjs?v=113';
+import {bikeStats} from './bicycle.mjs?v=114';

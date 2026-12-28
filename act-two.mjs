@@ -2,8 +2,8 @@
 import {ACT} from './act.mjs?v=112';
 import {NOOKS} from './nooks.mjs?v=112';
 import {PLACES} from './east-places.mjs?v=112';
-import {INTERIORS} from './interiors.mjs?v=112';
-import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=112';
+import {INTERIORS} from './interiors.mjs?v=114';
+import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=114';
 const TITLES={power:'Nene Power',prison:'HMP Nene View'};
 export const EAST_PLACES=PLACES.filter(p=>p.name).map(p=>({...p.area,id:p.id,name:TITLES[p.id]||p.name.toLowerCase().replace(/(^|[ -])[a-z]/g,s=>s.toUpperCase())}));
 export const ACT_TWO_MISSIONS=['Visiting Time','You Alright, Larry?','Do Not Pull','A Day at the Pod','Grand Theft Grandma'];
@@ -18,9 +18,9 @@ export function lookAround(family,g){
  return null;
 }
 export function actTwoGroups(g){
- const f=g.family,places=EAST_PLACES.filter(p=>f.seen.has(p.id)),rooms=ACT_TWO_ROOMS.filter(id=>f.seen.has(id)),met=Object.keys(ACT_TWO_NAMES).filter(id=>f.met.has(id)),ways=NOOKS.filter(n=>f.nooks.has(n.id));
+ const f=g.family,passed=g.story?.two?.state.passed||[],places=EAST_PLACES.filter(p=>f.seen.has(p.id)),rooms=ACT_TWO_ROOMS.filter(id=>f.seen.has(id)),met=Object.keys(ACT_TWO_NAMES).filter(id=>f.met.has(id)),ways=NOOKS.filter(n=>f.nooks.has(n.id));
  return [
-  {id:'act2-story',icon:'🎯',title:'Story',n:0,total:ACT_TWO_MISSIONS.length,list:ACT_TWO_MISSIONS.map(()=>['???','','Coming soon','unknown'])},
+  {id:'act2-story',icon:'🎯',title:'Story',n:passed.length,total:ACT_TWO_MISSIONS.length,list:ACT_TWO_MISSIONS.map(m=>passed.includes(m)?[m,'','Passed','done']:['???','','Still to come','unknown'])},
   {id:'act2-brothers',icon:'👟',title:'Brothers played',n:met.length,total:3,list:Object.entries(ACT_TWO_NAMES).map(([id,name])=>[name,'',f.met.has(id)?'Played':'Not yet',f.met.has(id)?'done':''])},
   {id:'act2-places',icon:'🌉',title:'Over the river',n:places.length,total:EAST_PLACES.length,list:places.map(p=>[p.name,'','Found','done']),rest:'place'},
   {id:'act2-rooms',icon:'🚪',title:'New interiors',n:rooms.length,total:ACT_TWO_ROOMS.length,list:rooms.map(id=>[INTERIORS[id].name,'','Visited','done']),rest:'door'},
