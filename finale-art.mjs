@@ -2,12 +2,13 @@
 import {box,dot,line,oval,shape,hash,shutter,words} from './east-kit.mjs?v=127';
 import {drawBeast,drawSheet} from './pod-cars.mjs?v=129';
 import {crateArt} from './larry-art.mjs?v=129';
-import {laundryCart,lampAt} from './prison-art.mjs?v=129';
+import {laundryCart,lampAt} from './prison-art.mjs?v=130';
 import {TOWERS} from './prison-plan.mjs?v=118';
 import {drawVehicleExplosion} from './vehicle-health.mjs?v=128';
 import {bodyShape} from './impact-physics.mjs?v=128';
-import {SHED,UNDER,GATE,SPARE,LAUNDRY,HIDES,torchAt} from './finale-plan.mjs?v=129';
-import {POOL} from './riot.mjs?v=129';
+import {SHED,UNDER,GATE,SPARE,LAUNDRY,HIDES,SPREAD,torchAt} from './finale-plan.mjs?v=130';
+import {inventoryPicture} from './inventory.mjs?v=130';
+import {POOL} from './riot.mjs?v=130';
 import {BRIDGE_STATE} from './bridge-state.mjs?v=128';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const mine=g=>g.story?.two?.finale||null;
@@ -51,15 +52,21 @@ export function drawFinaleActors(c,g,person,drawCar,body,time=0){
  for(const v of q.fleet)if(v.visible!==false&&!v.crushed)drawCar(c,v,false,!!v.police);
  for(const v of q.edge)if(['landed'].includes(p))drawCar(c,v,false,true);
  if(['cart','spotted'].includes(p)&&q.cartAt&&(p==='cart'||q.hid==='cart')){const m=q.moved>0&&!c.still?Math.sin(time*26)*.03:0;laundryCart(c,q.cartAt.x,q.cartAt.y,m);const t=Math.max(0,Math.sin(time*.7))*(q.moved>0?0:1);if(q.lit<=0&&t>.8){dot(c,q.cartAt.x-4,q.cartAt.y-3,4.4,'#d5b28a');for(const s of [-2,2])dot(c,q.cartAt.x-4+s,q.cartAt.y-3.5,.8,'#20262c');}}
- if(['gotya','busted','smash','getin','dash'].includes(p)&&q.cartAt)laundryCart(c,q.cartAt.x,q.cartAt.y+34,.2);
+ if(p==='hopin'){const e=q.state.elapsed,k=e-.72,w=k>0&&!c.still?Math.sin(k*26)*.07*Math.exp(-k*5):0;laundryCart(c,LAUNDRY.x,LAUNDRY.y,w);if(k>=0)inTheWash(c,person,LAUNDRY,q.sink);}
+ if(['gotya','busted','smash','getin','dash'].includes(p)&&q.cartAt){const e=q.state.elapsed,w=p==='gotya'&&!c.still?e<.4?Math.sin(time*26)*.03:Math.sin(e*24)*.05*clamp((e-.5)*4)*clamp((1.6-e)*2):0;laundryCart(c,q.cartAt.x,q.cartAt.y,(q.cartAt.a||0)+w);if(p==='gotya'&&e<.95)inTheWash(c,person,q.cartAt,q.sink);}
  for(const w of q.actors){if(w.visible===false)continue;
   if(w.lying){fallen(c,w,person);continue;}c.save();c.globalAlpha*=w.opacity??1;
-  const bare=w.hatOff>.35;person(c,bare?{...w,kit:'officer-bare'}:w,w.color,1.1,w.trim);
-  if(bare){const k=clamp((w.hatOff-.35)/.65),d=4+k*8;c.save();c.translate(w.x+Math.cos(w.a)*d,w.y+Math.sin(w.a)*d+k*3);box(c,-6,-5,12,10,'#141b27',5);line(c,-5.6,0,5.6,0,'#e9eef2',2);dot(c,0,-2.6,1.5,'#d9c26a');c.restore();}
+  person(c,w,w.color,1.1,w.trim);
   if(w.arm)for(const s of [-1,1])line(c,w.x+Math.cos(w.a+s*.7)*8,w.y+Math.sin(w.a+s*.7)*8,w.x+Math.cos(w.a+s*.35)*20,w.y+Math.sin(w.a+s*.35)*20-Math.abs(Math.sin(time*9+s))*2,w.color,4.6);
   if(w.kit==='mechanic'&&p==='strip'&&Math.hypot(g.player.x-w.x,g.player.y-w.y)<420){const u=Math.sin(time*7)*4;line(c,w.x+6,w.y-5,w.x+12+u,w.y-18,'#3f5b73',4);dot(c,w.x+12+u,w.y-19,3,'#d5b28a');}
   c.restore();}
  for(const b of q.bits)if(b.z<60)bit(c,b);
+}
+// Down among the pillowcases, or on the way back up out of them. sink: 0 standing in it, 1 gone.
+function inTheWash(c,person,at,sink){
+ if(sink>=1)return;const s=1-.3*sink;c.save();c.globalAlpha*=clamp((1-sink)*3);person(c,{id:'fin-wash',name:'Grandma',kit:'stripes',x:at.x,y:at.y-3+sink*2,a:PI/2,walk:0,nameless:true},'#eceae2',1.1*s,'#2f3b46');c.restore();
+ // The washing closes over her as she goes.
+ c.save();c.globalAlpha*=clamp(sink*2.2);for(const [u,v,r,k] of [[-11,-4,8.5,'#f3f1ea'],[10,-6,8,'#f8f6ef'],[-5,4,8,'#c9d2d6'],[8,3,8.5,'#dfe4e4'],[0,-2,8,'#f3f1ea']]){const o=1.35-.35*sink;oval(c,at.x+u*o,at.y+v*o,r*(.55+.45*sink),r*.72*(.55+.45*sink),k,u*.1);}c.restore();
 }
 function bit(c,b){c.save();c.globalAlpha*=clamp(b.life*2.4);if(b.z>1){c.globalAlpha*=.28;oval(c,b.x+b.z*.2,b.y+b.z*.2,b.w*.6,b.h*.6,'#0b1016');c.globalAlpha/=.28;}c.translate(b.x,b.y-b.z*.7);if(b.round){dot(c,0,0,b.w*.5,b.color);c.restore();return;}c.rotate(b.a);box(c,-b.w/2,-b.h/2,b.w,b.h,b.color,1);box(c,-b.w/2,-b.h/2,b.w,Math.max(1,b.h*.25),'#ffffff40',1);c.restore();}
 
@@ -148,7 +155,41 @@ export function drawFinaleRoom(c,g,person,body,time=0){
  if(p==='sheetoff'&&g.interior==='base'){const off=1-q.sheet;if(q.sheet<.995){c.save();c.translate(UNDER.x,UNDER.y);c.rotate(UNDER.a);c.scale(1.94,1.94);drawBeast(c,{x:0,y:0,a:0},body,{lamps:0});c.restore();}
   if(q.sheet>.01){c.save();c.translate(UNDER.x-off*96,UNDER.y-off*78);c.scale(2*(1-off*.42),2.08*(1-off*.5));c.globalAlpha=clamp(q.sheet*5);drawSheet(c,0,0,-PI/2+off*.7);c.restore();}
   if(q.sheet<.35){c.save();c.globalAlpha=clamp((.35-q.sheet)*5);const x=396,y=186;shape(c,[[x-26,y+6],[x-16,y-14],[x+2,y-10],[x+16,y-17],[x+27,y+2],[x+13,y+15],[x-8,y+11]],'#a39c88');shape(c,[[x-22,y+4],[x-14,y-11],[x+2,y-7],[x+14,y-13],[x+22,y+1],[x+11,y+11],[x-7,y+7]],'#cfc8b4');line(c,x-12,y-4,x+8,y+4,'#a39c88',1.4);c.restore();}}
+ if(p==='lunch'&&g.interior==='grandma')sundayLunch(c);
  if(p==='lunch'&&g.interior==='grandma'||q.steve&&g.interior==='power-station'&&['stroll','lever'].includes(p))for(const w of q.actors)person(c,w,w.color,w.name==='Grandma'?1.12:1.08,w.trim);
+}
+// ---- Sunday lunch, everybody's favourite -------------------------------------------------------
+// Two things in the kitchen already have a picture: the same one that was in his pocket.
+const plated={};
+function picture(c,id,x,y,s,a=0){
+ let i=plated[id];if(!i&&typeof Image!=='undefined'){i=plated[id]=new Image();i.src='data:image/svg+xml,'+encodeURIComponent(inventoryPicture(id).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" ').replace(/<ellipse cx="65" cy="114"[^>]*>/,''));}
+ if(!i?.complete||!i.naturalWidth)return;c.save();c.translate(x,y);c.rotate(a);c.drawImage(i,-s/2,-s/2,s,s);c.restore();
+}
+const plate=(c,x,y,r=17)=>{oval(c,x+1.5,y+2.5,r,r,'#3a2c2840');dot(c,x,y,r,'#f6f1e6');dot(c,x,y,r*.76,'#e6decf');dot(c,x-.5,y-.6,r*.71,'#fbf7ee');};
+const egg=(c,x,y,s=1)=>{c.fillStyle='#fffdf6';c.beginPath();for(let i=0;i<=14;i++){const n=i/14*TAU,r=s*(5.1+Math.sin(n*3+x)*.7+Math.cos(n*2+y)*.6);c.lineTo(x+Math.cos(n)*r,y+Math.sin(n)*r);}c.closePath();c.fill();c.strokeStyle='#ddd2ba';c.lineWidth=.5;c.stroke();dot(c,x+.3,y,2.4*s,'#f2a625');dot(c,x-.4,y-.7,.9*s,'#ffd978');};
+function bacon(c,x,y,a,l=13){c.save();c.translate(x,y);c.rotate(a);c.lineCap='round';for(const [o,w,k] of [[0,4.4,'#a8443d'],[-.9,1.3,'#f1c3b1'],[1.1,.9,'#e8a797']]){c.strokeStyle=k;c.lineWidth=w;c.beginPath();for(let i=0;i<=8;i++){const u=-l/2+l*i/8,v=o+Math.sin(i*1.5)*1.1;i?c.lineTo(u,v):c.moveTo(u,v);}c.stroke();}c.restore();}
+function toast(c,x,y,a,s=1){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);box(c,-4.9,-4.4,10.6,10.4,'#5a3a2240',2.4);box(c,-5.4,-5.2,10.6,10.4,'#a8682f',2.6);box(c,-4.2,-4,8.2,8,'#e2ae66',1.8);box(c,-1.9,-1.8,3.6,3.2,'#fbe48e',.8);c.restore();}
+function cheese(c,x,y,a,s=1){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);shape(c,[[-5,4.4],[6,1.4],[6,3.6],[-5,6.6]],'#cf8f1f');shape(c,[[-5,-4.4],[6,1.4],[-5,4.4]],'#f6c945');dot(c,-2.6,-.6,1.1,'#dda22c');dot(c,.6,1.3,.8,'#dda22c');dot(c,-3,2.5,.7,'#dda22c');c.restore();}
+function sausage(c,x,y,a,l=11){c.save();c.translate(x,y);c.rotate(a);c.lineCap='round';line(c,-l/2,.7,l/2,.7,'#54291a',5);line(c,-l/2,0,l/2,0,'#96512f',4.3);line(c,-l/2+1,-1,l/2-2,-1,'#c98556',1.1);for(const u of [-2.4,.4,3.2])line(c,u,-1.4,u+1,1.2,'#5d2f1c',.8);c.restore();}
+function cutlery(c,x,y,a,r=20){c.save();c.translate(x,y);c.rotate(a);c.lineCap='round';line(c,-7,-r,5,-r,'#aab4b9',1.5);for(const v of [-1.3,0,1.3])line(c,5,-r+v,8.6,-r+v,'#aab4b9',.7);line(c,-7,r,1,r,'#8d979d',1.7);line(c,1,r,8.6,r,'#dfe6e9',2.1);c.restore();}
+function sundayLunch(c){
+ const {x,y,w,h}=SPREAD,X=x+w/2,Y=y+h/2;box(c,270,253,218,166,'#c3b3a8',5);c.strokeStyle='#dccfc4';c.lineWidth=2;c.strokeRect(276,259,206,154);
+ for(const [u,v,a] of [[348,266,0],[410,266,0],[379,404,0],[279,335,1],[479,335,1]]){const k=a?[15,30]:[30,15];box(c,u-k[0]/2,v-k[1]/2,k[0],k[1],'#8f7f84',4);box(c,u-k[0]/2+2,v-k[1]/2+2,k[0]-4,k[1]-4,'#a99aa0',3);}
+ box(c,x+4,y+7,w,h,'#3a2c2838',10);box(c,x,y,w,h,'#8d7469',9);box(c,x+2,y+2,w-4,h-5,'#a98d80',8);box(c,x+8,y+7,w-16,h-15,'#efe4d2',5);c.strokeStyle='#c9757a';c.lineWidth=1.4;c.strokeRect(x+11.500,y+10.500,w-23,h-22);
+ // Charlie: a ribeye, and something cold to go with it.
+ const A={x:x+29,y:Y+1},B={x:348,y:y+27},C={x:410,y:y+27},D={x:x+w-29,y:Y+1},E={x:X,y:y+h-26};
+ cutlery(c,A.x,A.y,0,20.5);plate(c,A.x,A.y,17);picture(c,'lunch-ribeye',A.x,A.y-1,33);picture(c,'coke',A.x+3,A.y+33,25);
+ // Lewis and Isaac: the works, with cheese.
+ for(const [P,s] of [[B,1],[C,-1]]){plate(c,P.x,P.y,17);egg(c,P.x-5*s,P.y-5);egg(c,P.x+4.500*s,P.y-7,.92);bacon(c,P.x-5*s,P.y+4.500,.25*s,14);bacon(c,P.x-3*s,P.y+9,.12*s,13);toast(c,P.x+8*s,P.y+4,.3*s,.95);cheese(c,P.x+24*s,P.y-8,s>0?-.3:PI+.3,.85);}
+ // Dad: everything else, and a cup of tea.
+ cutlery(c,D.x,D.y,PI,20.5);plate(c,D.x,D.y,17);c.save();c.beginPath();c.ellipse(D.x+4,D.y+7.500,8,5.400,-.2,0,TAU);c.fillStyle='#c2501f';c.fill();for(let i=0;i<17;i++){const n=hash(i,7),a=n%628/100,r=Math.sqrt((n>>>9)%100/100);oval(c,D.x+4+Math.cos(a)*r*6.600,D.y+7.500+Math.sin(a)*r*4,1.500,1,i%3?'#e2803f':'#eb9a58',a);}c.restore();
+ sausage(c,D.x-6,D.y+4,1.35);sausage(c,D.x-11,D.y+1,1.5);egg(c,D.x+6,D.y-5);bacon(c,D.x-4,D.y-9,-.2,13);
+ {const m={x:D.x+12,y:D.y-32};oval(c,m.x+1,m.y+1.800,8,8,'#3a2c2838');dot(c,m.x,m.y,8,'#e9e2d4');dot(c,m.x,m.y,6.400,'#d3cab9');c.strokeStyle='#3f78a8';c.lineWidth=2.200;c.beginPath();c.arc(m.x+6.400,m.y+1,3,-1.4,1.7);c.stroke();dot(c,m.x,m.y,5.200,'#3f78a8');dot(c,m.x,m.y,4,'#a9703f');dot(c,m.x-1,m.y-1,1.300,'#c99463');}
+ // Grandma: a little sandwich and a glass of water. She has had a big week.
+ plate(c,E.x,E.y,16);for(const [u,v,a] of [[-4.500,.5,0],[5,1,.35]]){c.save();c.translate(E.x+u,E.y+v);c.rotate(a);shape(c,[[-6,5],[6,5.600],[0,-5]],'#7c4f2a');shape(c,[[-6,3.800],[6,4.200],[0,-6]],'#b9803f');shape(c,[[-4.600,3],[4.600,3.300],[0,-4.500]],'#f3e2bd');line(c,-5.600,4.500,5.600,4.900,'#6fa052',1.200);line(c,-5,5.700,5,6,'#e39a9d',.9);c.restore();}
+ {const m={x:E.x+28,y:E.y+2};oval(c,m.x+1,m.y+1.600,5.600,5.600,'#3a2c2830');dot(c,m.x,m.y,5.600,'#dfeff4');dot(c,m.x,m.y,4.500,'#a9d3e2');dot(c,m.x-1.300,m.y-1.400,1.500,'#ffffffd0');c.strokeStyle='#ffffff';c.lineWidth=.8;c.beginPath();c.arc(m.x,m.y,5.300,0,TAU);c.stroke();}
+ // In the middle, for anybody still hungry.
+ {const m={x:X,y:Y-4};box(c,m.x-15,m.y-6,30,15,'#7b5a3850',3);box(c,m.x-16,m.y-8,30,15,'#b98c57',3);for(let i=0;i<4;i++)toast(c,m.x-11+i*5.600,m.y-.5,.08*(i%2?1:-1),.82);}
 }
 const FOODS=[(c,s,k)=>{dot(c,0,0,4*s,k);dot(c,-1.4*s,-1.2*s,1.5*s,'#ffffff80');},(c,s,k)=>{box(c,-6*s,-2.4*s,12*s,4.8*s,k,2.4*s);line(c,-4*s,-1*s,4*s,-1*s,'#ffffff66',1);},(c,s,k)=>{for(const [x,y] of [[-3,0],[2,-2],[2,3],[-1,-3]])dot(c,x*s,y*s,2*s,k);},(c,s,k)=>{shape(c,[[-5*s,-3*s],[3*s,-5*s],[6*s,2*s],[-2*s,5*s]],k);}];
 // Between the furniture and Grandma: a couple of dozen people and their dinners.

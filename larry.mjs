@@ -1,7 +1,7 @@
 // "You Alright, Larry?" Lewis goes in for a truck and some fireworks, and
 // accidentally gets a job. The act's story owns this and hands it every
 // question while it is running; when it is over it is thrown away.
-import {INTERIORS} from './interiors.mjs?v=128';
+import {INTERIORS} from './interiors.mjs?v=130';
 import {tow,makeTrailer} from './towing.mjs?v=111';
 import {startIncident} from './incident.mjs?v=128';
 import {Errand} from './errand.mjs?v=122';

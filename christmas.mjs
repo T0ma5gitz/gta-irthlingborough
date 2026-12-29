@@ -5,7 +5,7 @@ import {cover,winter} from './season.mjs?v=112';
 import {random,seed,sprite} from './summer.mjs?v=103';
 import {BUILDINGS} from './borough-plan.mjs?v=128';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';
-import {INTERIORS} from './interiors.mjs?v=128';
+import {INTERIORS} from './interiors.mjs?v=130';
 import {onRoad} from './terrain.mjs?v=128';
 import {poles} from './street-fixtures.mjs?v=128';
 import {BLACKOUT} from './blackout.mjs?v=127';
@@ -394,7 +394,14 @@ export function drawOverhead(c,g,area){
 }
 // ---- Indoors ------------------------------------------------------------------
 export function indoorTree(c,x,y,id){
- if(id==='home'){firTree(c,x,y,62,{body:'#dcd9d0',light:'#ffffff',bulbs:[W],n:46,top:W,glow:9});gift(c,x-20,y-3,11,'#3a8f95','#f2efe2');gift(c,x+9,y-1,10,'#b8323b','#f2d68a');}
+ if(id==='home'){
+  // The proper one: green, and every single thing in the box is on it.
+  const h=92;c.fillStyle='#2b2a3a30';c.beginPath();c.ellipse(x+3,y+4,33,9,0,0,TAU);c.fill();firTree(c,x,y,h,{bulbs:MIX,n:40,glow:9,top:null});
+  c.lineCap='round';for(const [k,half] of [[.16,25],[.33,19.5],[.5,14.5],[.67,9]]){const v=y-h*k,sag=half*.3;for(const [ink,w,dash] of [['#b98a2c',3.4,[]],['#f3d679',2.2,[]],['#fff6cf',1.3,[1.4,3.2]]]){c.strokeStyle=ink;c.lineWidth=w;c.setLineDash(dash);c.beginPath();c.moveTo(x-half,v-3);c.quadraticCurveTo(x-half*.1,v+sag+3,x+half,v-5);c.stroke();}}c.setLineDash([]);
+  for(const [u,v,r,ink] of [[-20,.13,3.4,'#c9303c'],[-6,.1,3.6,'#3f78c2'],[10,.13,3.4,'#d9a62e'],[21,.15,3.1,'#8c4bb0'],[-13,.28,3.2,'#d9a62e'],[1,.25,3.4,'#c9303c'],[14,.31,3,'#3f78c2'],[-8,.43,3,'#8c4bb0'],[6,.42,3,'#d9a62e'],[-4,.59,2.7,'#c9303c'],[6,.62,2.5,'#3f78c2'],[0,.76,2.4,'#d9a62e']]){const X=x+u,Y0=y-h*v;dot(c,X+.6,Y0+.9,r,'#12281e55');dot(c,X,Y0,r,ink);dot(c,X-r*.3,Y0-r*.35,r*.36,'#ffffffc8');box(c,X-.8,Y0-r-1.4,1.6,1.8,'#e6cf87',0);}
+  star(c,x,y-h*.985,7.2,Y,1,'steady',22);
+  gift(c,x-30,y-4,14,'#3a8f95','#f2efe2');gift(c,x+13,y-2,13,'#b8323b','#f2d68a');gift(c,x-12,y+2,11,'#e4d9c4','#b8323b');gift(c,x+3,y+4,9,'#5a4a8c','#f2d68a');
+ }
  else{firTree(c,x,y,58,{bulbs:MIX,n:36,glow:9});gift(c,x+8,y-2,12,'#7a4b86','#f2d68a');gift(c,x-19,y-1,10,'#2f6f55','#f3efe4');}
 }
 const plain=['cave','police','farm-office'];

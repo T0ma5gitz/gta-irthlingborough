@@ -42,7 +42,7 @@ export const RUN_UP=[9590,5300],SKID={x:9622,y:6150};
 // Nose to tail, right across the way out. There is no driving round it, only over it.
 export const CORDON=[{x:9504,y:5796,a:2.1},{x:9676,y:5796,a:PI-2.1},{x:9590,y:5744,a:0}];
 // The little gatehouse. Out of its door, between the laundry cart and the gates, to her.
-export const LODGE_DOOR={x:9760,y:6070},GATE_RUN=[{x:9738,y:6086},{x:9668,y:6072},{x:9616,y:6016},{x:9550,y:5993}],GATE_FLEE=[{x:9600,y:6004},{x:9664,y:6050},{x:9738,y:6084},{x:9760,y:6070}];
+export const LODGE_DOOR={x:9760,y:6070},GATE_RUN=[{x:9738,y:6086},{x:9668,y:6072},{x:9616,y:6016},{x:9550,y:5993}],GATE_FLEE=[{x:9430,y:5964},{x:8864,y:5962}];
 // A torch is held out in front, in the right hand, and points where he does.
 export const torchAt=p=>({x:p.x+Math.cos(p.a)*17-Math.sin(p.a)*7,y:p.y+Math.sin(p.a)*17+Math.cos(p.a)*7-(p.lift||0)});
 // ---- Police on the roads ----------------------------------------------------------
@@ -59,7 +59,11 @@ export const SPARE=[{...bridgePoint(545,-24),w:58,h:78,a:BRIDGE.angle},{...bridg
 export const EDGE_CARS=[{along:968,across:-38,a:.16},{along:986,across:30,a:-.12},{along:1096,across:0,a:0}];
 // ---- Home again -------------------------------------------------------------------
 export const FIT_BAY={x:4050,y:2676,a:-PI/2},WAITING={x:3938,y:2650,a:.6};
+// In along the shop front and through his own door, well clear of whoever is in the bay.
+export const SHOP_DOOR={x:4224,y:2580},WAY_IN=[{x:3956,y:2600},{x:4222,y:2600},SHOP_DOOR];
 export const inBay=c=>c.x>REPAIR_BAY.x-10&&c.x<REPAIR_BAY.x+REPAIR_BAY.w+10&&c.y>REPAIR_BAY.y-10&&c.y<REPAIR_BAY.y+REPAIR_BAY.h+14;
 export const DROP={x:4950,y:4742},HER_PATH=[{x:4900,y:4690},{x:4730,y:4680},{x:GRANDMA_DOOR.x,y:GRANDMA_DOOR.y+18}];
 export const DRIVEWAY={x:3160,y:5030},FRONT_DOOR={x:HOME.x,y:HOME.y};
-export const TABLE={charlie:{x:310,y:334,a:0},lewis:{x:352,y:286,a:PI/2},isaac:{x:412,y:286,a:PI/2},dad:{x:452,y:336,a:PI},grandma:{x:382,y:386,a:-PI/2}};
+// It pulls out, on a Sunday.
+export const SPREAD={x:293,y:282,w:172,h:106};
+export const TABLE={charlie:{x:281,y:335,a:0},lewis:{x:348,y:269,a:PI/2},isaac:{x:410,y:269,a:PI/2},dad:{x:477,y:335,a:PI},grandma:{x:379,y:401,a:-PI/2}};

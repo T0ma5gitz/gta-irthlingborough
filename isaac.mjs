@@ -1,7 +1,7 @@
 // "Do Not Pull." Isaac goes to find out how to turn a town off, and gets
 // further in than anybody should. The act's story owns this and hands it every
 // question while it is running; when it is over it is thrown away.
-import {INTERIORS} from './interiors.mjs?v=128';
+import {INTERIORS} from './interiors.mjs?v=130';
 import {startIncident} from './incident.mjs?v=128';
 import {Errand} from './errand.mjs?v=122';
 import {ISAAC_LINES,ISAAC_SAYS,OVERHEARD_BELOW,LOOKS_AT} from './isaac-script.mjs?v=123';

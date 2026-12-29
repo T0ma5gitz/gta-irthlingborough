@@ -1,7 +1,7 @@
 import {evade} from './pedestrian-hop.mjs?v=128';
 import {clearChipShot} from './chips-easter-egg.mjs?v=128';
 import {sayAmbient,ageAmbient} from './speech.mjs?v=128';
-import {SportsGames,SPORTS,HOOPS} from './sports.mjs?v=128';
+import {SportsGames,SPORTS,HOOPS} from './sports.mjs?v=130';
 export {SPORTS};
 import {REC_PITCH} from './borough-layout.mjs?v=128';
 import {COURT} from './outskirts-plan.mjs?v=122';

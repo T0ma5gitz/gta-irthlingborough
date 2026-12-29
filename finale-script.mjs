@@ -27,7 +27,7 @@ export const FIN_SAYS={
  rowdy:['Leave my cue alone!','You started it!','I don’t even play pool!','Best of three?','That was my GOOD shoe!','WAAAAAGH!','Mind the table tennis!','Get on my back!'],
  guards:['Get off!','Calm down!','You’ll regret this!','Put the sausage DOWN!','That’s your pudding gone!','Break it up!','I’m telling the governor!','Not in the face!'],
  chaos:'Time I was off.',late:['Everyone inside! Now!','It’s all kicking off in there!','Who’s watching the front? …Anyone?'],
- oi:'Oi!',move:'Did that cart just move?',wind:'Must’ve been the wind.',
+ ahh:'Ahhh!',damn:'Damn',sir:'Actually sir, it’s a bridge',was:'WAS a bridge...',dots:'...',oi:'Oi!',move:'Did that cart just move?',wind:'Must’ve been the wind.',
  got:'Got ya! Nice try, Grandma.',
  getin:'Grandma, get in!',floor:'You’re late! FLOOR IT!',crushed:'Whoa.',whoops:'Whoops!',beast:'This thing is a beast!',bright:'Don’t get any bright ideas.',stop:['Stop! Police!','STOP!','Pull over!','Stop! …Please?'],
  ramp:'Charlie, why is there a ramp?',hold:'Hold on!',jesus:'Jesus, Mary and Joseph—',now:'Lewis, NOW!',did:'I think we did it!',

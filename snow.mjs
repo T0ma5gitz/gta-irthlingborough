@@ -4,16 +4,16 @@
 import {roads,junctionPatches,waters,isWater,surfaceAt} from './terrain.mjs?v=128';
 import {NATURE,CROSS,SCHOOL_FIELD} from './borough-layout.mjs?v=128';
 import {RIVER,RIVERSIDE} from './east-plan.mjs?v=128';
-import {eastBare,eastSnow} from './east-art.mjs?v=129';
+import {eastBare,eastSnow} from './east-art.mjs?v=130';
 import {EAST_LANES} from './east-places.mjs?v=128';
 import {CONTAINERS,TYRE_ISLANDS} from './outskirts-plan.mjs?v=122';
-import {INTERIORS} from './interiors.mjs?v=128';
+import {INTERIORS} from './interiors.mjs?v=130';
 import {trackPoints,CIRCUIT} from './circuit.mjs?v=129';
 import {bodyShape} from './impact-physics.mjs?v=128';
 import {random,seed} from './summer.mjs?v=103';
 import {ripple} from './rain-art.mjs?v=128';
 import {snowyShrub} from './winter.mjs?v=112';
-import {buildings} from './lighting.mjs?v=129';
+import {buildings} from './lighting.mjs?v=130';
 import {WORLD_WEST} from './world-bounds.mjs?v=71';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;
 const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
@@ -309,6 +309,14 @@ export function tread(p,x=p.x,y=p.y,size=1,wheels=false){
  if(d<13*size)return;
  if(d<60&&!p.hop?.lift){const a=Math.atan2(dy,dx);m.side=-m.side;footAt=put(feet,footAt,MAX_FOOT,{x,y,a,side:m.side,size,at:filled});}
  m.x=x;m.y=y;
+}
+// Four little wheels that point wherever they are pushed leave two thin lines.
+export function runners(key,x,y,half=11){
+ if(!scene)return;const m=movers.get(key);if(!m){movers.set(key,{x,y,a:null});return;}
+ const dx=x-m.x,dy=y-m.y,d=Math.hypot(dx,dy);if(d<5)return;if(d>60){Object.assign(m,{x,y,a:null});return;}
+ const to=Math.atan2(dy,dx),a=m.a==null?to:m.a+turn(m.a,to)*.45,was=m.a??a;
+ for(const s of [-1,1])tyreAt=put(tyres,tyreAt,MAX_TYRE,{x:m.x-Math.sin(was)*half*s,y:m.y+Math.cos(was)*half*s,u:x-Math.sin(a)*half*s,v:y+Math.cos(a)*half*s,w:2.6,at:filled});
+ Object.assign(m,{x,y,a});
 }
 function cut(c,v){
  const bands=[[],[],[]],steps=[[],[],[]],band=q=>{const k=(filled-q.at)*3;return k<3?k|0:-1;};let marks=0;

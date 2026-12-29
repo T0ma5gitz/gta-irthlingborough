@@ -1,6 +1,6 @@
 // The larger buildings across the river get a floor plan in the corner, with the
 // quickest way round the furniture to whatever comes next.
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=128';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=130';
 export const PLANNED_ROOMS=new Set(['power-station','prison']);
 const CELL=16,PAD=40,plans=new Map(),TAU=Math.PI*2;
 function grid(id){

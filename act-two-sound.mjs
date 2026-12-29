@@ -25,6 +25,8 @@ const RECIPES={
  bulbDie:()=>make(.5,t=>ring(t,[[2310,.5],[3970,.3,1.5],[5210,.15,2]],13)*.6+hum(t)*.4*Math.exp(-t*30)),
  bulb2:()=>make(3.2,(t,s)=>{const f=t<.09?1:t<.24?.06:t<.33?1:t<.52?.3:1;return hum(t)*.4*f*(t<.6?1:Math.max(.1,1-(t-.6)*.55))+(t<.55&&f<1?s.noise()*.07:0);}),
  castor:()=>make(3,(t,s)=>{s.soft(.2);const w=Math.sin(Math.min(1,t/2.95)*Math.PI)**.6,r=Math.sin(t*19*TAU+Math.sin(t*7)*3);return (s.softer(.5)*1.1*(.45+.55*r*r)+(Math.sin(t*1320*TAU+Math.sin(t*9*TAU)*5)*.05*(Math.sin(t*4.2)>.55?1:0)))*w;}),
+ // The laundry cart, for exactly as long as it is moving. No beginning and no end.
+ cartRoll:()=>{const a=make(2.4,(t,s)=>{s.soft(.2);const r=Math.sin(t*17*TAU+Math.sin(t*6)*3);return s.softer(.5)*1.15*(.5+.5*r*r)+Math.sin(t*1240*TAU+Math.sin(t*8*TAU)*5)*.045*Math.max(0,Math.sin(t*2.5*TAU)-.35);}),n=2*RATE,x=a.length-n;for(let i=0;i<x;i++){const f=i/x;a[i]=a[i]*Math.sqrt(f)+a[n+i]*Math.sqrt(1-f);}return a.slice(0,n);},
  pen:()=>make(.17,t=>{const f=2300+Math.sin(t*46)*620+t*2600;return Math.sin(t*f*TAU+Math.sin(t*210*TAU)*1.1)*.24*Math.sin(Math.min(1,t/.165)*Math.PI);}),
  pin:()=>make(.22,(t,s)=>Math.sin(t*210*TAU)*Math.exp(-t*36)*.75+s.noise()*Math.exp(-t*210)*.45),
  gateClunk:()=>make(1.1,(t,s)=>{s.soft(.1);return Math.sin((62*t+2)*TAU)*.9*env(t,.003,9)+s.softer(.5)*1.3*env(t,.002,18)+ring(t,[[233,.4],[349,.3],[587,.2],[1174,.1,2]],6)*.45;}),
@@ -164,7 +166,13 @@ export class ActTwoSound{
   this.counts[kind]=(this.counts[kind]||0)+1;const a=this.audio,c=a.ctx;if(!c||!a.sfx||c.state==='closed'||!RECIPES[kind])return null;
   let mine=this.buffers.get(c);if(!mine)this.buffers.set(c,mine={});
   if(!mine[kind]){const d=this.data[kind]??=RECIPES[kind]();mine[kind]=c.createBuffer(1,d.length,RATE);mine[kind].getChannelData(0).set(d);}
-  const s=c.createBufferSource(),v=c.createGain();s.buffer=mine[kind];s.playbackRate.value=rate;v.gain.value=(LEVEL[kind]||1)*level;s.connect(v);v.connect(a.sfx);s.start();s.onended=()=>{s.disconnect();v.disconnect();};return s;
+  const s=c.createBufferSource(),v=c.createGain();s.buffer=mine[kind];s.playbackRate.value=rate;v.gain.value=(LEVEL[kind]||1)*level;s.connect(v);v.connect(a.sfx);s.start();s.onended=()=>{s.disconnect();v.disconnect();};this.last=v;return s;
+ }
+ // A noise that lasts as long as whatever is making it, and stops when that does.
+ loop(kind,on,{level=1,rate=1}={}){
+  const c=this.audio.ctx,L=this.loops??={},m=L[kind];if(on&&m?.c===c)return;const now=c?.currentTime;
+  if(m&&(!on||m.c!==c)){delete L[kind];try{m.v.gain.cancelScheduledValues(m.c.currentTime);m.v.gain.setTargetAtTime(0,m.c.currentTime,.04);m.s.stop(m.c.currentTime+.3);}catch{}}
+  if(!on||!c||!this.audio.sfx||c.state==='closed')return;const s=this.play(kind,{rate,level:0});if(!s)return;s.loop=true;const v=this.last;v.gain.setValueAtTime(0,now);v.gain.setTargetAtTime((LEVEL[kind]||1)*level,now,.05);L[kind]={s,v,c};
  }
  // The larger noises take a while to build, so on the night they are made a
  // sliver at a time, well before anybody needs them.

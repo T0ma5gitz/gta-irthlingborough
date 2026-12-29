@@ -2,7 +2,7 @@
 // is room, in single file through a doorway, and in the car when he drives.
 // They live in the family's own records, so everything that draws them, hops
 // them or lets them speak carries on working.
-import {interiorBlocked,INTERIORS} from './interiors.mjs?v=128';
+import {interiorBlocked,INTERIORS} from './interiors.mjs?v=130';
 import {withinVehicle} from './walk-clearance.mjs?v=128';
 import {freeDoor} from './vehicle-access.mjs?v=128';
 import {footRoute} from './foot-route.mjs?v=96';

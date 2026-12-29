@@ -1,9 +1,9 @@
 // "Grand Theft Grandma": one long night, from the board in the garage to Sunday
 // lunch. The act's story owns this and hands it every question while it runs.
 import {Errand} from './errand.mjs?v=122';
-import {Company} from './company.mjs?v=128';
-import {Riot,POOL} from './riot.mjs?v=129';
-import {INTERIORS} from './interiors.mjs?v=128';
+import {Company} from './company.mjs?v=130';
+import {Riot,POOL} from './riot.mjs?v=130';
+import {INTERIORS} from './interiors.mjs?v=130';
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {BRIDGE_STATE,bridgePoint,onBridge,BRIDGE} from './bridge-state.mjs?v=128';
 import {repairState,advanceRepair} from './repair.mjs?v=128';
@@ -13,18 +13,18 @@ import {startIncident} from './incident.mjs?v=128';
 import {LEVER_STAND} from './isaac-plan.mjs?v=122';
 import {POWER_DOOR,INTERCOM} from './power-plan.mjs?v=122';
 import {Weather} from './weather.mjs?v=112';
-import {FIN_LINES,FIN_SAYS as T,FAILED} from './finale-script.mjs?v=129';
-import {LUNCH,THREE_AM,NIGHT_SKY,ROLL,BESIDE,SLEEPERS,CALL_BY,ON_FOOT,HOSTS,HOSTS_IN,LODGE_DOOR,GATE_RUN,GATE_FLEE,torchAt,DOORSTEP,HIDES,LAUNDRY,BEAMS,DRIVE_BEAMS,STOPS,TOP,LANE_EDGE,GATE,CAUGHT,RUN_UP,SKID,CORDON,BLOCKS,INSIDE_GATES,BEFORE_BRIDGE,FACING,LANE,RAMP,SPARE,EDGE_CARS,FIT_BAY,WAITING,inBay,DROP,HER_PATH,DRIVEWAY,FRONT_DOOR,TABLE} from './finale-plan.mjs?v=129';
+import {FIN_LINES,FIN_SAYS as T,FAILED} from './finale-script.mjs?v=130';
+import {LUNCH,THREE_AM,NIGHT_SKY,ROLL,BESIDE,SLEEPERS,CALL_BY,ON_FOOT,HOSTS,HOSTS_IN,LODGE_DOOR,GATE_RUN,GATE_FLEE,WAY_IN,torchAt,DOORSTEP,HIDES,LAUNDRY,BEAMS,DRIVE_BEAMS,STOPS,TOP,LANE_EDGE,GATE,CAUGHT,RUN_UP,SKID,CORDON,BLOCKS,INSIDE_GATES,BEFORE_BRIDGE,FACING,LANE,RAMP,SPARE,EDGE_CARS,FIT_BAY,WAITING,inBay,DROP,HER_PATH,DRIVEWAY,FRONT_DOOR,TABLE} from './finale-plan.mjs?v=130';
 export {LUNCH};
 const PI=Math.PI,UP=-PI/2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),mix=(a,b,f)=>a+(b-a)*f;
-const PHASES=['call','gotit','sheetoff','push','enter','start','topower','buzz','intercom','stroll','lever','dark','cells','riot','chaos','yard','cart','spotted','gotya','busted','smash','getin','dash','jump','blown','landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside','next','lunch','credits','lost'];
+const PHASES=['call','gotit','sheetoff','push','enter','start','topower','buzz','intercom','stroll','lever','dark','cells','riot','chaos','yard','hopin','cart','spotted','gotya','busted','smash','getin','dash','jump','blown','landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside','next','lunch','credits','lost'];
 const FREE=new Set(['enter','topower','buzz','stroll','riot','chaos','yard','cart','dash','strip','dropoff','homeward']);
 // Loading part-way through a scene starts that scene again, never an earlier one.
-const AGAIN={push:'sheetoff',start:'enter',intercom:'buzz',lever:'stroll',spotted:'yard',busted:'gotya',smash:'gotya',jump:'dash',blown:'dash',landed:'strip',mechanic:'strip',fitting:'strip',hopout:'dropoff',inside:'lunch',next:'lunch'};
+const AGAIN={push:'sheetoff',start:'enter',intercom:'buzz',lever:'stroll',spotted:'yard',hopin:'yard',busted:'gotya',smash:'gotya',jump:'dash',blown:'dash',landed:'strip',mechanic:'strip',fitting:'strip',hopout:'dropoff',inside:'lunch',next:'lunch'};
 const OPENS=new Set(['call','gotit','sheetoff','push','enter','buzz','cells','yard','cart','gotya','getin','dash']);
-const HERS=new Set(['call','cells','riot','chaos','yard','cart','spotted','gotya','busted','smash']);
-const DARK=new Set(['dark','cells','riot','chaos','yard','cart','spotted','gotya','busted','smash','getin','dash','jump','blown','landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside','next']);
-const PRISON=new Set(['cells','riot','chaos']),GROUNDS=new Set(['yard','cart','spotted','gotya','busted','smash','getin']);
+const HERS=new Set(['call','cells','riot','chaos','yard','hopin','cart','spotted','gotya','busted','smash']);
+const DARK=new Set(['dark','cells','riot','chaos','yard','hopin','cart','spotted','gotya','busted','smash','getin','dash','jump','blown','landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside','next']);
+const PRISON=new Set(['cells','riot','chaos']),GROUNDS=new Set(['yard','hopin','cart','spotted','gotya','busted','smash','getin']);
 const IN_CAR=new Set(['start','topower','dash','jump','blown','landed','strip','mechanic','fitting','dropoff']);
 // Everybody with a torch is indoors, and everybody else is the reason why.
 const EMPTY=p=>PRISON.has(p)||GROUNDS.has(p)||['dash','jump','blown','landed'].includes(p);
@@ -46,7 +46,7 @@ export class Finale extends Errand{
  constructor(raw=null){
   super();let phase=PHASES.includes(raw?.phase)?raw.phase:'call';if(phase==='lost'){phase=raw.back||'dash';this.bay=phase==='dropoff';}if(phase==='spotted')phase=raw.hid==='cart'?'cart':'yard';
   this.state={phase:AGAIN[phase]||phase,elapsed:0,said:{...(raw?.said||{})},hide:Math.max(0,Math.min(3,Number(raw?.hide)||0)),stop:Math.max(0,Math.min(2,Number(raw?.stop)||0))};
-  Object.assign(this,{chat:[],actors:[],line:null,marks:{},clock:0,queued:false,fleet:[],company:null,riot:null,second:null,sheet:1,door:0,roll:null,pushers:[],lamps:1,crank:0,bits:[],bursts:[],blasts:[],trail:[],look:null,j:null,edge:[],hat:0,torch:null,peel:0,rate:1,trio:null,broke:null,cartAt:null,gateDown:false,back:null,hush:0,flash:0,alarms:0});
+  Object.assign(this,{chat:[],actors:[],line:null,marks:{},clock:0,queued:false,fleet:[],company:null,riot:null,second:null,sheet:1,door:0,roll:null,pushers:[],lamps:1,crank:0,bits:[],bursts:[],blasts:[],trail:[],look:null,j:null,edge:[],sink:0,wheels:false,torch:null,peel:0,rate:1,trio:null,broke:null,cartAt:null,gateDown:false,back:null,hush:0,flash:0,alarms:0});
  }
  snapshot(){const s=this.state;return {id:'finale',phase:s.phase,said:{...s.said},hide:s.hide,stop:s.stop,...(this.back?{back:this.back}:{}),...(this.hid?{hid:this.hid}:{})};}
  get mission(){return this.phase==='credits'?0:5;}
@@ -71,7 +71,7 @@ export class Finale extends Errand{
  // Jobs that are done on foot, however tempting the car is.
  get afoot(){return ['buzz','intercom','stroll','lever','yard','cart','spotted'].includes(this.phase);}
  get dead(){return ['enter','sheetoff','push','call','gotit'].includes(this.phase)||this.phase==='start'&&!this.marks.caught;}
- get quiet(){const p=this.phase;return ['sheetoff','push','enter','start','dark','cells','yard','cart','spotted','gotya','busted','smash','credits'].includes(p)||p==='lever'||p==='jump'&&['slow','still'].includes(this.j?.stage);}
+ get quiet(){const p=this.phase;return ['sheetoff','push','enter','start','dark','cells','yard','hopin','cart','spotted','gotya','busted','smash','credits'].includes(p)||p==='lever'||p==='jump'&&['slow','still'].includes(this.j?.stage);}
  get intense(){return ['riot','chaos'].includes(this.phase)&&(this.riot?.level||0)>0||['getin','dash','jump'].includes(this.phase);}
  get siren(){return ['dash','jump'].includes(this.phase)&&!this.scene||this.phase==='getin'&&this.state.elapsed>.4;}
  get airborne(){return this.phase==='jump'||this.phase==='blown'&&!!this.j||this.phase==='landed'&&(this.j?.z||0)>.5;}
@@ -79,7 +79,10 @@ export class Finale extends Errand{
  get smashed(){return this.gateDown;}
  get wreck(){return this.broke==null?1:ease(this.broke/.55);}
  // No sensor is letting her out tonight.
- get gateHeld(){return !this.gateDown&&['yard','cart','spotted','gotya','busted','smash'].includes(this.phase);}
+ get gateHeld(){return !this.gateDown&&['yard','hopin','cart','spotted','gotya','busted','smash'].includes(this.phase);}
+ // Little wheels, going round.
+ get wheeling(){return !!this.wheels&&['cart','gotya'].includes(this.phase);}
+ get cartTrack(){return ['cart','gotya'].includes(this.phase)?this.cartAt:null;}
  // Nobody is up at home until Sunday.
  get asleepAtHome(){return DARK.has(this.phase);}
  // Typed across the dark, a letter at a time.
@@ -157,8 +160,9 @@ export class Finale extends Errand{
   const first=!loading&&!this.hid;this.hid='yard';this.stand(g,{...(this.state.hide?HIDES[this.state.hide]:DOORSTEP),a:PI/2});this.grace=1.1;this.torch=null;
   this.actors=first?[[9318,6560],[9372,6604],[9262,6636]].map(([x,y],i)=>guard('late-'+i,{x,y,a:PI},{late:i})):[];g.emit('scene');
  }
- at_cart(g){this.hid='cart';this.stand(g,{...STOPS[this.state.stop],a:UP});this.cartAt=g.player;this.lit=0;this.grace=1;this.torch=null;this.actors=[];g.emit('scene');}
- at_gotya(g,loading){this.hid=null;this.cartAt={x:TOP.x,y:TOP.y};this.stand(g,{x:TOP.x,y:TOP.y,a:PI});this.torch=null;g.east.lodge=0;this.actors=[guard('gate-1',{...LODGE_DOOR,a:PI/2},{visible:false,opacity:0})];if(loading)g.emit('scene');this.fleet=[];}
+ at_hopin(g){this.hid=null;this.torch=null;this.sink=0;this.marks.from={x:g.player.x,y:g.player.y};}
+ at_cart(g,loading,soft=false){this.hid='cart';this.stand(g,{...STOPS[this.state.stop],a:UP});this.cartAt=g.player;this.lit=0;this.moved=0;this.wheels=false;this.grace=1;this.torch=null;this.actors=[];if(!soft)g.emit('scene');}
+ at_gotya(g,loading){this.hid=null;const at=loading?TOP:g.player;this.cartAt={x:at.x,y:at.y,a:0};this.marks.from={x:at.x,y:at.y};this.sink=1;g.family.hidden=true;this.stand(g,{x:at.x,y:at.y,a:PI});this.torch=null;g.east.lodge=0;this.actors=[guard('gate-1',{...LODGE_DOOR,a:PI/2},{visible:false,opacity:0})];if(loading)g.emit('scene');this.fleet=[];}
  at_busted(){this.look={t:0};}
  at_smash(g){this.tau=0;this.rate=.17;this.park(g,{x:RUN_UP[0],y:RUN_UP[1],a:PI/2});this.lamps=1;this.gateDown=false;}
  at_getin(g,loading){
@@ -184,17 +188,17 @@ export class Finale extends Errand{
   if(near){this.trail=Array.from({length:40},(_,i)=>({x:BEFORE_BRIDGE.x+(39-i)*24,y:BEFORE_BRIDGE.y+260-(i>28?260:i*9)}));this.trail=[];}
  }
  at_landed(){this.actors=[];this.fleet=[];this.hunters=[];this.edge=EDGE_CARS.map((c,i)=>{const p=bridgePoint(c.along,c.across);return {...patrolCar('edge-'+i,{...p,a:FACING+c.a}),to:c,lead:330+i*90};});}
- at_strip(g,loading){this.fleet=[];this.actors=[];this.edge=[];this.bits=[];this.told=loading;this.hat=0;if(loading){const p=bridgePoint(RAMP.stop,LANE);this.ready(g,inBay(g.rs3)?{x:4060,y:2860,a:UP}:dist(g.rs3,p)<9000&&!g.worldBlocked(g.rs3.x,g.rs3.y,26)&&g.rs3.x<7950?{x:g.rs3.x,y:g.rs3.y,a:g.rs3.a}:{...p,a:FACING},true);}else this.mount(g);this.waiting();}
+ at_strip(g,loading){this.fleet=[];this.actors=[];this.edge=[];this.bits=[];this.told=loading;if(loading){const p=bridgePoint(RAMP.stop,LANE);this.ready(g,inBay(g.rs3)?{x:4060,y:2860,a:UP}:dist(g.rs3,p)<9000&&!g.worldBlocked(g.rs3.x,g.rs3.y,26)&&g.rs3.x<7950?{x:g.rs3.x,y:g.rs3.y,a:g.rs3.a}:{...p,a:FACING},true);}else this.mount(g);this.waiting();}
  waiting(){this.actors=[someone('pod-mechanic',WAITING,'mechanic')];}
  at_mechanic(g){g.rs3.speed=0;g.impacts.clear(g.rs3);this.marks.from={x:g.rs3.x,y:g.rs3.y,a:g.rs3.a};}
  at_fitting(g){this.peel=0;g.repair=repairState(g);g.repair.line=T.new;g.repair.verdict=true;g.emit('repairStart');}
- at_dropoff(g,loading){const bay=this.bay;this.bay=false;delete this.state.said.parked;this.peel=1;this.lamps=0;this.actors=[];if(!loading&&!bay)this.mend(g);else this.ready(g,bay||inBay(g.rs3)||g.worldBlocked(g.rs3.x,g.rs3.y,26)?{...FIT_BAY,y:2850,a:PI/2}:{x:g.rs3.x,y:g.rs3.y,a:g.rs3.a},true);}
+ at_dropoff(g,loading){const bay=this.bay;this.bay=false;delete this.state.said.parked;this.peel=1;this.lamps=0;this.actors=loading||bay?[]:this.actors.filter(a=>a.kit==='mechanic');if(!loading&&!bay)this.mend(g);else this.ready(g,bay||inBay(g.rs3)||g.worldBlocked(g.rs3.x,g.rs3.y,26)?{...FIT_BAY,y:2850,a:PI/2}:{x:g.rs3.x,y:g.rs3.y,a:g.rs3.a},true);}
  at_hopout(g){g.rs3.speed=0;this.her=null;}
  at_homeward(g,loading){this.actors=[];if(loading)this.ready(g,{...DROP,a:g.rs3.a},true);}
  at_inside(g){this.company=null;}
  at_lunch(g){
   this.company=null;this.be(g,'charlie');this.park(g,DRIVEWAY);this.indoors(g,'grandma',{...TABLE.charlie});for(const id of ['lewis','isaac'])Object.assign(g.family.records[id],TABLE[id],{interior:'grandma',routine:false,ride:null,passenger:false,opacity:1,lift:0,walk:0,lying:false,controller:false,rolling:false});
-  this.actors=[someone('fin-dad',TABLE.dad,'',{name:'Dad',role:'dad'}),someone('fin-grandma',TABLE.grandma,'',{name:'Grandma',color:'#b9a3c8',role:'grandma'})];
+  this.actors=[someone('fin-dad',TABLE.dad,'',{name:'Dad',role:'dad'}),someone('fin-grandma',TABLE.grandma,'',{name:'Grandma',color:'#b9a3c8',role:'grandma',nameAt:27})];
  }
  at_credits(g){this.actors=[];g.emit('actTwoCredits');}
 
@@ -358,7 +362,9 @@ export class Finale extends Errand{
  on_chaos(dt,g,sound){g.east.cells=1;this.riot.step(dt,g,sound);}
  chaosDoor(g){return dist(g.player,INTERIORS.prison.exit)<92;}
  // ---- Outside -------------------------------------------------------------------------------
- beams(){const t=this.clock,p=this.phase;const list=p==='yard'||p==='spotted'&&this.hid==='yard'?BEAMS:p==='cart'||p==='spotted'&&this.hid==='cart'?DRIVE_BEAMS:[];return list.map(b=>{const at=b.at(t);return {...at,r:b.r,t:b.t};});}
+ beams(){const t=this.clock,p=this.phase;const list=p==='yard'||p==='spotted'&&this.hid==='yard'?BEAMS:p==='cart'||p==='spotted'&&this.hid==='cart'?DRIVE_BEAMS:[];if(p==='hopin')return this.swing(t);return list.map(b=>{const at=b.at(t);return {...at,r:b.r,t:b.t};});}
+ // While she is climbing in, the lights drift off the yard and on to the drive.
+ swing(t){const f=ease((this.state.elapsed-.2)/1.2),to=[null,2,1,null,0];return BEAMS.map((b,i)=>{const a=b.at(t),d=to[i]==null?null:DRIVE_BEAMS[to[i]],z=d?d.at(t):{x:a.x-950,y:a.y};return {x:mix(a.x,z.x,f),y:mix(a.y,z.y,f),r:mix(b.r,d?d.r:b.r,f),t:b.t};});}
  on_yard(dt,g,sound,e){
   const q=g.player;this.grace-=dt;
   for(const w of this.actors){if(w.done)continue;if(e<.5+w.late*.32)continue;if(this.walk(w,{x:DOORSTEP.x+(w.late-1)*8,y:DOORSTEP.y-18},205,dt)){w.done=true;w.visible=false;sound('doorShut',{level:.6});}}
@@ -367,9 +373,16 @@ export class Finale extends Errand{
   if(this.grace>0)return;const safe=HIDES.some(h=>dist(q,h)<h.r)||dist(q,LAUNDRY)<46,hit=this.beams().find(b=>dist(b,q)<b.r-9);
   if(hit&&!safe)this.seen(g,hit.t,sound);else if(q.y<6470&&q.x>9320)this.seen(g,1,sound);
  }
+ // A hop, a landing, and then no sign of her at all.
+ on_hopin(dt,g,sound,e){
+  const q=g.player,from=this.marks.from,f=clamp((e-.22)/.5);q.a+=turn(Math.atan2(LAUNDRY.y-from.y,LAUNDRY.x-from.x)-q.a)*Math.min(1,dt*16);
+  q.x=mix(from.x,LAUNDRY.x,f);q.y=mix(from.y,LAUNDRY.y-3,f);q.lift=Math.sin(f*PI)*27;this.at('up',.22,()=>g.emit('workshopSound',{kind:'pedestrianBlip'}));
+  if(f>=1){q.lift=0;this.at('in',0,()=>{sound('thud',{level:.35,rate:1.3});g.family.hidden=true;});this.sink=ease((e-.8)/.45);}
+  if(e>1.45){this.state.stop=0;this.slip('cart',g);this.marks.straight=true;this.at_cart(g,false,true);}
+ }
  on_cart(dt,g,sound,e){
   const q=g.player,s=this.state;this.grace-=dt;this.cartAt=q;q.a=UP;
-  if(g.playerMoving){this.squeak=(this.squeak||0)-dt;if(this.squeak<=0){this.squeak=.62;sound('castor',{level:.28,rate:1.1});}}
+  this.wheels=!!g.playerMoving;
   STOPS.forEach((p,i)=>{if(q.y<=p.y+14&&i>s.stop){s.stop=i;g.emit('save');}});
   const lit=this.beams().find(b=>dist(b,q)<b.r-4);this.moved=g.playerMoving?.35:Math.max(0,(this.moved||0)-dt);
   if(lit&&this.grace<=0){this.lit+=dt;if(g.playerMoving&&this.lit>.2){this.seen(g,lit.t,sound);return;}if(this.lit>.25&&this.once('cart')){const at=this.tower(lit.t);this.tell(at,T.move,2,.1);this.tell(at,T.wind,2.1,.7);}}else this.lit=0;
@@ -383,12 +396,17 @@ export class Finale extends Errand{
  // ---- At the gates ----------------------------------------------------------------------------
  on_gotya(dt,g,sound,e){
   // Out she gets. There is somebody in the little gatehouse, though, and there always was.
-  const q=g.player,m=this.marks,w=this.actors[0];this.at('out',.35,()=>sound('castor',{level:.2}));
-  if(e<.95){const f=clamp((e-.35)/.5);q.x=mix(TOP.x,CAUGHT.x,f);q.y=mix(TOP.y,CAUGHT.y,f);q.lift=Math.sin(f*PI)*15;q.a=PI;}else{q.lift=0;const to=e<1.75?UP+.9:Math.atan2(w.y-q.y,w.x-q.x);q.a+=turn(to-q.a)*Math.min(1,dt*(e<1.75?4:9));}
-  this.at('door',1.5,()=>sound('doorShut',{level:1.1}));g.east.lodge=ease((e-1.45)/.22)*(1-ease((e-3.4)/.5));
-  if(e>1.62){w.visible=true;w.opacity=clamp((e-1.62)/.16);w.torch=1;this.at('oi',1.9,()=>this.say(w,T.oi,1));const path=(m.path??=GATE_RUN.slice()),slow=path.length===1&&dist(w,path[0])<34;if(path.length){if(this.walk(w,path[0],slow?110:212,dt))path.shift();if(!path.length)m.here=e;}if(path.length<2)w.a+=turn(Math.atan2(q.y-w.y,q.x-w.x)-w.a)*Math.min(1,dt*10);}
+  const q=g.player,m=this.marks,w=this.actors[0],k=this.cartAt,from=m.from;
+  // It rolls to a stop, up she comes, and over the side in one go.
+  if(e<.5){const f=1-(1-e/.5)**2;k.x=mix(from.x,TOP.x,f);k.y=mix(from.y,TOP.y,f);q.x=k.x;q.y=k.y-3;q.a=PI;this.wheels=e<.36&&dist(from,TOP)>3;}
+  else{this.wheels=false;Object.assign(k,TOP);}
+  this.sink=1-ease((e-.55)/.35);if(e>=.95)g.family.hidden=false;
+  e-=.6;const f=clamp((e-.38)/.52);this.at('hop',.98,()=>g.emit('workshopSound',{kind:'pedestrianBlip'}));if(e>.38&&e<.95){q.x=mix(TOP.x,CAUGHT.x,f);q.y=mix(TOP.y-3,CAUGHT.y,f);q.lift=Math.sin(f*PI)*27;q.a=PI;}
+  if(e>=.95){q.lift=0;Object.assign(q,{x:CAUGHT.x,y:CAUGHT.y});const to=e<1.75?UP+.9:Math.atan2(w.y-q.y,w.x-q.x);q.a+=turn(to-q.a)*Math.min(1,dt*(e<1.75?4:9));}
+  this.at('door',2.1,()=>sound('doorShut',{level:1.1}));g.east.lodge=ease((e-1.45)/.22)*(1-ease((e-3.4)/.5));
+  if(e>1.62){w.visible=true;w.opacity=clamp((e-1.62)/.16);w.torch=1;this.at('oi',2.5,()=>this.say(w,T.oi,1));const path=(m.path??=GATE_RUN.slice()),slow=path.length===1&&dist(w,path[0])<34;if(path.length){if(this.walk(w,path[0],slow?110:212,dt))path.shift();if(!path.length)m.here=e+.6;}if(path.length<2)w.a+=turn(Math.atan2(q.y-w.y,q.x-w.x)-w.a)*Math.min(1,dt*10);}
   if(w.visible&&dist(w,q)<128){this.torch={x:q.x,y:q.y,r:58};this.at('click',0,()=>sound('floodlights'));}
-  if(m.here!=null){this.at('got',m.here+.25,()=>this.say(w,T.got,2.4));if(e>m.here+2.5)this.enter('busted',g);}
+  if(m.here!=null){this.at('got',m.here+.25,()=>this.say(w,T.got,2.4));if(e+.6>m.here+2.5)this.enter('busted',g);}
  }
  on_busted(dt,g,sound,e){
   // Exactly how it goes when it is real: the world slows, the colour drains, the word lands.
@@ -410,7 +428,7 @@ export class Finale extends Errand{
    if(f<.95&&f>.1&&(this.tyre=(this.tyre||0)+step)>.03){this.tyre=0;for(const s of [-1,1])this.bits.push({x:c.x-Math.cos(c.a)*26-Math.sin(c.a)*20*s,y:c.y-Math.sin(c.a)*26+Math.cos(c.a)*20*s,z:2,vx:(Math.random()-.5)*90,vy:60*Math.random(),vz:60,a:0,spin:0,w:9,h:9,round:true,color:'#f3f8fb',life:.8});g.skids.push({x1:this.px??c.x,y1:this.py??c.y,a1:c.a,x2:c.x,y2:c.y,a2:c.a,halfTrack:20,rearOffset:26});}
    this.px=c.x;this.py=c.y;if(f>.1)this.at('skid',0,()=>sound('skidLong'));
    // The cart gets out of the way rather faster than she pushed it.
-   if(this.cartAt){const o=this.cartFrom??={...this.cartAt},w=ease(clamp((t-m.hit-.1)/.9));Object.assign(this.cartAt,{x:o.x-128*w,y:o.y+34*w});}
+   if(this.cartAt){const o=this.cartFrom??={...this.cartAt},w=ease(clamp((t-m.hit-.1)/.9));Object.assign(this.cartAt,{x:o.x-128*w,y:o.y+68*w,a:-1.1*w});}
    // Backwards, over, up, and away.
    this.actors.forEach((p,i)=>{if(p.visible===false)return;const u=t-m.hit-.03-i*.1;p.torch=0;if(u<0)return;const from=(p.fell??={x:p.x,y:p.y});if(u<.5){const f=u/.5;p.x=from.x-72*f;p.y=from.y-6*f;p.lift=Math.sin(f*PI)*20;p.a=.2;p.lying=f>.85;}else if(u<1.15){p.lift=0;p.lying=true;}else this.scatter(step);});
    // Grandma has seen worse, but she takes a step back.
@@ -427,8 +445,8 @@ export class Finale extends Errand{
   if(m.in!=null){const f=clamp((e-m.in)/.32);h.x=mix(door.x,c.x-4,f);h.y=mix(door.y,c.y,f);h.a=0;h.lift=Math.sin(f*PI)*17;h.opacity=clamp((1-f)*2.4);if(f>=1)this.at('slam',0,()=>{h.visible=false;sound('doorShut');m.sat=e;});}
   if(m.sat!=null){this.at('late',m.sat+.3,()=>this.say(null,T.floor,2.4));if(e>Math.max(m.sat+1.25,3.05)){for(const v of this.fleet)if(v.come){Object.assign(v,v.come.to,{speed:0});delete v.come;}this.slip('dash',g);this.marks.straight=true;this.at_dash(g,false);g.emit('lockInput');g.resetDrivingInputs?.(true);}}
  }
- // Back into the gatehouse, and the door shut behind them.
- scatter(dt){for(const p of this.actors)if(p.kit==='guard'&&p.visible!==false){p.lift=0;p.lying=false;const path=(p.path??=GATE_FLEE.slice()),E=this.world.east;E.lodge=path.length<3?1:0;if(this.walk(p,path[0],236,dt))path.shift();if(!path.length){p.visible=false;E.lodge=0;this.world.emit('a2Sound',{kind:'doorShut'});}}}
+ // Not back to the gatehouse. Away, along the wall, for as long as there is wall.
+ scatter(dt){for(const p of this.actors)if(p.kit==='guard'&&p.visible!==false){p.lift=0;p.lying=false;if(!p.told){p.told=true;this.say(p,T.ahh,2);}const path=(p.path??=GATE_FLEE.slice()),v=this.world.beast?.view;p.arm=1;if(this.walk(p,path[0],270,dt))path.shift();if(!path.length||v&&p.x<v.left-40)p.visible=false;}}
  on_dash(dt,g,sound,e){
   const c=g.rs3,two=g.story.two;this.company.step(g,dt);this.gateDown=true;g.east.wants.prison=true;g.east.gates.prison=1;this.scatter(dt);
   const crushed=this.fleet.filter(v=>v.crushed).length;this.gasp=Math.max(0,(this.gasp||0)-dt);if(crushed&&!this.gasp&&this.once('crushed'))two.say(g,[['Isaac',T.crushed]],2);
@@ -450,19 +468,42 @@ export class Finale extends Errand{
   if(g.beast.driving&&Math.abs(c.speed)>20&&b.along<632&&b.along>390&&Math.abs(b.across+24)<52){this.asked=false;this.enter('blown',g);return;}
   if(g.beast.driving&&this.stuck>3.4){this.asked=false;this.lose(g,FAILED.caught);}
  }
- // Two more behind, following exactly where she has been.
+ // Whoever is still in one piece outside the gates comes too, once they are facing the right way.
  hunt(dt,g,sound){
-  const c=g.rs3,t=this.trail,last=t.at(-1);if(!last||dist(last,c)>22)t.push({x:c.x,y:c.y});if(t.length>90)t.shift();
-  // Whoever is still in one piece outside the gates comes too.
-  if(!this.hunters.length&&this.fleet.length){const left=this.fleet.filter(v=>v.id.startsWith('cordon')&&!v.crushed);if(left.length?c.y<5600||dist(c,GATE)>620:t.length>44){this.hunters=left.slice(0,2);while(this.hunters.length<2&&t.length>44){const h=patrolCar('hunter-'+this.hunters.length,{x:t[0].x,y:t[0].y,a:0});this.hunters.push(h);this.fleet.push(h);}}}
+  const c=g.rs3,t=this.trail,last=t.at(-1);if(c.y<5770&&(!last||dist(last,c)>22))t.push({x:c.x,y:c.y});if(t.length>90)t.shift();
+  this.hunters=this.hunters.filter(h=>!h.crushed);
+  if(!this.hunters.length&&this.fleet.length){const left=this.fleet.filter(v=>v.id.startsWith('cordon')&&!v.crushed);if(left.length?c.y<5620||dist(c,GATE)>620:t.length>44&&dist(t[0],c)>800){this.hunters=left.slice(0,2);this.hunters.forEach((h,i)=>{h.turning={wait:.2+(left.length-1-i)*.55,v:0,steer:0,gear:0,back:0};});while(this.hunters.length<2&&t.length>44&&dist(t[0],c)>800){const h=patrolCar('hunter-'+this.fleet.length,{x:t[0].x,y:t[0].y,a:Math.atan2(t[1].y-t[0].y,t[1].x-t[0].x)});this.hunters.push(h);this.fleet.push(h);}}}
   let close=1e9;const slow=Math.abs(c.speed)<60;for(const v of this.fleet)if(v.id.startsWith('cordon')&&!v.crushed)close=Math.min(close,dist(v,c));
-  this.hunters.forEach((h,i)=>{if(h.crushed)return;h.gap=clamp((h.gap??820+i*190)+(slow?-210:Math.abs(c.speed)>300?22:-26)*dt,slow?96+i*82:230+i*130,1100);
+  this.hunters.forEach((h,i)=>{if(h.crushed)return;if(h.turning){this.turnRound(h,dt,g,sound);g.impacts.clear?.(h);close=Math.min(close,dist(h,c));return;}
+   const far=Math.max(1100,h.gap||0);h.gap=clamp((h.gap??820+i*190)+(slow?-210:Math.abs(c.speed)>300?22:-26)*dt,slow?96+i*82:230+i*130,far);
    let want=h.gap,k=t.length-1,p=c;while(k>0){const q=t[k],d=dist(p,q);if(d>=want){p={x:p.x+(q.x-p.x)*want/d,y:p.y+(q.y-p.y)*want/d};break;}want-=d;p=q;k--;}
    // They are not paid enough to follow her on to that.
    const o=onBridge(p.x,p.y);if(o.along<BRIDGE.length+90+i*96&&Math.abs(o.across)<260){h.speed=0;return;}
-   const x=p.x,y=p.y,d=Math.hypot(x-h.x,y-h.y);if(d>1.5){const a=Math.atan2(y-h.y,x-h.x),n=Math.min(d,Math.max(520,d*1.4)*dt);h.x+=Math.cos(a)*n;h.y+=Math.sin(a)*n;h.a+=turn(a-h.a)*Math.min(1,dt*7);h.speed=n/dt;}else h.speed=0;
+   if(h.off){const f=Math.exp(-dt*1.5);h.off.x*=f;h.off.y*=f;}
+   const x=p.x+(h.off?.x||0),y=p.y+(h.off?.y||0),d=Math.hypot(x-h.x,y-h.y),top=h.pace=Math.min(clamp(d*1.4,520,900),(h.pace??520)+420*dt);const a=Math.atan2(y-h.y,x-h.x),back=d<140&&Math.abs(turn(a-h.a))>1.2;if(d>1.5&&!back){const n=Math.min(d,top*dt)*(Math.abs(turn(a-h.a))>.7?.35:1);h.x+=Math.cos(a)*n;h.y+=Math.sin(a)*n;h.a+=clamp(turn(a-h.a)*Math.min(1,dt*7),-4.5*dt,4.5*dt);h.speed=n/dt;h.pace=Math.max(120,Math.min(top,n/dt+60));}else h.speed=0;
    g.impacts.clear?.(h);close=Math.min(close,dist(h,c));});
   this.stuck=slow&&close<215?this.stuck+dt:Math.max(0,this.stuck-dt*2);
+ }
+ // Properly: back out in an arc if it is pointing the wrong way, find first, round whatever is
+ // in the road, and off after her. It steers like a car because it only ever moves like one.
+ turnRound(h,dt,g,sound){
+  const s=h.turning,t=this.trail,c=g.rs3;if((s.wait-=dt)>0)return;
+  let near=0;t.forEach((p,i)=>{if(dist(p,h)<dist(t[near],h))near=i;});const aim=t[Math.min(t.length-1,near+8)]||c,err=turn(Math.atan2(aim.y-h.y,aim.x-h.x)-h.a);
+  if(!s.gear)s.gear=Math.abs(err)>1.9?-1:1;
+  if(s.gear<0&&(Math.abs(err)<.85||s.back>250))s.gear=1;
+  const others=[...this.fleet.filter(v=>v!==h&&v.visible!==false),...(g.beast?.wrecks||[]).filter(w=>!this.fleet.includes(w))].filter(v=>dist(v,h)<330);let want=clamp(err*1.7,-1,1),top=440;
+  if(s.gear<0){
+   // Backing out: whichever way misses the most and leaves the nose nearest the road.
+   top=-270;let best=1e9;for(const steer of [0,-.5,.5,-1,1]){let x=h.x,y=h.y,a=h.a,v=s.v,cost=Math.abs(steer-s.steer)*7;for(let k=1;k<=9;k++){v=Math.max(v-50,-190);a+=steer*v/80*.1;x+=Math.cos(a)*v*.1;y+=Math.sin(a)*v*.1;if(g.worldBlocked(x-Math.cos(a)*34,y-Math.sin(a)*34,18))cost+=13*(12-k);for(const o of others){const d=Math.hypot(o.x-x,o.y-y);if(d<78)cost+=(78-d)*.26*(12-k);}}
+    cost+=Math.abs(turn(Math.atan2(aim.y-y,aim.x-x)-a))*75;if(cost<best){best=cost;want=steer;}}
+  }else{for(const o of others)if(!o.crushed&&o.speed!==0){const d=dist(o,h),off=Math.abs(turn(Math.atan2(o.y-h.y,o.x-h.x)-h.a));if(d<150&&off<.7)top=Math.min(top,Math.max(0,(d-70)*2.4));}}
+  s.steer+=clamp(want-s.steer,-5*dt,5*dt);s.v+=clamp(top*(1-.4*Math.abs(s.steer))-s.v,-620*dt,460*dt);h.a+=s.steer*s.v/Math.max(80,Math.abs(s.v)*.36)*dt;
+  const x=h.x+Math.cos(h.a)*s.v*dt,y=h.y+Math.sin(h.a)*s.v*dt;if(g.worldBlocked(x,y,20)&&!g.worldBlocked(h.x,h.y,20)){s.v*=-.1;s.gear=-s.gear;s.back=s.gear<0?190:0;}else{h.x=x;h.y=y;if(s.v<0)s.back-=s.v*dt;}
+  h.speed=s.v;if(s.gear<0&&!s.cry){s.cry=true;sound('skidLong',{level:.4,rate:1.15});}
+  // Under way and pointing up the road: fall in behind her, and ease across on to her line.
+  const n=t[near],m=t[near+1];if(s.gear<0||s.v<150||!m||dist(n,h)>170||Math.abs(turn(Math.atan2(m.y-n.y,m.x-n.x)-h.a))>.6||others.some(o=>!o.crushed&&dist(o,h)<70))return;
+  const k=clamp(((h.x-n.x)*(m.x-n.x)+(h.y-n.y)*(m.y-n.y))/dist(n,m)**2),p={x:mix(n.x,m.x,k),y:mix(n.y,m.y,k)};let gap=dist(p,m);for(let i=near+1;i<t.length-1;i++)gap+=dist(t[i],t[i+1]);
+  h.gap=gap+dist(t.at(-1),c);h.pace=s.v;h.off={x:h.x-p.x,y:h.y-p.y};delete h.turning;
  }
 
  // ---- The big one -------------------------------------------------------------------------------
@@ -511,8 +552,9 @@ export class Finale extends Errand{
   for(const [i,c] of this.edge.entries()){const f=1-(1-clamp((e-3.3-i*.18)/1.5))**2.4,p=bridgePoint(c.to.along+c.lead*(1-f),c.to.across);Object.assign(c,{x:p.x,y:p.y,a:FACING+c.to.a*f,speed:f<1?200*(1-f):0});}
   this.at('edge',3.6,()=>sound('skidLong',{level:.5,rate:1.1}));
   if(e>5.1&&!this.cop){const c=this.edge[0],at={x:c.x+Math.sin(c.a)*30,y:c.y-Math.cos(c.a)*30};this.cop=officer('edge-cop',at,{a:FACING});this.actors=[this.cop];}
-  if(this.cop){const to=bridgePoint(922,-6);this.walk(this.cop,to,74,dt,FACING);this.hat=ease((e-6.7)/.6);this.cop.hatOff=this.hat;}
-  if(e>9.4){this.cop=null;this.j=null;g.story.two.pass(LUNCH,g);this.slip('strip',g);this.marks.straight=true;this.begin(g);g.rs3.speed=0;}
+  // He takes a good long look at it.
+  if(this.cop){this.walk(this.cop,bridgePoint(922,-6),74,dt,FACING);const [near,,far]=this.edge;this.at('damn',6.3,()=>this.say(this.cop,T.damn,1.7));this.at('sir',8.3,()=>this.say(near,T.sir,2.5));this.at('was',11.1,()=>this.say(far,T.was,2.2));this.at('dots',13.6,()=>this.say(this.cop,T.dots,2));}
+  if(e>16.7){this.cop=null;this.j=null;g.story.two.pass(LUNCH,g);this.slip('strip',g);this.marks.straight=true;this.begin(g);g.rs3.speed=0;}
  }
 
  // ---- Home again ----------------------------------------------------------------------------------
@@ -531,7 +573,9 @@ export class Finale extends Errand{
  // One mark on her and it is back to Ward Autos.
  // Somebody else's fault, while she is standing still, does not count.
  careful(g,dt){const v=Math.abs(g.rs3.speed);this.moving=v>26&&g.car===g.rs3&&g.inCar?.5:Math.max(0,(this.moving||0)-dt);if(!this.hurt(g))return true;if(!this.moving){this.mend(g);return true;}this.lose(g,FAILED.hurt,'dropoff');return false;}
- on_dropoff(dt,g){const c=g.rs3;this.company.step(g,dt);if(this.state.elapsed>.5&&this.once('careful')){g.emit('finaleCareful');g.emit('save');}if(!this.careful(g,dt))return;if(g.inCar&&dist(c,DROP)<105&&Math.abs(c.speed)<46)this.enter('hopout',g);}
+ // Job done. He goes back in the way anybody would.
+ knockOff(dt,g){const w=this.actors[0];if(!w||w.kit!=='mechanic'||w.visible===false)return;const e=this.state.elapsed,path=(w.path??=WAY_IN.slice());if(e<1.1){w.a+=turn(Math.atan2(g.rs3.y-w.y,g.rs3.x-w.x)-w.a)*Math.min(1,dt*6);return;}if(path.length===1)w.opacity=clamp(dist(w,path[0])/16);if(this.walk(w,path[0],path.length===1?44:98,dt))path.shift();if(!path.length){w.visible=false;g.emit('door',{kind:'shop'});}}
+ on_dropoff(dt,g){const c=g.rs3;this.company.step(g,dt);this.knockOff(dt,g);if(this.state.elapsed>.5&&this.once('careful')){g.emit('finaleCareful');g.emit('save');}if(!this.careful(g,dt))return;if(g.inCar&&dist(c,DROP)<105&&Math.abs(c.speed)<46)this.enter('hopout',g);}
  on_hopout(dt,g,sound,e){
   const c=g.rs3,m=this.marks;c.speed*=Math.exp(-dt*6);if(e<.35)return;
   if(!this.her){const s=[1,-1].map(k=>({x:c.x-Math.sin(c.a)*34*k,y:c.y+Math.cos(c.a)*34*k})).sort((a,b)=>dist(a,HER_PATH[0])-dist(b,HER_PATH[0]))[0];this.door2=s;this.her=someone('fin-grandma',c,'stripes',{name:'Grandma',color:'#eceae2',opacity:0});this.actors=[this.her];m.path=HER_PATH.slice();sound('doorShut',{level:.8});}
@@ -601,7 +645,7 @@ export class Finale extends Errand{
   if(l==='TAKE THE BLACK'){r.take();sound('click',{level:.8});}
   if(l==='SLIP IT IN HIS POCKET'){r.plant();sound('click',{level:.6,rate:.8});}
   if(l==='RUN FOR IT'){this.state.hide=0;this.hid=null;this.enter('yard',g);sound('doorShut');}
-  if(l==='HIDE IN THE CART'){this.state.stop=0;this.enter('cart',g);sound('castor',{level:.4});}
+  if(l==='HIDE IN THE CART')this.enter('hopin',g);
   return true;
  }
  drive(){return false;}
@@ -622,16 +666,17 @@ export class Finale extends Errand{
   if(p==='start')return {x:c.x,y:c.y-14,zoom:fit(290,300),lead:0};
   if(p==='intercom')return {x:g.player.x-30,y:g.player.y-10,zoom:fit(400,340),lead:0};
   if(p==='yard'||p==='spotted'&&this.hid==='yard')return {x:g.player.x+20,y:g.player.y,zoom:fit(560,560),lead:0};
+  if(p==='hopin'){const f=ease((e-.3)/1.1),a=fit(560,560),b=fit(480,600);return {x:mix(g.player.x+20,9592,f),y:mix(g.player.y,g.player.y-90,f),zoom:mix(a,b,f),lead:0};}
   if(p==='cart'||p==='spotted')return {x:9592,y:g.player.y-90,zoom:fit(480,600),lead:0};
   if(['gotya','busted','smash','getin'].includes(p)){
    // In close for the word, back and up for whoever is coming, then in again behind her.
    const near={x:9560,y:6000,zoom:fit(tall?400:480,400)},wide={x:9584,y:5922,zoom:fit(tall?430:560,tall?700:540)},last={x:9572,y:6046,zoom:fit(440,430)},go=(a,b,f)=>({x:mix(a.x,b.x,f),y:mix(a.y,b.y,f),zoom:mix(a.zoom,b.zoom,f),lead:0});
-   if(p==='gotya')return go({...near,x:9632,y:6040},near,ease((e-1.7)/1.5));const tight={...near,zoom:near.zoom*1.1};if(p==='busted')return go(near,tight,ease(e/2.7));
+   if(p==='gotya')return go({...near,x:9632,y:6040},near,ease((e-2.2)/1.5));const tight={...near,zoom:near.zoom*1.1};if(p==='busted')return go(near,tight,ease(e/2.7));
    if(p==='getin')return go(last,{x:9588,y:5938,zoom:fit(480,650)},ease(e/1.1));const at=this.marks.at;return at==null||e-at<.7?go(tight,wide,ease(e/1.9)):go(wide,last,ease((e-at-.7)/1.6));
   }
   if(p==='blown')return {x:mix(c.x,bridgePoint(640,0).x,.55),y:c.y-10,zoom:fit(tall?760:1000,tall?900:620),lead:0};
   if(p==='jump'&&this.j){const j=this.j,mid=bridgePoint(420,0),k=j.stage==='up'?0:j.stage==='slow'?ease(j.t/2.2)*.5:j.stage==='still'?.5:mix(.5,0,ease((j.t-4.4)/1.9));return {x:mix(c.x,mid.x,k*.35),y:mix(c.y,mid.y,k*.35)-(j.scale>1?j.z*.18:0),zoom:j.stage==='up'?fit(620,560):mix(fit(620,560),fit(tall?760:1000,tall?1000:620),j.stage==='slow'?ease(j.t/2.2):j.stage==='still'?1:1-ease((j.t-4.8)/1.5)*.8),lead:0};}
-  if(p==='landed'){const back=ease((e-3)/.8)*(1-ease((e-8.3)/.8)),at=bridgePoint(880,0);return {x:mix(c.x,at.x,back),y:mix(c.y,at.y,back),zoom:mix(fit(620,560),fit(520,460),back),lead:0};}
+  if(p==='landed'){const back=ease((e-3)/.8)*(1-ease((e-15.6)/.8)),at=bridgePoint(tall?965:900,0);return {x:mix(c.x,at.x,back),y:mix(c.y,at.y,back),zoom:mix(fit(620,560),fit(520,460),back),lead:0};}
   if(p==='mechanic'||p==='fitting')return {x:4030,y:2650,zoom:fit(430,400),lead:0};
   if(p==='hopout')return {x:mix(c.x,4820,.45),y:4640,zoom:fit(560,480),lead:0};
   return null;
@@ -643,7 +688,7 @@ export class Finale extends Errand{
   if(p==='sheetoff')return {x:w<h?470:400,y:w<h?286:272,zoom:clamp(Math.min(w/360,h/420),.8,1.6)};
   if(p==='cells'){const e=this.state.elapsed,f=ease((e-3)/2)*(1-ease((e-10)/1.2)),z=clamp(Math.min(w/420,h/420),.8,1.5),far=clamp(Math.min(w/820,h/700),.5,1.1),zoom=mix(z,far,f);return {x:mix(g.player.x,w<h?900:760,f),y:mix(g.player.y+40,270,f),zoom};}
   if(p==='riot'||p==='chaos'){const zoom=clamp(Math.min(w/520,h/470),.72,1.25);return {x:clamp(g.player.x,w/2/zoom-40,1960-w/2/zoom+40),y:clamp(g.player.y,h/2/zoom-60,1330-h/2/zoom+60),zoom,follow:true};}
-  if(p==='lunch')return {x:w<h?394:352,y:326,zoom:clamp(Math.min(w/380,h/400),.8,1.7)};
+  if(p==='lunch')return {x:379,y:331,zoom:clamp(Math.min(w/272,h/262),.8,2.3)};
   return null;
  }
 }

@@ -1,12 +1,12 @@
 // The drawing Act 2's opening needs inside the ordinary world: the hole in the
 // cave wall, the welcome at the Cross, and Charlie in his armchair.
-import {TUNNEL,LADDER} from './act-two-story.mjs?v=129';
-import {drawSideDoor} from './base-art.mjs?v=129';
+import {TUNNEL,LADDER} from './act-two-story.mjs?v=130';
+import {drawSideDoor} from './base-art.mjs?v=130';
 import {ACT} from './act.mjs?v=112';
 import {drawCharlieGround,drawCharlieActors} from './charlie-art.mjs?v=129';
 import {drawIsaacActors} from './isaac-art.mjs?v=128';
-import {drawFinaleGround,drawFinaleActors} from './finale-art.mjs?v=129';
-import {drawBridgeCrew} from './bridge-crew.mjs?v=128';
+import {drawFinaleGround,drawFinaleActors} from './finale-art.mjs?v=130';
+import {drawBridgeCrew} from './bridge-crew.mjs?v=130';
 import {drawLarryGround,drawLarryActors} from './larry-art.mjs?v=129';
 const TAU=Math.PI*2;
 const box=(c,x,y,w,h,k,r=2)=>{c.fillStyle=k;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};

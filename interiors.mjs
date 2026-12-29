@@ -2,12 +2,13 @@ import {OPTIONAL_INTERIORS} from './optional-interiors.mjs?v=128';
 import {FARM_OFFICE_DOOR} from './farm-plan.mjs?v=71';
 import {CELL_DOOR} from './custody.mjs?v=71';
 import {HOME,GRANDMA_DOOR,SCHOOL_DOOR,CHURCH_DOOR,SUB_DOOR,MARKET_DOOR,WILDWARD_DOOR,CROSS} from './borough-layout.mjs?v=128';
-import {HIROJI_ROOM} from './hiroji.mjs?v=128';
-import {HOME_ARMCHAIR} from './home-scene.mjs?v=112';
+import {HIROJI_ROOM} from './hiroji.mjs?v=130';
+import {HOME_ARMCHAIR} from './home-scene.mjs?v=130';
 import {POLICE_ROOM} from './mission-rooms.mjs?v=128';
 import {POWER_ROOMS} from './power-rooms.mjs?v=122';
 import {STOP_ROOMS} from './stop-rooms.mjs?v=112';
 import {PRISON_ROOMS} from './prison-rooms.mjs?v=128';
+import {winter} from './season.mjs?v=112';
 import {BASE_ROOMS} from './base-room.mjs?v=125';
 export const INTERIOR_LAYOUT='cozy-1',INTERACT_REACH=56,EXIT_REACH=45;
 const wall=(x,y,w,h)=>({x,y,w,h}),f=(kind,x,y,w,h,color)=>({kind,x,y,w,h,color});
@@ -28,6 +29,8 @@ export const INTERIORS={
 export const roomSpot=(id,spot)=>INTERIORS[id].spots.find(s=>s.id===spot)||INTERIORS[id].entry;
 const overlap=(p,r,o)=>p.x+r>o.x&&p.x-r<o.x+o.w&&p.y+r>o.y&&p.y-r<o.y+o.h;
 function segmentDistance(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy)));return Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t);}
-export function interiorBlocked(id,x,y,r=11,doorOpen=0){const a=INTERIORS[id];if(!a)return true;if(x<28+r||x>a.width-28-r||y<28+r||y>a.height-24-r)return true;if(a.paths)return !a.paths.some(path=>path.some((b,i)=>i&&segmentDistance({x,y},path[i-1],b)<a.pathRadius-r));if(id==='police'&&doorOpen<.96&&overlap({x,y},r,CELL_DOOR))return true;return [...a.walls,...a.furniture].some(o=>overlap({x,y},r,o));}
+// The family tree, in the corner by the front window, and nobody walks through it.
+export const HOME_TREE={x:64,y:462,block:{x:26,y:404,w:70,h:76}};
+export function interiorBlocked(id,x,y,r=11,doorOpen=0){const a=INTERIORS[id];if(!a)return true;if(x<28+r||x>a.width-28-r||y<28+r||y>a.height-24-r)return true;if(a.paths)return !a.paths.some(path=>path.some((b,i)=>i&&segmentDistance({x,y},path[i-1],b)<a.pathRadius-r));if(winter&&id==='home'&&overlap({x,y},r,HOME_TREE.block))return true;if(id==='police'&&doorOpen<.96&&overlap({x,y},r,CELL_DOOR))return true;return [...a.walls,...a.furniture].some(o=>overlap({x,y},r,o));}
 export function doorNear(p){return Object.entries(INTERIORS).find(([,a])=>!a.secret&&Math.hypot(p.x-a.door.x,p.y-a.door.y)<76)?.[0]||null;}
 export function spotNear(id,p){const a=INTERIORS[id];return a?.spots.find(s=>{const d=Math.hypot(p.x-s.x,p.y-s.y);if(d>INTERACT_REACH)return false;for(let i=1;i<d/8;i++){const q={x:p.x+(s.x-p.x)*i/(d/8),y:p.y+(s.y-p.y)*i/(d/8)};if(a.walls.some(w=>overlap(q,0,w)))return false;}return true;})||null;}

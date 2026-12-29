@@ -2,12 +2,12 @@
 // worrying about it.
 import {box,dot,line,oval,words,signBoard,about} from './east-kit.mjs?v=127';
 import {BRIDGE_STATE,PLANKS,ISH,bridgePoint,BRIDGE} from './bridge-state.mjs?v=128';
-import {crowdPose} from './crowd-hop.mjs?v=128';
+import {crowdPose} from './crowd-hop.mjs?v=130';
 const at=(along,across,a,more)=>({...bridgePoint(along,across),a:BRIDGE.angle+a,color:'#e9702c',kit:'hivis',role:'worker',trackside:true,walk:0,lift:0,...more});
 export const CREW=[
- at(-24,-92,Math.PI/2,{id:'ish-west',board:true,lines:['Slowly! SLOWLY!','One at a time. Ish.','You’re all right… you’re all right…']}),
- at(302,44,-Math.PI/2,{id:'ish-middle',hammer:true,lines:['Don’t look down.','It’s only temporary.','That one’s meant to wobble.']}),
- at(BRIDGE.length+26,90,-Math.PI/2,{id:'ish-east',board:true,lines:['It’s only temporary.','Slowly! SLOWLY!','Was it always this bendy?']})
+ at(-104,-112,Math.PI/2,{id:'ish-west',board:true,lines:['Slowly! SLOWLY!','One at a time. Ish.','You’re all right… you’re all right…']}),
+ at(214,42,-Math.PI/2,{id:'ish-middle',hammer:true,lines:['Don’t look down.','It’s only temporary.','That one’s meant to wobble.']}),
+ at(BRIDGE.length+186,-104,Math.PI/2,{id:'ish-east',board:true,lines:['It’s only temporary.','Slowly! SLOWLY!','Was it always this bendy?']})
 ];
 const CONES=[...[318,728].flatMap(u=>[22,40,58].map(v=>[u,v])),[280,18],[240,18],[768,18],[810,18]].map(([u,v])=>bridgePoint(u,v));
 const state={said:null,left:0,wait:0,turn:[0,0,0]};
