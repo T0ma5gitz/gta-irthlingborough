@@ -19,14 +19,15 @@ export function summon(g,id,signal){
  if(id==='kart')g.kartAtTrack=false;Object.assign(body,{x:p.x,y:p.y,a:p.a,speed:0});g.impacts.clear(body);
  for(const r of Object.values(g.family?.records||{}))if(r.ride===id)r.ride=null;
  if(!g.riding){if(g.bikes.includes(body))g.activeBike=id;else if(!g.car.temporary)g.activeVehicle=id;g.clearGhost();}
- g.emit('save');locate(g,id,signal);return true;
+ g.emit('save');locate(g,id,signal,true);return true;
 }
 export function direction(from,to){return compass[Math.round(((Math.atan2(to.y-from.y,to.x-from.x)+Math.PI*2)%(Math.PI*2))/(Math.PI/4))%8];}
-export function locate(g,id,{play,onScreen=()=>false,now=()=>performance.now(),later=setTimeout}){
+export function locate(g,id,{play,onScreen=()=>false,now=()=>performance.now(),later=setTimeout},brought=false){
  if(!canLocate(g,id))return false;
  const car=g[id],me=g.mapActor,away=Math.hypot(car.x-me.x,car.y-me.y),level=Math.max(.3,Math.min(1,1.15-away/2600));
- const chirp=()=>{if(!rideOutside(g,id))return;flashes.set(car,now()+190);play('lockChirp',{level});};
- for(const at of [120,430,...(away<700?[1500,1810]:[])])later(chirp,at);
+ const chirp=()=>{if(!canLocate(g,id))return;flashes.set(car,now()+190);play('lockChirp',{level});};
+ // A car that has just been brought round says so once. Nothing chirps at whoever is already in it.
+ for(const at of [120,430,...(away<700&&!brought?[1500,1810]:[])])later(chirp,at);
  const name=rideName(g,id),metres=Math.round(away*.24);
  if(away<240||onScreen(car)){g.emit('toast',{text:name+' is right here.'});return true;}
  // An unfinished mission or job keeps its own route; say where the car is instead.
