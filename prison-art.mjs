@@ -2,7 +2,7 @@ import {EAST_SIGNS,BROKEN,paintProp} from './east-props.mjs?v=128';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {winter} from './season.mjs?v=112';
 import {BLACKOUT} from './blackout.mjs?v=127';
-import {drawGateWreck} from './finale-art.mjs?v=128';
+import {drawGateWreck} from './finale-art.mjs?v=129';
 import {PRISON,BLOCK,PRISON_DOOR,YARD_DOOR,PRISON_BUILDINGS,TOWERS,SWEEPS,sweepAt,CAGE,HELIPAD,PRISON_FLOODS,VANS,CRATES,OLD_VAN,CARTS,BENCHES,WEIGHTS,TUNNEL,PRISON_WALLS,CAGE_FENCES,PRISON_INTERCOM,VISITOR_BAYS} from './prison-plan.mjs?v=118';
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,tarmac,hatch,block,bricks,pane,fan,fence,car,flood,signBoard} from './east-kit.mjs?v=127';
 import {standing} from './power-art.mjs?v=128';
@@ -95,6 +95,7 @@ export function drawPrisonForeground(c,g,a,time){
  const t=c.still?0:time,open=g.east?.gates.prison||0,cap=winter?g.clock.light.wet:0,night=BLACKOUT.on?g.story?.two?.finale:null;
  for(const s of PRISON_WALLS.slice(0,2))fence(c,s,'wall',a);
  if(about(G,a,140,170,140,40)){if(g.story?.two?.finale?.smashed)drawGateWreck(c,G,g.story.two.finale.wreck);else gates(c,open);turrets(c,open,t);}
+ {const k=g.east?.lodge||0,x=PRISON_BUILDINGS[1].x+66,y=PRISON_BUILDINGS[1].y+70;if(k>0){box(c,x,y,20,32,'#10151a',1);box(c,x+2,y+3,16,29,'#2a2f33',0);const w=20*(1-.72*k);box(c,x+20-w,y-1*k,w,32+4*k,'#5b6973',1);box(c,x+20-w,y-1*k,2,32+4*k,'#36414a',0);}}
  for(const s of CAGE_FENCES)fence(c,s,'high',a);
  if(seen(CAGE,a,60)){const p=CAGE;c.strokeStyle='#c4cfd366';c.lineWidth=1;c.beginPath();for(let u=p.x+22;u<p.x+p.w;u+=22){c.moveTo(u,p.y-24);c.lineTo(u,p.y+p.h-24);}for(let v=p.y;v<p.y+p.h;v+=22){c.moveTo(p.x,v-24);c.lineTo(p.x+p.w,v-24);}c.stroke();for(let k=1;k<3;k++){line(c,p.x+p.w*k/3,p.y-24,p.x+p.w*k/3,p.y+p.h-24,'#7f8c92',3);}line(c,p.x,p.y+p.h/2-24,p.x+p.w,p.y+p.h/2-24,'#7f8c92',3);
   for(const s of [-1,1]){const u=p.x+p.w/2+s*(p.w/2-22);line(c,u,p.y+182,u,p.y+122,'#59656e',4);box(c,u-(s<0?1:5),p.y+106,6,32,'#f0ede2',1);c.strokeStyle='#e8622a';c.lineWidth=2.6;c.beginPath();c.ellipse(u-s*12,p.y+128,9,5,0,0,TAU);c.stroke();}}

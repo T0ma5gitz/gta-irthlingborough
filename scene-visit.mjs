@@ -1,7 +1,7 @@
 // Visiting time, seen from above like everything else. The room itself is the
 // ordinary prison interior; this puts the conversation over the top of it, and
 // a gentle glow round the two things worth noticing.
-import {VISIT_CHAT,VISIT_FINDS,VISIT_END} from './act-two-script.mjs?v=118';
+import {VISIT_CHAT,VISIT_FINDS,VISIT_END} from './act-two-script.mjs?v=129';
 import {CLUES} from './prison-rooms.mjs?v=128';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
 export class VisitScene{

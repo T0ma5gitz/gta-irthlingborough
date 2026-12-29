@@ -10,13 +10,13 @@ import {NATURE} from './borough-layout.mjs?v=128';
 import {BUILDINGS} from './borough-plan.mjs?v=128';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';
 import {EAST_BUILDINGS} from './east-places.mjs?v=128';
-import {finaleLights} from './finale-art.mjs?v=128';
-import {charlieLights} from './charlie-art.mjs?v=128';
-import {sceneLights,sceneShadows} from './east-scenes.mjs?v=128';
+import {finaleLights} from './finale-art.mjs?v=129';
+import {charlieLights} from './charlie-art.mjs?v=129';
+import {sceneLights,sceneShadows} from './east-scenes.mjs?v=129';
 import {houseParts} from './house-art.mjs?v=112';
-import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=128';
+import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=129';
 import {STING_TREES} from './sting-plan.mjs?v=71';
-import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=128';
+import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=129';
 import {winter} from './season.mjs?v=112';
 import {bare} from './winter.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';
@@ -39,7 +39,10 @@ function stamp(color,beam=false,sides=3){
  const key=color+beam+sides;
  if(stamps.has(key))return stamps.get(key);
  const m=surface(null,144,144);
- if(beam){
+ if(beam&&sides===4){
+  // One torch: a single cone, widening from whoever is holding it.
+  for(let x=0;x<144;x++){const t=x/144,width=4+44*t,g=m.createLinearGradient(0,72-width,0,72+width);m.globalAlpha=Math.min(1,(x+2)/5)*(1-t*t)**1.4*(1-.35*t);g.addColorStop(0,color+'00');g.addColorStop(.3,color+'b0');g.addColorStop(.5,color);g.addColorStop(.7,color+'b0');g.addColorStop(1,color+'00');m.fillStyle=g;m.fillRect(x,0,1,144);}
+ }else if(beam){
   // Twin lobes meet in the distance. Each cross-section fades towards both edges.
   for(let x=0;x<144;x++){
    const t=x/144,width=6+58*t,fade=Math.min(1,(x+1)/7)*(1-t*t)**2;
@@ -257,14 +260,14 @@ class Lighting{
   if(!inView(body,this.view,320))return;
   if((g.destroyed&&vehicle===g.car)||vehicle.hp===0)return;
   // Six floodlights on a bar. They reach a good deal further than anything Audi fitted.
-  const beast=vehicle===g.rs3&&g.beast?.on,show=g.story?.two?.finale,on=beast?show?show.dead&&show.lamps<.05?0:show.lamps:g.beast.lamps<.05?0:g.beast.lamps:0;if(beast&&!on)return;
+  const beast=vehicle===g.rs3&&g.beast?.on,show=g.story?.two?.finale,on=beast?show?show.dead&&show.lamps<.05?0:show.lamps:g.beast.glow<.05?0:g.beast.glow:0;if(beast&&!on)return;
   const cycle=body.type==='bike',bike=body.type==='moto'||cycle;
   const patrol=g.cops.includes(vehicle);
   const active=beast?(player||!!show):vehicle.alarmAge!=null?vehicle.alarmLit:player||patrol||g.traffic.includes(vehicle)&&!vehicle.trackExitParked||(g.race.active&&g.race.opponents.includes(vehicle))||
     (!vehicle.fixed&&g.missionVehicles.includes(vehicle)&&(Math.abs(vehicle.speed||0)>1||vehicle.emergency||vehicle.criminal&&g.story.getaway||vehicle.scriptArrived===false));
   if(!active||vehicle.lightsOut||vehicle.disabled||vehicle.hidden||vehicle.alpha===0)return;
   // An articulated lorry has its headlamps at one end and its tail lamps at the other.
-  const lamps=workingLights(body),head=vehicle.cab?0:lamps.head,tail=vehicle.trailer?0:lamps.tail;
+  const lamps=workingLights(body),head=vehicle.cab?0:beast?3:lamps.head,tail=vehicle.trailer?0:lamps.tail;
   const {length,width}=bodyShape(body);
   const dx=Math.cos(a),dy=Math.sin(a),nose=length/2-2,track=bike?0:width*.31;
   const prev=motion.get(vehicle),dt=this.time-(prev?.time??0);
@@ -278,7 +281,7 @@ class Lighting{
   const obscured=(px,py)=>this.cover.some(p=>y<p.y+p.h&&px>=p.x&&px<p.x+p.w&&py>=p.y&&py<p.y+p.h);
   const front=body.type==='rs3'||body.type==='police'?ice:ivory;
   if(head&&!obscured(x+dx*nose,y+dy*nose))this.point(x+dx*nose,y+dy*nose,cycle?46:bike?144:player?265:211,front,cycle?.18:player?1:bike?.63:.86,a,vehicle,head);
-  if(beast&&!obscured(x+dx*nose,y+dy*nose)){const u=x+dx*(nose-6),v=y+dy*(nose-6);this.point(u,v,540,'#fff1cc',on*.92,a,vehicle,head||2);this.point(x+dx*(nose+20),y+dy*(nose+20),70,'#fff1cc',on*.8,null,vehicle);for(const [d,r,p] of [[130,130,.26],[290,190,.24],[440,210,.2]])this.point(x+dx*d,y+dy*d,r,'#fff1cc',p*on,null,vehicle);for(const s of [-15,-9,-3,3,9,15])this.glow(x+dx*8-dy*s,y+dy*8+dx*s,13,'#fff4d8',.42*on);}
+  if(beast&&!obscured(x+dx*nose,y+dy*nose)){const u=x+dx*(nose-6),v=y+dy*(nose-6);this.point(u,v,540,'#fff1cc',on*.92,a,vehicle,3);this.point(x+dx*(nose+20),y+dy*(nose+20),70,'#fff1cc',on*.8,null,vehicle);for(const [d,r,p] of [[130,130,.26],[290,190,.24],[440,210,.2]])this.point(x+dx*d,y+dy*d,r,'#fff1cc',p*on,null,vehicle);for(const s of [-15,-9,-3,3,9,15])this.glow(x+dx*8-dy*s,y+dy*8+dx*s,13,'#fff4d8',.42*on);}
   c.save();c.globalAlpha*=this.lamps;c.translate(x,y);c.rotate(a);
   const bulb=(u,v,color,r,power)=>{
    c.fillStyle=color;

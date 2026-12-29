@@ -1,5 +1,5 @@
 import {POWER_ROOM,VENT_ROOM,MEZZ,LEVER,HOT_VENTS,WEAK_VENTS,VENT_GRATES,VENT_END,ventHeat} from './power-rooms.mjs?v=122';
-import {drawFinaleRoom} from './finale-art.mjs?v=128';
+import {drawFinaleRoom} from './finale-art.mjs?v=129';
 import {box,line,dot,oval,shape,hash,words,shade,hatch,pane} from './east-kit.mjs?v=127';
 import {neneLogo} from './power-art.mjs?v=128';
 import {drawFound,drawVentIsaac,drawVentScene,drawFan} from './isaac-art.mjs?v=128';

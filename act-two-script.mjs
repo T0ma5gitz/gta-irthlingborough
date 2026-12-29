@@ -3,9 +3,7 @@ const CALL=[
  ['Recorded voice','You have a call from a prisoner at… HMP Nene View. Maximum security.'],
  ['Grandma','Charlie! Slight problem with lunch.'],
  ['Charlie','Grandma?! Where are you?'],
- ['Grandma','Well, I popped out. They popped me back in.'],
- ['Lewis','Popped out?'],
- ['Grandma','I dug a tunnel. Bloody good one, too.'],
+ ['Grandma','Well, I popped out. Dug a tunnel. Bloody good one, too. They popped me back in.'],
  ['Isaac','You dug a TUNNEL?!']
 ],CALL_AGAIN=[
  ['Grandma','They’ve moved me somewhere new. Big walls. No digging. I’ve checked.'],
@@ -29,7 +27,7 @@ export const VISIT_FINDS={
  power:['Isaac','Everything’s electric. The doors, the lights, all of it.'],
  map:['Lewis','There’s only one way home. They’d be right behind us.']
 };
-export const VISIT_END=[['Grandma','You didn’t hear it from me, but Nene Works has a warehouse full of fireworks.'],['Lewis','How do you know that?'],['Grandma','I have connections.'],['Guard','Time’s up!'],['Grandma','See you soon, boys. Very soon.'],['Guard','What was that?'],['Grandma','I said, what a lovely spoon.']];
+export const VISIT_END=[['Grandma','You didn’t hear it from me, but Nene Works has a warehouse full of fireworks. I have connections.'],['Guard','Time’s up!'],['Grandma','See you soon, boys. Very soon.'],['Guard','What was that?'],['Grandma','I said, what a lovely spoon.']];
 export const PLAN_TALK=[['Isaac','One. We turn the power off. No locks, no lights.'],['Charlie','Two. We smash through the gates.'],['Lewis','Three. We jump the bridge and blow it up behind us.'],['',''],['Isaac','Three’s a bit much.'],['Lewis','Three’s the best one!'],['Charlie','…Three’s the best one.']];
 // What Dad overhears from the piano: [when, who, text, for how long].
 export const OVERHEARD={dug:[[.8,'Dad','Who’s dug a tunnel?',2.3],[3.4,'Lewis','…Minecraft.',2],[5.7,'Dad','Nice.',1.7]],out:[[.8,'Dad','Break who out?',2.2]]};

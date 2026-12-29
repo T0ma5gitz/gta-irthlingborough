@@ -39,7 +39,12 @@ export const LANE_EDGE=(x,y)=>x<9480||x>9702||y<6010||y>6700;
 export const GATE={x:9590,y:5932};
 export const CAUGHT={x:9524,y:6054};
 export const RUN_UP=[9590,5300],SKID={x:9622,y:6150};
-export const CORDON=[{x:9474,y:5782,a:.95},{x:9590,y:5722,a:PI/2},{x:9706,y:5782,a:PI-.95}];
+// Nose to tail, right across the way out. There is no driving round it, only over it.
+export const CORDON=[{x:9504,y:5796,a:2.1},{x:9676,y:5796,a:PI-2.1},{x:9590,y:5744,a:0}];
+// The little gatehouse. Out of its door, between the laundry cart and the gates, to her.
+export const LODGE_DOOR={x:9760,y:6070},GATE_RUN=[{x:9738,y:6086},{x:9668,y:6072},{x:9616,y:6016},{x:9550,y:5993}],GATE_FLEE=[{x:9600,y:6004},{x:9664,y:6050},{x:9738,y:6084},{x:9760,y:6070}];
+// A torch is held out in front, in the right hand, and points where he does.
+export const torchAt=p=>({x:p.x+Math.cos(p.a)*17-Math.sin(p.a)*7,y:p.y+Math.sin(p.a)*17+Math.cos(p.a)*7-(p.lift||0)});
 // ---- Police on the roads ----------------------------------------------------------
 const across=(x,y,a,n)=>({x:x-Math.sin(a)*n,y:y+Math.cos(a)*n});
 const block=(x,y,a)=>({x,y,a,cars:[{...across(x,y,a,-35),a:a+PI/2+.3},{...across(x,y,a,40),a:a-PI/2+.25}],men:[{...across(x,y,a,-88)},{...across(x,y,a,92)}],cones:[-66,-4,70].map(n=>{const p=across(x,y,a,n);return {x:p.x+Math.cos(a)*74,y:p.y+Math.sin(a)*74};})});

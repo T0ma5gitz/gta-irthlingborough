@@ -2,29 +2,34 @@
 // lunch. The act's story owns this and hands it every question while it runs.
 import {Errand} from './errand.mjs?v=122';
 import {Company} from './company.mjs?v=128';
-import {Riot,POOL} from './riot.mjs?v=128';
+import {Riot,POOL} from './riot.mjs?v=129';
 import {INTERIORS} from './interiors.mjs?v=128';
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {BRIDGE_STATE,bridgePoint,onBridge,BRIDGE} from './bridge-state.mjs?v=128';
 import {repairState,advanceRepair} from './repair.mjs?v=128';
 import {boxNear} from './larry-plan.mjs?v=128';
 import {cellAt} from './prison-rooms.mjs?v=128';
+import {startIncident} from './incident.mjs?v=128';
 import {LEVER_STAND} from './isaac-plan.mjs?v=122';
 import {POWER_DOOR,INTERCOM} from './power-plan.mjs?v=122';
 import {Weather} from './weather.mjs?v=112';
-import {FIN_LINES,FIN_SAYS as T,FAILED} from './finale-script.mjs?v=128';
-import {LUNCH,THREE_AM,NIGHT_SKY,ROLL,BESIDE,SLEEPERS,CALL_BY,ON_FOOT,HOSTS,HOSTS_IN,DOORSTEP,HIDES,LAUNDRY,BEAMS,DRIVE_BEAMS,STOPS,TOP,LANE_EDGE,GATE,CAUGHT,RUN_UP,SKID,CORDON,BLOCKS,INSIDE_GATES,BEFORE_BRIDGE,FACING,LANE,RAMP,SPARE,EDGE_CARS,FIT_BAY,WAITING,inBay,DROP,HER_PATH,DRIVEWAY,FRONT_DOOR,TABLE} from './finale-plan.mjs?v=128';
+import {FIN_LINES,FIN_SAYS as T,FAILED} from './finale-script.mjs?v=129';
+import {LUNCH,THREE_AM,NIGHT_SKY,ROLL,BESIDE,SLEEPERS,CALL_BY,ON_FOOT,HOSTS,HOSTS_IN,LODGE_DOOR,GATE_RUN,GATE_FLEE,torchAt,DOORSTEP,HIDES,LAUNDRY,BEAMS,DRIVE_BEAMS,STOPS,TOP,LANE_EDGE,GATE,CAUGHT,RUN_UP,SKID,CORDON,BLOCKS,INSIDE_GATES,BEFORE_BRIDGE,FACING,LANE,RAMP,SPARE,EDGE_CARS,FIT_BAY,WAITING,inBay,DROP,HER_PATH,DRIVEWAY,FRONT_DOOR,TABLE} from './finale-plan.mjs?v=129';
 export {LUNCH};
 const PI=Math.PI,UP=-PI/2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),mix=(a,b,f)=>a+(b-a)*f;
-const PHASES=['call','gotit','sheetoff','push','enter','start','topower','buzz','intercom','stroll','lever','dark','cells','riot','chaos','yard','cart','spotted','gotya','busted','smash','getin','dash','jump','landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside','next','lunch','credits','lost'];
+const PHASES=['call','gotit','sheetoff','push','enter','start','topower','buzz','intercom','stroll','lever','dark','cells','riot','chaos','yard','cart','spotted','gotya','busted','smash','getin','dash','jump','blown','landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside','next','lunch','credits','lost'];
 const FREE=new Set(['enter','topower','buzz','stroll','riot','chaos','yard','cart','dash','strip','dropoff','homeward']);
 // Loading part-way through a scene starts that scene again, never an earlier one.
-const AGAIN={push:'sheetoff',start:'enter',intercom:'buzz',lever:'stroll',spotted:'yard',busted:'gotya',smash:'gotya',jump:'dash',landed:'strip',mechanic:'strip',fitting:'strip',hopout:'dropoff',inside:'lunch',next:'lunch'};
+const AGAIN={push:'sheetoff',start:'enter',intercom:'buzz',lever:'stroll',spotted:'yard',busted:'gotya',smash:'gotya',jump:'dash',blown:'dash',landed:'strip',mechanic:'strip',fitting:'strip',hopout:'dropoff',inside:'lunch',next:'lunch'};
 const OPENS=new Set(['call','gotit','sheetoff','push','enter','buzz','cells','yard','cart','gotya','getin','dash']);
 const HERS=new Set(['call','cells','riot','chaos','yard','cart','spotted','gotya','busted','smash']);
-const DARK=new Set(['dark','cells','riot','chaos','yard','cart','spotted','gotya','busted','smash','getin','dash','jump','landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside','next']);
+const DARK=new Set(['dark','cells','riot','chaos','yard','cart','spotted','gotya','busted','smash','getin','dash','jump','blown','landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside','next']);
 const PRISON=new Set(['cells','riot','chaos']),GROUNDS=new Set(['yard','cart','spotted','gotya','busted','smash','getin']);
-const IN_CAR=new Set(['start','topower','dash','jump','landed','strip','mechanic','fitting','dropoff']);
+const IN_CAR=new Set(['start','topower','dash','jump','blown','landed','strip','mechanic','fitting','dropoff']);
+// Everybody with a torch is indoors, and everybody else is the reason why.
+const EMPTY=p=>PRISON.has(p)||GROUNDS.has(p)||['dash','jump','blown','landed'].includes(p);
+// Nobody else is on the bridge when it goes up.
+const onDeck=v=>{const b=onBridge(v.x,v.y);return b.along>-130&&b.along<BRIDGE.length+60&&Math.abs(b.across)<150;};
 const GONE=new Set(['landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside','next','lunch','credits']);
 const PLAIN=new Set(['dropoff','hopout','homeward','inside','next','lunch','credits']);
 const someone=(id,p,kit,extra={})=>({id,name:'',role:'worker',kit,color:'#5f7f95',trim:'#2f3b46',walk:0,x:p.x,y:p.y,a:p.a||0,...extra});
@@ -48,26 +53,28 @@ export class Finale extends Errand{
  get identity(){const p=this.phase;return p==='riot'?'riot'+(this.riot?.fed?'f':'')+(this.riot?.fouled?'p':'')+(this.riot?.holding?'h':'')+(this.riot?.black==='her'?'b':''):p==='homeward'&&this.state.said.parked?'homeward-in':p==='strip'&&!this.told?'strip-wait':p;}
  get locked(){return !FREE.has(this.phase)||!!this.company?.holding;}
  get cinematic(){return !FREE.has(this.phase);}
- get scene(){if(this.phase==='dark')return 'dark';return this.phase==='jump'&&this.j?.stage==='still'&&this.j.t>1.25?'detonate':null;}
+ get scene(){if(this.phase==='dark')return 'dark';if(this.phase==='lever')return this.state.elapsed>.3?'lever':null;return this.phase==='jump'&&this.j?.stage==='still'&&this.j.t>1.25?'detonate':null;}
  get card(){return null;}
  get seatLocked(){return IN_CAR.has(this.phase);}
  get solo(){return false;}
  get held(){return true;}
+ // Not one officer left outside, and nobody taking the air.
+ get deserted(){return EMPTY(this.phase);}
  get grandma(){return HERS.has(this.phase);}
  // Under the sheet, or on her way out of the garage: something else draws her.
  get stowed(){return this.phase==='sheetoff'||this.phase==='push';}
  // Nobody else is crossing the river tonight.
- get shut(){return ['smash','getin','dash','jump'].includes(this.phase)||GONE.has(this.phase);}
+ get shut(){return ['smash','getin','dash','jump','blown'].includes(this.phase)||GONE.has(this.phase);}
  get bare(){return this.phase==='sheetoff';}
  get beast(){return !PLAIN.has(this.phase)&&this.peel<.5;}
  // Nothing under the bonnet has caught yet.
  // Jobs that are done on foot, however tempting the car is.
  get afoot(){return ['buzz','intercom','stroll','lever','yard','cart','spotted'].includes(this.phase);}
  get dead(){return ['enter','sheetoff','push','call','gotit'].includes(this.phase)||this.phase==='start'&&!this.marks.caught;}
- get quiet(){const p=this.phase;return ['sheetoff','push','enter','start','dark','cells','yard','cart','spotted','gotya','busted','smash','credits'].includes(p)||p==='lever'&&this.marks.pull||p==='jump'&&['slow','still'].includes(this.j?.stage);}
+ get quiet(){const p=this.phase;return ['sheetoff','push','enter','start','dark','cells','yard','cart','spotted','gotya','busted','smash','credits'].includes(p)||p==='lever'||p==='jump'&&['slow','still'].includes(this.j?.stage);}
  get intense(){return ['riot','chaos'].includes(this.phase)&&(this.riot?.level||0)>0||['getin','dash','jump'].includes(this.phase);}
  get siren(){return ['dash','jump'].includes(this.phase)&&!this.scene||this.phase==='getin'&&this.state.elapsed>.4;}
- get airborne(){return this.phase==='jump'||this.phase==='landed'&&(this.j?.z||0)>.5;}
+ get airborne(){return this.phase==='jump'||this.phase==='blown'&&!!this.j||this.phase==='landed'&&(this.j?.z||0)>.5;}
  get walls(){return null;}
  get smashed(){return this.gateDown;}
  get wreck(){return this.broke==null?1:ease(this.broke/.55);}
@@ -91,10 +98,10 @@ export class Finale extends Errand{
   g.family.held=true;g.family.guise=this.grandma?'grandma':null;g.family.hidden=['cart','push','dark'].includes(p);
   if(p==='call'||p==='credits'){if(g.clock.staged!=null&&p==='call')this.dawn(g);}else if(p==='lunch')this.sunday(g);else if(g.clock.staged!==THREE_AM)two.stage(g,THREE_AM,NIGHT_SKY);
   BLACKOUT.on=DARK.has(p);BLACKOUT.base=PRISON.has(p)?{glare:'#010102',floor:'#07070b'}:null;this.rate=1;this.trio=null;if(p!=='smash')this.broke=null;g.east.hers=0;BLACKOUT.room=PRISON.has(p)?(n,room)=>this.emergency(n,g.player):null;BRIDGE_STATE.phase=GONE.has(p)?'gone':'whole';
-  if(p!=='jump'&&p!=='landed')this.j=null;
-  this.gateDown=['getin','dash','jump','landed','smash'].includes(p)&&(p!=='smash'||this.gateDown);
+  if(p!=='jump'&&p!=='landed'&&p!=='blown')this.j=null;
+  this.gateDown=['getin','dash','jump','blown','landed','smash'].includes(p)&&(p!=='smash'||this.gateDown);
   if(!PRISON.has(p)&&this.riot){this.riot=null;}g.east.freed=PRISON.has(p);if(!PRISON.has(p))g.east.cells=0;
-  if(!['smash','getin','dash','jump','landed'].includes(p))this.fleet=p==='topower'?this.fleet:[];
+  if(!['smash','getin','dash','jump','blown','landed'].includes(p))this.fleet=p==='topower'?this.fleet:[];
   if(!GROUNDS.has(p)&&p!=='dash')this.cartAt=null;
   g.rs3.lightsOut=this.dead;
   this['at_'+p]?.(g,loading);
@@ -151,17 +158,24 @@ export class Finale extends Errand{
   this.actors=first?[[9318,6560],[9372,6604],[9262,6636]].map(([x,y],i)=>guard('late-'+i,{x,y,a:PI},{late:i})):[];g.emit('scene');
  }
  at_cart(g){this.hid='cart';this.stand(g,{...STOPS[this.state.stop],a:UP});this.cartAt=g.player;this.lit=0;this.grace=1;this.torch=null;this.actors=[];g.emit('scene');}
- at_gotya(g,loading){this.hid=null;this.cartAt={x:TOP.x,y:TOP.y};this.stand(g,{x:TOP.x,y:TOP.y,a:PI});this.torch=null;this.actors=[guard('gate-1',{x:9458,y:5990,a:.2}),guard('gate-2',{x:9470,y:6112,a:-.3})];if(loading)g.emit('scene');this.fleet=[];}
+ at_gotya(g,loading){this.hid=null;this.cartAt={x:TOP.x,y:TOP.y};this.stand(g,{x:TOP.x,y:TOP.y,a:PI});this.torch=null;g.east.lodge=0;this.actors=[guard('gate-1',{...LODGE_DOOR,a:PI/2},{visible:false,opacity:0})];if(loading)g.emit('scene');this.fleet=[];}
  at_busted(){this.look={t:0};}
  at_smash(g){this.tau=0;this.rate=.17;this.park(g,{x:RUN_UP[0],y:RUN_UP[1],a:PI/2});this.lamps=1;this.gateDown=false;}
  at_getin(g,loading){
   this.look=null;if(loading){this.actors=[];this.cartAt=null;}this.her=someone('fin-grandma',loading?CAUGHT:g.player,'stripes',{name:'Grandma',color:'#eceae2'});this.actors=[...this.actors.filter(a=>a.kit==='guard'),this.her];
-  this.park(g,{...SKID,a:UP});this.mount(g);this.hid=null;this.setPolice();if(loading)g.emit('scene');
+  this.park(g,{...SKID,a:UP});this.mount(g);this.hid=null;this.setPolice();this.summon();if(loading)g.emit('scene');
  }
  // ---- The dash ----------------------------------------------------------------------
  setPolice(){
   this.fleet=[...CORDON.map((p,i)=>patrolCar('cordon-'+i,p)),...BLOCKS.flatMap((b,i)=>b.cars.map((p,k)=>patrolCar('block-'+i+k,p,{empty:true})))];
   this.men=BLOCKS.flatMap((b,i)=>b.men.map((p,k)=>officer('stop-'+i+k,p,{home:p,block:b})));this.cones=BLOCKS.flatMap(b=>b.cones.map(p=>({...p,vx:0,vy:0,a:0,spin:0})));this.trail=[];this.hunters=[];this.stuck=0;
+ }
+ // Down the prison road in a hurry, one after another, and round to block it.
+ summon(){this.fleet.filter(v=>v.id.startsWith('cordon')).forEach((v,i)=>{v.come={from:{x:9590+[-27,27,0][i],y:4880},to:{x:v.x,y:v.y,a:v.a},at:.1+i*.32};Object.assign(v,{x:v.come.from.x,y:v.come.from.y-i*40,a:PI/2,speed:420});});}
+ arrive(e,g,sound){
+  for(const [i,v] of this.fleet.entries()){const k=v.come;if(!k)continue;const u=clamp((e-k.at)/2.15),f=1-(1-u)**2,w=1-f,mx=k.from.x,my=k.to.y-30,x=v.x,y=v.y;v.x=w*w*k.from.x+2*w*f*mx+f*f*k.to.x;v.y=w*w*k.from.y+2*w*f*my+f*f*k.to.y;const slide=ease((u-.5)/.42);v.a=PI/2+turn(k.to.a-PI/2)*slide;v.speed=u<1?Math.hypot(v.x-x,v.y-y)*60:0;
+   if(u>.5&&u<.98){this.at('slide'+i,0,()=>sound('skidLong',{level:.55,rate:1+i*.07}));for(const s of [-1,1])if(Math.random()<.5)this.bits.push({x:v.x-Math.cos(v.a)*30-Math.sin(v.a)*17*s,y:v.y-Math.sin(v.a)*30+Math.cos(v.a)*17*s,z:2,vx:(Math.random()-.5)*70,vy:70*Math.random(),vz:50,a:0,spin:0,w:8,h:8,round:true,color:'#f3f8fb',life:.6});if(v.sx!=null)g.skids.push({x1:v.sx,y1:v.sy,a1:v.sa,x2:v.x,y2:v.y,a2:v.a,halfTrack:15,rearOffset:26});v.sx=v.x;v.sy=v.y;v.sa=v.a;}
+   if(u>=1){delete v.come;delete v.sx;}}
  }
  at_dash(g,loading){
   const near=!!this.state.said.near;this.told=false;this.marks.straight=!this.cold&&!loading;const cold=this.cold||loading;this.cold=false;
@@ -169,7 +183,7 @@ export class Finale extends Errand{
   this.actors=[...this.actors.filter(a=>a.kit==='guard'),...(this.men||[])];
   if(near){this.trail=Array.from({length:40},(_,i)=>({x:BEFORE_BRIDGE.x+(39-i)*24,y:BEFORE_BRIDGE.y+260-(i>28?260:i*9)}));this.trail=[];}
  }
- at_landed(){this.actors=[];this.edge=EDGE_CARS.map((c,i)=>{const p=bridgePoint(c.along,c.across);return {...patrolCar('edge-'+i,{...p,a:FACING+c.a}),to:c,lead:330+i*90};});}
+ at_landed(){this.actors=[];this.fleet=[];this.hunters=[];this.edge=EDGE_CARS.map((c,i)=>{const p=bridgePoint(c.along,c.across);return {...patrolCar('edge-'+i,{...p,a:FACING+c.a}),to:c,lead:330+i*90};});}
  at_strip(g,loading){this.fleet=[];this.actors=[];this.edge=[];this.bits=[];this.told=loading;this.hat=0;if(loading){const p=bridgePoint(RAMP.stop,LANE);this.ready(g,inBay(g.rs3)?{x:4060,y:2860,a:UP}:dist(g.rs3,p)<9000&&!g.worldBlocked(g.rs3.x,g.rs3.y,26)&&g.rs3.x<7950?{x:g.rs3.x,y:g.rs3.y,a:g.rs3.a}:{...p,a:FACING},true);}else this.mount(g);this.waiting();}
  waiting(){this.actors=[someone('pod-mechanic',WAITING,'mechanic')];}
  at_mechanic(g){g.rs3.speed=0;g.impacts.clear(g.rs3);this.marks.from={x:g.rs3.x,y:g.rs3.y,a:g.rs3.a};}
@@ -196,6 +210,7 @@ export class Finale extends Errand{
   return true;
  }
  sceneDone(kind,g){
+  if(kind==='lever'&&this.phase==='lever'){g.east.lever=1;this.enter('dark',g);}
   if(kind==='dark'&&this.phase==='dark')this.enter('cells',g);
   if(kind==='detonate'&&this.j){Object.assign(this.j,{stage:'boom',t:0,from:this.j.along,z0:this.j.z});this.line=null;g.resetDrivingInputs?.(true);}
  }
@@ -205,22 +220,27 @@ export class Finale extends Errand{
  // Stuck, or in the river. This part of the night again, and only this part.
  again(g){
   g.destroyed=null;g.repair=null;g.arrested=false;g.interior=null;g.wanted=0;g.cops=[];const p=this.phase,at={topower:ROLL[2],strip:{...bridgePoint(RAMP.stop,LANE),a:FACING},dropoff:{...FIT_BAY,y:2850,a:PI/2},homeward:{...DROP,a:PI}}[p];
-  if(p==='dash'){this.cold=true;this.fleet=[];this.enter('dash',g);}else if(at){this.ready(g,at,true);}
+  if(p==='dash'||p==='blown'){this.cold=true;this.fleet=[];this.j=null;this.bursts=[];this.blasts=[];this.bits=[];this.enter('dash',g);}else if(at){this.ready(g,at,true);}
   g.beast.lift=0;g.clearGhost();g.emit('save');
  }
  end(g){
-  BLACKOUT.on=false;BLACKOUT.room=BLACKOUT.base=null;g.east.cells=g.east.hers=0;g.east.freed=false;g.east.lever=0;g.east.wants.prison=false;g.family.guise=null;g.family.hidden=false;g.family.held=false;this.actors=[];this.fleet=[];g.rs3.lightsOut=false;g.beast.clear();g.repair=null;
+  BLACKOUT.on=false;BLACKOUT.room=BLACKOUT.base=null;g.east.lodge=0;g.east.cells=g.east.hers=0;g.east.freed=false;g.east.lever=0;g.east.wants.prison=false;g.family.guise=null;g.family.hidden=false;g.family.held=false;this.actors=[];this.fleet=[];g.rs3.lightsOut=false;g.beast.clear();g.repair=null;
   if(g.clock.staged!=null)this.dawn(g);
  }
 
  // ---- Every frame -------------------------------------------------------------------------
  step(dt,g){
-  const s=this.state,m=this.marks,p=s.phase,sound=(kind,o)=>g.emit('a2Sound',{kind,...o});s.elapsed+=dt;this.clock+=dt*this.rate;const e=s.elapsed;
+  this.world=g;const s=this.state,m=this.marks,p=s.phase,sound=(kind,o)=>g.emit('a2Sound',{kind,...o});s.elapsed+=dt;this.clock+=dt*this.rate;const e=s.elapsed;
   if(this.locked){g.time+=dt*this.rate;g.collisionFX.step(dt*this.rate);}
   this.speak(dt);this.flash=Math.max(0,this.flash-dt*2.2);
   if(m.cut!=null&&e-m.cut>.5){this.enter(m.to,g);return;}
   this.debris(dt*this.rate);
+  if(['smash','getin','dash','jump','blown','landed'].includes(p))this.sweep(g);
   this.street(g);this['on_'+p]?.(dt,g,sound,e);
+ }
+ sweep(g){
+  if(g.traffic.some(onDeck))g.traffic=g.traffic.filter(v=>!onDeck(v));if(g.peds.some(onDeck))g.peds=g.peds.filter(p=>!onDeck(p));for(const v of [...g.access.cars])if(!v.mission&&!v.cab&&onDeck(v))g.access.remove(v);
+  let n=0;for(const v of [...g.vehicles,...g.bikes])if(v!==g.rs3&&!v.temporary&&!v.crushed&&onDeck(v)){Object.assign(v,bridgePoint(-420-n++*110,60),{a:BRIDGE.angle,speed:0});g.impacts.clear(v);}
  }
  // Three in the morning: nobody about while they are trying to be quiet.
  street(g){
@@ -248,7 +268,9 @@ export class Finale extends Errand{
   if(m.there||q.x>=1066)this.walk(w,{x:m.heard!=null&&e>m.heard+.2?1104:1086,y:187},76,dt,0);
   if(m.there==null)return;q.a+=turn(0-q.a)*Math.min(1,dt*9);
   this.at('lift',m.there+.45,()=>sound('click',{level:.9}));if(!m.first&&e>m.there+1.15){m.first=true;this.talk(g,'call1','THE PRISON PHONE');}
-  if(m.pause!=null&&e-m.pause>1.6&&!m.second){m.second=true;this.queued=false;this.talk(g,'call2','THE PRISON PHONE');}
+  // Somebody has been listening. She gives him a look until he stops.
+  if(m.pause!=null&&!m.second){const t=e-m.pause;if(t>.3)this.at('hmm',0,()=>this.say(w,T.hmm,1.5));if(t>.75&&t<2.15)q.a+=turn(PI*.92-q.a)*Math.min(1,dt*14);}
+  if(m.pause!=null&&e-m.pause>3&&!m.second){m.second=true;this.queued=false;this.talk(g,'call2','THE PRISON PHONE');}
   if(m.heard==null)return;const t=e-m.heard;
   // He has been stood there the whole time.
   if(t>.4)this.at('shouting',0,()=>this.say(w,T.shouting,2.6));if(t>1&&t<5)q.a+=turn(PI*.92-q.a)*Math.min(1,dt*12);
@@ -260,12 +282,14 @@ export class Finale extends Errand{
   if(e>1.2&&e<2.4){this.walk(q,{x:404,y:210},52,dt);q.a=.35;}
   this.at('whoa',2.6,()=>{this.say(g.family.person('lewis'),T.whoa,1.7);this.second={actor:g.family.person('isaac'),text:T.whoa};});
   this.at('hush',4.3,()=>{this.second=null;});this.at('push',4.5,()=>this.say(null,T.push,2));
-  if(e>4.6){this.walk(q,{x:470,y:222},70,dt,PI/2);this.walk(r.lewis,{x:496,y:214},70,dt,PI/2);}
+  // Round the back of her, which takes longer than it used to.
+  if(e>4.6){const round=(p,key,...to)=>{const list=this.marks[key]??=to;if(this.walk(p,list[0],118,dt,PI/2)&&list.length>1)list.shift();};round(q,'way',{x:436,y:176},{x:528,y:177});round(r.lewis,'way2',{x:428,y:236},{x:440,y:178},{x:488,y:178});}
   if(e>6.6)this.cut('push');
  }
  on_push(dt,g,sound,e){
-  const r=this.roll,[a,b,c]=ROLL;this.at('door',.55,()=>sound('shutterLong',{level:.7}));this.door=ease((e-.6)/1.9);
+  const r=this.roll,[a,b,c]=ROLL,x0=r.x,y0=r.y;this.at('door',.55,()=>sound('shutterLong',{level:.7}));this.door=ease((e-.6)/1.9);
   const u=clamp((e-2.6)/5.2),v=u*u*(3-2*u);if(v<.62){const f=v/.62;Object.assign(r,{x:mix(a.x,b.x,f),y:mix(a.y,b.y,f),a:a.a});}else{const f=(v-.62)/.38,h=ease(f);Object.assign(r,{x:mix(b.x,c.x,f*f),y:mix(b.y,c.y,Math.sin(f*PI/2)),a:mix(b.a,c.a,h)});}
+  this.rolled=(this.rolled||0)+(r.x-x0)*Math.cos(r.a)+(r.y-y0)*Math.sin(r.a);
   if(u>0&&u<1)this.at('roll',0,()=>sound('castor',{rate:.6,level:.8}));
   this.pushers.forEach((p,i)=>{const w=[0,-19,19][i],d=-60-(i?0:3),x=r.x+Math.cos(r.a)*d-Math.sin(r.a)*w,y=r.y+Math.sin(r.a)*d+Math.cos(r.a)*w;p.walk+=Math.hypot(x-p.x,y-p.y)<60?Math.hypot(x-p.x,y-p.y)/11:0;Object.assign(p,{x,y,a:r.a,pushing:true});});
   this.at('shh',5.1,()=>this.say(this.pushers[0],T.shh,1.7));
@@ -286,6 +310,8 @@ export class Finale extends Errand{
   const c=g.rs3,two=g.story.two;this.company.step(g,dt);if(!g.inCar||g.car!==c)return;
   for(const s of this.fleet){if(s.alarm!=null){s.alarm+=dt;s.alarmAge=0;const on=s.alarm%.5<.25;if(on&&!s.alarmLit)sound('alarm',{level:clamp(1.15-dist(s,c)/900,0,1)});s.alarmLit=on;if(s.alarm>9||s.crushed){s.alarm=null;delete s.alarmLit;delete s.alarmAge;}}
    else if(!s.crushed&&!s.rung&&this.alarms<2&&dist(s,c)<185){s.rung=true;s.alarm=0;this.alarms++;if(this.alarms===1&&this.once('loud'))this.loud=1.1;}}
+  // The first time over the river in her.
+  const deck=onBridge(c.x,c.y);if(Math.abs(deck.across)<130&&deck.along>300&&deck.along<BRIDGE.length)this.over=true;if(this.over&&deck.along>BRIDGE.length+70&&this.once('beast'))this.tell(g.family.person('isaac'),T.beast,2.4,.1);
   if(this.loud>0&&(this.loud-=dt)<=0)this.loudly(g);
   if(dist(c,CALL_BY)<150&&Math.abs(c.speed)<60)this.cut('buzz');
  }
@@ -302,15 +328,8 @@ export class Finale extends Errand{
   const gone=dist(q,{x:640,y:846});if(gone<230)for(const h of this.actors)h.a+=turn(Math.atan2(q.y-h.y,q.x-h.x)-h.a)*Math.min(1,dt*6);
   else if(!this.line&&!this.chat.length&&this.once('three')){this.tell(st,T.wait,2.4,.5);this.tell(da,T.kettle,2.6,.4);}
  }
- on_lever(dt,g,sound,e){
-  const q=g.player,m=this.marks;if(!m.pull){this.walk(q,{x:LEVER_STAND.x+10,y:LEVER_STAND.y},80,dt,UP+.5);}
-  this.at('sorry',.35,()=>this.say(null,T.sorry,1.6));this.at('pull',2.1,()=>sound('leverPull'));
-  const f=m.pull?clamp((e-2.1)/.34):0;g.east.lever=ease(f);
-  if(e>2.5)this.at('out',0,()=>{BLACKOUT.on=true;BLACKOUT.room=()=>{};BLACKOUT.base={glare:'#020308',floor:'#1b2132'};sound('powerDown');});
-  this.at('steve',4.2,()=>{this.say({x:LEVER_STAND.x-150,y:LEVER_STAND.y+110},T.touch,2.1);});
-  this.at('kettle',6.5,()=>this.say({x:LEVER_STAND.x-120,y:LEVER_STAND.y+150},T.the,1.6));
-  if(e>8.4){BLACKOUT.base=null;this.enter('dark',g);}
- }
+ // Everything that matters happens with a thumb. See LeverScene.
+ on_lever(dt,g){this.walk(g.player,{x:LEVER_STAND.x+10,y:LEVER_STAND.y},80,dt,UP+.5);}
  on_dark(){}
 
  // ---- Inside --------------------------------------------------------------------------------
@@ -318,7 +337,7 @@ export class Finale extends Errand{
  emergency(n,her){
   const k=this.red||0,t=this.clock;BLACKOUT.base={glare:k>.02?'#1c0306':'#010102',floor:k>.02?'#7c3c40':'#07070b'};if(k<.02)return;
   n.powered(()=>{for(const [x,y] of [[170,300],[430,300],[760,300],[1040,300],[230,640],[520,640],[840,560],[1080,700],[1350,200],[1650,200],[1840,360],[1560,400],[300,890],[700,890],[1060,890],[1300,890],[1650,600],[1060,1120],[850,1120],[400,1100]]){const b=.62+.38*Math.sin(t*3.1+x*.011+y*.017);n.point(x,y,250,'#ff4a3a',k*b);n.glow(x,y,36,'#ff3a2a',.4*k*b);}
-   if(this.riot)for(const p of this.riot.guards)n.point(p.x+Math.cos(p.a)*20,p.y+Math.sin(p.a)*20,150,'#ffe9c0',.7*k,p.a);n.point(her.x,her.y,115,'#ffe2c4',.4*k);});
+   if(this.riot)for(const p of this.riot.guards){const h=torchAt(p);n.point(h.x,h.y,172,'#ffe9c0',.85*k,p.a,null,4);}n.point(her.x,her.y,115,'#ffe2c4',.4*k);});
  }
  on_cells(dt,g,sound,e){
   const q=g.player,E=g.east;
@@ -333,6 +352,7 @@ export class Finale extends Errand{
  }
  on_riot(dt,g,sound){
   const r=this.riot;g.east.cells=1;r.step(dt,g,sound);
+  const w=r.guards[0];if(w&&!r.level&&g.player.y>372&&dist(g.player,w)<118&&this.once('bright')){w.a=Math.atan2(g.player.y-w.y,g.player.x-w.x);r.say(w,T.bright,2.6);}
   if(r.done&&!r.calls.some(c=>c.actor===g.player)){this.slip('chaos',g);this.marks.straight=true;this.at('off',0,()=>r.say(g.player,T.chaos,2.2,1.2));}
  }
  on_chaos(dt,g,sound){g.east.cells=1;this.riot.step(dt,g,sound);}
@@ -340,7 +360,7 @@ export class Finale extends Errand{
  // ---- Outside -------------------------------------------------------------------------------
  beams(){const t=this.clock,p=this.phase;const list=p==='yard'||p==='spotted'&&this.hid==='yard'?BEAMS:p==='cart'||p==='spotted'&&this.hid==='cart'?DRIVE_BEAMS:[];return list.map(b=>{const at=b.at(t);return {...at,r:b.r,t:b.t};});}
  on_yard(dt,g,sound,e){
-  const q=g.player;this.muffled(dt,sound);this.grace-=dt;
+  const q=g.player;this.grace-=dt;
   for(const w of this.actors){if(w.done)continue;if(e<.5+w.late*.32)continue;if(this.walk(w,{x:DOORSTEP.x+(w.late-1)*8,y:DOORSTEP.y-18},205,dt)){w.done=true;w.visible=false;sound('doorShut',{level:.6});}}
   [0,1,2].forEach(i=>{const w=this.actors[i];if(w)this.at('late'+i,.7+i*1.5,()=>{if(!w.done)this.say(w,T.late[i],1.5);else this.say({x:w.x,y:w.y},T.late[i],1.5);});});
   for(let i=0;i<HIDES.length;i++)if(dist(q,HIDES[i])<HIDES[i].r&&i>this.state.hide){this.state.hide=i;g.emit('save');}
@@ -348,7 +368,7 @@ export class Finale extends Errand{
   if(hit&&!safe)this.seen(g,hit.t,sound);else if(q.y<6470&&q.x>9320)this.seen(g,1,sound);
  }
  on_cart(dt,g,sound,e){
-  const q=g.player,s=this.state;this.muffled(dt,sound);this.grace-=dt;this.cartAt=q;q.a=UP;
+  const q=g.player,s=this.state;this.grace-=dt;this.cartAt=q;q.a=UP;
   if(g.playerMoving){this.squeak=(this.squeak||0)-dt;if(this.squeak<=0){this.squeak=.62;sound('castor',{level:.28,rate:1.1});}}
   STOPS.forEach((p,i)=>{if(q.y<=p.y+14&&i>s.stop){s.stop=i;g.emit('save');}});
   const lit=this.beams().find(b=>dist(b,q)<b.r-4);this.moved=g.playerMoving?.35:Math.max(0,(this.moved||0)-dt);
@@ -360,15 +380,15 @@ export class Finale extends Errand{
   const d=Math.hypot(t[0]-q.x,t[1]-q.y)||1,k=Math.min(1,150/d);return {x:q.x+(t[0]-q.x)*k,y:q.y+(t[1]-q.y)*k};}
  seen(g,t,sound){this.torch={x:g.player.x,y:g.player.y,t,r:78,swing:1};sound('spotted');const at={x:g.player.x,y:g.player.y},was=this.cartAt;this.cartAt=at;const from=this.tower(t);this.cartAt=was;this.enter('spotted',g);g.family.hidden=this.hid==='cart';this.torch={x:at.x,y:at.y,t,r:78};this.say(from,T.oi,1.1);}
  on_spotted(dt,g,sound,e){if(e>1.2)this.enter(this.hid==='cart'?'cart':'yard',g);}
- // It is all still going on in there.
- muffled(dt,sound){this.hush-=dt;if(this.hush<=0){this.hush=2.3+Math.random();sound('riotMuffled',{level:.8});}}
  // ---- At the gates ----------------------------------------------------------------------------
  on_gotya(dt,g,sound,e){
-  const q=g.player,[a,b]=this.actors;this.at('out',.35,()=>sound('castor',{level:.2}));
-  if(e<.95){const f=clamp((e-.35)/.5);q.x=mix(TOP.x,CAUGHT.x,f);q.y=mix(TOP.y,CAUGHT.y,f);q.lift=Math.sin(f*PI)*15;q.a=PI;}else{q.lift=0;if(e<2.1)q.a+=turn(UP+.9-q.a)*Math.min(1,dt*4);}
-  if(e>1.9){this.torch={x:q.x,y:q.y,r:64};this.at('click',0,()=>sound('floodlights'));for(const p of [a,b])p.torch=1;}
-  if(e>2){const n=(p,dx,dy)=>this.walk(p,{x:q.x+dx,y:q.y+dy},e<2.7?120:40,dt,Math.atan2(-dy,-dx));n(a,-48,-52);n(b,-54,50);}
-  this.at('got',2.7,()=>this.say(a,T.got,2.7));if(e>5.2)this.enter('busted',g);
+  // Out she gets. There is somebody in the little gatehouse, though, and there always was.
+  const q=g.player,m=this.marks,w=this.actors[0];this.at('out',.35,()=>sound('castor',{level:.2}));
+  if(e<.95){const f=clamp((e-.35)/.5);q.x=mix(TOP.x,CAUGHT.x,f);q.y=mix(TOP.y,CAUGHT.y,f);q.lift=Math.sin(f*PI)*15;q.a=PI;}else{q.lift=0;const to=e<1.75?UP+.9:Math.atan2(w.y-q.y,w.x-q.x);q.a+=turn(to-q.a)*Math.min(1,dt*(e<1.75?4:9));}
+  this.at('door',1.5,()=>sound('doorShut',{level:1.1}));g.east.lodge=ease((e-1.45)/.22)*(1-ease((e-3.4)/.5));
+  if(e>1.62){w.visible=true;w.opacity=clamp((e-1.62)/.16);w.torch=1;this.at('oi',1.9,()=>this.say(w,T.oi,1));const path=(m.path??=GATE_RUN.slice()),slow=path.length===1&&dist(w,path[0])<34;if(path.length){if(this.walk(w,path[0],slow?110:212,dt))path.shift();if(!path.length)m.here=e;}if(path.length<2)w.a+=turn(Math.atan2(q.y-w.y,q.x-w.x)-w.a)*Math.min(1,dt*10);}
+  if(w.visible&&dist(w,q)<128){this.torch={x:q.x,y:q.y,r:58};this.at('click',0,()=>sound('floodlights'));}
+  if(m.here!=null){this.at('got',m.here+.25,()=>this.say(w,T.got,2.4));if(e>m.here+2.5)this.enter('busted',g);}
  }
  on_busted(dt,g,sound,e){
   // Exactly how it goes when it is real: the world slows, the colour drains, the word lands.
@@ -392,7 +412,7 @@ export class Finale extends Errand{
    // The cart gets out of the way rather faster than she pushed it.
    if(this.cartAt){const o=this.cartFrom??={...this.cartAt},w=ease(clamp((t-m.hit-.1)/.9));Object.assign(this.cartAt,{x:o.x-128*w,y:o.y+34*w});}
    // Backwards, over, up, and away.
-   this.actors.forEach((p,i)=>{const u=t-m.hit-.12-i*.1;p.torch=0;if(u<0)return;const from=(p.fell??={x:p.x,y:p.y});if(u<.5){const f=u/.5;p.x=from.x-70*f;p.y=from.y+(i?46:-18)*f;p.lift=Math.sin(f*PI)*20;p.a=.2;p.lying=f>.85;}else if(u<1.15){p.lift=0;p.lying=true;}else{p.lying=false;this.walk(p,{x:8980,y:from.y+(i?210:90)},230,step);}});
+   this.actors.forEach((p,i)=>{if(p.visible===false)return;const u=t-m.hit-.03-i*.1;p.torch=0;if(u<0)return;const from=(p.fell??={x:p.x,y:p.y});if(u<.5){const f=u/.5;p.x=from.x-72*f;p.y=from.y-6*f;p.lift=Math.sin(f*PI)*20;p.a=.2;p.lying=f>.85;}else if(u<1.15){p.lift=0;p.lying=true;}else this.scatter(step);});
    // Grandma has seen worse, but she takes a step back.
    const u=clamp((t-m.hit)/.45);q.x=mix(CAUGHT.x,CAUGHT.x-26,ease(u));q.lift=Math.sin(u*PI)*9;q.a+=turn(Math.atan2(c.y-q.y,c.x-q.x)-q.a)*Math.min(1,dt*6);
    this.torch=null;
@@ -401,16 +421,17 @@ export class Finale extends Errand{
   if(since>4.4)this.enter('getin',g);
  }
  on_getin(dt,g,sound,e){
-  const h=this.her,c=g.rs3,m=this.marks,door={x:c.x-38,y:c.y-4};c.speed=0;this.company?.step(g,dt);this.scatter(dt);
+  const h=this.her,c=g.rs3,m=this.marks,door={x:c.x-38,y:c.y-4};c.speed=0;this.company?.step(g,dt);this.scatter(dt);this.arrive(e,g,sound);
   this.at('shout',.35,()=>this.say(null,T.getin,1.6));
   if(e>1.25&&m.in==null){if(this.walk(h,door,178,dt))m.in=e;}
   if(m.in!=null){const f=clamp((e-m.in)/.32);h.x=mix(door.x,c.x-4,f);h.y=mix(door.y,c.y,f);h.a=0;h.lift=Math.sin(f*PI)*17;h.opacity=clamp((1-f)*2.4);if(f>=1)this.at('slam',0,()=>{h.visible=false;sound('doorShut');m.sat=e;});}
-  if(m.sat!=null){this.at('late',m.sat+.3,()=>this.say(null,T.floor,2.4));if(e>m.sat+1.25){this.slip('dash',g);this.marks.straight=true;this.at_dash(g,false);g.emit('lockInput');g.resetDrivingInputs?.(true);}}
+  if(m.sat!=null){this.at('late',m.sat+.3,()=>this.say(null,T.floor,2.4));if(e>Math.max(m.sat+1.25,3.05)){for(const v of this.fleet)if(v.come){Object.assign(v,v.come.to,{speed:0});delete v.come;}this.slip('dash',g);this.marks.straight=true;this.at_dash(g,false);g.emit('lockInput');g.resetDrivingInputs?.(true);}}
  }
- scatter(dt){for(const p of this.actors)if(p.kit==='guard'){p.lift=0;p.lying=false;if(this.walk(p,{x:8950,y:p.y},230,dt))p.visible=false;}}
+ // Back into the gatehouse, and the door shut behind them.
+ scatter(dt){for(const p of this.actors)if(p.kit==='guard'&&p.visible!==false){p.lift=0;p.lying=false;const path=(p.path??=GATE_FLEE.slice()),E=this.world.east;E.lodge=path.length<3?1:0;if(this.walk(p,path[0],236,dt))path.shift();if(!path.length){p.visible=false;E.lodge=0;this.world.emit('a2Sound',{kind:'doorShut'});}}}
  on_dash(dt,g,sound,e){
   const c=g.rs3,two=g.story.two;this.company.step(g,dt);this.gateDown=true;g.east.wants.prison=true;g.east.gates.prison=1;this.scatter(dt);
-  const crushed=this.fleet.filter(v=>v.crushed).length;if(crushed&&this.once('crushed'))two.say(g,[['Isaac',T.crushed]],2);
+  const crushed=this.fleet.filter(v=>v.crushed).length;this.gasp=Math.max(0,(this.gasp||0)-dt);if(crushed&&!this.gasp&&this.once('crushed'))two.say(g,[['Isaac',T.crushed]],2);
   // Officers shout, then think better of it.
   for(const p of this.men||[]){const d=dist(p,c);if(d<560&&!p.told){p.told=true;const n=this.stops=(this.stops||0)+1;this.say(p,T.stop[(n-1)%T.stop.length],1.8);}
    if(d<560)p.a+=turn(Math.atan2(c.y-p.y,c.x-p.x)-p.a)*Math.min(1,dt*7);p.arm=d<560?1:0;
@@ -425,6 +446,8 @@ export class Finale extends Errand{
    if(fast>=RAMP.min){this.j={stage:'up',along:b.along,across:b.across,v:Math.max(fast,410),z:0,t:0,a:c.a};this.enter('jump',g);return;}
    if(fast>45){this.asked=false;this.lose(g,FAILED.slow);return;}
   }
+  // Wrong lane. There was only one thing in the wrong lane.
+  if(g.beast.driving&&Math.abs(c.speed)>20&&b.along<632&&b.along>390&&Math.abs(b.across+24)<52){this.asked=false;this.enter('blown',g);return;}
   if(g.beast.driving&&this.stuck>3.4){this.asked=false;this.lose(g,FAILED.caught);}
  }
  // Two more behind, following exactly where she has been.
@@ -435,6 +458,8 @@ export class Finale extends Errand{
   let close=1e9;const slow=Math.abs(c.speed)<60;for(const v of this.fleet)if(v.id.startsWith('cordon')&&!v.crushed)close=Math.min(close,dist(v,c));
   this.hunters.forEach((h,i)=>{if(h.crushed)return;h.gap=clamp((h.gap??820+i*190)+(slow?-210:Math.abs(c.speed)>300?22:-26)*dt,slow?96+i*82:230+i*130,1100);
    let want=h.gap,k=t.length-1,p=c;while(k>0){const q=t[k],d=dist(p,q);if(d>=want){p={x:p.x+(q.x-p.x)*want/d,y:p.y+(q.y-p.y)*want/d};break;}want-=d;p=q;k--;}
+   // They are not paid enough to follow her on to that.
+   const o=onBridge(p.x,p.y);if(o.along<BRIDGE.length+90+i*96&&Math.abs(o.across)<260){h.speed=0;return;}
    const x=p.x,y=p.y,d=Math.hypot(x-h.x,y-h.y);if(d>1.5){const a=Math.atan2(y-h.y,x-h.x),n=Math.min(d,Math.max(520,d*1.4)*dt);h.x+=Math.cos(a)*n;h.y+=Math.sin(a)*n;h.a+=turn(a-h.a)*Math.min(1,dt*7);h.speed=n/dt;}else h.speed=0;
    g.impacts.clear?.(h);close=Math.min(close,dist(h,c));});
   this.stuck=slow&&close<215?this.stuck+dt:Math.max(0,this.stuck-dt*2);
@@ -453,12 +478,27 @@ export class Finale extends Errand{
   // Everything Lewis has got.
   const t=j.t,long=6.4,u=clamp(t/long);
   if(t<dt*1.5||!j.began){j.began=true;sound('detonate');j.next=.35;j.n=0;j.shells=.75;}
-  while(t>j.next&&j.n<17){const at=860-j.n*42+(Math.random()-.5)*36,p=bridgePoint(at,(Math.random()-.5)*110);this.blasts.push({x:p.x,y:p.y,age:0,r:70+Math.random()*60});this.flash=Math.max(this.flash,.55);g.emit('quake',{power:13});sound('bridgeBoom',{rate:.72+Math.random()*.5,level:.75+Math.random()*.25});this.throwBits(9,p.x,p.y,{a:Math.random()*6.3,wide:6.3,v:210,across:60,deep:60,size:19,colors:['#6b757c','#8f999f','#4b5359','#a7aeb2'],life:1.6,up:320});j.n++;j.next+=.1+Math.random()*.13;if(j.n===7){BRIDGE_STATE.phase='gone';g.emit('scene');this.flash=1;sound('bridgeFall');}}
+  while(t>j.next&&j.n<17){const at=860-j.n*42+(Math.random()-.5)*36,p=bridgePoint(at,(Math.random()-.5)*110);this.blasts.push({x:p.x,y:p.y,age:0,r:70+Math.random()*60});this.flash=Math.max(this.flash,.55);g.emit('quake',{power:13});sound('bridgeBoom',{rate:.72+Math.random()*.5,level:.75+Math.random()*.25});this.throwBits(9,p.x,p.y,{a:Math.random()*6.3,wide:6.3,v:210,across:60,deep:60,size:19,colors:['#6b757c','#8f999f','#4b5359','#a7aeb2'],life:1.6,up:320});j.n++;j.next+=.1+Math.random()*.13;if(j.n===7){BRIDGE_STATE.phase='gone';this.flash=1;sound('bridgeFall');}}
   if(t>j.shells&&t<5.6){j.shells+=.07+Math.random()*.1;const p=bridgePoint(-180+Math.random()*1120,-330+Math.random()*660),big=Math.random()<.25;this.bursts.push({x:p.x,y:p.y,t:0,span:1.5+Math.random()*.7,r:(big?190:110)+Math.random()*60,color:COLOURS[Math.floor(Math.random()*8)],two:COLOURS[Math.floor(Math.random()*8)],seed:Math.random()*99,kind:Math.floor(Math.random()*3)});if(Math.random()<.7)sound('firework',{rate:.75+Math.random()*.6,level:.35+Math.random()*.4});}
   // Up towards the camera, and hang there, and then remember about gravity.
   const f=u<.72?ease(u/.72)*.62:.62+.38*((u-.72)/.28)**1.6;j.along=mix(j.from,RAMP.land,f);
   const up=Math.sin(PI*clamp(u)**.92)**.75;const held=1-ease(u/.42);j.scale=mix(1.35,1,ease(clamp((u-.8)/.2)))+2.15*up+held*((j.from2??=j.scale)-1.35);this.place(g,j.along,LANE,26+200*up+held*(j.z0-26),Math.sin(u*PI*2)*.07);j.tip=Math.cos(u*PI);
   if(u>=1){j.stage='down';j.v=330;j.t=0;j.scale=1;j.z=0;this.enter('landed',g);this.j=j;this.at_landed();sound('bigLand');g.emit('quake',{power:30});g.beast.puff(1);g.beast.shake=1;this.throwBits(40,g.rs3.x,g.rs3.y,{a:FACING,wide:6.3,v:260,across:70,deep:60,size:9,colors:['#fff','#e8f2f8'],life:1.4,round:true});this.throwBits(22,g.rs3.x,g.rs3.y,{a:FACING,wide:2.4,v:330,across:50,deep:40,size:5,colors:['#ffcf72','#ff9a3c','#fff0a8'],life:.7});}
+ }
+ // The other way it can go: straight into all of it.
+ at_blown(g){
+  const c=g.rs3,b=onBridge(c.x,c.y);this.line=null;this.second=null;this.chat=[];g.resetDrivingInputs?.(true);this.bursts=[];this.blasts=[];this.j={stage:'thrown',along:b.along,from:b.along,across:b.across,a:turn(c.a-FACING),z:0,t:0,scale:1,next:.3,n:0,shells:.1};c.speed=0;
+  const p=bridgePoint(520,-24);this.blasts.push({x:p.x,y:p.y,age:0,r:150},{x:p.x-50,y:p.y+24,age:-.08,r:120},{x:p.x+54,y:p.y-18,age:-.14,r:120});this.flash=1;g.emit('a2Sound',{kind:'fireworks'});g.emit('a2Sound',{kind:'bridgeBoom'});g.emit('quake',{power:28});
+  this.throwBits(44,p.x,p.y,{a:0,wide:6.3,v:420,across:70,deep:60,size:20,colors:['#b9793f','#8a5730','#d8a25e','#6b757c'],life:2.2,up:420});
+ }
+ on_blown(dt,g,sound,e){
+  const j=this.j;if(!j){this.cold=true;this.enter('dash',g);return;}j.t+=dt;const t=j.t;
+  while(t>j.next&&j.n<17){const p=bridgePoint(470+(j.n%2?-1:1)*Math.ceil(j.n/2)*46+(Math.random()-.5)*30,(Math.random()-.5)*110);this.blasts.push({x:p.x,y:p.y,age:0,r:70+Math.random()*60});this.flash=Math.max(this.flash,.5);g.emit('quake',{power:14});sound('bridgeBoom',{rate:.72+Math.random()*.5,level:.7+Math.random()*.25});this.throwBits(9,p.x,p.y,{a:Math.random()*6.3,wide:6.3,v:210,across:60,deep:60,size:19,colors:['#6b757c','#8f999f','#4b5359','#a7aeb2'],life:1.6,up:320});j.n++;j.next+=.08+Math.random()*.11;if(j.n===8){BRIDGE_STATE.phase='gone';this.flash=1;sound('bridgeFall');}}
+  if(t>j.shells&&t<3){j.shells+=.06+Math.random()*.08;const p=bridgePoint(200+Math.random()*760,-300+Math.random()*600),big=Math.random()<.25;this.bursts.push({x:p.x,y:p.y,t:0,span:1.4+Math.random()*.7,r:(big?180:100)+Math.random()*60,color:COLOURS[Math.floor(Math.random()*8)],two:COLOURS[Math.floor(Math.random()*8)],seed:Math.random()*99,kind:Math.floor(Math.random()*3)});if(Math.random()<.7)sound('firework',{rate:.75+Math.random()*.6,level:.35+Math.random()*.4});}
+  // All the way back to dry land, the wrong way round.
+  const u=clamp(t/1.9),z=Math.sin(PI*u);j.along=mix(j.from,BRIDGE.length+70,1-(1-u)**1.5);j.scale=1+1.05*z;this.place(g,j.along,mix(j.across,-8,u),150*z,j.a+u*PI*2.35);
+  if(u>=1)this.at('down',0,()=>{sound('bigLand');g.emit('quake',{power:24});this.throwBits(26,g.rs3.x,g.rs3.y,{a:FACING+PI,wide:6.3,v:240,across:70,deep:60,size:9,colors:['#fff','#e8f2f8'],life:1.2,round:true});j.down=t;});
+  if(j.down!=null&&t>j.down+.75&&!g.incident){const c=g.rs3;g.destroyed={id:'rs3',age:0,pose:{x:c.x,y:c.y,a:c.a}};c.hp=0;g.emit('vehicleExplosion');startIncident(g,'wasted');}
  }
  on_landed(dt,g,sound,e){
   const j=this.j;if(!j){this.enter('strip',g);return;}
@@ -510,7 +550,7 @@ export class Finale extends Errand{
   // Isaac tells them exactly what happened. Nobody breathes.
   const t=e-m.joke,when=(at,key,fn)=>{if(t>at)this.at(key,0,fn);},[dad,gran]=this.actors;
   when(.6,'blew',()=>this.say(g.family.person('isaac'),T.blew,2.3));
-  when(3.1,'bang',()=>{this.trio=[g.player,gran,g.family.person('lewis')];sound('alert',{level:1.15});});
+  when(3.1,'bang',()=>{this.trio=[g.player,gran,g.family.person('lewis')];g.emit('grandmaReveal');});
   when(4.75,'phew',()=>{this.trio=null;});when(5.15,'good',()=>this.say(dad,T.good,2.9));if(t>8.4)this.cut('credits');
  }
 
@@ -586,9 +626,10 @@ export class Finale extends Errand{
   if(['gotya','busted','smash','getin'].includes(p)){
    // In close for the word, back and up for whoever is coming, then in again behind her.
    const near={x:9560,y:6000,zoom:fit(tall?400:480,400)},wide={x:9584,y:5922,zoom:fit(tall?430:560,tall?700:540)},last={x:9572,y:6046,zoom:fit(440,430)},go=(a,b,f)=>({x:mix(a.x,b.x,f),y:mix(a.y,b.y,f),zoom:mix(a.zoom,b.zoom,f),lead:0});
-   if(p==='gotya')return {...near,lead:0};const tight={...near,zoom:near.zoom*1.1};if(p==='busted')return go(near,tight,ease(e/2.7));
-   if(p==='getin')return {...last,lead:0};const at=this.marks.at;return at==null||e-at<.7?go(tight,wide,ease(e/1.9)):go(wide,last,ease((e-at-.7)/1.6));
+   if(p==='gotya')return go({...near,x:9632,y:6040},near,ease((e-1.7)/1.5));const tight={...near,zoom:near.zoom*1.1};if(p==='busted')return go(near,tight,ease(e/2.7));
+   if(p==='getin')return go(last,{x:9588,y:5938,zoom:fit(480,650)},ease(e/1.1));const at=this.marks.at;return at==null||e-at<.7?go(tight,wide,ease(e/1.9)):go(wide,last,ease((e-at-.7)/1.6));
   }
+  if(p==='blown')return {x:mix(c.x,bridgePoint(640,0).x,.55),y:c.y-10,zoom:fit(tall?760:1000,tall?900:620),lead:0};
   if(p==='jump'&&this.j){const j=this.j,mid=bridgePoint(420,0),k=j.stage==='up'?0:j.stage==='slow'?ease(j.t/2.2)*.5:j.stage==='still'?.5:mix(.5,0,ease((j.t-4.4)/1.9));return {x:mix(c.x,mid.x,k*.35),y:mix(c.y,mid.y,k*.35)-(j.scale>1?j.z*.18:0),zoom:j.stage==='up'?fit(620,560):mix(fit(620,560),fit(tall?760:1000,tall?1000:620),j.stage==='slow'?ease(j.t/2.2):j.stage==='still'?1:1-ease((j.t-4.8)/1.5)*.8),lead:0};}
   if(p==='landed'){const back=ease((e-3)/.8)*(1-ease((e-8.3)/.8)),at=bridgePoint(880,0);return {x:mix(c.x,at.x,back),y:mix(c.y,at.y,back),zoom:mix(fit(620,560),fit(520,460),back),lead:0};}
   if(p==='mechanic'||p==='fitting')return {x:4030,y:2650,zoom:fit(430,400),lead:0};
@@ -600,7 +641,6 @@ export class Finale extends Errand{
   if(p==='call'){const f=ease((this.state.elapsed-6.3)/1.8);return {x:mix(cell.x-26,w<h?1072:1064,f),y:mix(134,w<h?176:166,f),zoom:clamp(Math.min(w/350,h/340),.8,1.7)};}
   if(p==='gotit')return {x:280,y:216,zoom:clamp(Math.min(w/590,h/540),.6,1.4)};
   if(p==='sheetoff')return {x:w<h?470:400,y:w<h?286:272,zoom:clamp(Math.min(w/360,h/420),.8,1.6)};
-  if(p==='lever')return {x:w<h?1010:1080,y:w<h?230:180,zoom:clamp(Math.min(w/470,h/420),.8,1.5)};
   if(p==='cells'){const e=this.state.elapsed,f=ease((e-3)/2)*(1-ease((e-10)/1.2)),z=clamp(Math.min(w/420,h/420),.8,1.5),far=clamp(Math.min(w/820,h/700),.5,1.1),zoom=mix(z,far,f);return {x:mix(g.player.x,w<h?900:760,f),y:mix(g.player.y+40,270,f),zoom};}
   if(p==='riot'||p==='chaos'){const zoom=clamp(Math.min(w/520,h/470),.72,1.25);return {x:clamp(g.player.x,w/2/zoom-40,1960-w/2/zoom+40),y:clamp(g.player.y,h/2/zoom-60,1330-h/2/zoom+60),zoom,follow:true};}
   if(p==='lunch')return {x:w<h?394:352,y:326,zoom:clamp(Math.min(w/380,h/400),.8,1.7)};

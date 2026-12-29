@@ -1,13 +1,13 @@
 // Everything the big night needs drawing, indoors and out.
 import {box,dot,line,oval,shape,hash,shutter,words} from './east-kit.mjs?v=127';
-import {drawBeast,drawSheet} from './pod-cars.mjs?v=127';
-import {crateArt} from './larry-art.mjs?v=128';
-import {laundryCart,lampAt} from './prison-art.mjs?v=128';
+import {drawBeast,drawSheet} from './pod-cars.mjs?v=129';
+import {crateArt} from './larry-art.mjs?v=129';
+import {laundryCart,lampAt} from './prison-art.mjs?v=129';
 import {TOWERS} from './prison-plan.mjs?v=118';
 import {drawVehicleExplosion} from './vehicle-health.mjs?v=128';
 import {bodyShape} from './impact-physics.mjs?v=128';
-import {SHED,UNDER,GATE,SPARE,LAUNDRY,HIDES} from './finale-plan.mjs?v=128';
-import {POOL} from './riot.mjs?v=128';
+import {SHED,UNDER,GATE,SPARE,LAUNDRY,HIDES,torchAt} from './finale-plan.mjs?v=129';
+import {POOL} from './riot.mjs?v=129';
 import {BRIDGE_STATE} from './bridge-state.mjs?v=128';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const mine=g=>g.story?.two?.finale||null;
@@ -17,7 +17,7 @@ const lamp=t=>{const l=lampAt(TOWERS[t]);return {x:l.x,y:l.y+48};};
 // ---- On the ground ---------------------------------------------------------------
 export function drawFinaleGround(c,g,a){
  const q=mine(g);if(!q||g.interior)return;const p=q.phase;
- if(['dash','jump'].includes(p))for(const b of SPARE)if(BRIDGE_STATE.phase!=='gone'&&near(a,b,120)){for(let i=0;i<(b.h>60?2:1);i++){const v=b.h>60?(i?19:-19):0;crateArt(c,b.x-Math.sin(b.a)*v,b.y+Math.cos(b.a)*v,b.a);}}
+ if(['dash','jump','blown'].includes(p))for(const b of SPARE)if(BRIDGE_STATE.phase!=='gone'&&near(a,b,120)){for(let i=0;i<(b.h>60?2:1);i++){const v=b.h>60?(i?19:-19):0;crateArt(c,b.x-Math.sin(b.a)*v,b.y+Math.cos(b.a)*v,b.a);}}
  if(['yard','spotted'].includes(p)&&!(p==='spotted'&&q.hid==='cart')&&near(a,LAUNDRY,60))laundryCart(c,LAUNDRY.x,LAUNDRY.y,0);
  for(const k of q.cones||[])if(p==='dash'&&near(a,k,40)){c.save();c.translate(k.x,k.y);oval(c,2,3,7,4,'#00000033');if(k.hit&&Math.hypot(k.vx,k.vy)>14){c.rotate(k.a);shape(c,[[-9,-5],[8,0],[-9,5]],'#f07a35');box(c,-11,-6,3.4,12,'#c9501f',1);line(c,-2,-3,-2,3,'#fff',3);}else{box(c,-6,-4,12,9,'#c9501f',1.5);dot(c,0,0,4.4,'#f07a35');dot(c,0,0,2.8,'#fff');dot(c,0,0,1.3,'#f07a35');}c.restore();}
 }
@@ -26,7 +26,7 @@ export function drawFinaleGround(c,g,a){
 function shed(c,q,person,body){
  const {x,y,w,h,line:bottom}=SHED,r=q.roll,open=q.door;box(c,x,y,w,h,'#14181c',1);const g1=c.createLinearGradient(0,y,0,bottom);g1.addColorStop(0,'#1a2026');g1.addColorStop(1,'#4a4c49');c.globalAlpha=.8;c.fillStyle=g1;c.fillRect(x,y,w,h);c.globalAlpha=1;
  c.save();c.beginPath();c.rect(x+1,y+h*(1-open),w-2,h+2);c.rect(x-300,bottom,w+600,500);c.clip();
- if(r)drawBeast(c,r,body,{lamps:0});for(const p of q.pushers){person(c,p,'#87a7ae',p.scale);arms(c,p,14);}c.restore();
+ if(r)drawBeast(c,r,body,{lamps:0,roll:q.rolled||0});for(const p of q.pushers){person(c,p,'#87a7ae',p.scale);arms(c,p,14);}c.restore();
  if(open<.98){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();shutter(c,x,y-h*open,w,h,'#d4d5c8');box(c,x,y+h*(1-open)-3,w,3,'#899791',0);c.restore();}
 }
 const SLEEVE={Charlie:'#e8752b',Lewis:'#3f74c4',Isaac:'#3f8f56'};
@@ -36,6 +36,12 @@ function arms(c,p,reach){for(const s of [-1,1]){const x=p.x+Math.cos(p.a)*2-Math
 function torchBeam(c,from,to,r,power=1){
  const n=Math.atan2(to.y-from.y,to.x-from.x),nx=-Math.sin(n),ny=Math.cos(n);c.save();c.globalCompositeOperation='screen';const z=c.createLinearGradient(from.x,from.y,to.x,to.y);z.addColorStop(0,`rgba(255,250,226,${.62*power})`);z.addColorStop(1,`rgba(255,246,210,${.12*power})`);
  shape(c,[[from.x+nx*2,from.y+ny*2],[to.x+nx*r*.8,to.y+ny*r*.8],[to.x-nx*r*.8,to.y-ny*r*.8],[from.x-nx*2,from.y-ny*2]],z);pool(c,to.x,to.y,r,power);c.restore();
+}
+// An ordinary torch, in an ordinary hand, and one beam out of the end of it.
+function handTorch(c,p,long=0,power=1){
+ const h=torchAt(p);c.save();c.translate(h.x,h.y);c.rotate(p.a);
+ if(long){c.save();c.globalCompositeOperation='screen';const z=c.createLinearGradient(0,0,long,0);z.addColorStop(0,`rgba(255,249,222,${.6*power})`);z.addColorStop(.35,`rgba(255,244,205,${.26*power})`);z.addColorStop(1,'rgba(255,240,195,0)');c.fillStyle=z;c.beginPath();c.moveTo(2,-2.4);c.lineTo(long,-long*.3);c.quadraticCurveTo(long*1.12,0,long,long*.3);c.lineTo(2,2.4);c.fill();c.restore();}
+ line(c,-12,-1.5,-5,0,'#34465a',4.8);dot(c,-5,0,3,'#d5b28a');box(c,-7,-1.9,10,3.8,'#15191d',1.4);box(c,1,-2.8,4,5.6,'#2f383f',1.2);dot(c,5,0,2.5,'#fffbe2');c.restore();
 }
 function pool(c,x,y,r,power=1){c.save();c.translate(x,y);c.scale(1,.8);const o=c.createRadialGradient(0,0,r*.1,0,0,r*1.08);o.addColorStop(0,`rgba(248,251,255,${.55*power})`);o.addColorStop(.72,`rgba(236,244,255,${.38*power})`);o.addColorStop(.9,`rgba(226,238,255,${.24*power})`);o.addColorStop(1,'rgba(215,230,255,0)');c.fillStyle=o;c.beginPath();c.arc(0,0,r*1.08,0,TAU);c.fill();c.restore();}
 function fallen(c,p,person){c.save();c.translate(p.x,p.y);c.scale(1,.9);c.rotate(PI/2);person(c,{...p,x:0,y:0,a:0,walk:Math.sin(p.x)*2,lift:0},p.color,1.1,p.trim);c.restore();}
@@ -91,18 +97,19 @@ function star(c,b){
 function flying(c,g,q,body){
  const r=g.rs3,j=q.j,s=j.scale||1,up=clamp((s-1)/2.4),lift=j.z*.55,tip=(j.tip||0);c.save();
  c.globalAlpha=.5*(1-up*.72);c.translate(r.x+14+up*70,r.y+16+up*90);c.rotate(r.a);c.scale(1-.62*up,1-.62*up);box(c,-46,-29,96,58,'#05080c',18);c.restore();
- c.save();c.translate(r.x,r.y-lift);c.rotate(r.a+(j.sway||0));const sq=j.squash||0;c.scale(s*(1-Math.abs(tip)*.07+sq*.09),s*(1+sq*.07));drawBeast(c,{x:0,y:0,a:0},body,{lamps:1,shadow:false});c.restore();
+ c.save();c.translate(r.x,r.y-lift);c.rotate(r.a+(j.sway||0));const sq=j.squash||0;c.scale(s*(1-Math.abs(tip)*.07+sq*.09),s*(1+sq*.07));drawBeast(c,{x:0,y:0,a:0},body,{lamps:1,shadow:false,...g.beast.wheels});c.restore();
 }
 export function drawFinaleOver(c,g,person,body,time=0){
  const q=mine(g);if(!q||g.interior)return;const p=q.phase;
  for(const b of q.beams()){const l=lamp(b.t);c.save();c.globalCompositeOperation='screen';const n=Math.atan2(b.y-l.y,b.x-l.x),nx=-Math.sin(n),ny=Math.cos(n),z=c.createLinearGradient(l.x,l.y,b.x,b.y);z.addColorStop(0,'rgba(225,238,255,.5)');z.addColorStop(1,'rgba(205,225,255,.07)');const v=b.r*.92;shape(c,[[l.x+nx*5,l.y+ny*5],[b.x+nx*v,b.y+ny*v*.8],[b.x-nx*v,b.y-ny*v*.8],[l.x-nx*5,l.y-ny*5]],z);pool(c,b.x,b.y,b.r,.5);const o=c.createRadialGradient(l.x,l.y,0,l.x,l.y,30);o.addColorStop(0,'rgba(255,255,255,.95)');o.addColorStop(1,'rgba(220,235,255,0)');c.fillStyle=o;c.beginPath();c.arc(l.x,l.y,30,0,TAU);c.fill();c.restore();}
  // Where it is safe to stand, once they are looking for it.
  if(p==='yard')for(const [i,h] of HIDES.entries()){if(i===0||i!==q.state.hide+1)continue;c.save();c.globalAlpha=.34+.12*Math.sin(time*4);c.strokeStyle='#ff9fc4';c.lineWidth=2.5;c.setLineDash([7,8]);c.beginPath();c.ellipse(h.x,h.y,h.r,h.r*.8,time*.3,0,TAU);c.stroke();c.restore();}
- const t=q.torch;if(t){if(t.t!==undefined&&t.t!==null){const l=lamp(t.t);torchBeam(c,l,t,t.r);}else for(const w of q.actors)if(w.torch)torchBeam(c,{x:w.x+Math.cos(w.a)*12,y:w.y+Math.sin(w.a)*12},t,t.r*.72,.8);}
+ const t=q.torch;if(t){if(t.t!==undefined&&t.t!==null){const l=lamp(t.t);torchBeam(c,l,t,t.r);}else for(const w of q.actors)if(w.torch){handTorch(c,w);torchBeam(c,torchAt(w),t,t.r*.8,.85);}}
+ else for(const w of q.actors)if(w.torch&&w.visible!==false)handTorch(c,w,150);
  if(p==='smash'&&!q.gateDown)coming(c,g.rs3,time);
  if(['busted','smash'].includes(p)&&!q.gateDown&&q.cracks>0)cracks(c,q,time);
  for(const b of q.bits)if(b.z>=60)bit(c,b);
- for(const b of q.blasts)drawVehicleExplosion(c,{pose:{x:b.x,y:b.y,a:0},x:b.x,y:b.y,age:b.age*1.6});
+ for(const b of q.blasts)if(b.age>=0)drawVehicleExplosion(c,{pose:{x:b.x,y:b.y,a:0},x:b.x,y:b.y,age:b.age*1.6});
  for(const b of q.bursts)star(c,b);
  if(q.airborne&&q.j)flying(c,g,q,body);
 }
@@ -125,7 +132,7 @@ function cracks(c,q,time){
 export function drawGateWreck(c,G,k=1){for(const s of [-1,1]){const o=1-k;c.save();c.translate(G.x+s*(G.half*(.5+.5*k)-7*k),G.y-20-16*o);c.rotate(s*(.34*k+.5*Math.sin(k*PI)));c.scale(1+1.9*o,1+.12*o);shape(c,[[-9,-44],[10,-52],[13,18],[-3,24],[-13,2]],'#2f3a43');shape(c,[[-6,-40],[7,-46],[10,14],[-2,19],[-9,0]],'#5a6a75');line(c,-7,-18,9,-22,'#3b4750',4);line(c,-8,4,10,0,'#3b4750',4);c.restore();}line(c,G.x-G.half,G.y+5,G.x+G.half,G.y+5,'#59626a',3);}
 export function finaleLights(n,g){
  const q=mine(g);if(!q||g.interior)return;n.powered(()=>{
-  for(const b of q.beams())n.point(b.x,b.y,b.r*1.9,'#e9f1ff',.86);const t=q.torch;if(t)n.point(t.x,t.y,150,'#fff4d6',1);
+  for(const b of q.beams())n.point(b.x,b.y,b.r*1.9,'#e9f1ff',.86);const t=q.torch;if(t)n.point(t.x,t.y,150,'#fff4d6',1);for(const w of q.actors)if(w.torch&&w.visible!==false){const h=torchAt(w);n.point(h.x,h.y,190,'#fff0cc',.95,w.a,null,4);n.point(w.x,w.y,46,'#fff0cc',.45);}
   if(q.phase==='smash'&&!q.gateDown){const r=g.rs3;for(const [d,rad,k] of [[70,150,1],[200,200,.95],[340,220,.7]])n.point(r.x,r.y+d,rad,'#fff3d0',k);}
   if(['busted','smash'].includes(q.phase)&&!q.gateDown&&q.cracks>0){n.point(GATE.x,GATE.y+60,240*q.cracks,'#fff0c4',.95*q.cracks);n.point(GATE.x,GATE.y-90,260,'#fff0c4',q.cracks);}
   for(const b of q.bursts){const u=b.t/b.span;n.point(b.x,b.y,b.r*2.9,b.color,(1-u)*.42);}for(const b of q.blasts)n.point(b.x,b.y,320,'#ffb35a',.62*clamp(1.3-b.age));
@@ -138,7 +145,7 @@ export function finaleLights(n,g){
 // ---- Indoors ---------------------------------------------------------------------------------
 export function drawFinaleRoom(c,g,person,body,time=0){
  const q=mine(g);if(!q||!g.interior)return;const p=q.phase;
- if(p==='sheetoff'&&g.interior==='base'){const off=1-q.sheet;drawBeast(c,UNDER,body,{lamps:0});
+ if(p==='sheetoff'&&g.interior==='base'){const off=1-q.sheet;if(q.sheet<.995){c.save();c.translate(UNDER.x,UNDER.y);c.rotate(UNDER.a);c.scale(1.94,1.94);drawBeast(c,{x:0,y:0,a:0},body,{lamps:0});c.restore();}
   if(q.sheet>.01){c.save();c.translate(UNDER.x-off*96,UNDER.y-off*78);c.scale(2*(1-off*.42),2.08*(1-off*.5));c.globalAlpha=clamp(q.sheet*5);drawSheet(c,0,0,-PI/2+off*.7);c.restore();}
   if(q.sheet<.35){c.save();c.globalAlpha=clamp((.35-q.sheet)*5);const x=396,y=186;shape(c,[[x-26,y+6],[x-16,y-14],[x+2,y-10],[x+16,y-17],[x+27,y+2],[x+13,y+15],[x-8,y+11]],'#a39c88');shape(c,[[x-22,y+4],[x-14,y-11],[x+2,y-7],[x+14,y-13],[x+22,y+1],[x+11,y+11],[x-7,y+7]],'#cfc8b4');line(c,x-12,y-4,x+8,y+4,'#a39c88',1.4);c.restore();}}
  if(p==='lunch'&&g.interior==='grandma'||q.steve&&g.interior==='power-station'&&['stroll','lever'].includes(p))for(const w of q.actors)person(c,w,w.color,w.name==='Grandma'?1.12:1.08,w.trim);
@@ -152,6 +159,7 @@ export function drawRiot(c,g,person,time){
  for(const p of r.people.slice().sort((a,b)=>a.y-b.y)){if(!on(p))continue;const s=p.big||1.04;
   if((p===r.p1||p===r.p2)&&p.mode!=='run'){const k=(p.cue||0)*9;c.save();c.translate(p.x,p.y);c.rotate(p.a+(p.mode==='brawl'?Math.sin(time*11+p.x)*.9:0));line(c,-8+k,9,46+k,5,'#d9b98a',2.6);dot(c,46+k,5,1.6,'#5fa6c8');c.restore();}
   person(c,p,p.color,s,p.trim);
+  if(p.kit==='guard'&&q.red>.3&&!['plead','wrestle','brawl'].includes(p.mode))handTorch(c,p,128,q.red*.75);
   if(p.munch&&p.mode==='home'&&r.diners.includes(p))dot(c,p.x,p.y-13-Math.max(0,Math.sin(p.munch*3+p.x))*0,1.6,'#c9d0d2');
   if(p.kit==='guard'&&['plead','wrestle'].includes(p.mode))for(const u of [-1,1])line(c,p.x+Math.cos(p.a+u*.8)*8,p.y+Math.sin(p.a+u*.8)*8-(p.lift||0),p.x+Math.cos(p.a+u*.45)*19,p.y+Math.sin(p.a+u*.45)*19-(p.lift||0)-2,'#34465a',4.6);
   if(p.mode==='brawl'||p.mode==='wrestle')for(const u of [-1,1]){const k=Math.max(0,Math.sin(time*13+u+p.x*.3))*8;dot(c,p.x+Math.cos(p.a+u*.5)*(9+k),p.y+Math.sin(p.a+u*.5)*(9+k)-(p.lift||0),3.1,'#d5b28a');}

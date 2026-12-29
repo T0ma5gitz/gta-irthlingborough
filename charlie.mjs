@@ -2,7 +2,7 @@
 // serious money. The act's story owns this and hands it every question while it
 // is running; when it is over it is thrown away.
 import {Errand} from './errand.mjs?v=122';
-import {POD_LINES,POD_SAYS,BRIEFING,WELL_DONE} from './charlie-script.mjs?v=126';
+import {POD_LINES,POD_SAYS,BRIEFING,WELL_DONE} from './charlie-script.mjs?v=129';
 import {Derby} from './charlie-derby.mjs?v=128';
 import {POD_DAY,BAY,REPAIR_BAY,DOOR,POSTER,ROLLED_OUT,EVENING,LATE,EVENING_SKY,ARRIVE,PARK,HIS_SPOT,LEANING,MEET,CASH_AT,LANE,GRID,LENGTH,DragCar,RivalDriver,DriftScore,DRIFT_START,DRIFT_TARGET,LANE_SHUT,ENTRY,FEE,PRIZE,DriftShow,WATCH,HIS_PIT,TAUNT,ROLL_UP,HANGERS,OUTSIDE} from './charlie-plan.mjs?v=128';
 import {BOWL,PAD,TREE,ICECREAM,SHOW} from './pod-plan.mjs?v=125';

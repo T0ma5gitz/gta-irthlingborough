@@ -24,16 +24,16 @@ export function aldiWobble(mode,speed,top,time,reducedMotion=false){
  const strength=smooth((Math.abs(speed)/top-.97)/.025),wave=Math.sin(time*92)*.7+Math.sin(time*61)*.3;
  return {dx:0,dy:wave*2.1*strength,angle:Math.sin(time*77)*.008*strength};
 }
-export function aldiWarningFrame(mode,{vehicle,camera,width,height,reducedMotion=false}){
+export function aldiWarningFrame(mode,{vehicle,camera,width,height,reducedMotion=false,grow=1}){
  const cycle=ALDI_MODE.flashSeconds+ALDI_MODE.flashGap;
  if(!mode?.active||mode.age>=cycle*(ALDI_MODE.flashes-1)+ALDI_MODE.flashSeconds)return null;
  const flash=Math.floor(mode.age/cycle);if(!reducedMotion&&mode.age%cycle>=ALDI_MODE.flashSeconds)return null;
- return {x:width/2+(vehicle.x-camera.x)*camera.zoom,y:height/2+(vehicle.y-camera.y)*camera.zoom+12,radius:Math.min(174,width*.37,height*.26)/2,flash};
+ return {x:width/2+(vehicle.x-camera.x)*camera.zoom,y:height/2+(vehicle.y-camera.y)*camera.zoom+12,radius:Math.min(174,width*.37,height*.26)/2*grow,flash};
 }
 export function drawAldiWarning(c,mode,options){
  const f=aldiWarningFrame(mode,options);if(!f)return null;
  c.save();c.translate(f.x,f.y);c.font='900 '+(Math.max(11,Math.min(15,f.radius*.18))*1.1)+'px Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';
- const chars=[...'Aldi mode activated!'],widths=chars.map(t=>c.measureText(t).width+1.2),total=widths.reduce((a,b)=>a+b,0),scale=Math.min(1,(Math.PI-.25)*f.radius/total);let along=-total*scale/2;
- c.fillStyle='#ff354c';c.strokeStyle='#30171ede';c.lineWidth=3;c.lineJoin='round';
+ const chars=[...(options.text||'Aldi mode activated!')],widths=chars.map(t=>c.measureText(t).width+1.2),total=widths.reduce((a,b)=>a+b,0),scale=Math.min(1,(Math.PI-.25)*f.radius/total);let along=-total*scale/2;
+ c.fillStyle=options.colour||'#ff354c';c.strokeStyle='#30171ede';c.lineWidth=3;c.lineJoin='round';
  for(let i=0;i<chars.length;i++){const w=widths[i]*scale,a=-Math.PI/2+(along+w/2)/f.radius;c.save();c.translate(Math.cos(a)*f.radius,Math.sin(a)*f.radius);c.rotate(a+Math.PI/2);c.strokeText(chars[i],0,0);c.fillText(chars[i],0,0);c.restore();along+=w;}c.restore();return f;
 }

@@ -7,7 +7,7 @@ import {INTERIORS} from './interiors.mjs?v=128';
 import {ARMCHAIR_POSE,HOME_STANDING_POSE} from './home-scene.mjs?v=112';
 import {Weather} from './weather.mjs?v=112';
 import {footRoute} from './foot-route.mjs?v=96';
-import {A2_LINES,BANTER,OVERHEARD,SKETCH} from './act-two-script.mjs?v=118';
+import {A2_LINES,BANTER,OVERHEARD,SKETCH} from './act-two-script.mjs?v=129';
 import {Company,MATES} from './company.mjs?v=128';
 import {SIDE_DOOR,BOARD_SPOT,BOARD_START,BASE_ROOM,SHEET} from './base-room.mjs?v=125';
 import {BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=125';
@@ -17,17 +17,17 @@ import {onBridge,BRIDGE,bridgePoint} from './east-plan.mjs?v=128';
 import {LARRY_HOME} from './larry-script.mjs?v=120';
 import {Larry,LARRY,LARRY_GATE,larryReady} from './larry.mjs?v=128';
 import {COVER,PARKED,BLOCKADE,GATE_GAP,ROOM,boxNear} from './larry-plan.mjs?v=128';
-import {Isaac,isaacReady} from './isaac.mjs?v=128';
+import {Isaac,isaacReady} from './isaac.mjs?v=129';
 import {ISAAC_HOME} from './isaac-script.mjs?v=123';
 import {DO_NOT_PULL,AT_GATE as POWER_GATE,LANDED} from './isaac-plan.mjs?v=122';
-import {Charlie,POD_DAY,POD_QUOTE,charlieReady} from './charlie.mjs?v=128';
+import {Charlie,POD_DAY,POD_QUOTE,charlieReady} from './charlie.mjs?v=129';
 import {PRIZE,FEE} from './charlie-plan.mjs?v=128';
-import {CHARLIE_HOME} from './charlie-script.mjs?v=126';
+import {CHARLIE_HOME} from './charlie-script.mjs?v=129';
 import {SHOW} from './pod-plan.mjs?v=125';
 import {VENT_END} from './power-rooms.mjs?v=122';
 import {ROADWORKS} from './traffic.mjs?v=128';
-import {Finale,LUNCH} from './finale.mjs?v=128';
-import {PIECES} from './finale-script.mjs?v=128';
+import {Finale,LUNCH} from './finale.mjs?v=129';
+import {PIECES,FIN_SAYS} from './finale-script.mjs?v=129';
 import {BRIDGE_STATE} from './bridge-state.mjs?v=128';
 import {BLACKOUT} from './blackout.mjs?v=127';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -72,13 +72,13 @@ export const boardWith=titles=>{const done=Object.values(OWN).filter(o=>titles.i
 export class ActTwoStory{
  constructor(raw=null){
   const phase=raw?.phase==='leave'?'spread':A2_PHASES.includes(raw?.phase)?raw.phase:'dig';
-  this.state={phase:AGAIN[phase]||phase,elapsed:0,said:{...(raw?.said||{})},passed:Array.isArray(raw?.passed)?raw.passed.filter(m=>[VISITING_TIME,LARRY,DO_NOT_PULL,POD_DAY,LUNCH].includes(m)):[],done:!!raw?.done,beast:!!raw?.beast};
+  this.state={phase:AGAIN[phase]||phase,elapsed:0,said:{...(raw?.said||{})},passed:Array.isArray(raw?.passed)?raw.passed.filter(m=>[VISITING_TIME,LARRY,DO_NOT_PULL,POD_DAY,LUNCH].includes(m)):[],done:!!raw?.done,beast:!!raw?.beast,oops:!!raw?.oops};
   if(phase==='free'&&!raw?.passed)this.state.passed=[VISITING_TIME];
   // A brother's own mission, while there is one. It answers for itself.
   const own=phase==='free'&&OWN[raw?.quest?.id];this.quest=own?new own.make(raw.quest):phase==='free'&&raw?.quest?.id==='finale'?new Finale(raw.quest):null;
   this.company=null;this.vehicles=[];this.actors=[];this.heli=null;this.hush=false;this.chorus=null;this.dust=[];this.gone=null;this.boardAt=null;this.line=null;this.booth=null;this.walkOff=null;this.glance=330;this.queued=false;this.marks={};
  }
- snapshot(){const s=this.state;return {phase:s.phase,said:{...s.said},passed:[...s.passed],...(s.done?{done:true,beast:s.beast}:{}),...(this.quest&&!this.quest.unsaved?{quest:this.quest.snapshot()}:{})};}
+ snapshot(){const s=this.state;return {phase:s.phase,said:{...s.said},passed:[...s.passed],...(s.oops?{oops:true}:{}),...(s.done?{done:true,beast:s.beast}:{}),...(this.quest&&!this.quest.unsaved?{quest:this.quest.snapshot()}:{})};}
  // Lewis hanging about outside the works is still free roam.
  get duty(){return this.quest&&!this.quest.loose?this.quest:null;}
  get phase(){return this.state.phase;}
@@ -437,7 +437,10 @@ export class ActTwoStory{
   if(!['ambush','hold','arrest'].includes(this.phase))return null;
   const zoom=clamp(Math.min(w/640,h/590),.5,1.25);return {x:CROSS.x+6,y:CROSS.y+(w<h?100:82),zoom,lead:0};
  }
- roomView(g,w,h){
+ // The first car he ever drove over. After that he stops apologising.
+ whoops(g){if(this.state.oops||g.family.active!=='charlie')return;this.state.oops=true;const q=this.finale;if(q){q.gasp=1.7;q.say(null,FIN_SAYS.whoops,1.6);}else this.say(g,[['Charlie',FIN_SAYS.whoops]],1.8);g.emit('save');}
+ roomView(g,w,h){return this.framed(g,w,h)||(g.interior==='power-station'?{x:g.player.x,y:g.player.y-10,zoom:clamp(Math.min(w/430,h/330),.95,1.5),follow:true}:null);}
+ framed(g,w,h){
   if(this.duty)return this.quest.roomView(g,w,h);
   // A tall phone cannot fit the whole room, so it looks at whoever is talking.
   if(this.seated)return {x:w<h?this.glance:330,y:h<520?338:320,zoom:clamp(Math.min(w/690,h/520),.72,1.3)};

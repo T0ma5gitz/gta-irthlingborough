@@ -1,6 +1,6 @@
 // Santa Pod's own screens: the poster on the garage wall, the bill for each
 // event, and the drag race, which is one thumb and a needle.
-import {POSTER,CARDS} from './charlie-script.mjs?v=126';
+import {POSTER,CARDS} from './charlie-script.mjs?v=129';
 import {GREEN,LENGTH,DRIFT_TARGET,showTime} from './charlie-plan.mjs?v=128';
 import {speechBubble} from './speech.mjs?v=128';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};

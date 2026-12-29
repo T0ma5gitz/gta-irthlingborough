@@ -3,7 +3,7 @@
 import {interiorBlocked} from './interiors.mjs?v=128';
 import {cellAt,TIER,PONG} from './prison-rooms.mjs?v=128';
 import {footRoute} from './foot-route.mjs?v=96';
-import {FIN_SAYS} from './finale-script.mjs?v=128';
+import {FIN_SAYS} from './finale-script.mjs?v=129';
 const PI=Math.PI,U=-PI/2,D=PI/2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),pick=a=>a[Math.floor(Math.random()*a.length)];
 const bad=(x,y,r=11)=>interiorBlocked('prison',x,y,r);
 // Where everybody ends up once they have worked out nobody is stopping them.
@@ -12,7 +12,7 @@ export const POOL={x:960,y:560,w:156,h:88,black:{x:1072,y:599}},FOOD={x:1240,y:6
 const LEFT={x:942,y:604,a:0},RIGHT={x:1134,y:604,a:PI},MARK={x:872,y:668,a:-.35},WATCHER={x:1040,y:532,a:D};
 const CELLS=[0,1,2,3,4,5,6,7,9];
 const HOMES=[SEATS[0],LEFT,SEATS[1],MARK,SEATS[2],RIGHT,SEATS[3],WATCHER,SEATS[4]];
-const GUARDS=[{x:470,y:430,a:D},{x:840,y:372,a:D},{x:1560,y:150,a:D},{x:1055,y:890,a:U}];
+const GUARDS=[{x:516,y:438,a:D},{x:840,y:372,a:D},{x:1560,y:150,a:D},{x:1055,y:890,a:U}];
 const HALL={x:60,y:360,w:1090,h:420},CANTEEN={x:1215,y:130,w:690,h:330},CORRIDOR={x:60,y:840,w:1300,h:100},RECEPTION={x:780,y:1000,w:580,h:120};
 export const MENU=['#d99a3a','#7fa659','#b0693a','#e9d9a0','#c14a3f','#e8e2cf','#f0c33a'];
 let serial=0;

@@ -94,31 +94,52 @@ export function drawCaravan(c,p){
 // Their numbers, sprayed on the roof an hour ago.
 export function roofNumber(c,p){c.save();c.translate(p.x,p.y);c.rotate(p.a);const x={pickup:6,boxvan:20,van:6}[p.model]??-4;dot(c,x,0,8.6,'#f3efe2');c.translate(x,0);c.rotate(Math.PI/2);words(c,String(p.no),0,.6,10,'#1b2024');c.restore();}
 // ---- Gertrude 2.0 -------------------------------------------------------------
-function tyre(c,x,y,turn){
- c.save();c.translate(x,y);c.rotate(turn);box(c,-17,-8.6,34,17.2,'#0c0f11',4);box(c,-16,-7.6,32,15.2,'#1d2226',3.5);
- // Knobbles: two rows of blocks, and big lugs over the shoulder.
- for(let i=0;i<6;i++){box(c,-15+i*5.2,-6+(i%2)*1.4,3.6,5,'#353d43',1);box(c,-15+i*5.2,.6+(i%2)*1.4,3.6,5,'#353d43',1);for(const s of [-1,1])box(c,-15.4+i*5.2,s*8.6-1.4,3.4,2.8,'#2a3136',.8);}
+const part=(k,a,b)=>{const f=Math.max(0,Math.min(1,(k-a)/(b-a)));return f*f*(3-2*f);},pop=f=>f<=0?0:f>=1?1:1+2.4*(f-1)**3+1.4*(f-1)**2;
+// Everything that turns an ordinary Gertrude into the other one, in the order it
+// comes out: rear tyres, front tyres, cage, lights. k runs from 0 to 1.
+export const FITTING={rear:[.02,.2],front:[.17,.37],cage:[.38,.8],bar:[.78,1]};
+export const fitted=k=>k>=1?WHOLE:{rear:Math.max(0,Math.min(1,(k-.02)/.18)),front:Math.max(0,Math.min(1,(k-.17)/.2)),cage:part(k,...FITTING.cage),bar:Math.max(0,Math.min(1,(k-.78)/.22))};
+const WHOLE={rear:1,front:1,cage:1,bar:1};
+// A drum seen from above. The knobbles come up at the back, over the top and
+// down at the front; fast enough, and nobody can tell one from the next.
+const ROWS=14,STEP=TAU/ROWS,R=16.4;
+function tyre(c,x,y,turn,roll=0,blur=0,k=1){
+ if(k<=0)return;c.save();c.translate(x,y);c.rotate(turn);c.scale(k,k);box(c,-17,-8.6,34,17.2,'#0c0f11',4);box(c,-16,-7.6,32,15.2,'#1d2226',3.5);
+ if(blur<1){c.save();c.globalAlpha*=1-blur;const first=((roll/R)%STEP+STEP)%STEP,n=Math.floor(roll/R/STEP);
+  for(let i=-4;i<=3;i++){const a=first+i*STEP,m=Math.cos(a);if(m<.12)continue;const u=Math.sin(a)*R,l=5*m,odd=((i-n)%2+2)%2,lit=m>.86?'#434d54':m>.5?'#353d43':'#282f34';
+   box(c,u-l/2,-6+odd*1.4,l,5,lit,1);box(c,u-l/2,.6+odd*1.4,l,5,lit,1);for(const s of [-1,1])box(c,u-l/2,s*8.6-1.4,l,2.8,m>.6?'#2f373c':'#23292d',.8);}
+  c.restore();}
+ if(blur>0){c.save();c.globalAlpha*=blur;box(c,-15.6,-9.6,31.2,19.2,'#1a1f23',4);for(const [v,h,col] of [[-7.4,2,'#2b3237'],[-4,3,'#343c42'],[2.4,3,'#343c42'],[6.4,2,'#2b3237']])box(c,-14.6,v-h/2+1,29.2,h,col,1);
+  // A shimmer, so it still looks as if it is going somewhere.
+  c.globalAlpha*=.5;const s=(roll*.37%26+26)%26-13;box(c,s-4,-6.4,8,12.8,'#4a545b',3);box(c,(s+26)%26-13-2,-5,4,10,'#0f1316',2);c.restore();}
  box(c,-16,-1,32,1.6,'#0c0f11',0);c.restore();
 }
-const pipe=(c,pts,w=3.4)=>{const run=k=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();};c.lineCap=c.lineJoin='round';c.strokeStyle='#14181b';c.lineWidth=w+1.8;run();c.strokeStyle='#4c565e';c.lineWidth=w;run();c.save();c.translate(-.5,-.8);c.strokeStyle='#97a3ab';c.lineWidth=w*.3;run();c.restore();};
-// body paints the ordinary Gertrude at the origin; everything else goes under
-// and over her. lamps runs from 0 to 1.
-export function drawBeast(c,p,body,{lamps=0,steer=0,shadow=true}={}){
- c.save();c.translate(p.x,p.y);c.rotate(p.a);if(shadow){c.save();c.globalAlpha*=.42;box(c,-44+9,-31+13,92,62,'#0f1a1f',14);c.restore();}
- // Axles and springs, because there is now daylight underneath her.
- for(const x of [-27,27]){line(c,x,-24,x,24,'#30383e',5);for(const s of [-1,1])for(let i=0;i<3;i++)line(c,x-4,s*(15+i*2.2),x+4,s*(16+i*2.2),'#e0b133',1.4);}
- for(const x of [-27,27])for(const s of [-1,1])tyre(c,x,s*25.5,x>0?steer:0);
- c.save();c.scale(1.02,1.04);body(c,{x:0,y:0,a:0});c.restore();
+const along=(pts,k)=>{if(k>=1)return pts;let total=0;for(let i=1;i<pts.length;i++)total+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);let left=total*k;const out=[pts[0]];for(let i=1;i<pts.length;i++){const [a,b]=[pts[i-1],pts[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(left>=l){out.push(b);left-=l;continue;}out.push([a[0]+(b[0]-a[0])*left/l,a[1]+(b[1]-a[1])*left/l]);break;}return out;};
+const pipe=(c,all,w=3.4,k=1)=>{if(k<=0)return;const pts=along(all,k),run=()=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();};c.lineCap=c.lineJoin='round';c.strokeStyle='#14181b';c.lineWidth=w+1.8;run();c.strokeStyle='#4c565e';c.lineWidth=w;run();c.save();c.translate(-.5,-.8);c.strokeStyle='#97a3ab';c.lineWidth=w*.3;run();c.restore();
+ // Still on its way: the end of it is a bright bit of bare steel.
+ if(k<1){const e=pts.at(-1);dot(c,e[0],e[1],w*.9,'#14181b');dot(c,e[0],e[1],w*.62,'#e8c27a');}};
+// body paints the ordinary Gertrude at the origin, dents and all; everything else
+// goes under and over her, and nothing ever happens to any of that. lamps runs
+// from 0 to 1, roll is how far the wheels have been, blur is how fast.
+export function drawBeast(c,p,body,{lamps=0,steer=0,shadow=true,roll=0,blur=0,fit=WHOLE}={}){
+ const {rear,front,cage,bar}=fit,up=(rear+front)/2;
+ c.save();c.translate(p.x,p.y);c.rotate(p.a);if(shadow&&up>0){c.save();c.globalAlpha*=.42*up;box(c,-44+9,-31+13,92,62,'#0f1a1f',14);c.restore();}
+ // Axles and springs, because there is now daylight underneath her. The tyres
+ // start life tucked under the arches, and do not stay there.
+ for(const [x,k] of [[-27,rear],[27,front]]){if(k<=0)continue;const o=pop(k);line(c,x,-24*o,x,24*o,'#30383e',5);for(const s of [-1,1])for(let i=0;i<3;i++)line(c,x-4,s*(15+i*2.2)*o,x+4,s*(16+i*2.2)*o,'#e0b133',1.4);for(const s of [-1,1])tyre(c,x,s*(9+16.5*o),x>0?steer:0,roll,blur,.55+.45*o);}
+ c.save();c.scale(1+.02*up,1+.04*up);body(c,{x:0,y:0,a:0});c.restore();
  // Arches wide enough to park under.
- for(const x of [-27,27])for(const s of [-1,1]){c.save();c.translate(x,s*18);c.scale(1,s);shape(c,[[-17,-2.4],[-14,4.4],[-8,6.6],[8,6.6],[14,4.4],[17,-2.4]],'#1f2529');line(c,-13.4,4,-8,5.8,'#6a757c',1);line(c,-8,5.8,8,5.8,'#6a757c',1);for(const u of [-11,-4,4,11])dot(c,u,1.6,1,'#98a4ab');c.restore();}
- // A ram on the front and the cage around the lot.
- shape(c,[[42,-18],[51,-12],[53,0],[51,12],[42,18],[45,0]],'#20272b');shape(c,[[43.6,-15],[49.6,-10],[51.2,0],[49.6,10],[43.6,15],[46,0]],'#48535a');for(const y of [-10,-3.4,3.4,10])line(c,46,y,50.4-Math.abs(y)*.1,y,'#8d99a0',1.3);
- for(const s of [-1,1]){pipe(c,[[45,s*13],[33,s*20.5],[-34,s*20.5],[-43,s*13]]);pipe(c,[[33,s*20.5],[19,s*13.5],[-22,s*13.5],[-34,s*20.5]],2.8);pipe(c,[[4,s*20.5],[4,s*13.5]],2.8);pipe(c,[[45,s*7],[19,s*9]],2.6);}
- pipe(c,[[-43,-13],[-43,13]]);pipe(c,[[-22,-13.5],[-22,13.5]],2.8);pipe(c,[[4,-13.5],[4,13.5]],2.8);pipe(c,[[-22,-13.5],[4,13.5]],2.4);pipe(c,[[-22,13.5],[4,-13.5]],2.4);
- for(const [x,y] of [[33,20.5],[-34,20.5],[19,13.5],[-22,13.5],[4,20.5],[4,13.5]])for(const s of [-1,1]){dot(c,x,s*y,2.7,'#14181b');dot(c,x-.3,s*y-.4,1.7,'#a86a3a');}
+ for(const [x,q] of [[-27,rear],[27,front]])for(const s of [-1,1]){const k=part(q,.35,1);if(k<=0)continue;c.save();c.translate(x,s*18);c.scale(.6+.4*k,s*k);shape(c,[[-17,-2.4],[-14,4.4],[-8,6.6],[8,6.6],[14,4.4],[17,-2.4]],'#1f2529');line(c,-13.4,4,-8,5.8,'#6a757c',1);line(c,-8,5.8,8,5.8,'#6a757c',1);for(const u of [-11,-4,4,11])dot(c,u,1.6,1,'#98a4ab');c.restore();}
+ // A ram on the front, and the cage unwrapping from it, back over the lot of her.
+ if(cage>0){
+  const ram=part(cage,0,.2),K=(a,b)=>part(cage,a,b);c.save();c.translate(42-10*(1-ram),0);c.scale(ram,.5+.5*ram);c.translate(-42,0);shape(c,[[42,-18],[51,-12],[53,0],[51,12],[42,18],[45,0]],'#20272b');shape(c,[[43.6,-15],[49.6,-10],[51.2,0],[49.6,10],[43.6,15],[46,0]],'#48535a');for(const y of [-10,-3.4,3.4,10])line(c,46,y,50.4-Math.abs(y)*.1,y,'#8d99a0',1.3);c.restore();
+  for(const s of [-1,1]){pipe(c,[[45,s*13],[33,s*20.5],[-34,s*20.5],[-43,s*13]],3.4,K(.1,.7));pipe(c,[[33,s*20.5],[19,s*13.5],[-22,s*13.5],[-34,s*20.5]],2.8,K(.25,.8));pipe(c,[[4,s*20.5],[4,s*13.5]],2.8,K(.5,.66));pipe(c,[[45,s*7],[19,s*9]],2.6,K(.12,.35));}
+  pipe(c,[[-43,-13],[-43,13]],3.4,K(.66,.86));pipe(c,[[-22,-13.5],[-22,13.5]],2.8,K(.7,.88));pipe(c,[[4,-13.5],[4,13.5]],2.8,K(.6,.8));pipe(c,[[-22,-13.5],[4,13.5]],2.4,K(.78,1));pipe(c,[[-22,13.5],[4,-13.5]],2.4,K(.78,1));
+  for(const [x,y,at] of [[33,20.5,.3],[-34,20.5,.66],[19,13.5,.42],[-22,13.5,.72],[4,20.5,.5],[4,13.5,.62]]){const k=K(at,at+.12);if(k>0)for(const s of [-1,1]){dot(c,x,s*y,2.7*k,'#14181b');dot(c,x-.3,s*y-.4,1.7*k,'#a86a3a');}}
+ }
  // The row of off-road floodlights, right across the roof.
- box(c,16,-20,5.4,40,'#14181b',2);for(let i=0;i<6;i++){const y=-16.5+i*6.6;dot(c,20.5,y,3.7,'#0f1214');dot(c,20.9,y,2.9,lamps>.05?'#fffbe6':'#cdb35a');if(lamps<=.05){line(c,19.6,y-1.4,22,y+1.4,'#f3e3a0',.8);}}
- if(lamps>.02){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=lamps;for(let i=0;i<6;i++){const y=-16.5+i*6.6,g=c.createRadialGradient(22,y,0,22,y,17);g.addColorStop(0,'rgba(255,250,224,.95)');g.addColorStop(.3,'rgba(255,236,170,.4)');g.addColorStop(1,'rgba(255,224,140,0)');c.fillStyle=g;c.beginPath();c.arc(22,y,17,0,TAU);c.fill();}
+ if(bar>0){const w=40*part(bar,0,.4);box(c,16,-w/2,5.4,w,'#14181b',2);for(let i=0;i<6;i++){const y=-16.5+i*6.6,k=bar>=1?1:pop(Math.max(0,Math.min(1,(bar-.35-i*.075)/.26)));if(k<=0)continue;dot(c,20.5,y,3.7*k,'#0f1214');dot(c,20.9,y,2.9*k,lamps>.05?'#fffbe6':'#cdb35a');if(lamps<=.05)line(c,19.6,y-1.4*k,22,y+1.4*k,'#f3e3a0',.8);}}
+ if(lamps>.02&&bar>=1){c.save();c.globalCompositeOperation='lighter';c.globalAlpha=lamps;for(let i=0;i<6;i++){const y=-16.5+i*6.6,g=c.createRadialGradient(22,y,0,22,y,17);g.addColorStop(0,'rgba(255,250,224,.95)');g.addColorStop(.3,'rgba(255,236,170,.4)');g.addColorStop(1,'rgba(255,224,140,0)');c.fillStyle=g;c.beginPath();c.arc(22,y,17,0,TAU);c.fill();}
   const beam=c.createLinearGradient(24,0,330,0);beam.addColorStop(0,'rgba(255,246,210,.42)');beam.addColorStop(.35,'rgba(255,244,205,.17)');beam.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=beam;c.beginPath();c.moveTo(24,-19);c.lineTo(330,-128);c.lineTo(330,128);c.lineTo(24,19);c.closePath();c.fill();c.restore();}
  c.restore();
 }

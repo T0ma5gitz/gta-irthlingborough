@@ -96,7 +96,7 @@
 .mission-item-picture .beast-picture{max-height:180px}@media(max-width:650px){.mission-item-picture .beast-picture{max-height:155px}}@media(max-height:500px) and (orientation:landscape){.mission-item-picture:has(.beast-picture){height:112px}.mission-item-picture .beast-picture{max-height:112px}}
 
 /* The big night */
-#sceneLayer[data-kind=detonate]{background:none;backdrop-filter:none}
+#sceneLayer[data-kind=detonate],#sceneLayer[data-kind=lever]{background:none;backdrop-filter:none}
 #sceneLayer[data-kind=board] .scene-act{right:auto;left:50%;translate:-50% 0;bottom:max(18px,calc(env(safe-area-inset-bottom) + 12px));height:58px;border-radius:29px;padding:0 30px;font-size:18px;white-space:nowrap;background:#e5352b;border-color:#ffd257;color:#fff;animation:a2-ready 1.5s ease-in-out infinite}
 #sceneLayer[data-kind=board] .scene-act:not([hidden])~.scene-next,#sceneLayer[data-kind=board]:has(.scene-act:not([hidden])) .scene-next.alone{display:none}
 @keyframes a2-ready{0%,100%{box-shadow:0 5px 22px #000a,0 0 0 0 #ffd25799}50%{box-shadow:0 5px 22px #000a,0 0 0 11px #ffd25700}}

@@ -1,6 +1,6 @@
 import {sayAmbient} from './speech.mjs?v=128';
 import {VEHICLES,VEHICLE_IDS} from './vehicles.mjs?v=128';
-import {BIKE,MOTO} from './bicycle.mjs?v=128';
+import {BIKE,MOTO} from './bicycle.mjs?v=129';
 import {ENGINE_VOICES,accelerationAt} from './engine.mjs?v=128';
 import {bodyShape,bodyContact} from './impact-physics.mjs?v=128';
 export const GARAGE_DOOR={x:3160,y:4960},GARAGE_PARK={x:3160,y:5040,a:Math.PI/2};

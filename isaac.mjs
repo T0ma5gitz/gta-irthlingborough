@@ -183,7 +183,6 @@ export class Isaac extends Errand{
   if(p==='creak')return {x:VENT_END.x,y:VENT_END.y+10,zoom:clamp(Math.min(w/430,h/340),.9,1.6)};
   if(p==='landed')return {x:CRASH_AT.x-10,y:CRASH_AT.y-14,zoom:clamp(Math.min(w/480,h/330),.85,1.5)};
   if(p==='nudge')return {x:1120,y:h<520?152:176,zoom:clamp(Math.min(w/400,h/320),.95,1.7)};
-  if(p==='control'||p==='out'||p==='keypad'){const zoom=clamp(Math.min((w-24)/640,(h-60)/330),.85,1.4),half=w/2/zoom;return {x:half*2>660?934:clamp(g.player.x,604+half,1264-half),y:184+(h<520?0:20),zoom};}
   if(FOUND.has(p))return {x:618,y:h<520?258:246,zoom:clamp(Math.min(w/420,h/330),.9,1.6)};
   return null;
  }
