@@ -1,10 +1,10 @@
-import {EAST_SIGNS} from './east-props.mjs?v=128';
+import {EAST_SIGNS} from './east-props.mjs?v=135';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {winter} from './season.mjs?v=112';
 import {POWER,POWER_HALL,POWER_DOOR,POWER_VENT,POWER_GAP,POWER_BUILDINGS,COOLING,CHIMNEY,COAL,TRANSFORMERS,POWER_FENCES,YARD_FENCES,POWER_FLOODS,POWER_CARS,POWER_VAN,POWER_STACKS,INTERCOM} from './power-plan.mjs?v=122';
-import {STACKS} from './stacks-art.mjs?v=127';
+import {STACKS} from './stacks-art.mjs?v=135';
 import {NEARLY} from './isaac-plan.mjs?v=122';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,tarmac,hatch,bays,block,bricks,pane,shutter,fan,fence,car,flood,signBoard} from './east-kit.mjs?v=127';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,tarmac,hatch,bays,block,bricks,pane,shutter,fan,fence,car,flood,signBoard} from './east-kit.mjs?v=135';
 const TAU=Math.PI*2;
 // The company mark: a lightning bolt over two river waves.
 export function neneLogo(c,x,y,s=1,text=true,ink='#1f5f86'){

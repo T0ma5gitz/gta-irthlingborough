@@ -1,16 +1,16 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
-import {Game} from './world.mjs?v=134';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=133';
+import {Game} from './world.mjs?v=135';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=135';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=71';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=130';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=135';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
-import {WAYFINDING} from './wayfinding.mjs?v=128';
-import {CHIP_FAN} from './chips-easter-egg.mjs?v=128';
-import {VEHICLE_IDS} from './vehicles.mjs?v=128';
-import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=128';
-import {HOME} from './borough-layout.mjs?v=128';
+import {WAYFINDING} from './wayfinding.mjs?v=135';
+import {CHIP_FAN} from './chips-easter-egg.mjs?v=135';
+import {VEHICLE_IDS} from './vehicles.mjs?v=135';
+import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=135';
+import {HOME} from './borough-layout.mjs?v=135';
 import {SIDE_DOOR} from './base-room.mjs?v=125';
 const POWER_ROAD={x:10262,y:1880,a:Math.PI*.7};
 // On the road by Ward Autos, a few yards short of the marker.
@@ -39,6 +39,13 @@ export const CHAPTERS=[
  {id:'larryhaul',act:2,name:'Lewis · The transporter',two:'free',as:'lewis',quest:{id:'larry',phase:'haul',loaded:3}},
  {id:'larrydone',act:2,name:'Lewis · After You Alright, Larry?',two:'free',as:'lewis',done:['You Alright, Larry?']},
  {id:'jobcafe',act:2,name:'Odd job · Larry in the truck stop',two:'free',as:'lewis',done:['You Alright, Larry?'],at:{x:500,y:560,a:-Math.PI/2},room:'truck-stop'},
+ {id:'cranegate',act:2,name:'Odd job · The scrapyard owner',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:9620,y:4852,a:Math.PI}},
+ {id:'cranegold',act:2,name:'Odd job · The first lift',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:9620,y:4852,a:Math.PI},quest:{id:'cranejob',phase:'gold'}},
+ {id:'cranevan',act:2,name:'Odd job · The caravan',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:9620,y:4852,a:Math.PI},quest:{id:'cranejob',phase:'caravan'}},
+ {id:'cranejam',act:2,name:'Odd job · The red one',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:9620,y:4852,a:Math.PI},quest:{id:'cranejob',phase:'boxvan'}},
+ {id:'cranelast',act:2,name:'Odd job · The ice cream van',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:9620,y:4852,a:Math.PI},quest:{id:'cranejob',phase:'icecream'}},
+ {id:'cranecube',act:2,name:'Odd job · She still works',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:9620,y:4852,a:Math.PI},quest:{id:'cranejob',phase:'collect'}},
+ {id:'cranetoy',act:2,name:'Odd job · The crane, whenever you like',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:9300,y:5010,a:Math.PI},jobs:{crane:{found:true,done:true}}},
  {id:'jobgate',act:2,name:'Odd job · Larry at the works gate',two:'free',as:'lewis',done:['You Alright, Larry?'],at:{x:7051,y:3440,a:Math.PI/2},quest:{id:'larryjob',phase:'drive'}},
  {id:'jobfetch',act:2,name:'Odd job · Fetching the high-vis',two:'free',as:'lewis',done:['You Alright, Larry?'],at:{x:6900,y:3930,a:Math.PI},quest:{id:'larryjob',phase:'fetch'}},
  {id:'jobtwo',act:2,name:'Odd job · Two Larrys',two:'free',as:'lewis',done:['You Alright, Larry?'],at:{x:6700,y:3930,a:0},quest:{id:'larryjob',phase:'dressed'}},
@@ -110,11 +117,12 @@ export function chapterSave(id){
  // Six months later it is a bright morning at home.
  if(chapter.act>1)Object.assign(save,{act:2,worldMinutes:600,interior:null,inCar:false,onBike:false,player:{x:HOME.x,y:HOME.y+35,a:Math.PI/2,walk:0}});else delete save.act;
  if(chapter.two){
-  const met=['plan','free'].includes(chapter.two);save.story.two={phase:chapter.two,passed:met?['Visiting Time',...(chapter.done||[])]:[],said:{...(chapter.said||(chapter.quest?.id==='finale'||chapter.over?{pieces:true}:{}))},...(chapter.over?{done:true}:{}),...(chapter.quest?{quest:chapter.quest}:{})};
+  const met=['plan','free'].includes(chapter.two);save.story.two={phase:chapter.two,passed:met?['Visiting Time',...(chapter.done||[])]:[],said:{...(chapter.said||(chapter.quest?.id==='finale'||chapter.over?{pieces:true}:{}))},...(chapter.over?{done:true}:{}),...(chapter.jobs?{jobs:chapter.jobs}:{}),...(chapter.quest?{quest:chapter.quest}:{})};
   // One brother's mission starts with that brother, just outside the gate.
   if(chapter.as){save.family={active:chapter.as,met:['charlie',chapter.as],heelysSeen:true,told:true};Object.assign(save,{player:{x:7040,y:3405,a:Math.PI*.4,...(chapter.at||{}),walk:0}});}
   if(chapter.over){const at={interior:'home',routine:false,away:0};save.family.records={lewis:{...at,x:241,y:326,a:Math.PI},isaac:{...at,x:158,y:355,a:Math.PI}};Object.assign(save,{interior:'home',player:{x:199,y:265,a:Math.PI/2,walk:0}});}
   if(chapter.as==='charlie'&&!chapter.done)Object.assign(save.vehicles?.rs3||save.rs3||{},{x:FORECOURT.x+40,y:FORECOURT.y,a:Math.PI,speed:0});
+  if(chapter.id.startsWith('crane')){const v=save.vehicles?.clio||save.clio;if(v)Object.assign(v,{x:9790,y:4836,a:Math.PI,speed:0});}
   if(chapter.room)save.interior=chapter.room;
   // Later chapters begin on the Sunday the call came.
   if(['quiet','drive','plan'].includes(chapter.two)){save.worldMinutes=790;save.weather={seed:141,day:2,fixed:3660};if(chapter.two==='quiet')Object.assign(save,{interior:'home',player:{x:262,y:300,a:Math.PI*.6,walk:0}});}

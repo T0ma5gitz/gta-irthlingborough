@@ -1,5 +1,5 @@
 export function objectiveRing(g){
- const o=g.navigationObjective;if(!o||o.lunch||o.driftJob||o.hideWaypoint||g.circuit.active||o.kind==='escape'||g.free&&!g.impounded&&!o.extra&&!o.story)return null;
+ const o=g.navigationObjective;if(!o||o.bare||o.lunch||o.driftJob||o.hideWaypoint||g.circuit.active||o.kind==='escape'||g.free&&!g.impounded&&!o.extra&&!o.story)return null;
  const home=g.story?.missionMarker||g.story?.homeMarker;if(!g.interior&&home&&!o.extra&&Math.hypot(o.x-home.x,o.y-home.y)<1)return null;
  if(g.interior&&o.room!==g.interior&&o.indoor!==g.interior)return null;
  const driving=o.kind==='drive'||o.kind==='checkpoint';

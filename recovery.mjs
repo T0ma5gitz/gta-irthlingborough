@@ -1,7 +1,7 @@
-import {roads,pointOnRoad} from './terrain.mjs?v=128';
+import {roads,pointOnRoad} from './terrain.mjs?v=135';
 import {inFarm} from './farm-plan.mjs?v=71';
-import {NATURE} from './borough-layout.mjs?v=128';
-import {bodyContact,bodyShape} from './impact-physics.mjs?v=128';
+import {NATURE} from './borough-layout.mjs?v=135';
+import {bodyContact,bodyShape} from './impact-physics.mjs?v=135';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 // A public-road candidate must clear the entire vehicle and a place to stand.
 // Private farm/industrial/club paths are never recovery destinations.

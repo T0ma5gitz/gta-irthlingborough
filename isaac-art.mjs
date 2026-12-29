@@ -1,7 +1,7 @@
 // What Isaac's visit to the power station needs drawing: him in a vent, what
 // the vents do to him, the mess in the control room, and the van home.
-import {box,dot,line,oval,words,hash,about} from './east-kit.mjs?v=127';
-import {drawPowerVan} from './power-art.mjs?v=128';
+import {box,dot,line,oval,words,hash,about} from './east-kit.mjs?v=135';
+import {drawPowerVan} from './power-art.mjs?v=135';
 import {VENT_END,VENT_FAN,WEAK_VENTS,LEVER} from './power-rooms.mjs?v=122';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const mine=g=>{const q=g.story?.two?.quest;return q?.id==='isaac'?q:null;};

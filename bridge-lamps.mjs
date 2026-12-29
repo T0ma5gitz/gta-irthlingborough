@@ -1,11 +1,11 @@
 // Old iron lamps along the Nene Bridge parapets.
 import {BLACKOUT} from './blackout.mjs?v=127';
-import {BRIDGE_STATE,GAP,onBridge} from './bridge-state.mjs?v=128';
-import {drawIshSigns} from './bridge-crew.mjs?v=130';
+import {BRIDGE_STATE,GAP,onBridge} from './bridge-state.mjs?v=135';
+import {drawIshSigns} from './bridge-crew.mjs?v=135';
 const lost=p=>{if(BRIDGE_STATE.phase==='whole')return false;const u=onBridge(p.x,p.y).along;return u>GAP.from-14&&u<GAP.to+14;};
-import {BRIDGE_LAMPS} from './east-plan.mjs?v=128';
+import {BRIDGE_LAMPS} from './east-plan.mjs?v=135';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
-import {box,line,dot,oval,about} from './east-kit.mjs?v=127';
+import {box,line,dot,oval,about} from './east-kit.mjs?v=135';
 export function drawBridgeLamps(c,g,a){
  const lit=g.clock.light.dark>.25&&!BLACKOUT.on;drawIshSigns(c,a);for(const p of BRIDGE_LAMPS){if(!about(p,a,20,90)||lost(p))continue;sceneryLayer(c,g.scenery,p,k=>lampPost(k,p,lit&&!k.bent?.off));}
 }

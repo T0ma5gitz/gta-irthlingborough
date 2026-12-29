@@ -6,8 +6,8 @@ import {squeezed} from './nooks.mjs?v=122';
 import {POWER,POWER_BUILDINGS,POWER_SOLIDS,POWER_ROUNDS,POWER_FENCES,YARD_FENCES,POWER_NPCS,POWER_GAP,POWER_LANES} from './power-plan.mjs?v=122';
 import {POD,PITS,POD_SOLIDS,POD_ROUNDS,POD_FENCES,STRIP_WALLS,BARRIERS,BANNERS,POD_LANES,POD_SWEPT,POD_NPCS,TURBINE,podBlocked,podSurface,podRacing} from './pod-plan.mjs?v=125';
 import {PRISON,PRISON_BUILDINGS,PRISON_SOLIDS,PRISON_ROUNDS,PRISON_WALLS,CAGE_FENCES,PRISON_NPCS,PRISON_LANES,PRISON_SWEPT} from './prison-plan.mjs?v=118';
-import {BROKEN,propRound,propBox} from './east-props.mjs?v=128';
-import * as Y from './yards-plan.mjs?v=112';
+import {BROKEN,propRound,propBox} from './east-props.mjs?v=135';
+import * as Y from './yards-plan.mjs?v=135';
 export const PLACES=[
  {id:'power',name:'NENE POWER',area:POWER,pad:40,buildings:POWER_BUILDINGS,solids:POWER_SOLIDS,rounds:POWER_ROUNDS,fences:[...POWER_FENCES,...YARD_FENCES],gate:POWER.gate,npcs:POWER_NPCS,lanes:POWER_LANES},
  {id:'pod',name:'SANTA POD RACEWAY',area:POD,buildings:[PITS],solids:POD_SOLIDS,rounds:POD_ROUNDS,fences:[...POD_FENCES,...STRIP_WALLS,...BARRIERS,...BANNERS],blocked:podBlocked,surface:podSurface,racing:podRacing,npcs:POD_NPCS,lanes:POD_LANES,swept:POD_SWEPT,tint:'#8fa27b'},

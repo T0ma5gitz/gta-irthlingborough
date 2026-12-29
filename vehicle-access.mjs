@@ -1,14 +1,14 @@
-import {bodyClear} from './npc-driving.mjs?v=128';
-import {bodyShape} from './impact-physics.mjs?v=128';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=128';
+import {bodyClear} from './npc-driving.mjs?v=135';
+import {bodyShape} from './impact-physics.mjs?v=135';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=135';
 import {footRoute,clearFootSegment} from './foot-route.mjs?v=96';
-import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=128';
+import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=135';
 import {streetKey,streetProfiles,trafficFinish} from './traffic-models.mjs?v=126';
-import {hopLift} from './pedestrian-hop.mjs?v=128';
-import {sayAmbient} from './speech.mjs?v=128';
+import {hopLift} from './pedestrian-hop.mjs?v=135';
+import {sayAmbient} from './speech.mjs?v=135';
 
 import {makeTrailer,tow} from './towing.mjs?v=111';
-import {EAST_PARKED} from './parked-east.mjs?v=125';
+import {EAST_PARKED} from './parked-east.mjs?v=135';
 
 const pose=p=>({x:p.x,y:p.y,a:p.a});
 const lerp=(a,b,t)=>a+(b-a)*t;

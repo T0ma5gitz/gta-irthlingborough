@@ -1,5 +1,5 @@
 // What he needs to know while he is sideways, and while he is being hit.
-import {DRIFT_TARGET,LAPS,GATES,TRACK} from './charlie-plan.mjs?v=128';
+import {DRIFT_TARGET,LAPS,GATES,TRACK} from './charlie-plan.mjs?v=135';
 let el=null,shown='',was='';
 const n=v=>Math.floor(v).toLocaleString('en-GB');
 export function paintPodHud(root,g,playing){
@@ -21,7 +21,7 @@ export function paintPodHud(root,g,playing){
 }
 // ---- The van's one tune, for as long as the van can manage it -----------------------
 // Pop Goes the Weasel, in quavers: semitones above the key, then how long.
-const TUNE=[[0,2],[0,1],[2,2],[2,1],[4,1],[7,1],[4,1],[0,2],[-5,1],[0,2],[0,1],[2,2],[2,1],[4,3],[0,2],[-5,1],[0,2],[0,1],[2,2],[2,1],[4,1],[7,1],[4,1],[0,3],[9,3],[2,2],[5,1],[4,3],[0,3],[null,3]];
+export const TUNE=[[0,2],[0,1],[2,2],[2,1],[4,1],[7,1],[4,1],[0,2],[-5,1],[0,2],[0,1],[2,2],[2,1],[4,3],[0,2],[-5,1],[0,2],[0,1],[2,2],[2,1],[4,1],[7,1],[4,1],[0,3],[9,3],[2,2],[5,1],[4,3],[0,3],[null,3]];
 export class VanChimes{
  constructor(sound){this.sound=sound;this.i=0;this.left=.4;}
  step(dt,q,on){

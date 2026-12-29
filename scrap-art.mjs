@@ -1,12 +1,13 @@
 // The scrapyard: heaps, skips, containers, and a crane with a very big magnet.
-import {EAST_SIGNS} from './east-props.mjs?v=128';
+import {EAST_SIGNS} from './east-props.mjs?v=135';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
-import {SCRAP,TINS,SCRAP_OFFICE,CRANE,CRUSHER,HEAPS,SKIPS,CUBES,DIGGER,FORKLIFT,BUS,DOG,SCRAP_FLOODS,SCRAP_FENCES,craneAt} from './yards-plan.mjs?v=112';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,hatch,block,pane,flood,signBoard,car} from './east-kit.mjs?v=127';
+import {SCRAP,TINS,SCRAP_OFFICE,CRANE,CRUSHER,HEAPS,SKIPS,CUBES,DIGGER,FORKLIFT,BUS,DOG,SCRAP_FLOODS,SCRAP_FENCES,RIG,cubeArt,craneAt} from './yards-plan.mjs?v=135';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,hatch,block,pane,flood,signBoard,car} from './east-kit.mjs?v=135';
 const TAU=Math.PI*2,rust='#8f5a3a',yellow='#e2a52b';
 const at=(c,x,y,a,f)=>{c.save();c.translate(x,y);c.rotate(a);f();c.restore();};
 export function hulk(c,x,y,a,color,s=1){at(c,x,y,a,()=>{c.scale(s,s);box(c,-33,-14,66,28,shade(color,-.42),7);box(c,-31,-13,62,25,color,7);box(c,-16,-10,30,20,'#1f252b',4);box(c,-12,-8,20,16,shade(color,-.16),3);line(c,-24,-9,-28,8,rust,3);oval(c,20,3,8,5,rust);for(const u of [-21,20])for(const v of [-13,13])box(c,u-6,v-2.5,12,5,'#3a3230',1);});}
 function cube(c,x,y,color){box(c,x-15+4,y-14+6,32,32,'#1f242840',1);box(c,x-16,y-20,32,20,shade(color,.12),2);box(c,x-16,y-1,32,16,shade(color,-.25),1);for(let k=0;k<9;k++){const n=hash(x+k,y);line(c,x-14+n%26,y-18+(n>>>6)%15,x-14+(n>>>10)%26,y-18+(n>>>14)%15,k%3?shade(color,-.35):'#d5dadb',1.6);}for(let k=0;k<4;k++)line(c,x-14,y+2+k*3.6,x+14,y+3+k*3.6,shade(color,k%2?-.45:.02),1.4);}
+cubeArt.draw=cube;
 const paints=['#b8433c','#3f6c9c','#c7913a','#5a8f63','#8a7f9a','#d9d4c6','#6b747b','#9c5a34'];
 function heap(c,h){
  oval(c,h.x+8,h.y+12,h.rx+10,h.ry+8,'#1f242844');oval(c,h.x,h.y+3,h.rx+6,h.ry+5,'#5c5249');oval(c,h.x-4,h.y-8,h.rx*.86,h.ry*.8,'#6d6158');
@@ -48,28 +49,28 @@ const w2=o=>o.w/2;
 export function drawScrapActors(c,g,a,time){
  if(!seen(SCRAP,a,60))return;const t=c.still?0:time,s=craneAt(t),q=CRUSHER;
  // The dog minds the yard, mostly with his eyes shut.
- const d=DOG;at(c,d.x+18,d.y+12,0,()=>{const b=1+Math.sin(t*1.8)*.03;oval(c,2,4,18,10,'#1f242838');c.scale(b,b);oval(c,0,0,16,9.5,'#5a4030');oval(c,-3,-2,11,6,'#7a5a42');dot(c,14,1,6.6,'#5a4030');oval(c,19,2,4.6,3.4,'#a98a6a');dot(c,22.4,1.6,1.4,'#1b1e22');oval(c,12,-4,4,2.4,'#3a2a20',.6);oval(c,12,6,4,2.4,'#3a2a20',-.6);c.strokeStyle='#5a4030';c.lineWidth=3.4;c.beginPath();c.moveTo(-14,2);c.quadraticCurveTo(-22,4+Math.sin(t*3)*3,-20,11);c.stroke();box(c,9,-4.6,2.6,11,'#c8322a',1);});
- for(let k=0;k<2;k++){const z=(t*.35+k*.5)%1;c.globalAlpha=(1-z)*.8;words(c,'z',d.x+38+z*10,d.y+4-z*20,8+z*5,'#fff');c.globalAlpha=1;}
+ const d=DOG,home=!RIG.pose||!RIG.dogUp;if(home)at(c,d.x+18,d.y+12,0,()=>{const b=1+Math.sin(t*1.8)*.03;oval(c,2,4,18,10,'#1f242838');c.scale(b,b);oval(c,0,0,16,9.5,'#5a4030');oval(c,-3,-2,11,6,'#7a5a42');dot(c,14,1,6.6,'#5a4030');oval(c,19,2,4.6,3.4,'#a98a6a');dot(c,22.4,1.6,1.4,'#1b1e22');oval(c,12,-4,4,2.4,'#3a2a20',.6);oval(c,12,6,4,2.4,'#3a2a20',-.6);c.strokeStyle='#5a4030';c.lineWidth=3.4;c.beginPath();c.moveTo(-14,2);c.quadraticCurveTo(-22,4+Math.sin(t*3)*3,-20,11);c.stroke();box(c,9,-4.6,2.6,11,'#c8322a',1);});
+ if(home)for(let k=0;k<2;k++){const z=(t*.35+k*.5)%1;c.globalAlpha=(1-z)*.8;words(c,'z',d.x+38+z*10,d.y+4-z*20,8+z*5,'#fff');c.globalAlpha=1;}
  // Whatever is in the pit gets shorter.
- const x=q.x+30,y=q.y+16,k=s.press,W=q.w-60,left=x+k*(W-46);if(s.inside){const len=70-k*30;c.save();c.beginPath();c.rect(x,y,W,54);c.clip();if(k<.75)at(c,Math.max(left+len/2,x+W/2),y+27,0,()=>{c.scale(len/70,1);hulk(c,0,0,0,s.color);});else cube(c,x+W-22,y+30,s.color);c.restore();}
+ const x=q.x+30,y=q.y+16,k=s.press,W=q.w-60,left=x+k*(W-46);if(RIG.pose)RIG.pitArt?.(c);else if(s.inside){const len=70-k*30;c.save();c.beginPath();c.rect(x,y,W,54);c.clip();if(k<.75)at(c,Math.max(left+len/2,x+W/2),y+27,0,()=>{c.scale(len/70,1);hulk(c,0,0,0,s.color);});else cube(c,x+W-22,y+30,s.color);c.restore();}
  box(c,x,y,Math.max(8,left-x),54,'#8b979e',1);box(c,x,y,Math.max(8,left-x),5,'#c2cbcf',0);box(c,Math.max(x,left-9),y,9,54,'#59656e',1);hatch(c,Math.max(x,left-9),y,9,54,'#e0b133',12,4);
  dot(c,q.x+14,q.y+16,5,k>0&&k<1&&Math.sin(t*9)>0?'#ff4a35':'#6b2620');
  // The shadow of the load, right under where it will land.
- c.globalAlpha=.32-.18*Math.min(1,s.lift/90);oval(c,s.x+s.swing,s.y+4,s.held?34:22,s.held?18:14,'#14181c');c.globalAlpha=1;
+ if(RIG.pose)return;c.globalAlpha=.32-.18*Math.min(1,s.lift/90);oval(c,s.x+s.swing,s.y+4,s.held?34:22,s.held?18:14,'#14181c');c.globalAlpha=1;
 }
 function crane(c,s,time){
  const {x,y,rise}=CRANE,tip={x:s.x,y:s.y-CRANE.tip},base={x:x+Math.cos(s.a)*20,y:y-rise+Math.sin(s.a)*16},ux=tip.x-base.x,uy=tip.y-base.y,n=Math.hypot(ux,uy)||1,nx=-uy/n,ny=ux/n;
  for(const v of [-1,1]){box(c,x-54,y+v*26-12,108,24,'#23272d',10);box(c,x-51,y+v*26-10,102,18,'#3a4047',8);for(let u=-46;u<50;u+=9)line(c,x+u,y+v*26-9,x+u,y+v*26+8,'#565e66',2);}
  oval(c,x,y-6,36,27,'#59656e');oval(c,x,y-14,33,24,'#7d8a92');
  // Body turns with the jib; the counterweight hangs out behind.
- at(c,x,y-rise,s.a,()=>{c.scale(1,.86);box(c,-58,-28,96,60,'#1f242830',6);box(c,-60,-29,92,58,shade(yellow,-.3),6);box(c,-58,-28,88,52,yellow,6);box(c,-60,-27,20,54,'#4a545c',4);hatch(c,-60,-27,20,54,'#e0b133',16,5);for(let k=0;k<5;k++)line(c,-32,-16+k*7,-10,-16+k*7,'#9c6c14',2.4);box(c,0,-26,30,24,'#2f3a44',4);box(c,4,-23,24,18,'#9fc6cf',3);line(c,8,-8,22,-22,'#e8f4f6',2);});
+ at(c,x,y-rise,s.a,()=>{c.scale(1,.86);box(c,-58,-28,96,60,'#1f242830',6);box(c,-60,-29,92,58,shade(yellow,-.3),6);box(c,-58,-28,88,52,yellow,6);box(c,-60,-27,20,54,'#4a545c',4);hatch(c,-60,-27,20,54,'#e0b133',16,5);for(let k=0;k<5;k++)line(c,-32,-16+k*7,-10,-16+k*7,'#9c6c14',2.4);box(c,0,-26,30,24,'#2f3a44',4);box(c,4,-23,24,18,'#9fc6cf',3);if(RIG.pose&&RIG.driver){oval(c,14,-13,6,8,RIG.driver);dot(c,16,-13,5.4,'#c99d72');dot(c,15.4,-13,5,'#49352e');}line(c,8,-8,22,-22,'#e8f4f6',2);});
  // Lattice jib.
  const half=[13,5],p=(k,s)=>[base.x+ux*k+nx*s*(half[0]+(half[1]-half[0])*k),base.y+uy*k+ny*s*(half[0]+(half[1]-half[0])*k)],m=11;
  c.lineCap='round';for(let i=0;i<m;i++){const a=p(i/m,i%2?1:-1),b=p((i+1)/m,i%2?-1:1);line(c,...a,...b,'#a8731a',2.6);line(c,...p(i/m,-1),...p(i/m,1),'#c98c1f',2);}for(const s of [-1,1]){line(c,...p(0,s),...p(1,s),'#8b5f14',6);line(c,...p(0,s),...p(1,s),'#f0b63a',3.6);}
  const mast={x:x-Math.cos(s.a)*22,y:y-rise-62-Math.sin(s.a)*14};line(c,x-8,y-rise,mast.x,mast.y,'#b9801c',5);line(c,x+8,y-rise,mast.x,mast.y,'#d99f2a',5);line(c,mast.x,mast.y,tip.x,tip.y,'#2f363d',2);line(c,mast.x,mast.y,x-Math.cos(s.a)*54,y-rise-Math.sin(s.a)*40,'#2f363d',2);dot(c,tip.x,tip.y,7,'#4a545c');dot(c,tip.x,tip.y,3.4,'#c9d2d5');
  // Cable, magnet, and today's unlucky hatchback.
- const mx=s.x+s.swing,my=s.y-s.lift;if(s.held){at(c,mx,my+4,.12+s.swing*.02,()=>hulk(c,0,0,0,s.color));}
- for(const u of [-9,9])line(c,tip.x,tip.y,mx+u,my-15,'#23282e',2);dot(c,mx,my-14,4,'#59656e');oval(c,mx,my-3,25,16,'#1f242a');oval(c,mx,my-8,25,16,'#5b666e');oval(c,mx,my-9,20,12,'#b8322a');oval(c,mx,my-10,9,5.6,'#e8ecec');if(s.held&&Math.sin(time*8)>.3){c.strokeStyle='#bfe6ff99';c.lineWidth=1.6;c.beginPath();c.ellipse(mx,my+2,29,18,0,0,TAU);c.stroke();}
+ const mx=s.x+s.swing,my=s.y-s.lift+(s.sway||0);if(RIG.pose)RIG.load?.(c);else if(s.held){at(c,mx,my+4,.12+s.swing*.02,()=>hulk(c,0,0,0,s.color));}
+ for(const u of [-9,9])line(c,tip.x,tip.y,mx+u,my-15,'#23282e',2);dot(c,mx,my-14,4,'#59656e');oval(c,mx,my-3,25,16,'#1f242a');oval(c,mx,my-8,25,16,'#5b666e');oval(c,mx,my-9,20,12,s.dark?'#5b3a36':'#b8322a');oval(c,mx,my-10,9,5.6,'#e8ecec');if(s.held&&Math.sin(time*8)>.3){c.strokeStyle='#bfe6ff99';c.lineWidth=1.6;c.beginPath();c.ellipse(mx,my+2,29,18,0,0,TAU);c.stroke();}
 }
 function sheets(c,s,a){
  const flat=s.a.y===s.b.y,lo=flat?Math.max(s.a.x,a.left-40):Math.max(s.a.y,a.top-60),hi=flat?Math.min(s.b.x,a.right+40):Math.min(s.b.y,a.bottom+60);if(lo>=hi||(flat?s.a.y<a.top-60||s.a.y>a.bottom+60:s.a.x<a.left-40||s.a.x>a.right+40))return;const cols=['#7d8a90','#9c6a4a','#6d7f78','#8b949a','#a8775a','#5f7480'];
@@ -79,7 +80,7 @@ function sheets(c,s,a){
 export function drawScrapForeground(c,g,a,time){
  if(!seen({x:SCRAP.x-20,y:SCRAP.y-60,w:SCRAP.w+60,h:SCRAP.h+80},a,40))return;const t=c.still?0:time;
  sheets(c,SCRAP_FENCES[0],a);sheets(c,SCRAP_FENCES[1],a);sheets(c,SCRAP_FENCES[2],a);sheets(c,SCRAP_FENCES[3],a);
- const s=craneAt(t),P=CRANE;if(seen({x:P.x-330,y:P.y-330,w:660,h:560},a)){const p=g.actor,x=Math.min(P.x-70,s.x-40),r=Math.max(P.x+70,s.x+40),y=Math.min(P.y-100,s.y-P.tip-10),hid=p.x>x&&p.x<r&&p.y>y&&p.y<Math.max(P.y-30,s.y-10)&&p.y<P.y+260;fade+=((hid?.5:1)-fade)*.12;c.save();c.globalAlpha=fade;crane(c,s,t);c.restore();}
+ const s=craneAt(t),P=CRANE;if(seen({x:P.x-330,y:P.y-330,w:660,h:560},a)){const p=RIG.pose&&RIG.manned?{x:0,y:0}:g.actor,x=Math.min(P.x-70,s.x-40),r=Math.max(P.x+70,s.x+40),y=Math.min(P.y-100,s.y-P.tip-10),hid=p.x>x&&p.x<r&&p.y>y&&p.y<Math.max(P.y-30,s.y-10)&&p.y<P.y+260;fade+=((hid?.5:1)-fade)*.12;c.save();c.globalAlpha=fade;crane(c,s,t);c.restore();}
  for(const p of SCRAP_FLOODS)if(about(p,a,40,150,40,20))sceneryLayer(c,g.scenery,p,k=>flood(k,p));sheets(c,SCRAP_FENCES[4],a);
  // Gateway: two posts, a beam made from an old rail, and the name in number plates.
  const G=SCRAP.gate,x=SCRAP.x+SCRAP.w-14;for(const v of [-1,1])box(c,x-8,G.y+v*G.half-70,14,74,'#59483a',2);sceneryLayer(c,g.scenery,EAST_SIGNS.scrap,c=>signBoard(c,x+2,4562,190,'NENE METALS','WE BUY ANY CAR. ANY. CAR.',{face:'#23282e',ink:'#ffd257',trim:'#b8573a',h:56,size:21}));

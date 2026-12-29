@@ -1,6 +1,6 @@
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {signText} from './text-legibility.mjs?v=71';
-import {POLICE_YARD,CLUB_GATE,SCHOOL_FIELD,REPAIR} from './borough-layout.mjs?v=128';
+import {POLICE_YARD,CLUB_GATE,SCHOOL_FIELD,REPAIR} from './borough-layout.mjs?v=135';
 const TAU=Math.PI*2;
 const rect=(c,x,y,w,h,color,r=3)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const circle=(c,x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};

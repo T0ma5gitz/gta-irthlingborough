@@ -115,6 +115,10 @@ export function workwear(c,kit){
  // A hat two sizes too big, and blonde hair getting out from under it.
  if(kit==='larry'){workwear(c,'hivis');for(const [x,y] of [[-1.6,-4.6],[-2.6,-1.4],[-2.6,1.8],[-1.4,4.8]])oval(c,x,y,2.6,1.7,'#ecd283',y*.12);return;}
  if(kit==='boss'){workwear(c,'hivis');dot(c,5,0,6.9,'#b9c0c2');dot(c,4.6,-.4,6.1,'#fbfbf7');line(c,0,-.4,9.6,-.4,'#ffffff',1.8);box(c,-9,-3.4,3,6.8,'#fff',1);return;}
+ // Flat cap, gold chain, and a coat that cost more than the crane.
+ if(kit==='scrap'){box(c,-8,-10,15,20,'#a5774a',6);box(c,-8,-1,13,2,'#7d5733',0);box(c,1,-9.4,4,18.8,'#c59a66',2);c.strokeStyle='#ffd257';c.lineWidth=1.8;c.beginPath();c.arc(4,0,7.6,TAU*.72,TAU*1.28);c.stroke();dot(c,5,0,6.9,'#3a3f38');dot(c,4.4,0,5.9,'#5d6457');box(c,8.6,-5,4.6,10,'#3a3f38',3);line(c,0,-3.4,8,-2.6,'#747c6b',1);line(c,0,3.4,8,2.6,'#747c6b',1);return;}
+ // Whatever he had on when it left the ground.
+ if(kit==='gown'){box(c,-8,-10,15,20,'#6f86a8',6);for(const u of [-5,0,4])box(c,u,-9.4,1.4,18.8,'#8fa5c4',0);line(c,-2,-9.6,-2,9.6,'#d9c9a8',2.2);oval(c,5,0,2.8,6.4,'#e9e0cc');dot(c,4,0,6.4,'#d9d5c9');dot(c,3.6,0,4.2,'#e4bd95');for(const y of [-5.4,5.4])oval(c,2.6,y,3,1.8,'#f3f0e6');return;}
  if(kit==='bluehat'){dot(c,5,0,6.9,'#2b6480');dot(c,4.6,-.4,6.1,'#4f9fc4');line(c,0,-.4,9.6,-.4,'#8acce6',1.8);return;}
  if(kit==='hivis'||kit==='hat'){if(kit==='hivis'){c.fillStyle='#e9efe4';c.fillRect(-5,-10,2.4,20);c.fillRect(1,-10,2,4);c.fillRect(1,6,2,4);}dot(c,5,0,6.9,'#c98f1c');dot(c,4.6,-.4,6.1,'#f7c83c');line(c,0,-.4,9.6,-.4,'#fbe08a',1.8);}
  else if(kit==='stripes'){c.fillStyle='#23282e';for(const u of [-7,-2.6,1.8])c.fillRect(u,-9.6,2.3,19.2);dot(c,4,0,6.6,'#23282e');dot(c,4,0,5.4,'#eceae2');line(c,2.6,-5,2.6,5,'#23282e',1.8);line(c,6.2,-4.4,6.2,4.4,'#23282e',1.6);}

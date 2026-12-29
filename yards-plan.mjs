@@ -34,7 +34,7 @@ export const CRANE={x:9200,y:4968,rise:34,tip:148};
 export const CRUSHER={x:9410,y:5050,w:196,h:128};
 export const HEAPS=[{x:9000,y:5150,rx:116,ry:84,n:1},{x:9228,y:5184,rx:92,ry:58,n:2},{x:8936,y:5010,rx:52,ry:44,n:3}];
 export const SKIPS=[{x:9302,y:4644,color:'#e0b133'},{x:9524,y:4940,color:'#c8573a'},{x:9620,y:4928,color:'#e0b133'}];
-export const CUBES=[[9640,5030],[9676,5030],[9640,5068],[9676,5068,1],[9676,5106],[9640,5202],[9676,5202,1],[9676,5238]].map(([x,y,up])=>({x,y,up}));
+export const CUBES=[[9676,5030],[9676,5068,1],[9676,5106],[9640,5202],[9676,5202,1],[9676,5238]].map(([x,y,up])=>({x,y,up}));
 export const DIGGER={x:9068,y:4810,a:.42},FORKLIFT={x:9372,y:4944,a:2.6},BUS={x:9452,y:5212,a:0},DOG={x:9446,y:4708};
 export const SCRAP_FLOODS=[[9300,4760],[8872,4968],[9390,5210],[9684,4990]].map(([x,y])=>({x,y}));
 const S=SCRAP,sr=S.x+S.w-14,sl=S.x+14,st=S.y+14,sb=S.y+S.h-14;
@@ -42,13 +42,18 @@ export const SCRAP_FENCES=[seg(sl,st,sr,st),seg(sr,st,sr,S.gate.y-S.gate.half),s
 export const SCRAP_SOLIDS=[...TINS,SCRAP_OFFICE,{...CRUSHER,id:'crusher'},...SKIPS.map(p=>rect(p.x,p.y-10,76,56)),...CUBES.map(p=>rect(p.x-17,p.y-20-(p.up?16:0),34,36+(p.up?16:0))),rect(DIGGER.x-50,DIGGER.y-34,104,64,{id:'digger'}),rect(FORKLIFT.x-30,FORKLIFT.y-20,60,40,{id:'forklift'}),spot(BUS,176,52),rect(DOG.x-34,DOG.y-22,28,30)];
 export const SCRAP_ROUNDS=[...HEAPS,{x:CRANE.x,y:CRANE.y,rx:50,ry:42},...SCRAP_FLOODS.map(p=>({...p,rx:6,ry:5}))];
 export const SCRAP_LANES=[{width:96,points:[[9720,4830],[9560,4836],[9380,4840]]}];
-export const SCRAP_NPCS=[npc(9330,4870,.4,'#f08a24','hivis'),npc(9560,4780,2.2,'#f08a24','hivis'),npc(9120,5080,1.2,'#5a6b4d','hat'),npc(9060,4900,3,'#f08a24','hivis')];
+export const SCRAP_NPCS=[npc(9330,4870,.4,'#f08a24','hivis'),npc(9560,4780,2.2,'#f08a24','hivis'),npc(9120,5080,1.2,'#5a6b4d','hat'),npc(9060,4900,3,'#f08a24','hivis')].map(p=>({...p,yard:true}));
 export const SCRAP_SWEPT=[rect(9550,4790,120,80),rect(9080,5010,240,110)];
 // The magnet works a slow round: heap, crusher, and back for another.
 export const CYCLE=26;
 const HULKS=['#b8433c','#3f6c9c','#c7913a','#5a8f63','#8a7f9a','#d9d4c6'];
 const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+// Somebody else's hands on the levers: where they have got it, and what to draw on it.
+export const RIG={pose:null,load:null,pitArt:null,driver:null,manned:false,dogUp:false};
+// The yard's own way of drawing a cube, for anybody else who has made one.
+export const cubeArt={draw:null};
 export function craneAt(time){
+ if(RIG.pose)return RIG.pose;
  const n=Math.floor(time/CYCLE),t=time-n*CYCLE,from={x:9030+(n*37%60),y:5128+(n*23%30)},to={x:CRUSHER.x+98,y:CRUSHER.y+42},a0=Math.atan2(from.y-CRANE.y,from.x-CRANE.x),a1=Math.atan2(to.y-CRANE.y,to.x-CRANE.x),r0=Math.hypot(from.x-CRANE.x,from.y-CRANE.y),r1=Math.hypot(to.x-CRANE.x,to.y-CRANE.y);
  const k=t<15?ease((t-4)/7):1-ease((t-17)/7),a=a0+(a1-a0)*k,r=r0+(r1-r0)*k;
  const low=(m,w)=>Math.max(0,1-Math.abs(t-m)/w),dip=Math.max(ease(low(2,2)),ease(low(13.4,2)));

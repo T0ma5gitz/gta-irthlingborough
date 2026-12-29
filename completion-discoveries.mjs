@@ -1,5 +1,5 @@
-import {INTERIORS} from './interiors.mjs?v=130';
-import {ITEMS,collectibleNotices} from './inventory.mjs?v=130';
+import {INTERIORS} from './interiors.mjs?v=135';
+import {ITEMS,collectibleNotices} from './inventory.mjs?v=135';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
 // Only live, enterable rooms and genuine acquisitions. Retired job props are excluded.
 // The rooms over the river belong to Act 2, which keeps its own count.
