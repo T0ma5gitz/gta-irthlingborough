@@ -1,6 +1,6 @@
 // The destruction derby: eight of them, one caravan, one bowl. It has its own simple physics so
 // that a hit is a hit; the game's own bodywork, dents and debris do the rest.
-import {bodyContact,bodyShape} from './impact-physics.mjs?v=139';
+import {bodyContact,bodyShape} from './impact-physics.mjs?v=141';
 import {BOWL} from './pod-plan.mjs?v=125';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 // Model, colour, number, then how quick, how strong off the line, how it steers
@@ -16,10 +16,11 @@ const FIELD=[
 const RING=FIELD.length+2,ring=(i,n)=>{const t=PI/2+i*PI*2/n;return {x:BOWL.x+Math.cos(t)*(BOWL.rx-78),y:BOWL.y+Math.sin(t)*(BOWL.ry-96),a:turn(t+PI)};};
 const EDGE=30;
 export class Derby{
- constructor(rng=Math.random){
+ // Anybody can have a go: own is somebody's real car, and how it drives.
+ constructor(rng=Math.random,own=null){
   this.rng=rng;this.time=0;this.wait=2.4;this.over=null;this.pairs=new Map();this.events=[];
   const mk=(i,model,color,more)=>({...ring(i,RING),key:'street-'+model,type:'traffic',model,color,mission:true,temporary:true,speed:0,kx:0,ky:0,spin:0,hp:100,steer:0,stun:0,tough:1,...more});
-  this.van=mk(0,'icecream','#d8382e',{me:true,top:226,pull:250,lock:2.55});
+  this.flee=0;this.van=own?Object.assign(own.body,{...ring(0,RING),me:true,speed:0,kx:0,ky:0,spin:0,hp:100,steer:0,stun:0,...own.spec}):mk(0,'icecream','#d8382e',{me:true,top:226,pull:250,lock:2.55});
   this.rivals=FIELD.map(([m,c,no,more],i)=>mk(i+1+(i>2?1:0),m,c,{no,mode:'charge',t:0,nerve:rng(),...more}));
   this.him=mk(4,'muscle','#17191e',{podfather:true,top:232,pull:216,lock:2.45,tough:2.1,mode:'charge',t:0,nerve:.5});this.rivals.push(this.him);
   this.cars=[this.van,...this.rivals];
@@ -50,7 +51,23 @@ export class Derby{
   let best=null,score=1e9;for(const o of alive){if(o.me&&chasing>=(this.sitting?4:this.left<3?1:2))continue;const s=dist(c,o)*(.6+this.rng()*.8)*(o.me?(this.sitting?.2:1):1)*(o.podfather&&alive.length>2?1.5:1);if(s<score){score=s;best=o;}}
   c.target=best||(this.left<2?this.van:null);
  }
+ // She has got a cage on, and she is looking this way. Anywhere but here.
+ run(c,dt){
+  const v=this.van,d=dist(c,v);
+  // While she is still changing they stop and stare, and then start edging away from her.
+  if(this.flee===1){c.stare=(c.stare||0)+dt;if(c.stare<1.6+c.nerve*1.5||Math.abs(c.speed)>95)return {gas:0,steer:0};}else c.stare=0;
+  c.stuck=Math.abs(c.speed)<16?(c.stuck||0)+dt:0;if(c.mode==='back'){if((c.t-=dt)<=0){c.mode='away';c.stuck=0;}return {gas:-1,steer:c.swing};}if(c.stuck>.5){this.reverse(c,.45);return {gas:-1,steer:c.swing};}
+  if((c.pickAt=(c.pickAt??0)-dt)<=0||c.bolt&&dist(c,c.bolt)<70){c.pickAt=.45+this.rng()*.4;let best=-1e9;for(let i=0;i<14;i++){const t=i*PI/7+c.nerve,p={x:BOWL.x+Math.cos(t)*BOWL.rx*.76,y:BOWL.y+Math.sin(t)*BOWL.ry*.82},to=Math.atan2(p.y-c.y,p.x-c.x),near=Math.abs(turn(Math.atan2(v.y-c.y,v.x-c.x)-to))<.7&&d<300?320:0,s=Math.min(520,dist(p,v))-Math.abs(turn(to-c.a))*74-near-(dist(p,c)<120?160:0);if(s>best){best=s;c.bolt=p;}}}
+  let want=Math.atan2(c.bolt.y-c.y,c.bolt.x-c.x);const ahead={x:c.x+Math.cos(c.a)*80,y:c.y+Math.sin(c.a)*80};
+  for(const o of this.cars)if(o!==c&&o!==c.tow&&o!==v&&o.visible!==false&&dist(ahead,o)<58){const side=turn(Math.atan2(o.y-c.y,o.x-c.x)-c.a);want=c.a+(side>0?-1:1)*1;}
+  // Too close: out from under her, whichever side is nearer.
+  if(this.flee===2&&d<165&&v.speed>60){const off=turn(Math.atan2(c.y-v.y,c.x-v.x)-v.a);if(Math.abs(off)<.8){let out=v.a+(off>=0?1:-1)*1.25;const p={x:c.x+Math.cos(out)*90,y:c.y+Math.sin(out)*90};if(((p.x-BOWL.x)/(BOWL.rx-24))**2+((p.y-BOWL.y)/(BOWL.ry-24))**2>1)out=v.a-(off>=0?1:-1)*1.25;want=out;}}
+  return {gas:1,steer:clamp(turn(want-c.a)*2.6,-1,1)};
+ }
+ // Gone over, rather than into. Nothing left to blow up.
+ squash(c){if(c.hp<=0&&c.deadAt!=null&&!c.trailer)return;c.hp=0;c.speed=c.kx=c.ky=0;c.deadAt=this.time;if(c.trailer)this.loose(c,'flat');else{if(c.tow)this.loose(c.tow,'dead');if(!this.left)this.over='won';}}
  think(c,dt){
+  if(this.flee)return this.run(c,dt);if(c.bolt){c.bolt=null;c.mode='charge';c.t=0;}
   c.t-=dt;if(c.stun>0)return {gas:0,steer:0};
   // Going round and round each other gets nobody anywhere: off for a run-up instead.
   c.dry=(c.dry||0)+dt;if(c.mode==='charge'&&c.dry>4.5&&c.target&&dist(c,c.target)<190){c.mode='away';c.t=1.25;c.dry=0;const o=c.target;c.far=Math.atan2(BOWL.y-(o.y+c.y)/2,BOWL.x-(o.x+c.x)/2);}
@@ -74,7 +91,7 @@ export class Derby{
  }
  advance(dt,input){
   this.steerVan(dt,input);
-  for(const c of this.rivals){c.stun=Math.max(0,c.stun-dt);if(c.hp<=0){c.speed*=Math.exp(-3*dt);continue;}const {gas,steer}=this.think(c,dt),last=c.podfather&&this.left<2,top=c.top*(.62+.38*c.hp/100)*(last?1.04:1);c.steer+=clamp(steer-c.steer,-6*dt,6*dt);
+  for(const c of this.rivals){c.stun=Math.max(0,c.stun-dt);if(c.hp<=0){c.speed*=Math.exp(-3*dt);continue;}const {gas,steer}=this.think(c,dt),last=(c.podfather&&this.left<2)||this.flee===2,top=c.top*(.62+.38*c.hp/100)*(this.flee===2?1.5:last?1.04:1);c.steer+=clamp(steer-c.steer,-6*dt,6*dt);
    if(gas<0)c.speed=Math.max(-95,c.speed-(c.speed>0?380:220)*dt);else c.speed=Math.min(top*gas+(c.speed>top*gas?(c.speed-top*gas)*.97:0),c.speed+c.pull*gas*dt);
    c.a=turn(c.a+c.steer*c.lock*clamp(c.speed/95,-1,1)*dt);}
   for(const c of this.cars){
@@ -90,12 +107,14 @@ export class Derby{
   const slide=Math.atan2(nx,-ny),way=Math.cos(slide-c.a)>0?slide:slide+PI;if(along>.5)c.a=turn(c.a+turn(way-c.a)*.09);
   if(out>70&&(this.time-(c.bump||-1))>.5){c.bump=this.time;if(c.me)this.hurt(c,out/100*1.8);this.events.push({type:'wall',car:c,force:out});}
  }
- hurt(c,n){const was=c.hp;c.hp=Math.max(c.podfather&&this.left>1?16:0,c.hp-n);if(was>0&&c.hp<=0){c.deadAt=this.time;if(c.trailer){c.hp=0;this.loose(c,'hit');return;}if(c.tow)this.loose(c.tow,'dead');this.blast(c);this.events.push({type:'out',car:c});if(c.me)this.over='lost';else if(!this.left)this.over='won';}}
+ hurt(c,n){if(this.flee&&c.me)return;const was=c.hp;c.hp=Math.max(c.podfather&&this.left>1?16:0,c.hp-n);if(was>0&&c.hp<=0){c.deadAt=this.time;if(c.trailer){c.hp=0;this.loose(c,'hit');return;}if(c.tow)this.loose(c.tow,'dead');this.blast(c);this.events.push({type:'out',car:c});if(c.me)this.over='lost';else if(!this.left)this.over='won';}}
  // Going up in a ball of flame moves whoever is standing next to it.
  blast(c){for(const o of this.cars){const d=dist(o,c);if(o===c||o.on||d>170||d<1)continue;const f=(1-d/170)*165/bodyShape(o).mass;o.kx+=(o.x-c.x)/d*f;o.ky+=(o.y-c.y)/d*f;o.spin+=(this.rng()-.5)*f/60;}}
  // Which part of him was it? Nose, flank or tail.
  where(c,p){const a=Math.abs(turn(Math.atan2(p.y-c.y,p.x-c.x)-c.a));return a<.62?'front':a>2.45?'rear':'side';}
  meet(a,b){
+  // What is flat stays flat, and she goes over the top of everything else.
+  if(a.crushed||b.crushed||this.flee===2&&(a.me||b.me))return;
   if(a.tow===b&&b.on||b.tow===a&&a.on)return;
   const hit=bodyContact(a,b,0);if(!hit)return;const {normal:n}=hit,ma=bodyShape(a).mass*(a.hp>0?1:1.5),mb=bodyShape(b).mass*(b.hp>0?1:1.5),d=hit.depth+.2;
   a.x-=n.x*d*mb/(ma+mb);a.y-=n.y*d*mb/(ma+mb);b.x+=n.x*d*ma/(ma+mb);b.y+=n.y*d*ma/(ma+mb);
@@ -106,7 +125,7 @@ export class Derby{
   const power=(Math.min(closing,360)/100)**1.35,za=this.where(a,hit.point),zb=this.where(b,hit.point),pain={front:.42,side:1.15,rear:1.75};
   for(const [c,o,z,oz] of [[a,b,za,zb],[b,a,zb,za]]){if(c.hp<=0)continue;let n=power*8.6*(c.podfather&&z==='front'?.2:pain[z])*(bodyShape(o).mass>1.8?1.35:1)/(c.tough||1);
    // The van was built for ice cream, not for this, but it was built properly.
-   if(c.me)n*=(this.sitting?.7:.12)*(z==='front'?.6:1)*(o.podfather?1.05:1);else if(!o.me)n*=.2;else n*=.96;if(o.hp<=0)n*=.35;this.hurt(c,n);if(o.me)this.events.push({type:'mine',car:c,zone:z,force:closing});}
+   if(c.me)n*=(this.sitting?.7:.12)*(z==='front'?.6:1)*(o.podfather?1.05:1);else if(!o.me)n*=this.flee?0:.2;else n*=.96*(o.punch||1);if(o.hp<=0)n*=.35;this.hurt(c,n);if(o.me)this.events.push({type:'mine',car:c,zone:z,force:closing});}
   a.dry=b.dry=0;
   for(const c of [a,b])if(!c.me&&!c.trailer&&c.hp>0){c.stun=Math.max(c.stun,(.12+closing/900)*(c.podfather?.55:1));if(c.mode==='charge')this.reverse(c,c.podfather?.2:.4);}
   this.events.push({type:'hit',a,b,force:closing,mine:a.me||b.me,contact:{...hit,closing,va,vb,ra:{x:hit.point.x-a.x,y:hit.point.y-a.y},rb:{x:hit.point.x-b.x,y:hit.point.y-b.y},slip:Math.abs((va.x-vb.x)*t.x+(va.y-vb.y)*t.y)}});

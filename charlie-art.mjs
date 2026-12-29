@@ -1,13 +1,13 @@
 // What Charlie's mission needs drawing in the ordinary world.
 import {box,dot,line,oval,words,shape,shutter} from './east-kit.mjs?v=139';
-import {DOOR,POSTER,POD_DAY,GATES,DRIFT_LINE,PER_GATE,LANE_SHUT,ENTRY,TRACK} from './charlie-plan.mjs?v=135';
+import {DOOR,POSTER,POD_DAY,GATES,DRIFT_LINE,PER_GATE,LANE_SHUT,ENTRY,TRACK} from './charlie-plan.mjs?v=141';
 import {drawBeast,drawSheet} from './pod-cars.mjs?v=129';
 import {PAD,BOWL} from './pod-plan.mjs?v=125';
 import {trafficModels} from './traffic-models.mjs?v=139';
-import {bodyShape} from './impact-physics.mjs?v=139';
-import {drawVehicleExplosion} from './vehicle-health.mjs?v=139';
+import {bodyShape} from './impact-physics.mjs?v=141';
+import {drawVehicleExplosion} from './vehicle-health.mjs?v=141';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-const mine=g=>{const q=g.story?.two?.quest;return q?.id==='charlie'?q:null;};
+const mine=g=>{const q=g.story?.two?.quest;return q?.id==='charlie'||q?.id==='podplay'?q:null;};
 const seen=(a,x,y,w,h,e=40)=>x<a.right+e&&x+w>a.left-e&&y<a.bottom+e&&y+h>a.top-e;
 export const beastBody=draw=>(c,p)=>draw(c,{type:'rs3',bare:true,...p,speed:0,hp:100},true);
 // Where it was: two torn corners and a cleaner patch of wall.
@@ -46,7 +46,7 @@ export function drawCharlieGround(c,g,a,time){
  const two=g.story?.two;if(!two||g.interior)return;const q=mine(g),done=two.state.passed.includes(POD_DAY);
  if(two.switching||q)if(!done&&seen(a,POSTER.x,POSTER.y,40,40))(q?.posterDown?posterGone:wallPoster)(c);
  if(q?.phase==='derbytalk'&&seen(a,ENTRY.x-80,ENTRY.y-120,200,240))entry(c);
- if(q&&(q.phase==='drift'||q.phase==='drifthim'||q.phase==='driftcard'||q.phase==='driftdone')&&seen(a,PAD.x,PAD.y,PAD.w,PAD.h))course(c,q,time);
+ if(q&&(q.phase==='drift'||q.phase==='drifthim'||q.phase==='driftcard'||q.phase==='driftdone'||q.drift&&['finish','board','choose'].includes(q.phase))&&seen(a,PAD.x,PAD.y,PAD.w,PAD.h))course(c,q,time);
 }
 // The poster, in somebody's hand.
 function held(c,p){const k=9+(p.reach||0)*11;c.save();c.translate(p.x+Math.cos(p.a)*k-Math.sin(p.a)*5,p.y+Math.sin(p.a)*k+Math.cos(p.a)*5);c.rotate(p.a+PI/2+.12);c.scale(.62,.62);c.translate(-12,-16);box(c,1.5,2,24,32,'#0000003a',0);box(c,0,0,24,32,'#f3e8c8',0);box(c,1.4,1.4,21.2,6,'#1f3f8f',0);box(c,2,10,20,8,'#c8322a',0);box(c,3,20,18,6,'#ffce4a',0);words(c,'£10,000',12,23,4.6,'#191c22',17);c.restore();}

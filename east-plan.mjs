@@ -1,6 +1,6 @@
 import {eastOpen} from './act.mjs?v=112';
-import {placesBlocked,placeName} from './east-places.mjs?v=135';
-import {onJetty} from './yards-plan.mjs?v=135';
+import {placesBlocked,placeName} from './east-places.mjs?v=141';
+import {onJetty} from './yards-plan.mjs?v=141';
 // The land east of the Nene. Geometry only: painting, collisions, snow and the
 // maps all read from here. Everything west of x 7950 is untouched by Act 2.
 export const WORLD_EAST=12000;
@@ -93,5 +93,6 @@ export const eastSide=(x,y)=>x>RIVERSIDE&&x>riverAt(y).right;
 export function eastDistrict(p){
  if(p.x<RIVERSIDE)return null;
  if(p.y>800&&p.y<1100){const b=onBridge(p.x,p.y);if(Math.abs(b.across)<BRIDGE.half&&b.along>-20&&b.along<BRIDGE.length+20)return 'NENE BRIDGE';}
+ if(isRiver(p.x,p.y))return 'RIVER NENE';
  return eastSide(p.x,p.y)?placeName(p)||'NENE VALLEY':null;
 }

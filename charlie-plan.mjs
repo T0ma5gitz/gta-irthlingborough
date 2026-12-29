@@ -1,5 +1,5 @@
 // "A Day at the Pod": where everything happens, and the three events themselves.
-import {REPAIR,REPAIR_BAY} from './borough-layout.mjs?v=135';
+import {REPAIR,REPAIR_BAY} from './borough-layout.mjs?v=141';
 import {STRIP,BOWL,PAD,TYRES} from './pod-plan.mjs?v=125';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export const POD_DAY='A Day at the Pod',FEE=9800,PRIZE=10000;
@@ -25,20 +25,21 @@ export const LANE={me:STRIP.lanes[1],him:STRIP.lanes[0]},GRID=STRIP.start+44,FIN
 export const TOPS=[0,112,202,292,382,470],PULL=[0,96,66,51,41,31];
 export const GREEN=[null,[.72,.95],[.78,.95],[.82,.95],[.84,.95]];
 export class DragCar{
- constructor(power=1){this.power=power;this.s=0;this.v=0;this.gear=1;this.off=true;this.kick=0;this.bog=0;this.gap=0;this.limit=0;this.time=null;this.shifts=[];}
- get rev(){return this.off?0:clamp(.16+.84*this.v/TOPS[this.gear],0,1.02);}
+ // A box is somebody else's gearbox: how fast each gear goes, how hard it pulls, and where its green is.
+ constructor(power=1,box=null){this.power=power;this.tops=box?.tops||TOPS;this.pull=box?.pull||PULL;this.green=box?.green||GREEN;this.gears=this.tops.length-1;this.react=null;this.s=0;this.v=0;this.gear=1;this.off=true;this.kick=0;this.bog=0;this.gap=0;this.limit=0;this.time=null;this.shifts=[];}
+ get rev(){return this.off?0:clamp(.16+.84*this.v/this.tops[this.gear],0,1.02);}
  // How far round the dial the needle is: the green is drawn on the same scale.
- get needle(){return this.v/TOPS[this.gear];}
- launch(wait){this.off=false;if(wait<.3){this.kick=.55;this.v=26;return 'perfect';}if(wait<.55){this.kick=.25;this.v=18;return 'good';}return 'slow';}
+ get needle(){return this.v/this.tops[this.gear];}
+ launch(wait){this.off=false;this.react=wait;if(wait<.3){this.kick=.55;this.v=26;return 'perfect';}if(wait<.55){this.kick=.25;this.v=18;return 'good';}return 'slow';}
  shift(){
-  if(this.off||this.gear>=5||this.gap>0)return null;const n=this.needle,[a,b]=GREEN[this.gear],how=n>=a&&n<=b?'perfect':n<a-.1?'early':n>=1&&this.limit>.25?'late':'good';
+  if(this.off||this.gear>=this.gears||this.gap>0)return null;const n=this.needle,[a,b]=this.green[this.gear],how=n>=a&&n<=b?'perfect':n<a-.1?'early':n>=1&&this.limit>.25?'late':'good';
   this.gear++;this.gap=how==='perfect'?.05:.13;this.limit=0;if(how==='perfect'){this.kick=.55;this.bog=0;this.v+=9;}else{this.bog=n<a?.66:.8;this.kick=0;}this.shifts.push(how);return how;
  }
  step(dt){
   if(this.off)return;this.kick=Math.max(0,this.kick-dt);this.bog=Math.max(0,this.bog-dt);
   if(this.gap>0){this.gap-=dt;this.v-=this.v*.03*dt;}
-  else{const n=this.needle;if(n>=1){this.limit+=dt;this.v=TOPS[this.gear]*(1-.012*Math.abs(Math.sin(this.limit*38)));}
-   else this.v+=PULL[this.gear]*this.power*(.82+.3*Math.sin(Math.min(1,n)*PI*.72))*(this.kick>0?1.42:1)*(this.bog>0?.3:1)*dt;}
+  else{const n=this.needle;if(n>=1){this.limit+=dt;this.v=this.tops[this.gear]*(1-.012*Math.abs(Math.sin(this.limit*38)));}
+   else this.v+=this.pull[this.gear]*this.power*(.82+.3*Math.sin(Math.min(1,n)*PI*.72))*(this.kick>0?1.42:1)*(this.bog>0?.3:1)*dt;}
   this.s+=this.v*dt;
  }
  brake(dt){this.off=true;this.v=Math.max(0,this.v-290*dt);this.s+=this.v*dt;}
@@ -46,9 +47,9 @@ export class DragCar{
 // He is good, every time. One bad change can be forgiven; two cannot.
 export const RIVAL_RUNS=[{wait:.4,power:.79,at:[.9,.9,.9,.9]},{wait:.36,power:.795,at:[.9,.9,.9,.9]},{wait:.34,power:.8,at:[.9,.9,.9,.9]}];
 export class RivalDriver{
- constructor(run){this.plan=RIVAL_RUNS[clamp(run,0,2)];this.car=new DragCar(this.plan.power);this.gone=false;}
+ constructor(run,plan=null){this.plan=plan||RIVAL_RUNS[clamp(run,0,2)];this.car=new DragCar(this.plan.power,this.plan.box);this.gone=false;}
  step(dt,since){const c=this.car;if(!this.gone&&since>=this.plan.wait){this.gone=true;c.launch(this.plan.wait);}
-  if(this.gone&&c.gear<5){const at=this.plan.at[c.gear-1];if(at<=1?c.needle>=at:c.limit>(at-1)*2.6)c.shift();}c.step(dt);}
+  if(this.gone&&c.gear<c.gears){const at=this.plan.at[c.gear-1];if(at<=1?c.needle>=at:c.limit>(at-1)*2.6)c.shift();}c.step(dt);}
 }
 export const showTime=s=>s.toFixed(3);
 

@@ -1,9 +1,9 @@
 // Shared geometry for the painted world, tyres, navigation and patrols.
-import {SIZE,LAKES_ENTRY,NATURE,PAVING} from './borough-layout.mjs?v=135';
+import {SIZE,LAKES_ENTRY,NATURE,PAVING} from './borough-layout.mjs?v=141';
 import {OUTSKIRT_ROADS,OUTSKIRT_PAVING,WORKS_GROUND} from './outskirts-plan.mjs?v=122';
 import {eastOpen} from './act.mjs?v=112';
-import {EAST_ROADS,isRiver} from './east-plan.mjs?v=135';
-import {eastSurface} from './east-places.mjs?v=135';
+import {EAST_ROADS,isRiver} from './east-plan.mjs?v=141';
+import {eastSurface} from './east-places.mjs?v=141';
 import {makeJunctionPatches} from './road-joins.mjs?v=71';
 export const W=SIZE.width,H=SIZE.height,ROAD=130;
 // Until the bridge opens, Charlie's maps end at the river.

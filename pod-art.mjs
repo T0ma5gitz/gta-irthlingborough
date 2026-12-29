@@ -1,4 +1,4 @@
-import {EAST_SIGNS,BROKEN,paintProp} from './east-props.mjs?v=135';
+import {EAST_SIGNS,BROKEN,paintProp} from './east-props.mjs?v=141';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {winter,tone} from './season.mjs?v=112';

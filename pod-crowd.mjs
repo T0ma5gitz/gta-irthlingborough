@@ -34,9 +34,10 @@ export const SHOUTS={
  derbyWon:['MR WHIPPY! MR WHIPPY!','I’ve seen everything now!']
 };
 // How long before anybody would say that sort of thing again.
-const REST={himSlide:3.6,perfect:2.6,hit:3.4,ouch:6,slide:5,risk:7,link:3,bank:3.5,low:9,boom:0,grid:9};
+const REST={himSlide:3.6,perfect:2.6,hit:3.4,ouch:6,slide:5,risk:7,link:3,bank:3.5,low:9,boom:0,grid:9,mid:5,crush:1.6};
 export class Crowd{
- constructor(rng=Math.random){this.rng=rng;this.voice=[];this.last={};this.used={};this.t=0;this.noise=0;}
+ // Some things need saying differently, depending on what has turned up.
+ constructor(rng=Math.random,own=null){this.rng=rng;this.own=own;this.voice=[];this.last={};this.used={};this.t=0;this.noise=0;}
  // Somebody within earshot of the camera, and not on top of the last one.
  seat(where,v,text=''){
   const half=v?{x:v.w/v.zoom/2,y:v.h/v.zoom/2}:{x:400,y:300},q=v||{x:0,y:0},edge=Math.min(half.x*.96,(Math.min(24,text.length)*4.6+24)/(v?.zoom||1)),keep=x=>clamp(x,q.x-half.x+edge,q.x+half.x-edge);let list;
@@ -46,7 +47,7 @@ export class Crowd{
   if(!p)return null;return near.length?{x:p.x,y:p.y}:{x:keep(p.x),y:clamp(p.y,q.y-half.y+(v&&v.h>v.w?350:172)/(v?.zoom||1),q.y+half.y-(v&&v.h>v.w?300:40)/(v?.zoom||1))};
  }
  shout(key,where,view,{force=false}={}){
-  const pool=SHOUTS[key];if(!pool||!force&&this.t-(this.last[key]??-99)<(REST[key]??2)||this.voice.length>=2)return false;
+  const pool=this.own?.[key]||SHOUTS[key];if(!pool||!force&&this.t-(this.last[key]??-99)<(REST[key]??2)||this.voice.length>=2)return false;
   if(!force&&this.voice.some(v=>v.age<.45))return false;
   const seen=this.used[key]??=[];let left=pool.filter(s=>!seen.includes(s));if(!left.length){seen.length=0;left=pool;}
   const text=left[Math.floor(this.rng()*left.length)],actor=this.seat(where,view,text);if(!actor)return false;this.last[key]=this.t;seen.push(text);this.voice.push({actor,text,left:2.1,age:0,id:'crowd-'+key+'-'+this.t.toFixed(2)});return true;

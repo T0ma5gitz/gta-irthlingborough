@@ -1,5 +1,5 @@
-import {bodyShape} from './impact-physics.mjs?v=139';
-import {junctionPermission} from './traffic-junctions.mjs?v=139';
+import {bodyShape} from './impact-physics.mjs?v=141';
+import {junctionPermission} from './traffic-junctions.mjs?v=141';
 // Predict the front bumper's stopping distance and leave a clear footway.
 // A pedestrian waiting in front must not start the stalled-car replan timer.
 function pedestrianLimit(g,c,dt,cruise){
@@ -19,15 +19,15 @@ function pedestrianLimit(g,c,dt,cruise){
  for(const p of g.peds||[])if(!p.hop?.lift)check(p);
  return cap;
 }
-import {stepTraffic,trafficRoad,lanePose,turnPose,heldAtLorry} from './traffic.mjs?v=135';
-import {bodyClear,obstacleSpeed,movingSpeed,distance} from './npc-driving.mjs?v=139';
-import {stepScriptedCar} from './scripted-driving.mjs?v=139';
+import {stepTraffic,trafficRoad,lanePose,turnPose,heldAtLorry} from './traffic.mjs?v=141';
+import {bodyClear,obstacleSpeed,movingSpeed,distance} from './npc-driving.mjs?v=141';
+import {stepScriptedCar} from './scripted-driving.mjs?v=141';
 const states=new WeakMap(),progress=['from','to','t','junction','turnDistance','roadPose'];
 export function trafficDrivingState(c){const s=states.get(c),p=s?.detour?.body;return {blocked:s?.blocked,detour:!!p,reversing:!!s?.reverse,still:s?.still||0,driver:p?{x:p.x,y:p.y,a:p.a,speed:p.speed,path:p.path,scriptPath:p.scriptPath?.length,index:p.scriptIndex,retry:p.scriptRetry}:null};}
 // A car brought round to another road starts with a clean slate.
 export const resetTrafficDriver=c=>states.delete(c);
 const snapshot=car=>Object.fromEntries(progress.map(k=>[k,car[k]]));
-function othersFor(g,c){const bodies=[...g.vehicles,...g.bikes,...g.traffic,...g.cops,...g.missionVehicles],t=g.story?.transporter;if(t)bodies.push({...t,a:t.angle||0,navLength:g.story.third?154:t.w,navWidth:g.story.third?54:t.h,speed:g.story.third?g.story.trail.state.truckSpeed:0});return bodies.filter(o=>o!==c&&o.visible!==false&&o.alpha!==0);}
+function othersFor(g,c){const bodies=[...g.vehicles,...g.bikes,...g.traffic,...g.cops,...g.missionVehicles,...(g.deckRiders||[])],t=g.story?.transporter;if(t)bodies.push({...t,a:t.angle||0,navLength:g.story.third?154:t.w,navWidth:g.story.third?54:t.h,speed:g.story.third?g.story.trail.state.truckSpeed:0});return bodies.filter(o=>o!==c&&o.visible!==false&&o.alpha!==0);}
 // Two cars nose to nose at a junction used to wait for ever. The later arrival
 // now backs up a car's length to let the other one through. Story missions keep
 // the original behaviour.
@@ -66,7 +66,7 @@ function replan(g,c,s,others,cruise){
 }
 export function driveTraffic(g,c,dt){
  let s=states.get(c);if(!s){s={blocked:0,detour:null,still:0,reverse:0,rest:0,order:arrivals++};states.set(c,s);}const others=othersFor(g,c),cruise=c.speed;
- const held=heldAtLorry(c,g.traffic,g.riding?g.actor:null);if(held)c.pause=Math.max(c.pause||0,.25);
+ const held=heldAtLorry(c,g.deckRiders?.length?[...g.traffic,...g.deckRiders]:g.traffic,g.riding?g.actor:null);if(held)c.pause=Math.max(c.pause||0,.25);
  const walkLimit=pedestrianLimit(g,c,dt,cruise);
  if(walkLimit<cruise)s.blocked=0;
  if(!walkLimit){c.roadSpeed=0;g.impacts.stepFree(c,dt,(body,x,y)=>g.move(body,x,y,19));return;}

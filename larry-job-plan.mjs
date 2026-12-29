@@ -1,6 +1,6 @@
 // "Don't Lie, Larry": where everything stands in Nene Works that day. Numbers
 // only, so the art, the rules and the checks all read the same yard.
-import {COVER} from './larry-plan.mjs?v=135';
+import {COVER} from './larry-plan.mjs?v=141';
 const PI=Math.PI;
 export const LARRY_SAT={x:858,y:438,a:-PI/2},LARRY_UP={x:858,y:482};
 // Where to leave the car: on the road, well short of the vans.

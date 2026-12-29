@@ -71,7 +71,6 @@ export const SLIP={x:8478,y:4166,w:292,h:92};
 export const HOIST={x:8850,y:4214,w:104,h:118,rise:84};
 export const CRADLES=[{x:8760,y:4356,l:132,w:46,color:'#3f7f8c',tarp:0},{x:8872,y:4350,l:124,w:44,color:'#c8573a',tarp:1},{x:8984,y:4356,l:134,w:46,color:'#f1ece0',tarp:0},{x:9096,y:4350,l:120,w:42,color:'#4f7f5a',tarp:1}];
 export const NARROWBOATS=[{x:8306,y:4042,a:Math.PI/2,l:192,hull:'#1f4f3f',top:'#c8322a',name:'MOOR TEA'},{x:BANK.b-25,y:4356,a:Math.atan2(80,BANK.c-BANK.a),l:166,hull:'#23405f',top:'#3f7f6a',name:'KNOT WORKING'}];
-export const FERRY={x:BANK.slip-74,y:4212,l:124,w:66};
 export const TIMBER={x:9080,y:4150,w:128,h:56};
 export const BOAT_FLOODS=[[8620,4110],[9030,4070],[9290,4270],[8680,4420]].map(([x,y])=>({x,y}));
 export const BOAT_FENCES=[seg(8600,3910,9054,3910),seg(9186,3910,9306,3910),seg(9306,3910,9306,4430),seg(8600,4430,9306,4430)];

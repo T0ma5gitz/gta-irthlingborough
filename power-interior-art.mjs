@@ -1,9 +1,9 @@
 import {POWER_ROOM,VENT_ROOM,MEZZ,LEVER,HOT_VENTS,WEAK_VENTS,VENT_GRATES,VENT_END,ventHeat} from './power-rooms.mjs?v=137';
-import {drawModelTable} from './model-town.mjs?v=139';
-import {drawFinaleRoom} from './finale-art.mjs?v=139';
+import {drawModelTable} from './model-town.mjs?v=141';
+import {drawFinaleRoom} from './finale-art.mjs?v=141';
 import {box,line,dot,oval,shape,hash,words,shade,hatch,pane} from './east-kit.mjs?v=139';
-import {neneLogo} from './power-art.mjs?v=139';
-import {drawFound,drawVentIsaac,drawVentScene,drawFan} from './isaac-art.mjs?v=139';
+import {neneLogo} from './power-art.mjs?v=141';
+import {drawFound,drawVentIsaac,drawVentScene,drawFan} from './isaac-art.mjs?v=141';
 const TAU=Math.PI*2;
 const halo=(c,x,y,r,colour,k=1)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,colour);g.addColorStop(1,colour.slice(0,7)+'00');c.globalAlpha=k;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.globalAlpha=1;};
 function dial(c,x,y,r,v,face='#f1eddc'){dot(c,x,y,r+1.6,'#39434c');dot(c,x,y,r,face);c.strokeStyle='#c5473a';c.lineWidth=r*.22;c.beginPath();c.arc(x,y,r*.72,-.6,.5);c.stroke();const a=-Math.PI*1.15+v*Math.PI*1.3;line(c,x,y,x+Math.cos(a)*r*.78,y+Math.sin(a)*r*.78,'#22292f',Math.max(1,r*.16));dot(c,x,y,r*.16,'#22292f');}

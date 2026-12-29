@@ -1,23 +1,23 @@
-import {fixtures as streetFixtures} from './street-fixtures.mjs?v=135';
+import {fixtures as streetFixtures} from './street-fixtures.mjs?v=141';
 import {workingLights} from './vehicle-lights.mjs?v=95';
 // Adapted from Steinfurt Stories. The two light maps are viewport sized,
 // independent of map size. Nothing here writes to the simulation.
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {lampLevel,blendColour} from './world-clock.mjs?v=127';
-import {bodyShape} from './impact-physics.mjs?v=139';
-import {roads,isWater} from './terrain.mjs?v=135';
-import {NATURE} from './borough-layout.mjs?v=135';
-import {BUILDINGS} from './borough-plan.mjs?v=135';
+import {bodyShape} from './impact-physics.mjs?v=141';
+import {roads,isWater} from './terrain.mjs?v=141';
+import {NATURE} from './borough-layout.mjs?v=141';
+import {BUILDINGS} from './borough-plan.mjs?v=141';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';
-import {EAST_BUILDINGS} from './east-places.mjs?v=135';
-import {finaleLights} from './finale-art.mjs?v=139';
-import {charlieLights} from './charlie-art.mjs?v=139';
-import {craneLights} from './crane-art.mjs?v=140';
-import {sceneLights,sceneShadows} from './east-scenes.mjs?v=139';
+import {EAST_BUILDINGS} from './east-places.mjs?v=141';
+import {finaleLights} from './finale-art.mjs?v=141';
+import {charlieLights} from './charlie-art.mjs?v=141';
+import {craneLights} from './crane-art.mjs?v=141';
+import {sceneLights,sceneShadows} from './east-scenes.mjs?v=141';
 import {houseParts} from './house-art.mjs?v=112';
-import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=139';
+import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=141';
 import {STING_TREES} from './sting-plan.mjs?v=71';
-import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=140';
+import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=141';
 import {winter} from './season.mjs?v=112';
 import {bare} from './winter.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';

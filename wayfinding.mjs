@@ -1,4 +1,4 @@
-import {BUILDINGS,parcelFor,roadConflicts,waterConflicts,overlap} from './borough-plan.mjs?v=135';
+import {BUILDINGS,parcelFor,roadConflicts,waterConflicts,overlap} from './borough-plan.mjs?v=141';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';
 const draft=[
  {id:'farm',label:'FARM',x:2600,y:3450,w:77,angle:0,left:true,junction:{x:2570,y:3070},target:{x:1250,y:3500}},

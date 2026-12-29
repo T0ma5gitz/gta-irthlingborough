@@ -3,15 +3,15 @@
 // it. The family, the shop and the sleigh are part of the town and carry on by
 // themselves; the short scenes in between are the job.
 import {Errand} from './errand.mjs?v=134';
-import {hand} from './larry-site.mjs?v=139';
-import {jobWaiting} from './odd-jobs-two.mjs?v=140';
-import {INTERIORS} from './interiors.mjs?v=139';
+import {hand} from './larry-site.mjs?v=141';
+import {jobWaiting} from './odd-jobs-two.mjs?v=141';
+import {INTERIORS} from './interiors.mjs?v=141';
 import {footRoute} from './foot-route.mjs?v=96';
-import {withinVehicle} from './walk-clearance.mjs?v=139';
-import {bodyShape,bodyContact} from './impact-physics.mjs?v=139';
-import {freeDoor} from './vehicle-access.mjs?v=139';
+import {withinVehicle} from './walk-clearance.mjs?v=141';
+import {bodyShape,bodyContact} from './impact-physics.mjs?v=141';
+import {freeDoor} from './vehicle-access.mjs?v=141';
 import {SLEIGH_BAR} from './towing.mjs?v=139';
-import {sayAmbient} from './speech.mjs?v=139';
+import {sayAmbient} from './speech.mjs?v=141';
 import {WORTH_LIGHTS} from './worth-lights.mjs?v=139';
 import {DOOR,DAD,LAWN,GIRLS,SNOWMAN,MARK,SLEIGH_REST,PITCHES,EYE,SHOP,TILL,STAFF} from './worth-plan.mjs?v=139';
 import {WORTH_JOB,TROUBLED,CHAT,SIGH,TREE,SNOW,TAG,TILL_SAYS,POTTER,AFTER,PASSING,ARRIVE,MEET,LAUGH,WISH} from './worth-script.mjs?v=140';

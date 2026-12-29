@@ -1,14 +1,14 @@
 // The existing visible world geometry, indexed for rare NPC contact recovery.
 // This is a navigation view of the colliders, never a second physics solver.
-import {BUILDINGS} from './borough-plan.mjs?v=135';
+import {BUILDINGS} from './borough-plan.mjs?v=141';
 import {houseParts} from './house-art.mjs?v=112';
 import {OUTSKIRT_BUILDINGS,CONTAINERS,WORKS_FENCES,COURT_FENCES,PADDOCK_FENCES,TYRE_ISLANDS} from './outskirts-plan.mjs?v=122';
 import {FARM_FENCES,FARM_CLUTTER,VAULT_CRATE,FARM_GATE} from './farm-plan.mjs?v=71';
-import {SIZE,POLICE_YARD,CAMPUS,NATURE,CROSS} from './borough-layout.mjs?v=135';
-import {TRACK_KIOSK,TRACK_BARRIER} from './track-access.mjs?v=135';
+import {SIZE,POLICE_YARD,CAMPUS,NATURE,CROSS} from './borough-layout.mjs?v=141';
+import {TRACK_KIOSK,TRACK_BARRIER} from './track-access.mjs?v=141';
 import {WORLD_WEST} from './world-bounds.mjs?v=71';
 import {STING_TREES} from './sting-plan.mjs?v=71';
-import {EAST_SOLIDS,EAST_FENCES} from './east-places.mjs?v=135';
+import {EAST_SOLIDS,EAST_FENCES} from './east-places.mjs?v=141';
 const rect=q=>({x:q.x+q.w/2,y:q.y+q.h/2,a:0,navLength:q.w,navWidth:q.h});
 const fence=s=>({x:(s.a.x+s.b.x)/2,y:(s.a.y+s.b.y)/2,a:Math.atan2(s.b.y-s.a.y,s.b.x-s.a.x),navLength:Math.hypot(s.b.x-s.a.x,s.b.y-s.a.y),navWidth:6});
 export const navigationFences=[...WORKS_FENCES,...COURT_FENCES,...PADDOCK_FENCES,...FARM_FENCES];

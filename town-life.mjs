@@ -2,23 +2,23 @@
 // by missions, police, traffic or Pookie. The one thing it moves is the handful
 // of named regulars, who used to stand frozen on their spots.
 import {winter} from './season.mjs?v=112';
-import {PLAZA} from './living-world.mjs?v=139';
+import {PLAZA} from './living-world.mjs?v=141';
 import {PARK_BENCHES,OUTSKIRT_NPCS as TOWN_NPCS} from './outskirts-plan.mjs?v=122';
-import {EAST_NPCS,strolling} from './east-places.mjs?v=135';
-import {FARM_SHOPPERS} from './farm-shop-room.mjs?v=139';
-import {STOP_VISITORS} from './stop-rooms.mjs?v=135';
+import {EAST_NPCS,strolling} from './east-places.mjs?v=141';
+import {FARM_SHOPPERS} from './farm-shop-room.mjs?v=141';
+import {STOP_VISITORS} from './stop-rooms.mjs?v=141';
 import {PRISON_VISITORS,PONG,ping} from './prison-rooms.mjs?v=128';
 import {POWER_VISITORS} from './power-rooms.mjs?v=137';
 const OUTSKIRT_NPCS=[...TOWN_NPCS,...EAST_NPCS];
-import {NATURE} from './borough-layout.mjs?v=135';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=139';
-import {surfaceAt,onRoad} from './terrain.mjs?v=135';
-import {evade} from './pedestrian-hop.mjs?v=139';
-import {withinVehicle} from './walk-clearance.mjs?v=139';
-import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=139';
+import {NATURE} from './borough-layout.mjs?v=141';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=141';
+import {surfaceAt,onRoad} from './terrain.mjs?v=141';
+import {evade} from './pedestrian-hop.mjs?v=141';
+import {withinVehicle} from './walk-clearance.mjs?v=141';
+import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=141';
 import {inArea} from './frame-space.mjs?v=90';
-import {umbrella} from './rain-art.mjs?v=139';
-import {contentActors} from './optional-content.mjs?v=139';
+import {umbrella} from './rain-art.mjs?v=141';
+import {contentActors} from './optional-content.mjs?v=141';
 
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));

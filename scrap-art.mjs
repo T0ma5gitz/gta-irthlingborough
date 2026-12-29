@@ -1,7 +1,7 @@
 // The scrapyard: heaps, skips, containers, and a crane with a very big magnet.
-import {EAST_SIGNS} from './east-props.mjs?v=135';
+import {EAST_SIGNS} from './east-props.mjs?v=141';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
-import {SCRAP,TINS,SCRAP_OFFICE,CRANE,CRUSHER,HEAPS,SKIPS,CUBES,DIGGER,FORKLIFT,BUS,DOG,SCRAP_FLOODS,SCRAP_FENCES,RIG,cubeArt,craneAt} from './yards-plan.mjs?v=135';
+import {SCRAP,TINS,SCRAP_OFFICE,CRANE,CRUSHER,HEAPS,SKIPS,CUBES,DIGGER,FORKLIFT,BUS,DOG,SCRAP_FLOODS,SCRAP_FENCES,RIG,cubeArt,craneAt} from './yards-plan.mjs?v=141';
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,hatch,block,pane,flood,signBoard,car} from './east-kit.mjs?v=139';
 const TAU=Math.PI*2,rust='#8f5a3a',yellow='#e2a52b';
 const at=(c,x,y,a,f)=>{c.save();c.translate(x,y);c.rotate(a);f();c.restore();};

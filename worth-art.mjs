@@ -1,7 +1,7 @@
 // The family with no lights up, and the sleigh that sorts it out.
 import {line,dot,box} from './east-kit.mjs?v=139';
-import {spark} from './christmas.mjs?v=139';
-import {drawJobRing} from './odd-jobs-two.mjs?v=140';
+import {spark} from './christmas.mjs?v=141';
+import {drawJobRing} from './odd-jobs-two.mjs?v=141';
 import {EDGE,glowOf,lamp} from './sleigh-art.mjs?v=139';
 const TAU=Math.PI*2,MIX=['#ff3b3f','#ffc23c','#45d468','#4a8dff','#ff7ec2'];
 const about=(p,a,m=70)=>p.x>a.left-m&&p.x<a.right+m&&p.y>a.top-m&&p.y<a.bottom+m;

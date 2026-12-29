@@ -1,25 +1,25 @@
 import {restorePanels} from './vehicle-lights.mjs?v=95';
-import {repairState} from './repair.mjs?v=139';
-import {StingFinaleRecovery} from './sting-finale-recovery.mjs?v=139';
-import {driveStingBoss,pushStingObstruction} from './sting-driving.mjs?v=139';
+import {repairState} from './repair.mjs?v=141';
+import {StingFinaleRecovery} from './sting-finale-recovery.mjs?v=141';
+import {driveStingBoss,pushStingObstruction} from './sting-driving.mjs?v=141';
 import {WORKS} from './outskirts-plan.mjs?v=122';
-import {sweepClear} from './npc-driving.mjs?v=139';
-import {drivePursuer} from './pursuit-driving.mjs?v=139';
-import {beginPursuitFrame} from './pursuit-navigation.mjs?v=139';
-import {trackExitPlan} from './track-exit.mjs?v=139';
+import {sweepClear} from './npc-driving.mjs?v=141';
+import {drivePursuer} from './pursuit-driving.mjs?v=141';
+import {beginPursuitFrame} from './pursuit-navigation.mjs?v=141';
+import {trackExitPlan} from './track-exit.mjs?v=141';
 import {ENDGAME_DIALOGUE,GRANDMA_RADIO,afterTalk} from './endgame-dialogue.mjs?v=133';
-import {stingHomeExitPlan} from './sting-home-exit.mjs?v=139';
+import {stingHomeExitPlan} from './sting-home-exit.mjs?v=141';
 import {footRoute} from './foot-route.mjs?v=96';
-import {stepScriptedCar,scriptedBodyClear} from './scripted-driving.mjs?v=139';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=139';
+import {stepScriptedCar,scriptedBodyClear} from './scripted-driving.mjs?v=141';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=141';
 import {messageState} from './phone-message.mjs?v=107';
-import {HOME,POLICE_DOOR,REPAIR} from './borough-layout.mjs?v=135';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=139';
-import {roads,roadPoint,route} from './terrain.mjs?v=135';
-import {walkingPath} from './following-trail.mjs?v=139';
+import {HOME,POLICE_DOOR,REPAIR} from './borough-layout.mjs?v=141';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=141';
+import {roads,roadPoint,route} from './terrain.mjs?v=141';
+import {walkingPath} from './following-trail.mjs?v=141';
 import {ARMCHAIR_POSE,HOME_STANDING_POSE} from './home-scene.mjs?v=130';
-import {LEWIS_BY_TV} from './armchair.mjs?v=139';
-import {bodyShape,bodyContact} from './impact-physics.mjs?v=139';
+import {LEWIS_BY_TV} from './armchair.mjs?v=141';
+import {bodyShape,bodyContact} from './impact-physics.mjs?v=141';
 import {STING_PARK,STING_STOP,STING_HOME_PARK,STING_POLICE_HIDE,STING_POLICE_FINAL,STING_REVEAL_PARK,STING_BOYS_FINAL,STING_LAUNCH,STING_OFFICER_HIDE,stingTreeBlocked} from './sting-plan.mjs?v=71';
 import {visibleVehicle} from './vehicle-visibility.mjs?v=71';
 
@@ -351,5 +351,5 @@ export class TheSting {
   else if(this.phase==='fade'&&s.elapsed>=2.5){this.settleHome(g);this.state.pianoPosition=0;this.transition('credits',g);g.emit('scene');g.emit('stingCredits',{elapsed:0});}
   else if(this.phase==='credits'&&s.elapsed>=STING_CONFIG.creditsSeconds)this.finishCredits(g);
  }
- snapshot(){const s=copy(this.state);s.gertrudeRoute=this.game&&((this.phase==='surround'&&s.staging)||this.phase==='escape-position')?Object.fromEntries(['path','pathIndex','pathPrepared','scriptPath','scriptIndex','scriptVersion','scriptArrived','scriptStuck'].filter(k=>this.game.rs3[k]!==undefined).map(k=>[k,copy(this.game.rs3[k])])):null;s.driverSeated=!!(this.game?.inCar&&this.game.activeVehicle==='rs3');s.repairProgress=this.game?.repair&&this.timed?copy(this.game.repair):null;const speech=this.game?.speech;if(s.pendingSpeech){const live=speech?.active?.tag===s.pendingSpeech.tag?speech.active:speech?.queue.find(l=>l.tag===s.pendingSpeech.tag);if(live)s.pendingSpeech.remaining=live.remaining??3;else if(!speech?.blocked)s.pendingSpeech=null;}return s;}
+ snapshot(){const s=copy(this.state);s.gertrudeRoute=this.game&&((this.phase==='surround'&&s.staging)||this.phase==='escape-position')?Object.fromEntries(['path','pathIndex','pathPrepared','scriptPath','scriptIndex','scriptVersion','scriptArrived','scriptStuck'].filter(k=>this.game.rs3[k]!==undefined).map(k=>[k,copy(this.game.rs3[k])])):null;const seat=this.game?.story?.two?.quest?.stash||this.game;s.driverSeated=!!(seat?.inCar&&seat.activeVehicle==='rs3');s.repairProgress=this.game?.repair&&this.timed?copy(this.game.repair):null;const speech=this.game?.speech;if(s.pendingSpeech){const live=speech?.active?.tag===s.pendingSpeech.tag?speech.active:speech?.queue.find(l=>l.tag===s.pendingSpeech.tag);if(live)s.pendingSpeech.remaining=live.remaining??3;else if(!speech?.blocked)s.pendingSpeech=null;}return s;}
 }

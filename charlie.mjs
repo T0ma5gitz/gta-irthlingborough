@@ -3,13 +3,13 @@
 // is running; when it is over it is thrown away.
 import {Errand} from './errand.mjs?v=134';
 import {POD_LINES,POD_SAYS,BRIEFING,WELL_DONE} from './charlie-script.mjs?v=129';
-import {Derby} from './charlie-derby.mjs?v=139';
-import {POD_DAY,BAY,REPAIR_BAY,DOOR,POSTER,ROLLED_OUT,EVENING,LATE,EVENING_SKY,ARRIVE,PARK,HIS_SPOT,LEANING,MEET,CASH_AT,LANE,GRID,LENGTH,DragCar,RivalDriver,DriftScore,DRIFT_START,DRIFT_TARGET,LANE_SHUT,ENTRY,FEE,PRIZE,DriftShow,WATCH,HIS_PIT,TAUNT,ROLL_UP,HANGERS,OUTSIDE} from './charlie-plan.mjs?v=135';
+import {Derby} from './charlie-derby.mjs?v=141';
+import {POD_DAY,BAY,REPAIR_BAY,DOOR,POSTER,ROLLED_OUT,EVENING,LATE,EVENING_SKY,ARRIVE,PARK,HIS_SPOT,LEANING,MEET,CASH_AT,LANE,GRID,LENGTH,DragCar,RivalDriver,DriftScore,DRIFT_START,DRIFT_TARGET,LANE_SHUT,ENTRY,FEE,PRIZE,DriftShow,WATCH,HIS_PIT,TAUNT,ROLL_UP,HANGERS,OUTSIDE} from './charlie-plan.mjs?v=141';
 import {BOWL,PAD,TREE,ICECREAM,SHOW} from './pod-plan.mjs?v=125';
-import {Crowd} from './pod-crowd.mjs?v=126';
-import {bodyShape} from './impact-physics.mjs?v=139';
-import {evade} from './pedestrian-hop.mjs?v=139';
-import {boxNear} from './larry-plan.mjs?v=135';
+import {Crowd} from './pod-crowd.mjs?v=141';
+import {bodyShape} from './impact-physics.mjs?v=141';
+import {evade} from './pedestrian-hop.mjs?v=141';
+import {boxNear} from './larry-plan.mjs?v=141';
 const PI=Math.PI,UP=-PI/2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const PHASES=['quote','poster','handover','drive','rival','drag','dragwon','drifthim','driftcard','drift','driftdone','lost','derbytalk','derbycard','brief','derby','beaten','cash','arrived','reveal','amaze','paid','passed','tick'];
 const FREE=new Set(['drive','drift','derby','cash']);
@@ -97,6 +97,8 @@ export class Charlie extends Errand{
   if(p==='tick'){this.pack(g);this.actors=[];this.stand(g,{x:3978,y:2670,a:0});}
  }
  podfather(p){return someone('podfather',p,'podfather',{color:'#f3f1ea',trim:'#2a2f38'});}
+ // What he is racing. In the story, that is always her.
+ ride(g){return g.rs3;}
  // The regulars stop what they are doing for as long as this lasts.
  hold(g,on){const pod=g.east?.pod;if(pod)pod.borrow(on);}
  park(g,at){if(!at)return;const c=g.rs3;Object.assign(c,at,{speed:0,hp:100,vx:0,vy:0,panels:undefined,brokenLights:0});g.impacts.clear(c);g.collisionFX.clear(c);if(g.impounded==='rs3')g.impounded=null;}
@@ -149,35 +151,41 @@ export class Charlie extends Errand{
  // ---- One: the strip ---------------------------------------------------------------
  toGrid(g){this.park(g,{x:LANE.me,y:GRID,a:UP});this.mount(g);Object.assign(this.his??={},{x:LANE.him,y:GRID,a:UP,model:'supercar',type:'traffic',color:'#f4f5f3',speed:0,hp:100,podfather:true});}
  startDrag(g){this.drag={run:0,won:0,lost:0,times:[],stage:'ready',t:0};this.nextRun(g);}
- nextRun(g){const d=this.drag;Object.assign(d,{run:d.run+1,stage:'ready',t:0,lights:0,me:new DragCar(1),him:new RivalDriver(d.lost+d.won),mine:null,his:null,foul:false,said:null,saidAt:0,since:0,wait:3.1+Math.random()*.9,slow:0});this.toGrid(g);const pod=g.east.pod;pod.lights=0;pod.phase='rest';}
+ // Who is on the scoreboard, and when the racing is over.
+ get sides(){return {me:{name:'GERTRUDE',full:'Gertrude',letter:'G'},him:{name:'THE PODFATHER',short:'PODFATHER',full:'The Podfather',letter:'P'}};}
+ get single(){return null;}
+ get dragDone(){return this.drag?.won>=2||this.drag?.lost>=2;}
+ get dragCard(){return this.state.said.dragCard?null:'drag';}
+ racers(d){return {me:new DragCar(1),him:new RivalDriver(d.lost+d.won)};}
+ nextRun(g){const d=this.drag;Object.assign(d,{run:d.run+1,stage:'ready',t:0,lights:0,mine:null,his:null,foul:false,said:null,saidAt:0,since:0,wait:3.1+Math.random()*.9,slow:0,...this.racers(d)});this.toGrid(g);const pod=g.east.pod;pod.lights=0;pod.phase='rest';}
  // One tap does everything: away on the green, then up through the box.
  dragTap(g){
   const d=this.drag;if(!d)return null;
   if(d.stage==='ready'){if(d.t<1.5)return null;d.foul=true;d.stage='over';d.t=0;d.verdict='foul';d.lost++;g.east.pod.lights=5;this.shout('foul','strip',{force:true});return 'foul';}
   if(d.stage!=='run'||d.mine!=null)return null;let how;
   if(d.me.off&&!d.me.v){how=d.me.launch(d.since);d.said={perfect:'PERFECT LAUNCH',good:'GOOD LAUNCH',slow:'SLOW AWAY'}[how];if(how!=='good')this.shout(how==='slow'?'slowLaunch':'perfectLaunch','strip');}
-  else{how=d.me.shift();if(!how)return null;d.said={perfect:'PERFECT SHIFT',good:'SHIFT',early:'TOO EARLY',late:'TOO LATE'}[how];if(how!=='good')this.shout(how,'strip');}
+  else{how=d.me.shift();if(!how)return null;d.said=(d.me.pedals?{perfect:'PERFECT PUSH',good:'PUSH',early:'TOO EARLY',late:'TOO LATE'}:{perfect:'PERFECT SHIFT',good:'SHIFT',early:'TOO EARLY',late:'TOO LATE'})[how];if(how!=='good')this.shout(how,'strip');}
   d.how=how;d.saidAt=this.clock;return how;
  }
  dragStep(dt,g){
   const d=this.drag,pod=g.east.pod;if(!d)return;d.t+=dt;this.clock+=dt;g.time+=dt;pod.breathe(dt);this.crowd.step(dt,this.view);
   if(d.stage==='ready'){if(d.t>.7&&!d.hello){d.hello=true;this.shout('grid','strip');}
    // A quick spin of the wheels first, both of them.
-   if(d.t>.25&&d.t<1.35)for(const x of [LANE.me,LANE.him])if(Math.random()<dt*30)pod.puff(x+(Math.random()-.5)*34,GRID+38,14,(Math.random()-.5)*50,36+Math.random()*50);d.lights=d.t<1.5?0:Math.min(3,1+Math.floor((d.t-1.5)/.52));pod.phase='stage';pod.lights=d.lights;if(d.t>=d.wait){d.stage='run';d.t=0;d.since=0;d.lights=4;pod.phase='run';pod.t=0;pod.lights=4;pod.cheer=1;this.crowd.roar(.8);}}
+   if(d.t>.25&&d.t<1.35)for(const x of d.me.pedals?[LANE.him]:[LANE.me,LANE.him])if(Math.random()<dt*30)pod.puff(x+(Math.random()-.5)*34,GRID+38,14,(Math.random()-.5)*50,36+Math.random()*50);d.lights=d.t<1.5?0:Math.min(3,1+Math.floor((d.t-1.5)/.52));pod.phase='stage';pod.lights=d.lights;if(d.t>=d.wait){d.stage='run';d.t=0;d.since=0;d.lights=4;pod.phase='run';pod.t=0;pod.lights=4;pod.cheer=1;this.crowd.roar(.8);}}
   else if(d.stage==='run'){
    d.since+=dt;d.him.step(dt,d.since);const m=d.me,h=d.him.car;m.step(dt);
-   for(const [c,k,x] of [[m,'mine',LANE.me],[h,'his',LANE.him]]){if(d[k]==null&&c.s>=LENGTH){d[k]=d.since-(c.s-LENGTH)/Math.max(1,c.v);pod.board[k==='mine'?1:0]={time:d[k],speed:c.v*.24};pod.cheer=1;c.trap=c.v;}if(d[k]!=null)c.brake(dt);if(c.v>0&&(c.kick>0&&c.gear===1||d.since<.9&&c===h)&&Math.random()<dt*46)pod.puff(x+(Math.random()-.5)*30,GRID-c.s+36,14,0,50);}
+   for(const [c,k,x] of [[m,'mine',LANE.me],[h,'his',LANE.him]]){if(d[k]==null&&c.s>=LENGTH){d[k]=d.since-(c.s-LENGTH)/Math.max(1,c.v);pod.board[k==='mine'?1:0]={time:d[k],speed:c.v*.24};pod.cheer=1;c.trap=c.v;}if(d[k]!=null)c.brake(dt);if(!c.pedals&&c.v>0&&(c.kick>0&&c.gear===1||d.since<.9&&c===h)&&Math.random()<dt*46)pod.puff(x+(Math.random()-.5)*30,GRID-c.s+36,14,0,50);}
    d.slow=d.mine!=null||d.his!=null?d.slow+dt:0;
-   if(d.mine!=null&&d.his!=null||d.slow>(d.mine!=null?2.2:5.5)){d.stage='over';d.t=0;const w=d.mine!=null&&(d.his==null||d.mine<d.his);d.verdict=w?'won':'lost';d[w?'won':'lost']++;this.crowd.roar(1);this.shout(w?'runWon':'runLost','strip',{force:true});if(d.mine!=null){d.times.push(d.mine);if(!this.state.best.drag||d.mine<this.state.best.drag)this.state.best.drag=d.mine;}}
+   if(d.mine!=null&&d.his!=null||d.slow>(d.mine!=null?2.2:this.patience||5.5)){d.stage='over';d.t=0;const w=d.mine!=null&&(d.his==null||d.mine<d.his);d.verdict=w?'won':'lost';d[w?'won':'lost']++;this.crowd.roar(1);this.shout(w?'runWon':'runLost','strip',{force:true});if(d.mine!=null){d.times.push(d.mine);if(!this.state.best.drag||d.mine<this.state.best.drag)this.state.best.drag=d.mine;}}
   }else if(d.stage==='over'){if(!d.foul){d.me.brake(dt);d.him.car.brake(dt);}}
-  Object.assign(g.rs3,{x:LANE.me,y:Math.max(1560,GRID-d.me.s),a:UP,speed:d.me.v});Object.assign(g.player,{x:g.rs3.x,y:g.rs3.y});Object.assign(this.his,{x:LANE.him,y:Math.max(1560,GRID-d.him.car.s),a:UP,speed:d.him.car.v});
+  const c=this.ride(g);Object.assign(c,{x:LANE.me,y:Math.max(1560,GRID-d.me.s),a:UP,speed:d.me.v});Object.assign(g.player,{x:c.x,y:c.y});Object.assign(this.his,{x:LANE.him,y:Math.max(1560,GRID-d.him.car.s),a:UP,speed:d.him.car.v});
  }
 
  // ---- Two: the pad ------------------------------------------------------------------
  toPad(g){this.park(g,DRIFT_START);this.mount(g);this.drift=new DriftScore();this.go=3;this.crashes=g.crashes;this.flash=null;}
  drifting(dt,g,sound){
-  const d=this.drift,c=g.rs3,m=g.motion||{};if(this.go>0){const was=Math.ceil(this.go);this.go-=dt;c.speed=0;if(Math.ceil(this.go)!==was)sound(this.go>0?'countIn':'countGo');return;}
-  this.hit=g.crashes!==this.crashes;this.crashes=g.crashes;c.hp=Math.max(c.hp,40);if(this.once('driftGo'))this.shout('driftGo','pad');
+  const d=this.drift,c=this.ride(g),m=(g.onBike?g.bikeMotion:g.motion)||{};if(this.go>0){const was=Math.ceil(this.go);this.go-=dt;c.speed=0;if(Math.ceil(this.go)!==was)sound(this.go>0?'countIn':'countGo');return;}
+  this.hit=g.crashes!==this.crashes||g.onBike&&!!m.hit;this.crashes=g.crashes;if(c.hp<40)c.hp=40;if(this.once('driftGo'))this.shout('driftGo','pad');
   for(const what of d.step(dt,c,c.speed,m.slip||0,this.hit)){
    if(what==='up'||what==='link'){sound('multUp',{rate:.8+d.mult*.12});this.shout(what==='link'?'link':'slide','pad');}
    if(what==='bank'){const n=d.last.points,big=n>=1200;sound('banked',{rate:big?1.12:1});this.flash={kind:'bank',text:'+'+n.toLocaleString('en-GB')+' BANKED',at:this.clock};this.crowd.roar(big?1:.55);this.shout(big?'bigBank':'bank','pad');}
@@ -186,7 +194,9 @@ export class Charlie extends Errand{
   }
   if(d.pending>900&&d.mult>=3)this.shout('risk','pad');
   if(d.hot&&Math.random()<dt*34)g.east.pod.puff(c.x-Math.cos(c.a)*30,c.y-Math.sin(c.a)*30,14);
-  if(d.done){const n=Math.floor(d.score);this.state.best.drift=Math.max(this.state.best.drift||0,n);this.result={drift:n};if(n>DRIFT_TARGET){sound('eventWon');this.enter('driftdone',g);}else this.lose(g,n.toLocaleString('en-GB')+' points. The Podfather got '+DRIFT_TARGET.toLocaleString('en-GB')+'.');}
+  if(d.done)this.driftOver(Math.floor(d.score),g,sound);
+ }
+ driftOver(n,g,sound){this.state.best.drift=Math.max(this.state.best.drift||0,n);this.result={drift:n};if(n>DRIFT_TARGET){sound('eventWon');this.enter('driftdone',g);}else this.lose(g,n.toLocaleString('en-GB')+' points. The Podfather got '+DRIFT_TARGET.toLocaleString('en-GB')+'.');
  }
 
  // First he shows how it is done, and what has to be beaten.
@@ -253,7 +263,7 @@ export class Charlie extends Errand{
   const v=this.van;g.player.lift=0;g.access.sequence=null;g.access.lastOwned='rs3';g.interior=null;g.onBike=false;g[v.key]=v;g.access.onFootLoan=false;g.seatVehicle(v);Object.assign(g.player,{x:v.x,y:v.y,a:v.a});g.clearGhost();
  }
  drive(dt,input,g){
-  if(this.phase!=='derby'||!this.derby||g.car!==this.van)return false;const d=this.derby,sound=(kind,o)=>g.emit('a2Sound',{kind,...o});
+  if(this.phase!=='derby'||!this.derby||g.actor!==this.van)return false;const d=this.derby,sound=(kind,o)=>g.emit('a2Sound',{kind,...o});
   if(d.over)return true;const was=Math.ceil(d.wait/.8);d.step(dt,input);if(d.wait>0&&Math.ceil(d.wait/.8)!==was)sound('countIn');
   Object.assign(g.player,{x:this.van.x,y:this.van.y,a:this.van.a});
   for(const e of d.events){
@@ -324,10 +334,10 @@ export class Charlie extends Errand{
   if(p==='quote'||p==='poster'||p==='handover')return {x:4056,y:2650+(tall?26:14),zoom:clamp(Math.min(w/330,h/300),.8,1.75),lead:0};
   if(p==='rival'){return {x:10858,y:4996+(tall?30:18),zoom:clamp(Math.min(w/400,h/330),.7,1.6),lead:0};}
   if(p==='dragwon')return {x:10850,y:4998+(tall?24:14),zoom:clamp(Math.min(w/400,h/330),.7,1.6),lead:0};
-  if(p==='drag'||p==='lost'&&this.marks.from==='drag'){const zoom=clamp(Math.min(w/360,h/430),.62,1.35),v=g.rs3.speed||0,gap=clamp((this.his?.y??g.rs3.y)-g.rs3.y,-150,150);return {x:(LANE.me+LANE.him)/2,y:g.rs3.y-v*.2+gap*.4-(tall?-20:h*.06/zoom)-(v>5?34:14),zoom,lead:0};}
+  if(p==='drag'||p==='lost'&&this.marks.from==='drag'){const zoom=clamp(Math.min(w/360,h/430),.62,1.35),c=this.ride(g),v=c.speed||0,gap=clamp((this.his?.y??c.y)-c.y,-150,150);return {x:(LANE.me+LANE.him)/2,y:c.y-v*.2+gap*.4-(tall?-20:h*.06/zoom)-(v>5?34:14),zoom,lead:0};}
   if(p==='drifthim'){const s=this.show,c=this.his,f=this.marks.end!=null?ease((e-this.marks.end)/1.1):0,z=clamp(Math.min(w/820,h/600),.5,1),near=clamp(Math.min(w/420,h/330),.7,1.45),q={x:c.x+Math.cos(c.a)*Math.min(80,s.v*.24),y:c.y+Math.sin(c.a)*Math.min(80,s.v*.24)};return {x:q.x+(11226-q.x)*f,y:q.y+((tall?4420:4374)-q.y)*f,zoom:z+(near-z)*f,lead:0};}
   if(p==='driftcard')return {x:PAD.x+PAD.w/2,y:PAD.y+PAD.h/2,zoom:clamp(Math.min(w/900,h/900),.4,.9),lead:0};
-  if(p==='drift'){const c=g.rs3,zoom=clamp(Math.min(w/820,h/600),.5,1);return {x:c.x+Math.cos(c.a)*Math.min(90,Math.abs(c.speed)*.28),y:c.y+Math.sin(c.a)*Math.min(90,Math.abs(c.speed)*.28),zoom,lead:0};}
+  if(p==='drift'){const c=this.ride(g),zoom=clamp(Math.min(w/820,h/600),.5,1);return {x:c.x+Math.cos(c.a)*Math.min(90,Math.abs(c.speed)*.28),y:c.y+Math.sin(c.a)*Math.min(90,Math.abs(c.speed)*.28),zoom,lead:0};}
   if(p==='driftdone')return {x:g.rs3.x,y:g.rs3.y,zoom:clamp(Math.min(w/620,h/480),.55,1.2),lead:0};
   if(p==='derbytalk'){const f=this.marks.look!=null?ease((e-this.marks.look-.4)/1.2):0,s=1-ease((e-.6)/1.9);return {x:ENTRY.x+16-s*46+f*56,y:ENTRY.y-26+f*70+(tall?26:0),zoom:clamp(Math.min(w/400,h/330),.7,1.5),lead:0};}
   if(p==='brief'){const f=this.marks.go!=null?ease((e-this.marks.go-.2)/1.3):0,a=clamp(Math.min(w/370,h/380),.62,1.35),b=clamp(Math.min(w/640,h/560),.52,1.05);const s=1-ease((e-1.5)/1.5);return {x:BOWL.x,y:BOWL.y-(tall?-14:16)-s*(tall?340:364)+f*150,zoom:a+(b-a)*f+s*.16,lead:0};}

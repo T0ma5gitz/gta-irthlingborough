@@ -1,10 +1,11 @@
 // Act 2's own tally, kept apart from Act 1's. Act 1's 100% is never touched.
 import {ACT} from './act.mjs?v=112';
+import {ALL_SPECIES} from './compendium.mjs?v=141';
 import {NOOKS} from './nooks.mjs?v=122';
-import {PLACES} from './east-places.mjs?v=135';
-import {jobGroup} from './odd-jobs-two.mjs?v=140';
-import {INTERIORS} from './interiors.mjs?v=139';
-import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=139';
+import {PLACES} from './east-places.mjs?v=141';
+import {jobGroup} from './odd-jobs-two.mjs?v=141';
+import {INTERIORS} from './interiors.mjs?v=141';
+import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=141';
 const TITLES={power:'Nene Power',prison:'HMP Nene View'};
 export const EAST_PLACES=PLACES.filter(p=>p.name).map(p=>({...p.area,id:p.id,name:TITLES[p.id]||p.name.toLowerCase().replace(/(^|[ -])[a-z]/g,s=>s.toUpperCase())}));
 export const ACT_TWO_MISSIONS=['Visiting Time','You Alright, Larry?','Do Not Pull','A Day at the Pod','Grand Theft Grandma'];
@@ -26,7 +27,8 @@ export function actTwoGroups(g){
   {id:'act2-brothers',icon:'👟',title:'Brothers played',n:met.length,total:3,list:Object.entries(ACT_TWO_NAMES).map(([id,name])=>[name,'',f.met.has(id)?'Played':'Not yet',f.met.has(id)?'done':''])},
   {id:'act2-places',icon:'🌉',title:'Over the river',n:places.length,total:EAST_PLACES.length,list:places.map(p=>[p.name,'','Found','done']),rest:'place'},
   {id:'act2-rooms',icon:'🚪',title:'New interiors',n:rooms.length,total:ACT_TWO_ROOMS.length,list:rooms.map(id=>[INTERIORS[id].name,'','Visited','done']),rest:'door'},
-  {id:'act2-ways',icon:'🕳️',title:'Isaac’s ways in',n:ways.length,total:NOOKS.length,list:ways.map(n=>[n.name,'','Found','done']),rest:'way in',many:'ways in'}
+  {id:'act2-ways',icon:'🕳️',title:'Isaac’s ways in',n:ways.length,total:NOOKS.length,list:ways.map(n=>[n.name,'','Found','done']),rest:'way in',many:'ways in'},
+  {id:'act2-wildlife',icon:'🐾',title:'Wildlife',n:g.compendium.has('nennie')?1:0,total:1,list:g.compendium.has('nennie')?[[ALL_SPECIES.nennie.name,ALL_SPECIES.nennie.text,'Met','done']]:[],rest:'creature'}
  ];
 }
 export function actTwoProgress(g){const groups=actTwoGroups(g),done=groups.reduce((n,x)=>n+x.n,0),total=groups.reduce((n,x)=>n+x.total,0);return {done,total,percent:Math.floor(done/total*100)};}

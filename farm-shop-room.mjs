@@ -1,6 +1,6 @@
 // The little lodge at the tree farm, once somebody opens the door.
 import {eastOpen} from './act.mjs?v=112';
-import {LODGE} from './yards-plan.mjs?v=135';
+import {LODGE} from './yards-plan.mjs?v=141';
 const f=(kind,x,y,w,h,more)=>({kind,x,y,w,h,...more});
 export const FARM_SHOP={name:'the farm shop',door:{x:LODGE.x+LODGE.w/2,y:LODGE.y+LODGE.h+14},width:570,height:500,entry:{x:285,y:412},exit:{x:285,y:458},walls:[],
  furniture:[f('counter',186,102,198,42),f('dresser',36,34,120,44),f('hooks',414,34,120,44),f('trees',34,106,96,128),f('stove',462,108,70,62),f('logs',470,186,62,34),

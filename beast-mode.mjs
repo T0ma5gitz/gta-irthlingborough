@@ -2,12 +2,12 @@
 // by anything parked in front of her: she climbs on, drives over and carries on.
 // Lorries are the exception. Nobody is ever hurt: they are out and shaking a fist
 // long before the roof meets the seats.
-import {bodyContact,bodyShape} from './impact-physics.mjs?v=139';
-import {nodes,adjacent} from './terrain.mjs?v=135';
-import {trafficRoad,lanePose} from './traffic.mjs?v=135';
-import {resetTrafficDriver} from './traffic-driver.mjs?v=139';
+import {bodyContact,bodyShape} from './impact-physics.mjs?v=141';
+import {nodes,adjacent} from './terrain.mjs?v=141';
+import {trafficRoad,lanePose} from './traffic.mjs?v=141';
+import {resetTrafficDriver} from './traffic-driver.mjs?v=141';
 import {FITTING,fitted} from './pod-cars.mjs?v=129';
-import {CAR_SPAWNS} from './borough-layout.mjs?v=135';
+import {CAR_SPAWNS} from './borough-layout.mjs?v=141';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),PI=Math.PI,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const CRUSH={gone:10,blink:8.7,keep:.86};
 const TOO_BIG=new Set(['lorry','trailer','london-bus','boxvan','sleigh']);
@@ -77,7 +77,7 @@ export class BeastMode{
  pop(){const beast=this.driving;this.flames.push({age:0,span:.17+Math.random()*.05,power:(beast?.62:.5)+Math.random()*.16,back:beast?48:39,wide:beast?9:10});}
  // What a crushed car no longer takes part in.
  ignores(a,b){return !!(a.crushed||b.crushed);}
- candidates(){const g=this.g;return [...g.traffic,...g.cops,...g.missionVehicles,...g.vehicles].filter(v=>v!==g.rs3&&!v.crushed&&v.visible!==false&&v.type!=='kart'&&Math.abs(v.x-g.rs3.x)<130&&Math.abs(v.y-g.rs3.y)<130&&!heavy(v));}
+ candidates(){const g=this.g;return [...g.traffic,...g.cops,...g.missionVehicles,...g.vehicles].filter(v=>v!==g.rs3&&!v.crushed&&v.visible!==false&&v.type!=='kart'&&Math.abs(v.x-g.rs3.x)<130&&Math.abs(v.y-g.rs3.y)<130&&(v.derby||!heavy(v)));}
  // Called as she moves, before anything has the chance to be solid.
  drive(dt,input){
   if(!this.driving)return;if(!this.boot)this.cough(dt,input);const g=this.g,c=g.rs3,v=Math.abs(c.speed);let on=0,side=0,nose=0;

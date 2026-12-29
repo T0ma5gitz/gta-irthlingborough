@@ -1,8 +1,8 @@
 // Nene Works on the day Larry comes back: who is in, what is lying about, and
 // what is left of it afterwards. It outlives the job until nobody is looking.
-import {boxNear,inWorks} from './larry-plan.mjs?v=135';
-import {evade} from './pedestrian-hop.mjs?v=139';
-import {COMING,BEATS,PILES,SAND,LOOS,BOSS_CAR,MACHINES,GATES,gateHolds,POST,COVERED} from './larry-job-plan.mjs?v=135';
+import {boxNear,inWorks} from './larry-plan.mjs?v=141';
+import {evade} from './pedestrian-hop.mjs?v=141';
+import {COMING,BEATS,PILES,SAND,LOOS,BOSS_CAR,MACHINES,GATES,gateHolds,POST,COVERED} from './larry-job-plan.mjs?v=141';
 import {OCCUPIED} from './larry-job-script.mjs?v=134';
 const PI=Math.PI,TAU=PI*2,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),rnd=(a,b)=>a+Math.random()*(b-a);
 export const hand=(id,p,extra={})=>({id,name:'',role:'worker',kit:'hivis',color:'#eb8b39',trim:'#34483f',walk:0,lift:0,opacity:1,x:p.x,y:p.y,a:p.a||0,...extra});

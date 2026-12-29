@@ -1,6 +1,6 @@
 // Inside the truck stop: the shop on the left, the cafe on the right.
 import {eastOpen} from './act.mjs?v=112';
-import {STOP_DOOR} from './yards-plan.mjs?v=135';
+import {STOP_DOOR} from './yards-plan.mjs?v=141';
 const w=(x,y,w,h,more)=>({x,y,w,h,...more}),f=(kind,x,y,w,h,more)=>({kind,x,y,w,h,...more});
 export const LARRY_SEAT={x:858,y:416};
 export const STOP_ROOM={name:'Nene Valley Truck Stop',door:{x:STOP_DOOR.x,y:STOP_DOOR.y+14},width:980,height:640,entry:{x:500,y:552},exit:{x:500,y:598},

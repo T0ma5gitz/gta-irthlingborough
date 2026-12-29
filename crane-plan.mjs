@@ -1,6 +1,6 @@
 // "Any Old Iron": where everything in the scrapyard stands on the morning after
 // the derby, and what the magnet crane can reach. Geometry only.
-import {SCRAP,CRANE,CRUSHER,DOG} from './yards-plan.mjs?v=135';
+import {SCRAP,CRANE,CRUSHER,DOG} from './yards-plan.mjs?v=141';
 const UP=-Math.PI/2,PI=Math.PI;
 export const REACH={near:98,far:374,left:SCRAP.x+44,right:SCRAP.x+SCRAP.w-92,top:SCRAP.y+92,bottom:SCRAP.y+SCRAP.h-58};
 export const PIT={x:CRUSHER.x+98,y:CRUSHER.y+43,w:138,h:56};

@@ -1,5 +1,5 @@
 import {polishKioskRoof} from './building-exteriors.mjs?v=1';
-import {CLUB_GATE} from './borough-layout.mjs?v=135';
+import {CLUB_GATE} from './borough-layout.mjs?v=141';
 export const TRACK_ACCESS_VERSION='respect-15-v1',TRACK_RESPECT=15;
 export const TRACK_KIOSK={x:CLUB_GATE.x-141,y:CLUB_GATE.y+14,w:54,h:64};
 export const TRACK_WINDOW={x:TRACK_KIOSK.x+TRACK_KIOSK.w+8,y:TRACK_KIOSK.y+36};

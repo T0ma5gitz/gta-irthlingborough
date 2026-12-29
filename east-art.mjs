@@ -1,12 +1,12 @@
 // Painting for the land east of the Nene: river, bridge, fields and wires.
 // Ground art is baked into terrain tiles; anything with height is drawn in the
 // foreground pass so cars and people pass beneath it.
-import {BRIDGE_STATE,GAP,PLANKS} from './bridge-state.mjs?v=135';
+import {BRIDGE_STATE,GAP,PLANKS,SLATS} from './bridge-state.mjs?v=141';
 import {eastOpen} from './act.mjs?v=112';
 import {tone,winter} from './season.mjs?v=112';
 import {signText} from './text-legibility.mjs?v=71';
-import {sceneGround,sceneStructures,sceneForeground,sceneBare,sceneSnow,sceneMap} from './east-scenes.mjs?v=139';
-import {RIVER,WEST_BANK,EAST_BANK,RIVERSIDE,WORLD_EAST,riverAt,isRiver,BRIDGE,bridgePoint,BRIDGE_LAMPS,CLOSURE,EAST_WOODS,EAST_FIELDS,PYLONS} from './east-plan.mjs?v=135';
+import {sceneGround,sceneStructures,sceneForeground,sceneBare,sceneSnow,sceneMap} from './east-scenes.mjs?v=141';
+import {RIVER,WEST_BANK,EAST_BANK,RIVERSIDE,WORLD_EAST,riverAt,isRiver,BRIDGE,bridgePoint,BRIDGE_LAMPS,CLOSURE,EAST_WOODS,EAST_FIELDS,PYLONS} from './east-plan.mjs?v=141';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;
 export const box=(c,x,y,w,h,fill,r=2)=>{c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 export const line=(c,ax,ay,bx,by,colour,width=2)=>{c.strokeStyle=colour;c.lineWidth=width;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();};
@@ -137,8 +137,8 @@ function mended(c,area){
   // Poles and couplings below; one lane of planks on top of them.
   const w=P.to-P.from,m=(P.left+P.right)/2,h=P.right-P.left;box(c,P.from,P.left+20,w,h,'#17334a5a',0);for(let u=P.from+16;u<P.to;u+=48){line(c,u,P.left-14,u,P.right+15,'#59656e',5);line(c,u,P.left-14,u,P.right+15,'#a9b4b9',2);for(const v of [P.left-9,P.right+10])dot(c,u,v,4,'#3a454e');}
   for(const v of [P.left+7,m,P.right-7])line(c,P.from-8,v,P.to+8,v,'#6b4a2e',7);
-  for(let i=0,u=P.from-10;u<P.to+8;i++){const n=hash(i,41),g=11+n%5,j=(n>>>4)%7-3,k=(n>>>8)%7-3,tone=['#b98c57','#a87a47','#c79a64','#9a7044','#bd8f5b','#d0a873'][n%6];if(i%13!==7){c.save();c.translate(u+g/2,m);c.rotate(((n>>>3)%9-4)*.006);box(c,-g/2+.6,P.left-m+j,g-1.4,h+k,'#6b4a2e',1);box(c,-g/2+.6,P.left-m+j,g-2.6,h+k-1.4,tone,1);line(c,-g/4,P.left-m+j+5,-g/4,P.right-m+k-6,'#7d5a3666',1);for(const v of [P.left-m+9,-3,P.right-m-9])dot(c,0,v,1.2,'#4c4038');c.restore();}
-   else box(c,u+.6,P.left+2,g-2,h-6,'#6f9db5',1);u+=g;}
+  for(const {u,w:g,n,glass} of SLATS){const j=(n>>>4)%7-3,k=(n>>>8)%7-3,tone=['#b98c57','#a87a47','#c79a64','#9a7044','#bd8f5b','#d0a873'][n%6];if(!glass){c.save();c.translate(u+g/2,m);c.rotate(((n>>>3)%9-4)*.006);box(c,-g/2+.6,P.left-m+j,g-1.4,h+k,'#6b4a2e',1);box(c,-g/2+.6,P.left-m+j,g-2.6,h+k-1.4,tone,1);line(c,-g/4,P.left-m+j+5,-g/4,P.right-m+k-6,'#7d5a3666',1);for(const v of [P.left-m+9,-3,P.right-m-9])dot(c,0,v,1.2,'#4c4038');c.restore();}
+   else box(c,u+.6,P.left+2,g-2,h-6,'#6f9db5',1);}
   // One of them was somebody's front door.
   box(c,P.from+188,P.left+3,23,h-9,'#2f6a4c',1);box(c,P.from+191,P.left+8,17,24,'#3f8562',1);box(c,P.from+191,P.left+37,17,26,'#3f8562',1);dot(c,P.from+195,P.left+35,1.8,'#e0c15a');
   for(const v of [P.left-9,P.right+10]){line(c,P.from-6,v,P.to+6,v,'#e0a92f',2.4);c.setLineDash([9,9]);line(c,P.from-6,v,P.to+6,v,'#20242b',2.4);c.setLineDash([]);}

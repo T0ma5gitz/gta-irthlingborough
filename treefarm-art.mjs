@@ -1,14 +1,14 @@
 // The Christmas tree farm: rows of firs, cut trees with prices on, cocoa, a
 // fire to stand round, and a maze with a decorated tree in the middle.
-import {EAST_SIGNS,FARM_POLES} from './east-props.mjs?v=135';
+import {EAST_SIGNS,FARM_POLES} from './east-props.mjs?v=141';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {winter} from './season.mjs?v=112';
-import {FARMYARD,LODGE,TREE_BARN,COCOA,FIRE,NETTER,TRACTOR,FARM_CARS,LOGS,SALE,ROWS,FAR_ROWS,MAZE,HEDGES,FARM_RAILS} from './yards-plan.mjs?v=135';
+import {FARMYARD,LODGE,TREE_BARN,COCOA,FIRE,NETTER,TRACTOR,FARM_CARS,LOGS,SALE,ROWS,FAR_ROWS,MAZE,HEDGES,FARM_RAILS} from './yards-plan.mjs?v=141';
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,tarmac,block,pane,car,signBoard} from './east-kit.mjs?v=139';
-import {standing} from './power-art.mjs?v=139';
-import {festoon} from './pod-art.mjs?v=139';
-import {firTree} from './christmas.mjs?v=139';
+import {standing} from './power-art.mjs?v=141';
+import {festoon} from './pod-art.mjs?v=141';
+import {firTree} from './christmas.mjs?v=141';
 const TAU=Math.PI*2,F=FARMYARD,at=(c,x,y,a,f)=>{c.save();c.translate(x,y);c.rotate(a);f();c.restore();};
 export function drawTreeFarmGround(c,a){
  if(!seen(F,a,60))return;

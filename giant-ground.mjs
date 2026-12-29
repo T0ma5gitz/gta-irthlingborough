@@ -1,19 +1,19 @@
 // The ground the giant walks on: the borough's own streets, painted onto sheets
 // that can be trodden into, knocked about and left that way until the dream ends.
-import {BoroughPainter,drawBoroughForeground,drawBoroughDetails,tree,SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=140';
-import {drawYards,drawOverhead} from './christmas.mjs?v=139';
-import {sceneActors} from './east-scenes.mjs?v=139';
+import {BoroughPainter,drawBoroughForeground,drawBoroughDetails,tree,SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=141';
+import {drawYards,drawOverhead} from './christmas.mjs?v=141';
+import {sceneActors} from './east-scenes.mjs?v=141';
 import {openSurvey} from './ground-survey.mjs?v=112';
-import {RIVER} from './east-plan.mjs?v=135';
-import {BRIDGE_STATE,DECK_AREA,GAP,BRIDGE,bridgePoint} from './bridge-state.mjs?v=135';
+import {RIVER} from './east-plan.mjs?v=141';
+import {BRIDGE_STATE,DECK_AREA,GAP,BRIDGE,bridgePoint} from './bridge-state.mjs?v=141';
 import {drawTraffic} from './traffic-art.mjs?v=139';
 import {drawPoliceCar} from './police-art.mjs?v=139';
-import {drawPole} from './street-fixtures.mjs?v=135';
-import {coolingTower,chimney} from './power-art.mjs?v=139';
-import {turbine} from './pod-art.mjs?v=139';
+import {drawPole} from './street-fixtures.mjs?v=141';
+import {coolingTower,chimney} from './power-art.mjs?v=141';
+import {turbine} from './pod-art.mjs?v=141';
 import {COOLING} from './power-plan.mjs?v=122';
 import {drawPrint} from './giant-legs.mjs?v=137';
-import {W,H,waters} from './terrain.mjs?v=135';
+import {W,H,waters} from './terrain.mjs?v=141';
 const TAU=Math.PI*2,SIZE=1024,SCALE=.78,SIDE=Math.ceil(SIZE*SCALE),COLS=Math.ceil(W/SIZE),ROWS=Math.ceil(H/SIZE);
 const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c;};
 export const dice=seed=>{let s=Math.imul(seed|0,2654435761)|1;return ()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return (s>>>0)/4294967296;};};

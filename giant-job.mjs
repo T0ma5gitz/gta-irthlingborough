@@ -1,7 +1,7 @@
 // "Isaaczilla": Steve finishes his model of the town. Isaac has a fun idea.
 // Act 2's third odd job, and as often as he likes after that.
 import {Errand} from './errand.mjs?v=134';
-import {GIANT_JOB,jobWaiting} from './odd-jobs-two.mjs?v=140';
+import {GIANT_JOB,jobWaiting} from './odd-jobs-two.mjs?v=141';
 import {MODEL_TABLE as T,POWER_ROOM} from './power-rooms.mjs?v=137';
 import {DAY,mended} from './giant-scores.mjs?v=137';
 import {CHAT,IDEA,WAKING,CAUGHT,AGAIN,POTTER,MENDING,HANDS_OFF,FINISHED} from './giant-script.mjs?v=137';

@@ -3,9 +3,11 @@ import {winter} from './season.mjs?v=112';
 // roads in town. They are scenery with manners. They keep left, slow down for
 // anyone in front, give Charlie a ring of the bell and hop out of the way like
 // everybody else. Missions, police, traffic and saves never see them.
-import {nodes,links,connection,pointOnRoad} from './terrain.mjs?v=135';
-import {withinVehicle} from './walk-clearance.mjs?v=139';
-import {hopLift,hopSeconds} from './pedestrian-hop.mjs?v=139';
+import {nodes,links,connection,pointOnRoad} from './terrain.mjs?v=141';
+import {withinVehicle} from './walk-clearance.mjs?v=141';
+import {ROADWORKS,heldAtLorry} from './traffic.mjs?v=141';
+import {onBridge} from './east-plan.mjs?v=141';
+import {hopLift,hopSeconds} from './pedestrian-hop.mjs?v=141';
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const skip=/^(cross-ring|works-|farm-|home-drive|grandma-drive|club-drive|paddock-trail|lakes-bridge)/;
 const rideable=road=>!road.private&&!skip.test(road.id);
@@ -15,8 +17,14 @@ const LOOKS=[
  {frame:'#56627f',top:'#cf6f86',helmet:'#e8e1d2',skin:'#e0bd9c'},{frame:'#c9a24d',top:'#6e9a68',helmet:'#a8463c',skin:'#c99a75'},
  {frame:'#7a5b86',top:'#ece3cf',helmet:'#4a7d8c',skin:'#6f4c3a'},{frame:'#dfe3da',top:'#d98a4e',helmet:'#39495c',skin:'#d9b08c'}
 ];
-const lane=(road,reverse,t)=>{
- const p=pointOnRoad(road,reverse?1-t:t),a=wrap(p.a+(reverse?Math.PI:0)),off=road.surface==='road'?road.width/2-11:road.width*.24;
+// One lane is all there is past the lorry, and later on the planks. A bicycle
+// tucks into it well before it starts and moves back out when it has finished.
+const NARROW={in:[28,150],out:[1022,905]},smooth=u=>u*u*(3-2*u);
+export const squeeze=d=>smooth(clamp((d-NARROW.in[0])/(NARROW.in[1]-NARROW.in[0]),0,1))*smooth(clamp((NARROW.out[0]-d)/(NARROW.out[0]-NARROW.out[1]),0,1));
+const overBridge=road=>road.id==='nene-bridge';
+export const lane=(road,reverse,t)=>{
+ const p=pointOnRoad(road,reverse?1-t:t),a=wrap(p.a+(reverse?Math.PI:0));let off=road.surface==='road'?road.width/2-11:road.width*.24;
+ if(ROADWORKS.on&&overBridge(road)){const east=Math.cos(a)>0;off+=((east?40:8)-off)*squeeze(onBridge(p.x,p.y).along);}
  return {x:p.x+Math.sin(a)*off,y:p.y-Math.cos(a)*off,a};
 };
 export class Cyclists{
@@ -29,7 +37,7 @@ export class Cyclists{
   const me=g.mapActor,nature=me.y>5300||me.x<2300&&me.y<3000;
   for(let i=0;i<40;i++){
    const road=links[Math.floor(this.rng()*links.length)];
-   if(!rideable(road)||road.length<180||nature&&road.surface==='road'&&i<30)continue;
+   if(!rideable(road)||overBridge(road)&&(ROADWORKS.on||ROADWORKS.shut)||road.length<180||nature&&road.surface==='road'&&i<30)continue;
    const reverse=this.rng()<.5,t=.1+this.rng()*.8,p=lane(road,reverse,t),d=Math.hypot(p.x-me.x,p.y-me.y);
    if(d>RANGE||this.visible(p,view,150)||g.worldBlocked(p.x,p.y,12)||this.riders.some(o=>o!==r&&o.out&&Math.hypot(o.x-p.x,o.y-p.y)<420))continue;
    Object.assign(r,p,{road,reverse,along:t*road.length,out:true,speed:r.cruise,hop:null,wait:0});return;
@@ -38,12 +46,15 @@ export class Cyclists{
  visible(p,v,m){return p.x>v.left-m&&p.x<v.right+m&&p.y>v.top-m&&p.y<v.bottom+m;}
  next(r){
   const at=r.reverse?r.road.from:r.road.to,from=r.reverse?r.road.to:r.road.from;
-  const ways=at.links.filter(e=>rideable(e.road)&&e.node.index!==from.index),pick=ways[Math.floor(this.rng()*ways.length)];
+  const ways=at.links.filter(e=>rideable(e.road)&&!(ROADWORKS.shut&&overBridge(e.road))&&e.node.index!==from.index),pick=ways[Math.floor(this.rng()*ways.length)];
   if(pick){r.road=pick.road;r.reverse=pick.reverse;}else r.reverse=!r.reverse;
   r.along=0;
  }
  step(g,dt,view){
   if(g.interior||g.circuit.active||!(dt>0))return;
+  // Nobody is on it when it goes, and nobody rides on to it afterwards.
+  if(ROADWORKS.shut)for(const r of this.riders)if(r.out&&overBridge(r.road))r.out=false;
+  g.deckRiders=ROADWORKS.on?this.riders.filter(r=>r.out&&r.x>7700&&r.x<9420&&r.y<1300):null;
   const me=g.mapActor;this.bell-=dt;
   if((this.clock-=dt)<=0){
    this.clock=.7;const limit=g.clock.light.sun<.25?3:6,busy=g.story.active||g.pursuitActive;
@@ -61,11 +72,13 @@ export class Cyclists{
   const here=clamp(r.along/r.road.length,0,1),goal=lane(r.road,r.reverse,Math.min(1,(r.along+48)/r.road.length));
   let want=r.cruise;const ca=Math.cos(r.a),sa=Math.sin(r.a),ahead=(p,w,reach)=>{const dx=p.x-r.x,dy=p.y-r.y,l=dx*ca+dy*sa;return l>4&&l<reach&&Math.abs(dy*ca-dx*sa)<w;};
   const walker=!g.riding&&ahead(g.player,24,130),stopped=bodies.some(b=>ahead(b,34,92))||walker&&ahead(g.player,22,58)||g.peds.some(p=>ahead(p,17,46))||this.riders.some(o=>o!==r&&o.out&&ahead(o,18,60));
-  if(stopped)want=0;
+  // The same queue as everybody else.
+  const held=!!g.deckRiders?.includes(r)&&heldAtLorry(r,[...g.traffic,...g.deckRiders],g.riding?g.actor:null);
+  if(stopped||held)want=0;
   if(walker&&this.bell<=0){this.bell=14;g.emit('cyclistBell',{});}
   r.speed+=clamp(want-r.speed,-150*dt,45*dt);
   // Something has been left across the lane: turn round and go another way.
-  r.wait=stopped&&r.speed<3?r.wait+dt:0;
+  r.wait=stopped&&!held&&!g.deckRiders?.includes(r)&&r.speed<3?r.wait+dt:0;
   if(r.wait>3.2){r.wait=0;r.reverse=!r.reverse;r.along=Math.max(0,r.road.length-r.along);r.speed=18;}
   const turn=wrap(Math.atan2(goal.y-r.y,goal.x-r.x)-r.a);
   r.a=wrap(r.a+clamp(turn,-3.1*dt,3.1*dt));

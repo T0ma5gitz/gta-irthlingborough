@@ -1,8 +1,8 @@
 // Afterwards: one lane, a lot of planks, and three people who have stopped
 // worrying about it.
 import {box,dot,line,oval,words,signBoard,about} from './east-kit.mjs?v=139';
-import {BRIDGE_STATE,PLANKS,ISH,bridgePoint,BRIDGE} from './bridge-state.mjs?v=135';
-import {crowdPose} from './crowd-hop.mjs?v=139';
+import {BRIDGE_STATE,PLANKS,ISH,bridgePoint,BRIDGE} from './bridge-state.mjs?v=141';
+import {crowdPose} from './crowd-hop.mjs?v=141';
 const at=(along,across,a,more)=>({...bridgePoint(along,across),a:BRIDGE.angle+a,color:'#e9702c',kit:'hivis',role:'worker',trackside:true,walk:0,lift:0,...more});
 export const CREW=[
  at(-104,-112,Math.PI/2,{id:'ish-west',board:true,lines:['Slowly! SLOWLY!','One at a time. Ish.','You’re all right… you’re all right…']}),

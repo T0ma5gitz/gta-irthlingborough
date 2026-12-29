@@ -1,16 +1,16 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
-import {Game} from './world.mjs?v=140';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=139';
+import {Game} from './world.mjs?v=141';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=141';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
-import {SPECIES} from './compendium.mjs?v=71';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=139';
+import {SPECIES} from './compendium.mjs?v=141';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=141';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
-import {WAYFINDING} from './wayfinding.mjs?v=135';
-import {CHIP_FAN} from './chips-easter-egg.mjs?v=135';
-import {VEHICLE_IDS} from './vehicles.mjs?v=139';
-import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=135';
-import {HOME} from './borough-layout.mjs?v=135';
+import {WAYFINDING} from './wayfinding.mjs?v=141';
+import {CHIP_FAN} from './chips-easter-egg.mjs?v=141';
+import {VEHICLE_IDS} from './vehicles.mjs?v=141';
+import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=141';
+import {HOME} from './borough-layout.mjs?v=141';
 import {SIDE_DOOR} from './base-room.mjs?v=125';
 const POWER_ROAD={x:10262,y:1880,a:Math.PI*.7};
 // On the road by Ward Autos, a few yards short of the marker.
@@ -90,7 +90,10 @@ export const CHAPTERS=[
  {id:'findrop',act:2,name:'Finale · Taking Grandma home',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'lost',back:'dropoff'}},
  {id:'finlunch',act:2,name:'Finale · Sunday lunch',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'lunch'}},
  {id:'fincredits',act:2,name:'Finale · Act 2 credits',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'credits'}},
- {id:'afterwards',act:2,name:'Act 2 finished, back at home',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],over:true}
+ {id:'afterwards',act:2,name:'Act 2 finished, back at home',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],over:true},
+ {id:'canoe',act:2,name:'Easter egg · The canoe',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:8358,y:3985,a:-Math.PI/2}},
+ {id:'podplay',act:2,name:'Santa Pod again · Before the finale',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:10855,y:5075,a:-Math.PI/2}},
+ {id:'podbeast',act:2,name:'Santa Pod again · With Gertrude 2.0',two:'free',as:'charlie',at:{x:11480,y:2850,a:-Math.PI/2},done:[...ALL,'Grand Theft Grandma'],over:true,out:true}
 ];
 const RESPECT=[0,10,15,35,50,75];
 function story(g,missions){
@@ -128,7 +131,7 @@ export function chapterSave(id){
   const met=['plan','free'].includes(chapter.two);save.story.two={phase:chapter.two,passed:met?['Visiting Time',...(chapter.done||[])]:[],said:{...(chapter.said||(chapter.quest?.id==='finale'||chapter.over?{pieces:true}:{}))},...(chapter.over?{done:true}:{}),...(chapter.jobs?{jobs:chapter.jobs}:{}),...(chapter.quest?{quest:chapter.quest}:{})};
   // One brother's mission starts with that brother, just outside the gate.
   if(chapter.as){save.family={active:chapter.as,met:['charlie',chapter.as],heelysSeen:true,told:true};Object.assign(save,{player:{x:7040,y:3405,a:Math.PI*.4,...(chapter.at||{}),walk:0}});}
-  if(chapter.over){const at={interior:'home',routine:false,away:0};save.family.records={lewis:{...at,x:241,y:326,a:Math.PI},isaac:{...at,x:158,y:355,a:Math.PI}};Object.assign(save,{interior:'home',player:{x:199,y:265,a:Math.PI/2,walk:0}});}
+  if(chapter.over&&!chapter.out){const at={interior:'home',routine:false,away:0};save.family.records={lewis:{...at,x:241,y:326,a:Math.PI},isaac:{...at,x:158,y:355,a:Math.PI}};Object.assign(save,{interior:'home',player:{x:199,y:265,a:Math.PI/2,walk:0}});}
   if(chapter.as==='charlie'&&!chapter.done)Object.assign(save.vehicles?.rs3||save.rs3||{},{x:FORECOURT.x+40,y:FORECOURT.y,a:Math.PI,speed:0});
   if(chapter.id.startsWith('crane')){const v=save.vehicles?.clio||save.clio;if(v)Object.assign(v,{x:9790,y:4836,a:Math.PI,speed:0});}
   if(chapter.car){const v=save.vehicles?.clio||save.clio;if(v)Object.assign(v,{...chapter.car,speed:0});}
