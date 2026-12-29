@@ -1,4 +1,4 @@
-import {VEHICLES} from './vehicles.mjs?v=135';
+import {VEHICLES} from './vehicles.mjs?v=139';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dot=(a,b)=>a.x*b.x+a.y*b.y;
 // Impact detection must use the same boundary as continuous separation, or
 // small physics steps can push cars apart before a collision is reported.

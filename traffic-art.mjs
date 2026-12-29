@@ -2,15 +2,16 @@ import {lens} from './vehicle-lights.mjs?v=95';
 import {box,dot} from './effect-draw.mjs?v=95';
 export function poly(c,p,fill,stroke){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
 export function rr(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
-import {drawCab,drawTrailer,drawForklift} from './lorry-art.mjs?v=133';
+import {drawCab,drawTrailer,drawForklift} from './lorry-art.mjs?v=139';
 import {drawSupercar,drawIceCreamVan,drawPickup,drawMuscle,drawBoxVan,drawCaravan,roofNumber} from './pod-cars.mjs?v=129';
-import {trafficModels} from './traffic-models.mjs?v=126';
+import {drawSleigh} from './sleigh-art.mjs?v=139';
+import {trafficModels} from './traffic-models.mjs?v=139';
 
 const trim='#24323a',glass='#273f4a',shine='#ffffff55',shade='#14233255';
 export function drawTraffic(c,p){drawModel(c,p);if(p.no&&p.model!=='icecream')roofNumber(c,p);}
 function drawModel(c,p){
  if(p.model==='icecream')return drawIceCreamVan(c,p);if(p.model==='supercar')return drawSupercar(c,p);if(p.model==='pickup')return drawPickup(c,p);if(p.model==='muscle')return drawMuscle(c,p);if(p.model==='boxvan')return drawBoxVan(c,p);if(p.model==='caravan')return drawCaravan(c,p);
- if(p.model==='lorry')return drawCab(c,p);if(p.model==='trailer')return drawTrailer(c,p);if(p.model==='forklift')return drawForklift(c,p);
+ if(p.model==='lorry')return drawCab(c,p);if(p.model==='trailer')return drawTrailer(c,p);if(p.model==='sleigh')return drawSleigh(c,p);if(p.model==='forklift')return drawForklift(c,p);
  const {length,width}=trafficModels[p.model],x=length/2,y=width/2,paint=p.color;
  const van=p.model==='van',suv=p.model==='suv',short=p.model==='hatchback',sport=p.model==='coupe';
  const tail=van?4:suv?5:short?9:7,nose=van?7:sport?15:10;

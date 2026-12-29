@@ -1,6 +1,6 @@
 import {brokenLamps,failures} from './vehicle-lights.mjs?v=95';
-import {bodyShape} from './impact-physics.mjs?v=135';
-import {VEHICLES} from './vehicles.mjs?v=135';
+import {bodyShape} from './impact-physics.mjs?v=139';
+import {VEHICLES} from './vehicles.mjs?v=139';
 
 const limit=(x,max=1)=>Math.max(0,Math.min(x,max));
 const clamp=x=>Math.max(-1,Math.min(1,x));
@@ -33,7 +33,7 @@ function mark(v,r,n,force,rub){
  p.dent=+limit(before+force*(1-before*.55)).toFixed(3);
  if(force>=.16)v.brokenLights|=brokenLamps(p.x,p.y,p.dent);
  p.wear=+limit(p.wear+force*1.6+rub).toFixed(3);
- const glass=!['f1','kart','moto'].includes(v.type)&&v.model!=='trailer'&&(!['van','lorry'].includes(v.model)||p.x>.25);
+ const glass=!['f1','kart','moto'].includes(v.type)&&v.model!=='trailer'&&v.model!=='sleigh'&&(!['van','lorry'].includes(v.model)||p.x>.25);
  return glass&&((before<.38&&p.dent>=.38)||(before<.76&&p.dent>=.76));
 }
 

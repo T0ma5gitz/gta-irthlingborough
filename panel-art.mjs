@@ -1,5 +1,5 @@
-import {bluesOn,drawBlues} from './police-art.mjs?v=133';
-import {bodyShape} from './impact-physics.mjs?v=135';
+import {bluesOn,drawBlues} from './police-art.mjs?v=139';
+import {bodyShape} from './impact-physics.mjs?v=139';
 import {workingLights} from './vehicle-lights.mjs?v=95';
 
 const cache=new WeakMap(),scale=2;
@@ -16,7 +16,7 @@ function stroke(c,points,color,width){
  c.strokeStyle=color;c.lineWidth=width;c.stroke();
 }
 function crack(c,v,p,X,Y){
- if(p.dent<.38||['f1','kart','moto'].includes(v.type)||v.model==='trailer')return;
+ if(p.dent<.38||['f1','kart','moto'].includes(v.type)||v.model==='trailer'||v.model==='sleigh')return;
  const bus=v.type==='london-bus',lorry=v.model==='lorry',van=v.model==='van'||lorry,side=Math.abs(p.x)<.7&&Math.abs(p.y)>.78;
  if(van&&p.x<.25)return;
  let x,y,w,h;

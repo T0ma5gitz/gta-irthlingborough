@@ -1,5 +1,5 @@
-import {bodyShape,bodyContact} from './impact-physics.mjs?v=135';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=135';
+import {bodyShape,bodyContact} from './impact-physics.mjs?v=139';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=139';
 import {surfaceAt} from './terrain.mjs?v=135';
 
 // Plan every displacement before changing the town. The reserved returning

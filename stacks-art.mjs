@@ -1,6 +1,6 @@
 // Things piled up in a yard, seen from above. Each fills its own footprint, so
 // what is drawn is exactly what gets in the way.
-import {box,dot,line,hash} from './east-kit.mjs?v=135';
+import {box,dot,line,hash} from './east-kit.mjs?v=139';
 import {cover} from './season.mjs?v=112';
 const TAU=Math.PI*2;
 const snowOn=(c,x,y,w,h,r=4)=>{if(cover.depth<.12)return;c.save();c.globalAlpha*=Math.min(.95,cover.depth*1.1);box(c,x+2,y+2,w-4,h-4,'#f3f8fb',r);c.restore();};

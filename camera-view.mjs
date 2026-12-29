@@ -1,5 +1,5 @@
 import {cameras} from './phone-preferences.mjs?v=98';
-import {START_LIGHTS} from './three-lap-race.mjs?v=135';
+import {START_LIGHTS} from './three-lap-race.mjs?v=139';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Both vehicles use their own velocity and heading. A faster ride opens the
 // view and puts more space ahead of the rider, independent of the parked car.
@@ -26,4 +26,4 @@ export function cameraTarget(g,width,height){
  return {x:actor.x+Math.cos(actor.a)*lead,y:actor.y+Math.sin(actor.a)*lead,
   zoom:base*(cameras.vehicle==="close"?(bike?1.62:1.2):(bike?1.28:.88))*(1-ratio*(bike?.14:.09)),lead};
 }
-import {bikeStats} from './bicycle.mjs?v=135';
+import {bikeStats} from './bicycle.mjs?v=139';

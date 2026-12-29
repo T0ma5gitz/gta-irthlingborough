@@ -2,15 +2,15 @@
 // by anything parked in front of her: she climbs on, drives over and carries on.
 // Lorries are the exception. Nobody is ever hurt: they are out and shaking a fist
 // long before the roof meets the seats.
-import {bodyContact,bodyShape} from './impact-physics.mjs?v=135';
+import {bodyContact,bodyShape} from './impact-physics.mjs?v=139';
 import {nodes,adjacent} from './terrain.mjs?v=135';
 import {trafficRoad,lanePose} from './traffic.mjs?v=135';
-import {resetTrafficDriver} from './traffic-driver.mjs?v=135';
+import {resetTrafficDriver} from './traffic-driver.mjs?v=139';
 import {FITTING,fitted} from './pod-cars.mjs?v=129';
 import {CAR_SPAWNS} from './borough-layout.mjs?v=135';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),PI=Math.PI,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const CRUSH={gone:10,blink:8.7,keep:.86};
-const TOO_BIG=new Set(['lorry','trailer','london-bus','boxvan']);
+const TOO_BIG=new Set(['lorry','trailer','london-bus','boxvan','sleigh']);
 export const heavy=v=>!!(v.cab||v.trailer||TOO_BIG.has(v.model)||TOO_BIG.has(v.type)||v.racer);
 const GRIPES=['My no-claims bonus!','I’d only just washed that!','It’s a rental!','That was my mum’s!','I had shopping in there!','Oi! Come back here!','I was PARKED!'];
 const POLICE=['That’s police property!','Not the new one!','The sergeant’s going to kill me.','Oi! STOP!'];
@@ -58,7 +58,7 @@ export class BeastMode{
  // Every car that can see her go off has an opinion. Five seconds, and that is that.
  alarm(){
   const g=this.g,c=g.rs3,v=this.view||{left:c.x-560,right:c.x+560,top:c.y-420,bottom:c.y+420},list=[...new Set([...g.traffic,...g.access.cars,...g.missionVehicles,...g.vehicles])];
-  this.hush();this.ringing=list.filter(b=>b&&b!==c&&!b.crushed&&!b.trailer?.gone&&b.visible!==false&&!b.hidden&&!b.police&&!b.criminal&&b.alarmAge==null&&!QUIET.has(b.type)&&b.x>v.left-30&&b.x<v.right+30&&b.y>v.top-30&&b.y<v.bottom+30)
+  this.hush();this.ringing=list.filter(b=>b&&b!==c&&!b.crushed&&!b.trailer?.gone&&b.model!=='sleigh'&&b.visible!==false&&!b.hidden&&!b.police&&!b.criminal&&b.alarmAge==null&&!QUIET.has(b.type)&&b.x>v.left-30&&b.x<v.right+30&&b.y>v.top-30&&b.y<v.bottom+30)
    .sort((a,b)=>dist(a,c)-dist(b,c)).map((b,i)=>{const wait=.12+Math.min(.9,i*.13);return {v:b,t:-wait,end:BOOT.alarms-wait-.05-(i%3)*.35,every:.46+(i%4)*.035,rate:.9+(i*7%5)*.07,loud:i<5};});
  }
  ring(dt){

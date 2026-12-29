@@ -1,11 +1,11 @@
 // "Any Old Iron": Charlie tidies up after somebody. Act 2's second odd job, and
 // then a very large toy.
 import {Errand} from './errand.mjs?v=134';
-import {bodyShape} from './impact-physics.mjs?v=135';
-import {hand,stroll} from './larry-site.mjs?v=135';
+import {bodyShape} from './impact-physics.mjs?v=139';
+import {hand,stroll} from './larry-site.mjs?v=139';
 import {footRoute} from './foot-route.mjs?v=96';
-import {jobWaiting} from './odd-jobs-two.mjs?v=137';
-import {Yard,wreck} from './crane-yard.mjs?v=137';
+import {jobWaiting} from './odd-jobs-two.mjs?v=139';
+import {Yard,wreck} from './crane-yard.mjs?v=139';
 import {CRANE,PIT,REST,REST_OF,BOSS,TALK,CAB,MATTRESS,OUTLET,SPOTS,PITCH,HOME_SPOT,KENNEL,DRIVE,BIG_CUBE,HANG,HIGH,JAMMED,TOUCH,inYard} from './crane-plan.mjs?v=136';
 import {CRANE_JOB,BRUSH,BOXES,SAYS,PLAY} from './crane-script.mjs?v=135';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -92,7 +92,7 @@ class Operator extends Errand{
  // Everything it could pick up: what is lying about, and anything on wheels.
  reachable(g){return [...this.yard.items,...g.vehicles.filter(v=>!v.mission&&!v.hoisted&&inYard(v,-20)).map(v=>{const s=bodyShape(v);return {vehicle:v,state:'ground',x:v.x,y:v.y,a:v.a,L:s.length,W:s.width,street:v.type==='traffic',color:v.color||'#8b979f',model:v.model};})];}
  grab(g,i){
-  const y=this.yard,r=y.rig,p=r.load;if(i.vehicle){if(i.vehicle.cab||i.vehicle.trailer||i.vehicle.model==='lorry'){this.heckle(y.boss,PLAY.heavy);y.sound(g,p,'clank',{rate:.8});return false;}i.vehicle.hoisted={x:i.vehicle.x,y:i.vehicle.y,a:i.vehicle.a};i.vehicle.speed=0;g.impacts.clear(i.vehicle);if(!y.items.includes(i))y.items.push(i);}
+  const y=this.yard,r=y.rig,p=r.load;if(i.vehicle){if(i.vehicle.cab||i.vehicle.trailer||['lorry','sleigh'].includes(i.vehicle.model)){this.heckle(y.boss,PLAY.heavy);y.sound(g,p,'clank',{rate:.8});return false;}i.vehicle.hoisted={x:i.vehicle.x,y:i.vehicle.y,a:i.vehicle.a};i.vehicle.speed=0;g.impacts.clear(i.vehicle);if(!y.items.includes(i))y.items.push(i);}
   i.state='held';i.off={x:i.x-p.x,y:i.y-p.y};i.base=i.a;r.held=i;r.on=1;y.sound(g,p,'clunkOn');y.quake(g,2.5);y.spark(p,16,8);y.puff({x:i.x,y:i.y},6);return true;
  }
  carry(dt,g){
@@ -265,7 +265,7 @@ export class CraneJob extends Operator{
  // ---- The red one -------------------------------------------------------------------------------
  // Whatever he came in. If he walked, the owner can lose his instead.
  findRide(g){
-  const y=this.yard,c=g.car,v=g.vehicles.filter(v=>!v.mission&&!v.cab&&!v.trailer&&!v.hoisted&&v.model!=='lorry'&&dist(v,CRANE)<1150).sort((a,b)=>(a!==c)-(b!==c)||dist(a,CRANE)-dist(b,CRANE))[0];
+  const y=this.yard,c=g.car,v=g.vehicles.filter(v=>!v.mission&&!v.cab&&!v.trailer&&!v.hoisted&&!['lorry','sleigh'].includes(v.model)&&dist(v,CRANE)<1150).sort((a,b)=>(a!==c)-(b!==c)||dist(a,CRANE)-dist(b,CRANE))[0];
   if(!v)return y.item('boss-car');const s=bodyShape(v);return {id:'own',vehicle:v,state:'ground',x:v.x,y:v.y,z:0,a:v.a,L:s.length,W:s.width};
  }
  on_jam(dt,g){

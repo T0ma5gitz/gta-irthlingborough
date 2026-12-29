@@ -2,10 +2,10 @@ import {EAST_SIGNS,BROKEN,paintProp} from './east-props.mjs?v=135';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {winter} from './season.mjs?v=112';
 import {BLACKOUT} from './blackout.mjs?v=127';
-import {drawGateWreck} from './finale-art.mjs?v=138';
+import {drawGateWreck} from './finale-art.mjs?v=139';
 import {PRISON,BLOCK,PRISON_DOOR,YARD_DOOR,PRISON_BUILDINGS,TOWERS,SWEEPS,sweepAt,CAGE,HELIPAD,PRISON_FLOODS,VANS,CRATES,OLD_VAN,CARTS,BENCHES,WEIGHTS,TUNNEL,PRISON_WALLS,CAGE_FENCES,PRISON_INTERCOM,VISITOR_BAYS} from './prison-plan.mjs?v=118';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,tarmac,hatch,block,bricks,pane,fan,fence,car,flood,signBoard} from './east-kit.mjs?v=135';
-import {standing} from './power-art.mjs?v=137';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,tarmac,hatch,block,bricks,pane,fan,fence,car,flood,signBoard} from './east-kit.mjs?v=139';
+import {standing} from './power-art.mjs?v=139';
 const TAU=Math.PI*2,G=PRISON.gate,stone='#c9bda6';
 export function crest(c,x,y,s=1){c.save();c.translate(x,y);c.scale(s,s);shape(c,[[-15,-14],[15,-14],[15,4],[0,19],[-15,4]],'#d9b45c');shape(c,[[-12,-11],[12,-11],[12,3],[0,15],[-12,3]],'#27405c');line(c,-7,-6,7,8,'#e8dfc6',3);line(c,7,-6,-7,8,'#e8dfc6',3);dot(c,-7,-6,3.2,'#e8dfc6');dot(c,7,-6,3.2,'#e8dfc6');box(c,-10,-23,20,8,'#d9b45c',1);for(const u of [-8,0,8])dot(c,u,-24,2.4,'#f0d27e');c.restore();}
 export function drawPrisonGround(c,a){

@@ -1,6 +1,6 @@
 // The way she got out. The police have dealt with it, by putting tape on it.
 import {ACT} from './act.mjs?v=112';
-import {box,dot,line} from './east-kit.mjs?v=135';
+import {box,dot,line} from './east-kit.mjs?v=139';
 export const CELL_HOLE={x:541,y:147};
 const TAU=Math.PI*2,rnd=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v);};
 function tape(c,x,y,u,v){

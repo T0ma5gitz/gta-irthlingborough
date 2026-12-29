@@ -2,10 +2,11 @@ import {OPTIONAL_INTERIORS} from './optional-interiors.mjs?v=135';
 import {FARM_OFFICE_DOOR} from './farm-plan.mjs?v=71';
 import {CELL_DOOR} from './custody.mjs?v=71';
 import {HOME,GRANDMA_DOOR,SCHOOL_DOOR,CHURCH_DOOR,SUB_DOOR,MARKET_DOOR,WILDWARD_DOOR,CROSS} from './borough-layout.mjs?v=135';
-import {HIROJI_ROOM} from './hiroji.mjs?v=138';
+import {HIROJI_ROOM} from './hiroji.mjs?v=139';
 import {HOME_ARMCHAIR} from './home-scene.mjs?v=130';
-import {POLICE_ROOM} from './mission-rooms.mjs?v=138';
+import {POLICE_ROOM} from './mission-rooms.mjs?v=139';
 import {POWER_ROOMS} from './power-rooms.mjs?v=137';
+import {FARM_SHOP_ROOMS} from './farm-shop-room.mjs?v=139';
 import {STOP_ROOMS} from './stop-rooms.mjs?v=135';
 import {PRISON_ROOMS} from './prison-rooms.mjs?v=128';
 import {winter} from './season.mjs?v=112';
@@ -13,7 +14,7 @@ import {BASE_ROOMS} from './base-room.mjs?v=125';
 export const INTERIOR_LAYOUT='cozy-1',INTERACT_REACH=56,EXIT_REACH=45;
 const wall=(x,y,w,h)=>({x,y,w,h}),f=(kind,x,y,w,h,color)=>({kind,x,y,w,h,color});
 export const INTERIORS={
- ...OPTIONAL_INTERIORS,...POWER_ROOMS,...PRISON_ROOMS,...STOP_ROOMS,...BASE_ROOMS,
+ ...OPTIONAL_INTERIORS,...POWER_ROOMS,...PRISON_ROOMS,...STOP_ROOMS,...FARM_SHOP_ROOMS,...BASE_ROOMS,
  hiroji:HIROJI_ROOM,
  police:POLICE_ROOM,
  'farm-office':{name:'Farm office',door:FARM_OFFICE_DOOR,width:500,height:450,entry:{x:250,y:340},exit:{x:250,y:407},walls:[],furniture:[f('gang-desk',185,100,225,50),f('gang-cabinet',45,245,90,55),f('gang-locker',408,350,40,48),f('wall-chalkboard',43,46,130,148),f('wall-planning-board',332,188,132,147)],spots:[],rugs:[]},

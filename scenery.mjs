@@ -1,17 +1,17 @@
-import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=138';
-import {DECOR} from './christmas.mjs?v=138';
+import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=139';
+import {DECOR} from './christmas.mjs?v=139';
 import {EAST_PROPS,setBroken,mendAll,propPaint} from './east-props.mjs?v=135';
 import {BRIDGE_LAMPS} from './east-plan.mjs?v=135';
 import {OUTSKIRT_SIGNS} from './outskirts-plan.mjs?v=122';
 import {REC_SIGN} from './world-signs.mjs?v=135';
 import {poles} from './street-fixtures.mjs?v=135';
-import {GLOBO_TREES} from './globo.mjs?v=138';
-import {HIGH_STREET_BEDS,HIGH_STREET_BEACONS,plazaBeds} from './living-world-art.mjs?v=138';
-import {PLAZA} from './living-world.mjs?v=138';
+import {GLOBO_TREES} from './globo.mjs?v=139';
+import {HIGH_STREET_BEDS,HIGH_STREET_BEACONS,plazaBeds} from './living-world-art.mjs?v=139';
+import {PLAZA} from './living-world.mjs?v=139';
 import {PARK_BENCHES} from './outskirts-plan.mjs?v=122';
 import {StaticGrid} from './frame-space.mjs?v=90';
 import {lampLevel} from './world-clock.mjs?v=127';
-import {bodyShape} from './impact-physics.mjs?v=135';
+import {bodyShape} from './impact-physics.mjs?v=139';
 import {Fragments} from './scenery-debris.mjs?v=128';
 
 // Breaking load, fraction of normal velocity absorbed, relative inertia.
@@ -80,7 +80,7 @@ export class Scenery {
   let hits,touch;const previous=this.contacts.get(c);
   for(const {item:p} of footprints.query(c.x-reach,c.y-reach,c.x+reach,c.y+reach)){
    const t=p.t,s=this.states.get(t.key);
-   if(s?.broken)continue;
+   if(s?.broken||t.key.when&&!t.key.when())continue;
    const x=p.x-c.x,y=p.y-c.y,u=x*cs+y*sn,v=y*cs-x*sn;
    const approach=clamp((u*vx+v*vy)/(speed*speed),0,dt);
    const q=u-vx*approach,z=v-vy*approach,du=q-clamp(q,-a,a),dv=z-clamp(z,-b,b);

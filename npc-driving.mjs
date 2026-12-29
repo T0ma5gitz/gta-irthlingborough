@@ -1,4 +1,4 @@
-import {bodyShape as physicalShape} from './impact-physics.mjs?v=135';
+import {bodyShape as physicalShape} from './impact-physics.mjs?v=139';
 import {nearbySolids,solidCircles} from './npc-solids.mjs?v=135';
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const headingError=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));

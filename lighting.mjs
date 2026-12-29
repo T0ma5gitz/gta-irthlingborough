@@ -4,20 +4,20 @@ import {workingLights} from './vehicle-lights.mjs?v=95';
 // independent of map size. Nothing here writes to the simulation.
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {lampLevel,blendColour} from './world-clock.mjs?v=127';
-import {bodyShape} from './impact-physics.mjs?v=135';
+import {bodyShape} from './impact-physics.mjs?v=139';
 import {roads,isWater} from './terrain.mjs?v=135';
 import {NATURE} from './borough-layout.mjs?v=135';
 import {BUILDINGS} from './borough-plan.mjs?v=135';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';
 import {EAST_BUILDINGS} from './east-places.mjs?v=135';
-import {finaleLights} from './finale-art.mjs?v=138';
-import {charlieLights} from './charlie-art.mjs?v=135';
-import {craneLights} from './crane-art.mjs?v=137';
-import {sceneLights,sceneShadows} from './east-scenes.mjs?v=138';
+import {finaleLights} from './finale-art.mjs?v=139';
+import {charlieLights} from './charlie-art.mjs?v=139';
+import {craneLights} from './crane-art.mjs?v=139';
+import {sceneLights,sceneShadows} from './east-scenes.mjs?v=139';
 import {houseParts} from './house-art.mjs?v=112';
-import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=138';
+import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=139';
 import {STING_TREES} from './sting-plan.mjs?v=71';
-import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=138';
+import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=139';
 import {winter} from './season.mjs?v=112';
 import {bare} from './winter.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';
@@ -266,9 +266,9 @@ class Lighting{
   const patrol=g.cops.includes(vehicle);
   const active=beast?(player||!!show):vehicle.alarmAge!=null?vehicle.alarmLit:player||patrol||g.traffic.includes(vehicle)&&!vehicle.trackExitParked||(g.race.active&&g.race.opponents.includes(vehicle))||
     (!vehicle.fixed&&g.missionVehicles.includes(vehicle)&&(Math.abs(vehicle.speed||0)>1||vehicle.emergency||vehicle.criminal&&g.story.getaway||vehicle.scriptArrived===false));
-  if(!active||vehicle.lightsOut||vehicle.disabled||vehicle.hidden||vehicle.alpha===0)return;
+  if(vehicle.model==='sleigh'||!active||vehicle.lightsOut||vehicle.disabled||vehicle.hidden||vehicle.alpha===0)return;
   // An articulated lorry has its headlamps at one end and its tail lamps at the other.
-  const lamps=workingLights(body),head=vehicle.cab?0:beast?3:lamps.head,tail=vehicle.trailer?0:lamps.tail;
+  const lamps=workingLights(body),head=vehicle.cab?0:beast?3:lamps.head,tail=vehicle.trailer&&vehicle.trailer.model!=='sleigh'?0:lamps.tail;
   const {length,width}=bodyShape(body);
   const dx=Math.cos(a),dy=Math.sin(a),nose=length/2-2,track=bike?0:width*.31;
   const prev=motion.get(vehicle),dt=this.time-(prev?.time??0);

@@ -10,7 +10,7 @@ export const VEHICLES={
 };
 export const VEHICLE_IDS=Object.keys(VEHICLES);
 // Handling profiles for civilian models are never collectible vehicle IDs.
-import {streetProfiles} from './traffic-models.mjs?v=126';
+import {streetProfiles} from './traffic-models.mjs?v=139';
 Object.assign(VEHICLES,streetProfiles);
 // Gertrude 2.0: a quarter more of everything, on tyres that do not mind what they are on.
 VEHICLES.beast={...VEHICLES.rs3,name:'Gertrude 2.0',model:'Audi RS3, more or less',topMPH:131,reverseSpeed:125,steer:2.55,brake:400,allTerrain:true,mass:3.4,

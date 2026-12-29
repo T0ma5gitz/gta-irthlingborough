@@ -5,13 +5,15 @@ import {cover,winter} from './season.mjs?v=112';
 import {random,seed,sprite} from './summer.mjs?v=103';
 import {BUILDINGS} from './borough-plan.mjs?v=135';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';
-import {INTERIORS} from './interiors.mjs?v=138';
+import {INTERIORS} from './interiors.mjs?v=139';
 import {onRoad} from './terrain.mjs?v=135';
 import {poles} from './street-fixtures.mjs?v=135';
+import {WORTH_LIGHTS} from './worth-lights.mjs?v=139';
+import {DEER} from './worth-plan.mjs?v=139';
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {lampLevel} from './world-clock.mjs?v=127';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
-import {withinVehicle} from './walk-clearance.mjs?v=135';
+import {withinVehicle} from './walk-clearance.mjs?v=139';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;
 const box=(c,x,y,w,h,f,r=1)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const dot=(c,x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};
@@ -26,6 +28,8 @@ function shine(c,x,y,colour,power,r){
  const b=c.bent;if(b){if(b.off)return;x+=b.dx*(b.y-y);y+=b.dy*(b.y-y);}
  if(lit.length<6500)lit.push(x,y,colour,power,r);
 }
+// For anything that does its own drawing but still wants to glow after dark.
+export const spark=(x,y,colour,power,r)=>{if(lit.length<6500)lit.push(x,y,colour,power,r);};
 const patterns={
  steady:()=>1,
  // Phase must not follow a bulb's place on the tree, or one whole side goes dark.
@@ -84,7 +88,7 @@ function flake(c,x,y,r,colour=C){
  for(let k=0;k<6;k++){const a=k*TAU/6+.26,u=Math.cos(a),v=Math.sin(a);c.moveTo(x,y);c.lineTo(x+u*r,y+v*r);for(const s of [-1,1]){c.moveTo(x+u*r*.58,y+v*r*.58);c.lineTo(x+Math.cos(a+s*.55)*r*.9,y+Math.sin(a+s*.55)*r*.9);}}
  c.stroke();shine(c,x,y,colour,.6,r*1.7);
 }
-function wreath(c,x,y,r=5){
+export function wreath(c,x,y,r=5){
  c.lineWidth=r*.62;c.strokeStyle='#234b38';c.beginPath();c.arc(x,y,r*.78,0,TAU);c.stroke();
  c.lineWidth=r*.24;c.strokeStyle='#4d8260';c.beginPath();c.arc(x-.4,y-.6,r*.82,0,TAU);c.stroke();
  for(let k=0;k<6;k++)dot(c,x+Math.cos(k*TAU/6)*r*.78,y+Math.sin(k*TAU/6)*r*.78,r*.15,'#d53a40');
@@ -121,7 +125,8 @@ function reindeer(c,x,y,s,colour,flip=1,i=0){
 // Everything a car can get at is registered with the scenery system next to the
 // lampposts: it leans and stutters after a knock, and comes apart after a crash.
 export const DECOR=[];
-const item=(kind,x,y,h,r,paint,more)=>{const d={kind,x,y,h,r,paint,...more};if(winter)DECOR.push(d);return d;};
+let gate=null;
+const item=(kind,x,y,h,r,paint,more)=>{const d={kind,x,y,h,r,paint,...more,...(gate?{when:gate}:{})};if(winter)DECOR.push(d);return d;};
 const failed=(g,d)=>!!g.scenery.states.get(d)?.failed;
 // One wire along a wall, in short lengths. Break any of them and the lot goes out.
 function strand(points,colours,pattern,opts){
@@ -136,7 +141,8 @@ const reach={
  canes:b=>{for(const s of [-1,1])for(let k=0;k<3;k++){const x=b.x+b.w/2+s*24-2,y=b.y+b.h+20+k*18;item('cane',x,y,18,5,c=>cane(c,x,y));}},
  bushes:(b,o)=>{for(const [x,n,d] of [[b.x+6,3,20],[b.x+b.w-8,2,-21]])for(let i=0;i<n;i++){const u=x+i*d,v=b.y+b.h+27;item('strand',u,v,10,8,c=>{for(let k=0;k<7;k++){const a=k*2.4,q=Math.sqrt(k)*4;bulb(c,u+Math.cos(a)*q,v+Math.sin(a)*q*.8,o.c[(i+k)%o.c.length],i*7+k,o.p,1.3,7);}});}},
  deer:(b,o)=>{for(const [x,y,s,f,n] of [[b.x+30,b.y+b.h+54,1.05,1,0],[b.x+b.w-24,b.y+b.h+52,.9,-1,5]])item('deer',x,y,26,9,c=>reindeer(c,x,y,s,o.c[0],f,n));},
- fir:(b,o)=>{const x=b.x+b.w-6,y=b.y+b.h+58;item('minifir',x,y,30,8,c=>firTree(c,x,y,44,{bulbs:o.c,pattern:o.p,snow:cover.depth}));},
+ fir:(b,o)=>{const x=b.x+b.w-6,y=b.y+b.h+58;const tall=o.h||44;item('minifir',x,y,tall*.68,8,c=>firTree(c,x,y,tall,{bulbs:o.c,pattern:o.p,snow:cover.depth}));},
+ team:()=>{DEER.forEach(([x,y],n)=>item('deer',x,y,26,9,c=>reindeer(c,x,y,1.05,W,-1,n*4)));},
  gifts:b=>{for(const [u,v,s,p,q] of [[-40,42,11,'#b8323b','#f2d68a'],[-52,46,9,'#2f6f55','#f3efe4'],[-44,50,8,'#3b5f9c','#e8b84c']]){const x=b.x+b.w/2+u,y=b.y+b.h+v;item('gift',x+s/2,y+s/2,8,s*.6,c=>gift(c,x,y,s,p,q));}}
 };
 
@@ -233,6 +239,10 @@ export const HOUSES={
 };
 const homes=[...BUILDINGS,...OUTSKIRT_BUILDINGS].filter(b=>(b.type||b.kind)==='house'||b.id==='farm-cottage');
 for(const b of homes)for(const [part,o] of HOUSES[b.id]||[])reach[part]?.(b,o||{});
+// And one that could not afford any, until somebody turned up with a sleigh.
+const LATE={house22:[['roof',{c:[W],p:'steady',gap:8}],['eaves',{c:MIX,p:'twinkle',drop:4}],['frames',{c:[R,G],p:'swap'}],['star',{r:10}],['wall',{c:MIX,p:'twinkle'}],['path',{c:[W],p:'steady'}],['bushes',{c:[W],p:'twinkle'}],['fir',{c:MIX,p:'twinkle',h:86}],['gifts'],['team']]};
+const recipeOf=b=>HOUSES[b.id]||(WORTH_LIGHTS.on?LATE[b.id]:undefined);
+gate=()=>WORTH_LIGHTS.on;for(const b of homes)for(const [part,o] of LATE[b.id]||[])reach[part]?.(b,o||{});gate=null;
 export const DECORATED=homes.filter(b=>HOUSES[b.id]).length/homes.length;
 // Seen through the glass: small, soft and a bit steamed up.
 function windowScene(c,b,n){
@@ -248,7 +258,7 @@ function windowScene(c,b,n){
  c.save();c.globalAlpha=.85;star(c,u,v+9,5.5,[W,R,C][n%3],n,'steady',11);c.restore();
 }
 function drawHouse(c,b,n){
- const recipe=HOUSES[b.id];
+ const recipe=recipeOf(b);
  if(recipe||n%2)windowScene(c,b,n);
  if(!recipe)return;
  wreath(c,b.x+b.w/2,b.y+b.h-18,4.6);
@@ -377,7 +387,7 @@ export function drawYards(c,g,area){
  for(const p of doors)if(p.x>area.left&&p.x<area.right&&p.y>area.top&&p.y<area.bottom)wreath(c,p.x,p.y-31,4.6);
  // Along a broken string the unbroken lengths hang there unlit.
  const known=g.scenery.states.size;
- for(const d of DECOR)if(d.x>area.left-60&&d.x<area.right+60&&d.y>area.top-40&&d.y<area.bottom+60)sceneryLayer(c,g.scenery,d,ctx=>{
+ for(const d of DECOR)if((!d.when||d.when())&&d.x>area.left-60&&d.x<area.right+60&&d.y>area.top-40&&d.y<area.bottom+60)sceneryLayer(c,g.scenery,d,ctx=>{
   const dead=known&&d.group&&!ctx.bent&&d.group.some(k=>failed(g,k));if(dead)ctx.bent={y:0,dx:0,dy:0,off:true};d.paint(ctx);if(dead)ctx.bent=null;});
 }
 // Above the traffic, below the weather.

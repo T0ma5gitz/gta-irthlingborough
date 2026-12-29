@@ -1,17 +1,17 @@
 // Read-only world adapter. No Game/mission/traffic/profile constructors or saves.
-import {Game,blocked,W,H} from './world.mjs?v=138';
+import {Game,blocked,W,H} from './world.mjs?v=139';
 import {HOME} from './borough-layout.mjs?v=135';
 import {WORLD_WEST,shadeWorldPerimeter} from './world-bounds.mjs?v=71';
 import {surfaceAt} from './terrain.mjs?v=135';
-import {cameraTarget} from './camera-view.mjs?v=135';
-import {INTERIORS,doorNear,interiorBlocked,EXIT_REACH} from './interiors.mjs?v=138';
+import {cameraTarget} from './camera-view.mjs?v=139';
+import {INTERIORS,doorNear,interiorBlocked,EXIT_REACH} from './interiors.mjs?v=139';
 import {TrackAccess,drawTrackAccess} from './track-access.mjs?v=135';
 import {gateBlocked} from './farm-plan.mjs?v=71';
-import {drawBoroughDetails,drawBoroughForeground,drawTreeCanopies,drawInterior} from './borough-view.mjs?v=138';
-import {drawFarmGround,drawFarmCrops} from './farm-art.mjs?v=138';
-import {drawStingGround,drawStingForeground} from './sting-art.mjs?v=138';
+import {drawBoroughDetails,drawBoroughForeground,drawTreeCanopies,drawInterior} from './borough-view.mjs?v=139';
+import {drawFarmGround,drawFarmCrops} from './farm-art.mjs?v=139';
+import {drawStingGround,drawStingForeground} from './sting-art.mjs?v=139';
 import {WAYFINDING,drawWayfinding} from './wayfinding.mjs?v=135';
-import {drawWorldForeground} from './expansion-view.mjs?v=138';
+import {drawWorldForeground} from './expansion-view.mjs?v=139';
 
 export function createDeveloperWorld(){
  const track=Object.freeze({raised:false,lift:0});

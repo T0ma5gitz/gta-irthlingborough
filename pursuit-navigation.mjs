@@ -1,11 +1,11 @@
-import {bodyClear,sweepClear,routeSample,treeBlocked,sceneryEpoch,measuredRoute,measuredRouteJob,followRoute,chooseRecovery,stepRecovery,obstacleSpeed,movingSpeed} from './npc-driving.mjs?v=135';
+import {bodyClear,sweepClear,routeSample,treeBlocked,sceneryEpoch,measuredRoute,measuredRouteJob,followRoute,chooseRecovery,stepRecovery,obstacleSpeed,movingSpeed} from './npc-driving.mjs?v=139';
 import {W,SURFACES,surfaceAt,roadPoint,nodes,route as roadRoute} from './terrain.mjs?v=135';
 import {navigationFences} from './npc-solids.mjs?v=135';
-import {bodyShape,bodyContact} from './impact-physics.mjs?v=135';
-import {ENGINE_VOICES} from './engine.mjs?v=135';
+import {bodyShape,bodyContact} from './impact-physics.mjs?v=139';
+import {ENGINE_VOICES} from './engine.mjs?v=139';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const contexts=new WeakMap(),STEP=40;
-export {registerSceneryTrees as registerPursuitTrees} from './npc-driving.mjs?v=135';
+export {registerSceneryTrees as registerPursuitTrees} from './npc-driving.mjs?v=139';
 export const PURSUIT_NAV={workPerFrame:96,refreshSeconds:1.2,failedBackoff:2.5,gridStep:STEP};
 // Transient per-world state: no generators/heaps/caches enter saved car objects.
 function context(g){

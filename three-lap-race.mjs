@@ -1,10 +1,10 @@
 import {PenaltyPresentation} from './race-presentation.mjs?v=71';
-import {RaceCollisions} from './race-collisions.mjs?v=135';
-import {CircuitSession,CIRCUIT,TRACK_LENGTH,trackPoint,nearestTrack,allTyresOnGrass,TRACK_EDGE} from './circuit.mjs?v=135';
-import {VEHICLES} from './vehicles.mjs?v=135';
-import {ENGINE_VOICES,accelerationAt} from './engine.mjs?v=135';
-import {bodyShape} from './impact-physics.mjs?v=135';
-import {healthScale} from './vehicle-health.mjs?v=135';
+import {RaceCollisions} from './race-collisions.mjs?v=139';
+import {CircuitSession,CIRCUIT,TRACK_LENGTH,trackPoint,nearestTrack,allTyresOnGrass,TRACK_EDGE} from './circuit.mjs?v=139';
+import {VEHICLES} from './vehicles.mjs?v=139';
+import {ENGINE_VOICES,accelerationAt} from './engine.mjs?v=139';
+import {bodyShape} from './impact-physics.mjs?v=139';
+import {healthScale} from './vehicle-health.mjs?v=139';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),angle=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 export const LIGHT_INTERVAL=.65,LIGHT_FIRST=.5,LIGHTS_OUT=LIGHT_FIRST+4*LIGHT_INTERVAL+1;
 export const GRID_BOXES=[-80,-195,-310].map((d,i)=>{const p=trackPoint(d/TRACK_LENGTH),side=i%2?22:-22;return {x:p.x-Math.sin(p.a)*side,y:p.y+Math.cos(p.a)*side,a:p.a};});

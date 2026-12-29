@@ -1,9 +1,9 @@
 // Scarves, hats, gloves and steaming breath, drawn on top of the existing
 // people. Colours are picked once per person and never change on them.
 import {cover} from './season.mjs?v=112';
-import {vapour,tread} from './snow.mjs?v=138';
-import {bodyShape} from './impact-physics.mjs?v=135';
-import {firTree} from './christmas.mjs?v=138';
+import {vapour,tread} from './snow.mjs?v=139';
+import {bodyShape} from './impact-physics.mjs?v=139';
+import {firTree} from './christmas.mjs?v=139';
 const TAU=Math.PI*2,HATS=['#8f2f3b','#2f5d7c','#3d6b4c','#c98a2e','#5b4a78','#38424f','#b9b2a2','#a34d2c'],SCARVES=['#c8353d','#e0b54a','#3f7f8c','#e8e2d3','#5a8a55','#8c4f86'];
 const kits=new WeakMap();let serial=0;
 const mix=n=>{n=Math.imul(n^(n>>>15),0x2c1b3c6d);n=Math.imul(n^(n>>>12),0x297a2d39);return (n^(n>>>15))>>>0;};
@@ -43,7 +43,7 @@ export function roofSnow(c,car,pose,time,key){
  if(!m){m={at:time,load:cover.depth*(speed>20?.35:.9)};loads.set(car,m);}
  const dt=Math.max(0,Math.min(.2,time-m.at));m.at=time;
  m.load=Math.max(0,Math.min(cover.depth*(speed>20?.4:1),m.load+dt*(cover.fall*.035-(speed>60?.22:0)-(cover.fall?0:.004))));
- if(car.flat||car.model==='forklift')return;const [x,w]=roofs[car.model]||roofs[car.type]||roofs.traffic,{width,length}=bodyShape(car);if(m.load<.03)return;
+ if(car.flat||car.model==='forklift'||car.model==='sleigh')return;const [x,w]=roofs[car.model]||roofs[car.type]||roofs.traffic,{width,length}=bodyShape(car);if(m.load<.03)return;
  c.save();c.translate(pose.x,pose.y);c.rotate(pose.a||0);c.globalAlpha*=Math.min(1,m.load*1.4);
  c.fillStyle='#c3d3df';c.beginPath();c.roundRect(x+1,-width/2+6,w,width-10,6);c.fill();
  c.fillStyle='#f7fbfd';c.beginPath();c.roundRect(x,-width/2+4.5,w,width-10,6);c.fill();

@@ -9,7 +9,7 @@ export const trafficModels={
 };
 const models=Object.keys(trafficModels);
 // Heavy goods never join the ordinary traffic, so they stay out of its draw.
-Object.assign(trafficModels,{lorry:{length:90,width:46,mass:4.5},trailer:{length:186,width:50,mass:5},forklift:{length:56,width:34,mass:1.6}});
+Object.assign(trafficModels,{lorry:{length:90,width:46,mass:4.5},trailer:{length:186,width:50,mass:5},forklift:{length:56,width:34,mass:1.6},sleigh:{length:116,width:44,mass:3.4}});
 // One of each, for one evening at Santa Pod.
 Object.assign(trafficModels,{icecream:{length:94,width:44,mass:2},supercar:{length:84,width:40,mass:1.3},pickup:{length:86,width:38,mass:1.5},boxvan:{length:118,width:48,mass:2.6},caravan:{length:90,width:44,mass:1.1},muscle:{length:104,width:46,mass:1.75}});
 const paints=['#868b90','#efece1','#356999','#ae3935','#e4ae35','#31353b'];
@@ -47,6 +47,7 @@ export const streetProfiles=Object.fromEntries(models.map(model=>{
 }));
 const heavy=profile('Lorry',60,12,1.3,205,21,86,250,'square');
 streetProfiles['street-lorry']={...heavy,...trafficModels.lorry,name:'Lorry',model:'Articulated lorry',axle:32,track:20};
+streetProfiles['street-sleigh']={...heavy,voice:null,...trafficModels.sleigh,name:'Sleigh',model:'Sleigh',axle:36,track:17};
 streetProfiles['street-trailer']={...heavy,voice:null,...trafficModels.trailer,name:'Trailer',model:'Trailer',axle:51,track:22};
 streetProfiles['street-forklift']={...profile('Forklift',34,6,1.6,240,30,74,300,'square'),...trafficModels.forklift,name:'Forklift',model:'Forklift',axle:16,track:14};
 for(const [id,name] of [['pickup','Pickup'],['boxvan','Box Van'],['caravan','Caravan']])streetProfiles['street-'+id]={...profile(name,60,8,1.8,260,27,95,330,'square'),...trafficModels[id],name,model:name,axle:trafficModels[id].length/2-16,track:trafficModels[id].width/2-2};

@@ -1,13 +1,13 @@
-import {bodyClear} from './npc-driving.mjs?v=135';
-import {bodyShape} from './impact-physics.mjs?v=135';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=135';
+import {bodyClear} from './npc-driving.mjs?v=139';
+import {bodyShape} from './impact-physics.mjs?v=139';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=139';
 import {footRoute,clearFootSegment} from './foot-route.mjs?v=96';
-import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=135';
-import {streetKey,streetProfiles,trafficFinish} from './traffic-models.mjs?v=126';
-import {hopLift} from './pedestrian-hop.mjs?v=135';
-import {sayAmbient} from './speech.mjs?v=138';
+import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=139';
+import {streetKey,streetProfiles,trafficFinish} from './traffic-models.mjs?v=139';
+import {hopLift} from './pedestrian-hop.mjs?v=139';
+import {sayAmbient} from './speech.mjs?v=139';
 
-import {makeTrailer,tow} from './towing.mjs?v=111';
+import {makeTrailer,tow} from './towing.mjs?v=139';
 import {EAST_PARKED} from './parked-east.mjs?v=135';
 
 const pose=p=>({x:p.x,y:p.y,a:p.a});
@@ -89,15 +89,17 @@ export class VehicleAccess {
   return car;
  }
  remove(v){
+  // Nobody clears that away. It goes back to the farm instead.
+  if(v.model==='sleigh'){v.recall=true;return;}
   const i=this.cars.indexOf(v);if(i<0)return;
   this.cars.splice(i,1);this.g.impacts.clear(v);this.g.collisionFX.clear(v);
-  if(v.trailer)this.remove(v.trailer);
+  if(v.trailer?.model==='sleigh')v.trailer.lost=true;else if(v.trailer)this.remove(v.trailer);
   if(this.g[v.key]===v)this.detach(v);
  }
  // The car parks across the river take no part in anything until someone is near.
  awake(){const p=this.g.actor||this.g.player;return this.cars.filter(v=>!(v.cab||v).sleeps||Math.abs(v.x-p.x)<2000&&Math.abs(v.y-p.y)<2000);}
  // Once everything has been pushed about, bring each trailer back to its pin.
- follow(){for(const v of this.cars)if(v.trailer){tow(this.g,v,true);v.trailer.speed=this.g.inCar&&this.g.car===v?v.speed:0;v.trailer.blink=v.blink;this.g.impacts.clear(v.trailer);}}
+ follow(){for(const v of new Set([...this.cars,...this.g.vehicles]))if(v.trailer){tow(this.g,v,true);v.trailer.speed=this.g.inCar&&this.g.car===v?v.speed:0;v.trailer.blink=v.blink;this.g.impacts.clear(v.trailer);}}
  detach(v){
   const g=this.g;delete g[v.key];g.activeVehicle=this.lastOwned;g.inCar=false;this.onFootLoan=true;
  }
@@ -206,6 +208,7 @@ export class VehicleAccess {
     else v.alarmLit=v.alarmAge%.36<.18;
    }
    if(this.sequence?.v===v||g.inCar&&g.car===v)continue;
+   if(v.trailer?.model==='sleigh'&&distance(v,g.mapActor)<1500){v.abandoned=0;v.blink=false;continue;}
    v.abandoned=(v.abandoned||0)+dt;v.blink=v.abandoned>=9&&Math.floor((v.abandoned-9)*14)%2===0;
    if(v.abandoned>=10-1e-8)this.remove(v);
   }

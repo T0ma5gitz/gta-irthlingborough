@@ -2,22 +2,23 @@
 // by missions, police, traffic or Pookie. The one thing it moves is the handful
 // of named regulars, who used to stand frozen on their spots.
 import {winter} from './season.mjs?v=112';
-import {PLAZA} from './living-world.mjs?v=138';
+import {PLAZA} from './living-world.mjs?v=139';
 import {PARK_BENCHES,OUTSKIRT_NPCS as TOWN_NPCS} from './outskirts-plan.mjs?v=122';
 import {EAST_NPCS,strolling} from './east-places.mjs?v=135';
+import {FARM_SHOPPERS} from './farm-shop-room.mjs?v=139';
 import {STOP_VISITORS} from './stop-rooms.mjs?v=135';
 import {PRISON_VISITORS,PONG,ping} from './prison-rooms.mjs?v=128';
 import {POWER_VISITORS} from './power-rooms.mjs?v=137';
 const OUTSKIRT_NPCS=[...TOWN_NPCS,...EAST_NPCS];
 import {NATURE} from './borough-layout.mjs?v=135';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=138';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=139';
 import {surfaceAt,onRoad} from './terrain.mjs?v=135';
-import {evade} from './pedestrian-hop.mjs?v=135';
-import {withinVehicle} from './walk-clearance.mjs?v=135';
-import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=138';
+import {evade} from './pedestrian-hop.mjs?v=139';
+import {withinVehicle} from './walk-clearance.mjs?v=139';
+import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=139';
 import {inArea} from './frame-space.mjs?v=90';
-import {umbrella} from './rain-art.mjs?v=135';
-import {contentActors} from './optional-content.mjs?v=138';
+import {umbrella} from './rain-art.mjs?v=139';
+import {contentActors} from './optional-content.mjs?v=139';
 
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -26,7 +27,7 @@ const UP=-Math.PI/2,DOWN=Math.PI/2,LEFT=Math.PI,RIGHT=0;
 // ---- Shop, church and restaurant visitors ---------------------------------
 // Each route is [x, y, seconds to linger, facing while lingering].
 export const VISITORS={
- 'power-station':POWER_VISITORS,prison:PRISON_VISITORS,'truck-stop':STOP_VISITORS,
+ 'power-station':POWER_VISITORS,prison:PRISON_VISITORS,'truck-stop':STOP_VISITORS,'farm-shop':FARM_SHOPPERS,
  market:[
   {color:'#b98f9e',speed:44,route:[[72,185,5,RIGHT],[72,285,6,RIGHT],[72,362,1.2],[150,362,2.5,UP],[72,362,.2]]},
   {color:'#8f9cc2',speed:40,route:[[220,300,5,RIGHT],[220,190,6,LEFT],[220,124,.2],[262,124,4,UP],[220,124,.2]]},

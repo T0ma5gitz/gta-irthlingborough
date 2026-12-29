@@ -1,14 +1,14 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
-import {Game} from './world.mjs?v=138';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=138';
+import {Game} from './world.mjs?v=139';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=139';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=71';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=138';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=139';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
 import {WAYFINDING} from './wayfinding.mjs?v=135';
 import {CHIP_FAN} from './chips-easter-egg.mjs?v=135';
-import {VEHICLE_IDS} from './vehicles.mjs?v=135';
+import {VEHICLE_IDS} from './vehicles.mjs?v=139';
 import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=135';
 import {HOME} from './borough-layout.mjs?v=135';
 import {SIDE_DOOR} from './base-room.mjs?v=125';
@@ -48,6 +48,11 @@ export const CHAPTERS=[
  {id:'cranetoy',act:2,name:'Odd job · The crane, whenever you like',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:9300,y:5010,a:Math.PI},jobs:{crane:{found:true,done:true}}},
  {id:'giantjob',act:2,name:'Odd job · Isaaczilla',two:'free',as:'isaac',done:['Do Not Pull'],at:{x:640,y:850,a:-Math.PI/2},room:'power-station'},
  {id:'gianttoy',act:2,name:'Odd job · Isaaczilla, whenever you like',two:'free',as:'isaac',done:['Do Not Pull'],at:{x:640,y:850,a:-Math.PI/2},room:'power-station',jobs:{giant:{found:true,done:true}}},
+ {id:'worthstart',act:2,name:'Odd job · The Troubled Father',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:2348,y:3250,a:-Math.PI/2}},
+ {id:'worthshop',act:2,name:'Odd job · The farm shop',two:'free',as:'lewis',done:['A Day at the Pod'],at:{x:285,y:400,a:-Math.PI/2},room:'farm-shop',car:{x:10960,y:5932,a:Math.PI},jobs:{worth:{found:true,met:true}}},
+ {id:'worthsleigh',act:2,name:'Odd job · The sleigh',two:'free',as:'isaac',done:['A Day at the Pod'],at:{x:10985,y:5985,a:-Math.PI/2},car:{x:10925,y:5932,a:Math.PI},jobs:{worth:{found:true,met:true,paid:true,sleigh:{x:11084,y:5930,a:Math.PI}}}},
+ {id:'worthhome',act:2,name:'Odd job · Nearly there',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:1712,y:3250,a:0},car:{x:1760,y:3280,a:0},jobs:{worth:{found:true,met:true,paid:true,sleigh:{x:1635,y:3280,a:0}}}},
+ {id:'worthlit',act:2,name:'Odd job · A day later',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:2348,y:3300,a:-Math.PI/2},jobs:{worth:{found:true,done:true,lit:true}}},
  {id:'giantwreck',act:2,name:'Odd job · Steve putting it back together',two:'free',as:'isaac',done:['Do Not Pull'],at:{x:640,y:850,a:-Math.PI/2},room:'power-station',jobs:{giant:{found:true,done:true,wreck:{left:700}}}},
  {id:'jobgate',act:2,name:'Odd job · Larry at the works gate',two:'free',as:'lewis',done:['You Alright, Larry?'],at:{x:7051,y:3440,a:Math.PI/2},quest:{id:'larryjob',phase:'drive'}},
  {id:'jobfetch',act:2,name:'Odd job · Fetching the high-vis',two:'free',as:'lewis',done:['You Alright, Larry?'],at:{x:6900,y:3930,a:Math.PI},quest:{id:'larryjob',phase:'fetch'}},
@@ -126,6 +131,7 @@ export function chapterSave(id){
   if(chapter.over){const at={interior:'home',routine:false,away:0};save.family.records={lewis:{...at,x:241,y:326,a:Math.PI},isaac:{...at,x:158,y:355,a:Math.PI}};Object.assign(save,{interior:'home',player:{x:199,y:265,a:Math.PI/2,walk:0}});}
   if(chapter.as==='charlie'&&!chapter.done)Object.assign(save.vehicles?.rs3||save.rs3||{},{x:FORECOURT.x+40,y:FORECOURT.y,a:Math.PI,speed:0});
   if(chapter.id.startsWith('crane')){const v=save.vehicles?.clio||save.clio;if(v)Object.assign(v,{x:9790,y:4836,a:Math.PI,speed:0});}
+  if(chapter.car){const v=save.vehicles?.clio||save.clio;if(v)Object.assign(v,{...chapter.car,speed:0});}
   if(chapter.room)save.interior=chapter.room;
   // Later chapters begin on the Sunday the call came.
   if(['quiet','drive','plan'].includes(chapter.two)){save.worldMinutes=790;save.weather={seed:141,day:2,fixed:3660};if(chapter.two==='quiet')Object.assign(save,{interior:'home',player:{x:262,y:300,a:Math.PI*.6,walk:0}});}

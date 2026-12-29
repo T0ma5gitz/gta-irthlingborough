@@ -5,10 +5,10 @@ import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {winter} from './season.mjs?v=112';
 import {FARMYARD,LODGE,TREE_BARN,COCOA,FIRE,NETTER,TRACTOR,FARM_CARS,LOGS,SALE,ROWS,FAR_ROWS,MAZE,HEDGES,FARM_RAILS} from './yards-plan.mjs?v=135';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,tarmac,block,pane,car,signBoard} from './east-kit.mjs?v=135';
-import {standing} from './power-art.mjs?v=137';
-import {festoon} from './pod-art.mjs?v=137';
-import {firTree} from './christmas.mjs?v=138';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,tarmac,block,pane,car,signBoard} from './east-kit.mjs?v=139';
+import {standing} from './power-art.mjs?v=139';
+import {festoon} from './pod-art.mjs?v=139';
+import {firTree} from './christmas.mjs?v=139';
 const TAU=Math.PI*2,F=FARMYARD,at=(c,x,y,a,f)=>{c.save();c.translate(x,y);c.rotate(a);f();c.restore();};
 export function drawTreeFarmGround(c,a){
  if(!seen(F,a,60))return;
@@ -26,7 +26,7 @@ export function drawTreeFarmGround(c,a){
 function lodge(c){
  const b=LODGE,{x,y,w,h,front}=b,v=y+h-front;block(c,b);for(let k=0;k<6;k++){box(c,x,v+2+k*8.6,w,7.4,k%2?'#a8774c':'#b98558',3);dot(c,x+2,v+6+k*8.6,3.7,'#d1a06a');dot(c,x+w-2,v+6+k*8.6,3.7,'#d1a06a');}
  for(const p of b.panes){box(c,p.x-5,p.y-5,p.w+10,p.h+10,'#6b4a35',1);pane(c,p.x,p.y,p.w,p.h,2,'#ffdf9e','#6b4a35');box(c,p.x-4,p.y+p.h+2,p.w+8,6,'#4f7f4a',2);for(let k=0;k<5;k++)dot(c,p.x+2+k*9,p.y+p.h+3,2.3,k%2?'#d8343d':'#f6f1e3');}
- const d=x+w/2;box(c,d-19,y+h-42,38,42,'#6b4a35',2);box(c,d-15,y+h-38,30,38,'#3f6b4f',1);dot(c,d+10,y+h-18,2,'#e8c35a');c.strokeStyle='#2f7a48';c.lineWidth=4;c.beginPath();c.arc(d,y+h-26,7.5,0,TAU);c.stroke();dot(c,d,y+h-18,2.6,'#d8343d');box(c,d-28,y+h-1,56,7,'#c3a57a',1);box(c,x+w-40,y+16,20,22,'#8d6a5c',1);box(c,x+w-43,y+12,26,6,'#a98a7a',1);dot(c,x+w-30,y+15,5,'#2b2522');
+ const d=x+w/2;box(c,d-19,y+h-42,38,42,'#6b4a35',2);box(c,d-15,y+h-38,30,38,'#3f6b4f',1);dot(c,d+10,y+h-18,2,'#e8c35a');c.strokeStyle='#2f7a48';c.lineWidth=4;c.beginPath();c.arc(d,y+h-26,7.5,0,TAU);c.stroke();dot(c,d,y+h-18,2.6,'#d8343d');box(c,d-28,y+h-1,56,7,'#c3a57a',1);box(c,d-35,v-9,70,14,'#4a2f1f',2);box(c,d-33,v-7,66,10,'#7a4e2f',1);words(c,'FARM SHOP',d,v+1.2,8.6,'#ffe2a4',62);box(c,x+w-40,y+16,20,22,'#8d6a5c',1);box(c,x+w-43,y+12,26,6,'#a98a7a',1);dot(c,x+w-30,y+15,5,'#2b2522');
 }
 function barn(c){
  const b=TREE_BARN,{x,y,w,h,front}=b,v=y+h-front;block(c,b);for(let u=x+9;u<x+w;u+=11)line(c,u,v+4,u,y+h-3,'#7d3229',2);box(c,x+42,v+10,102,front-10,'#2a211c',1);for(const u of [x+18,x+146]){box(c,u,v+10,24,front-12,'#b5564a',1);line(c,u+2,v+13,u+22,y+h-6,'#f1e6d2',2.4);line(c,u+22,v+13,u+2,y+h-6,'#f1e6d2',2.4);c.strokeStyle='#f1e6d2';c.lineWidth=2;c.strokeRect(u+1,v+11,22,front-14);}
