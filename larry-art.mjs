@@ -1,10 +1,10 @@
 // Everything Lewis's day at work needs drawing: things to hide behind, what the
 // workers can see, the loading yard, and the transporter left at the bridge.
-import {box,dot,line,oval,words,hash,about} from './east-kit.mjs?v=126';
-import {drawTraffic} from './traffic-art.mjs?v=126';
+import {box,dot,line,oval,words,hash,about} from './east-kit.mjs?v=127';
+import {drawTraffic} from './traffic-art.mjs?v=127';
 import {VIEW,COVER,BLOCKADE,BLOCKADE_CONES,GATE,ROOM,ICE,CRANE,hookAt,CRATES,SHUTTER,FOOT,PARKED,CONES,HOOK,sightLine} from './larry-plan.mjs?v=125';
 import {cover} from './season.mjs?v=112';
-import {STACKS} from './stacks-art.mjs?v=126';
+import {STACKS} from './stacks-art.mjs?v=127';
 const TAU=Math.PI*2,PI=Math.PI;
 const near=(a,b,pad=24)=>b.x+b.w/2+pad>a.left&&b.x-b.w/2-pad<a.right&&b.y+b.h/2+pad>a.top&&b.y-b.h/2-pad<a.bottom;
 function ice(c,time){
@@ -73,13 +73,13 @@ export function drawLarryGround(c,g,area,time=0){
 }
 // The people, and the lorry while it is still coming out of the building.
 export function drawLarryActors(c,g,person,drawCar){
- const q=g.story?.two?.quest;if(!q||g.interior||q.id==='charlie')return;
+ const q=g.story?.two?.quest;if(!q||g.interior||q.id!=='larry')return;
  if(q.phase==='reveal'&&q.rig){const inside=q.rig.trailer.y<5210;c.save();if(inside){c.beginPath();c.rect(SHUTTER.x+1,SHUTTER.y+SHUTTER.h*(1-q.shutter),SHUTTER.w-2,SHUTTER.h+2);c.rect(SHUTTER.x-900,SHUTTER.y+SHUTTER.h,1500,700);c.clip();}drawCar(c,q.rig.trailer);drawCar(c,q.rig);c.restore();}
  for(const p of q.actors)if(p.visible!==false){person(c,p,p.color,p.foreman?1.2:1.1,p.trim);if(p.alert){c.save();c.translate(p.x,p.y-34);words(c,'!',0,0,26,'#ff5a4c',40);c.restore();}}
 }
 // ---- Overhead: the hook, the keys and anything that has gone off -----------------
 export function drawLarryOver(c,g,time=0){
- const q=g.story?.two?.quest;if(!q||g.interior||q.id==='charlie')return;
+ const q=g.story?.two?.quest;if(!q||g.interior||q.id!=='larry')return;
  if(q.yardUp){
   const h=hookAt(q.clock),still=q.state.loaded>=3&&q.phase!=='crate';const x=still?CRANE.x:h.x,y=CRANE.y,top=y-150;
   // Where it is hanging, plain on the ground, then the thing itself.

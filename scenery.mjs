@@ -1,13 +1,13 @@
-import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=126';
-import {DECOR} from './christmas.mjs?v=126';
+import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=127';
+import {DECOR} from './christmas.mjs?v=127';
 import {poles} from './street-fixtures.mjs?v=125';
-import {GLOBO_TREES} from './globo.mjs?v=126';
-import {HIGH_STREET_BEDS,HIGH_STREET_BEACONS,plazaBeds} from './living-world-art.mjs?v=126';
-import {PLAZA} from './living-world.mjs?v=126';
+import {GLOBO_TREES} from './globo.mjs?v=127';
+import {HIGH_STREET_BEDS,HIGH_STREET_BEACONS,plazaBeds} from './living-world-art.mjs?v=127';
+import {PLAZA} from './living-world.mjs?v=127';
 import {PARK_BENCHES} from './outskirts-plan.mjs?v=122';
 import {StaticGrid} from './frame-space.mjs?v=90';
-import {lampLevel} from './world-clock.mjs?v=114';
-import {bodyShape} from './impact-physics.mjs?v=126';
+import {lampLevel} from './world-clock.mjs?v=127';
+import {bodyShape} from './impact-physics.mjs?v=127';
 import {Fragments} from './scenery-debris.mjs?v=112';
 
 // Breaking load, fraction of normal velocity absorbed, relative inertia.

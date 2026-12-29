@@ -1,5 +1,5 @@
-import {bodyShape} from './impact-physics.mjs?v=126';
-import {VEHICLES} from './vehicles.mjs?v=126';
+import {bodyShape} from './impact-physics.mjs?v=127';
+import {VEHICLES} from './vehicles.mjs?v=127';
 
 import {BUILDINGS} from './borough-plan.mjs?v=125';
 import {REPAIR_BAY} from './borough-layout.mjs?v=125';
@@ -139,7 +139,7 @@ export function drawRepairs(c,g,person,still=false){
 
 export function mechanicSpeech(c,g,camera,w,h){
  const r=g.repair;
- if(!r||r.elapsed<1||r.elapsed>=4)return;
+ if(!r||r.elapsed<(r.verdict?3.35:1)||r.elapsed>=(r.verdict?4.95:4))return;
  const actor=mechanics(garage,g[r.id],r.elapsed).find(p=>p.speaker);
  drawAmbientSpeech(c,{speech:{voices:()=>[{actor,text:r.line}]}},camera,w,h);
 }

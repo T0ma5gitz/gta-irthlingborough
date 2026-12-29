@@ -1,6 +1,6 @@
-import {garageInfo} from './home-garage.mjs?v=126';
-import {raceTime} from './circuit.mjs?v=126';
-import {inventoryPicture,inventoryItem,collectibleNotices} from './inventory.mjs?v=126';
+import {garageInfo} from './home-garage.mjs?v=127';
+import {raceTime} from './circuit.mjs?v=127';
+import {inventoryPicture,inventoryItem,collectibleNotices} from './inventory.mjs?v=127';
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export class PatchUI {
  constructor(api){this.api=api;this.unlocks=[];this.unlock=null;this.item=null;this.items=[];this.tutorial=false;this.garageIndex=0;this.garageTarget=null;this.garageScrollTimer=null;

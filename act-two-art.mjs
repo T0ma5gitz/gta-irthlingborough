@@ -1,18 +1,20 @@
 // The drawing Act 2's opening needs inside the ordinary world: the hole in the
 // cave wall, the welcome at the Cross, and Charlie in his armchair.
-import {TUNNEL,LADDER} from './act-two-story.mjs?v=126';
-import {drawSideDoor} from './base-art.mjs?v=126';
+import {TUNNEL,LADDER} from './act-two-story.mjs?v=127';
+import {drawSideDoor} from './base-art.mjs?v=127';
 import {ACT} from './act.mjs?v=112';
-import {drawCharlieGround,drawCharlieActors} from './charlie-art.mjs?v=126';
-import {drawIsaacActors} from './isaac-art.mjs?v=126';
-import {drawLarryGround,drawLarryActors} from './larry-art.mjs?v=126';
+import {drawCharlieGround,drawCharlieActors} from './charlie-art.mjs?v=127';
+import {drawIsaacActors} from './isaac-art.mjs?v=127';
+import {drawFinaleGround,drawFinaleActors} from './finale-art.mjs?v=127';
+import {drawBridgeCrew} from './bridge-crew.mjs?v=127';
+import {drawLarryGround,drawLarryActors} from './larry-art.mjs?v=127';
 const TAU=Math.PI*2;
 const box=(c,x,y,w,h,k,r=2)=>{c.fillStyle=k;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const dot=(c,x,y,r,k)=>{c.fillStyle=k;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};
 const rnd=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s);};
-export function drawActTwoGround(c,area,g=null,time=0){if(ACT>1&&g&&area){drawLarryGround(c,g,area,time);drawCharlieGround(c,g,area,time);}if(ACT>1&&(!area||area.left<3110&&area.right>3060&&area.top<4900&&area.bottom>4820))drawSideDoor(c);}
-export function drawActTwoActors(c,g,person,drawCar){
- const two=g.story.two;drawLarryActors(c,g,person,drawCar);drawIsaacActors(c,g);drawCharlieActors(c,g,person,drawCar,g.time);if(!two||!two.vehicles.length&&!two.actors.length||g.interior)return;
+export function drawActTwoGround(c,area,g=null,time=0){if(ACT>1&&g&&area){drawLarryGround(c,g,area,time);drawCharlieGround(c,g,area,time);drawFinaleGround(c,g,area);}if(ACT>1&&(!area||area.left<3110&&area.right>3060&&area.top<4900&&area.bottom>4820))drawSideDoor(c);}
+export function drawActTwoActors(c,g,person,drawCar,body){
+ const two=g.story.two;drawLarryActors(c,g,person,drawCar);drawIsaacActors(c,g);drawCharlieActors(c,g,person,drawCar,g.time);drawFinaleActors(c,g,person,drawCar,body,g.time);drawBridgeCrew(c,g,person);if(!two||!two.vehicles.length&&!two.actors.length||g.interior)return;
  for(const car of two.vehicles)if(car.visible)drawCar(c,car,false,true);
  for(const p of two.actors)if(p.visible!==false)person(c,p,p.color,p.chief?1.16:1.08,p.trim);
 }

@@ -3,12 +3,13 @@
 // when it has finished.
 import {DigScene} from './scene-dig.mjs?v=118';
 import {TitleScene} from './scene-title.mjs?v=114';
-import {WriteScene,PlanScene,TickScene,LookScene} from './scene-board.mjs?v=125';
+import {WriteScene,PlanScene,TickScene,LookScene} from './scene-board.mjs?v=127';
 import {VisitScene} from './scene-visit.mjs?v=118';
 import {KeypadScene,FaceScene} from './scene-keypad.mjs?v=123';
 import {PosterScene,PodCardScene,DragScene} from './scene-pod.mjs?v=126';
+import {DarkScene,DetonateScene} from './scene-finale.mjs?v=127';
 import {portraitOf} from './brother-look.mjs?v=114';
-const KINDS={dig:DigScene,title:TitleScene,write1:WriteScene,write2:WriteScene,plan:PlanScene,visit:VisitScene,tick:TickScene,board:LookScene,keypad:KeypadScene,face:FaceScene,poster:PosterScene,podcard:PodCardScene,drag:DragScene};
+const KINDS={dig:DigScene,title:TitleScene,write1:WriteScene,write2:WriteScene,plan:PlanScene,visit:VisitScene,tick:TickScene,board:LookScene,keypad:KeypadScene,face:FaceScene,poster:PosterScene,podcard:PodCardScene,drag:DragScene,dark:DarkScene,detonate:DetonateScene};
 export const readingTime=text=>1.5+text.length*.055;
 const FACES={Guard:'assets/portraits/guard.svg'};
 const faceOf=name=>(FACES[name]||portraitOf(name.toLowerCase()))+'?v=114';
@@ -28,7 +29,7 @@ export class SceneLayer{
  }
  get open(){return !!this.scene;}
  // The visit happens in the real room, so the room has to be drawn behind it.
- get clear(){return ['visit','keypad','podcard','drag'].includes(this.kind);}
+ get clear(){return ['visit','keypad','podcard','drag','detonate'].includes(this.kind);}
  begin(kind,g){
   this.kind=kind;this.g=g;this.keys.clear();this.drag=null;this.say(null);this.tip('');this.act('');this.fade(0);this.rest(null);this.root.dataset.kind=kind;for(const n of this.root.querySelectorAll('.scene-next'))n.dataset.word=this.touch()?'TAP':'CLICK';this.t=0;this.resize();
   this.scene=new KINDS[kind](this,kind,g);

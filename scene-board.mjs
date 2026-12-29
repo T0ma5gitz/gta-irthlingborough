@@ -68,9 +68,16 @@ export class PlanScene extends BoardScene{
 }
 // A good look at it, for as long as he likes.
 export class LookScene extends BoardScene{
- constructor(layer,kind,g){super(layer);this.state=g?.story?.two?.board||PLANNED;}
- step(dt){this.t+=dt;if(this.t>.35&&!this.asked){this.asked=true;this.l.rest(()=>{this.away=.001;});}if(this.away)this.away+=dt;this.l.fade(this.t<.3?1-this.t/.3:clamp((this.away||0)/.25));if(this.away>.28)this.l.finish();}
- draw(c,w,h){this.board(c,w,h,this.state);}
+ constructor(layer,kind,g){super(layer);this.state=g?.story?.two?.board||PLANNED;const two=g?.story?.two;this.two=two?.primed&&two.state.said.pieces?two:null;}
+ // Everything is on the board. All that is left is to do it.
+ action(){
+  if(!this.two||this.ask||this.away)return;const l=this.l;l.rest(null);l.act('');l.sound.play('click');const a=this.ask=document.createElement('div');a.className='scene-ask';a.setAttribute('role','dialog');a.setAttribute('aria-label','Commence breakout?');a.innerHTML='<strong>Commence breakout?</strong><p>There’s no going back until Grandma’s home.</p><div><button type="button" class="yes">Let’s do it</button><button type="button" class="no">Not yet</button></div>';
+  a.querySelector('.yes').onclick=e=>{e.stopPropagation();if(this.away)return;this.two.committed=true;l.sound.play('found');this.leave();this.away=.001;};a.querySelector('.no').onclick=e=>{e.stopPropagation();this.leave();l.act('COMMENCE BREAKOUT');l.rest(()=>{this.away=.001;l.act('');});};l.root.append(a);a.querySelector('.yes').focus({preventScroll:true});
+ }
+ leave(){this.ask?.remove();this.ask=null;}
+ key(e,down){if(!this.ask)return false;if(!down||e.repeat)return true;if(e.code==='Escape'){this.ask.querySelector('.no').click();return true;}if(['Enter','Space'].includes(e.code)){(document.activeElement?.classList.contains('no')?this.ask.querySelector('.no'):this.ask.querySelector('.yes')).click();return true;}if(['Tab','ArrowLeft','ArrowRight'].includes(e.code)){const n=this.ask.querySelector('.no'),y=this.ask.querySelector('.yes');(document.activeElement===y?n:y).focus();return true;}return true;}
+ step(dt){this.t+=dt;if(this.t>.35&&!this.asked){this.asked=true;this.l.rest(()=>{this.away=.001;this.l.act('');});if(this.two)this.l.act('COMMENCE BREAKOUT');}if(this.away)this.away+=dt;this.l.fade(this.t<.3?1-this.t/.3:clamp((this.away||0)/.25));if(this.away>.28)this.l.finish();}
+ draw(c,w,h){this.board(c,w,h,this.state,this.two?84:0);}
 }
 // A job done: the tick. Lewis, given a pen, gets carried away.
 export class TickScene extends BoardScene{

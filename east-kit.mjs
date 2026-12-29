@@ -102,6 +102,7 @@ export function chequers(c,x,y,w,h,n,m){c.fillStyle='#f3f0e8';c.fillRect(x,y,w,h
 
 // Hard hats, caps and hi-vis, painted over a person already facing east.
 export function workwear(c,kit){
+ if(kit==='officer-bare')return;
  // Everybody at Santa Pod has dressed for it.
  if(kit==='podfather'){c.strokeStyle='#c9c4b6';c.lineWidth=1;c.beginPath();c.moveTo(-6,0);c.lineTo(5,0);c.stroke();box(c,-7,-9.6,3,19.2,'#e2ddd0',1);dot(c,4,0,6.5,'#1b191b');oval(c,2.6,-.6,4.4,4.6,'#38333a');line(c,1,-2.6,6,-2.2,'#5b535c',1);box(c,8,-5,3,10,'#101418',1.4);box(c,8.6,-4.4,1.6,3.6,'#d6ecf4',.6);box(c,8.6,.8,1.6,3.6,'#a9d3e2',.6);return;}
  // Crash helmets, in whatever colour the car is.

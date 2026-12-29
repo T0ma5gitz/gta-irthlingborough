@@ -1,15 +1,15 @@
 // What Charlie's mission needs drawing in the ordinary world.
-import {box,dot,line,oval,words,shape,shutter} from './east-kit.mjs?v=126';
+import {box,dot,line,oval,words,shape,shutter} from './east-kit.mjs?v=127';
 import {DOOR,POSTER,POD_DAY,GATES,DRIFT_LINE,PER_GATE,LANE_SHUT,ENTRY,TRACK} from './charlie-plan.mjs?v=126';
-import {drawBeast,drawSheet} from './pod-cars.mjs?v=126';
+import {drawBeast,drawSheet} from './pod-cars.mjs?v=127';
 import {PAD,BOWL} from './pod-plan.mjs?v=125';
 import {trafficModels} from './traffic-models.mjs?v=126';
-import {bodyShape} from './impact-physics.mjs?v=126';
-import {drawVehicleExplosion} from './vehicle-health.mjs?v=126';
+import {bodyShape} from './impact-physics.mjs?v=127';
+import {drawVehicleExplosion} from './vehicle-health.mjs?v=127';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const mine=g=>{const q=g.story?.two?.quest;return q?.id==='charlie'?q:null;};
 const seen=(a,x,y,w,h,e=40)=>x<a.right+e&&x+w>a.left-e&&y<a.bottom+e&&y+h>a.top-e;
-export const beastBody=draw=>(c,p)=>draw(c,{type:'rs3',...p,speed:0,hp:100},true);
+export const beastBody=draw=>(c,p)=>draw(c,{type:'rs3',bare:true,...p,speed:0,hp:100},true);
 // Where it was: two torn corners and a cleaner patch of wall.
 function posterGone(c){const {x,y,w,h}=POSTER;c.globalAlpha=.16;box(c,x,y,w,h,'#fff',0);c.globalAlpha=1;shape(c,[[x,y],[x+7,y],[x+2,y+3],[x,y+8]],'#f3e8c8');shape(c,[[x+w,y],[x+w-5,y],[x+w-2,y+3],[x+w,y+6]],'#f3e8c8');}
 function wallPoster(c){const {x,y,w,h}=POSTER;box(c,x+1.5,y+2,w,h,'#0000003a',0);box(c,x,y,w,h,'#f3e8c8',0);box(c,x+1.4,y+1.4,w-2.8,6,'#1f3f8f',0);words(c,'SANTA POD',x+w/2,y+4.8,4,'#fff',w-4);words(c,'WINTER',x+w/2,y+12,5,'#c8322a',w-4);words(c,'SHOWDOWN',x+w/2,y+16.6,4,'#c8322a',w-4);box(c,x+3,y+19.4,w-6,6,'#ffce4a',0);words(c,'£10,000',x+w/2,y+22.8,4.6,'#191c22',w-7);words(c,'TONIGHT',x+w/2,y+28.6,4.4,'#191c22',w-6);}

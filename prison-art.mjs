@@ -1,7 +1,9 @@
 import {winter} from './season.mjs?v=112';
+import {BLACKOUT} from './blackout.mjs?v=127';
+import {drawGateWreck} from './finale-art.mjs?v=127';
 import {PRISON,BLOCK,PRISON_DOOR,YARD_DOOR,PRISON_BUILDINGS,TOWERS,SWEEPS,sweepAt,CAGE,HELIPAD,PRISON_FLOODS,VANS,CRATES,OLD_VAN,CARTS,BENCHES,WEIGHTS,TUNNEL,PRISON_WALLS,CAGE_FENCES,PRISON_INTERCOM,VISITOR_BAYS} from './prison-plan.mjs?v=118';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,tarmac,hatch,block,bricks,pane,fan,fence,car,flood,signBoard} from './east-kit.mjs?v=126';
-import {standing} from './power-art.mjs?v=126';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,tarmac,hatch,block,bricks,pane,fan,fence,car,flood,signBoard} from './east-kit.mjs?v=127';
+import {standing} from './power-art.mjs?v=127';
 const TAU=Math.PI*2,G=PRISON.gate,stone='#c9bda6';
 export function crest(c,x,y,s=1){c.save();c.translate(x,y);c.scale(s,s);shape(c,[[-15,-14],[15,-14],[15,4],[0,19],[-15,4]],'#d9b45c');shape(c,[[-12,-11],[12,-11],[12,3],[0,15],[-12,3]],'#27405c');line(c,-7,-6,7,8,'#e8dfc6',3);line(c,7,-6,-7,8,'#e8dfc6',3);dot(c,-7,-6,3.2,'#e8dfc6');dot(c,7,-6,3.2,'#e8dfc6');box(c,-10,-23,20,8,'#d9b45c',1);for(const u of [-8,0,8])dot(c,u,-24,2.4,'#f0d27e');c.restore();}
 export function drawPrisonGround(c,a){
@@ -72,7 +74,7 @@ function tower(c,t){
  dot(c,x-4,top-2,4,'#d5b28a');box(c,x-10,top+1,12,6,'#34465a',2);box(c,x-9,top-8,10,4,'#1d2631',1);for(let u=x-36;u<=x+37;u+=9)line(c,u,top+10,u,top+24,'#9aa5ab',1.6);line(c,x-37,top+10,x+37,top+10,'#b7c1c6',2.4);
  shape(c,[[x-38,top-18],[x-24,top-38],[x+24,top-38],[x+38,top-18]],'#343d45');shape(c,[[x-34,top-20],[x-22,top-36],[x+22,top-36],[x+34,top-20]],'#59646c');line(c,x,top-38,x,top-58,'#8b979f',2);
 }
-const lampAt=t=>({x:t.x,y:t.y-t.h-26});
+export const lampAt=t=>({x:t.x,y:t.y-t.h-26});
 function gates(c,open){
  const {x,y,half}=G,h=78;
  // Two steel leaves on rollers, sliding into the turrets.
@@ -88,9 +90,9 @@ function turrets(c,open,time=0){
 }
 export function drawPrisonForeground(c,g,a,time){
  if(!seen({x:PRISON.x-40,y:PRISON.y-260,w:PRISON.w+80,h:PRISON.h+300},a,40))return;
- const t=c.still?0:time,open=g.east?.gates.prison||0,cap=winter?g.clock.light.wet:0;
+ const t=c.still?0:time,open=g.east?.gates.prison||0,cap=winter?g.clock.light.wet:0,night=BLACKOUT.on?g.story?.two?.finale:null;
  for(const s of PRISON_WALLS.slice(0,2))fence(c,s,'wall',a);
- if(about(G,a,140,170,140,40)){gates(c,open);turrets(c,open,t);}
+ if(about(G,a,140,170,140,40)){if(g.story?.two?.finale?.smashed)drawGateWreck(c,G);else gates(c,open);turrets(c,open,t);}
  for(const s of CAGE_FENCES)fence(c,s,'high',a);
  if(seen(CAGE,a,60)){const p=CAGE;c.strokeStyle='#c4cfd366';c.lineWidth=1;c.beginPath();for(let u=p.x+22;u<p.x+p.w;u+=22){c.moveTo(u,p.y-24);c.lineTo(u,p.y+p.h-24);}for(let v=p.y;v<p.y+p.h;v+=22){c.moveTo(p.x,v-24);c.lineTo(p.x+p.w,v-24);}c.stroke();for(let k=1;k<3;k++){line(c,p.x+p.w*k/3,p.y-24,p.x+p.w*k/3,p.y+p.h-24,'#7f8c92',3);}line(c,p.x,p.y+p.h/2-24,p.x+p.w,p.y+p.h/2-24,'#7f8c92',3);
   for(const s of [-1,1]){const u=p.x+p.w/2+s*(p.w/2-22);line(c,u,p.y+182,u,p.y+122,'#59656e',4);box(c,u-(s<0?1:5),p.y+106,6,32,'#f0ede2',1);c.strokeStyle='#e8622a';c.lineWidth=2.6;c.beginPath();c.ellipse(u-s*12,p.y+128,9,5,0,0,TAU);c.stroke();}}
@@ -99,10 +101,10 @@ export function drawPrisonForeground(c,g,a,time){
  for(const f of PRISON_FLOODS)if(about(f,a,60,150,60,20))flood(c,f);
  for(const s of PRISON_WALLS.slice(2))fence(c,s,'wall',a);
  for(const q of TOWERS){if(!about(q,a,60,260,60,40))continue;const k=standing(c,g,'watch'+q.i,q.x-46,q.y-q.h-62,92,q.h+88,q.y-6,p=>tower(p,q));if(cap>.05){c.globalAlpha=cap*k;shape(c,[[q.x-34,q.y-q.h-21],[q.x-22,q.y-q.h-38],[q.x+22,q.y-q.h-38],[q.x+34,q.y-q.h-21]],'#fafcfd');c.globalAlpha=1;}
-  const w=SWEEPS.find(s=>s.t===q.i),l=lampAt(q),p=w?sweepAt(w,t):{x:q.x,y:q.y+200},n=Math.atan2(p.y-l.y,p.x-l.x);c.save();c.globalAlpha=k;c.translate(l.x,l.y+48);box(c,-3,-6,6,14,'#4a545c',1);c.rotate(n);box(c,-10,-8,18,16,'#2b343c',4);box(c,6,-8,4,16,'#fff7dc',1);c.restore();
+  const w=SWEEPS.find(s=>s.t===q.i),l=lampAt(q),p=night?night.beams().find(b=>b.t===q.i)||{x:q.x,y:q.y+200}:w?sweepAt(w,t):{x:q.x,y:q.y+200},n=Math.atan2(p.y-l.y,p.x-l.x);c.save();c.globalAlpha=k;c.translate(l.x,l.y+48);box(c,-3,-6,6,14,'#4a545c',1);c.rotate(n);box(c,-10,-8,18,16,'#2b343c',4);box(c,6,-8,4,16,'#fff7dc',1);c.restore();
   if(Math.sin(t*2.2+q.i)>0)dot(c,q.x,q.y-q.h-58,3,'#ff4a35');}
  // Beams, only once it is dark enough to need them.
- const dark=g.clock.light.dark;if(dark>.25)for(const s of SWEEPS){const q=TOWERS[s.t],l=lampAt(q),p=sweepAt(s,t);l.y+=48;const n=Math.atan2(p.y-l.y,p.x-l.x),d=Math.hypot(p.x-l.x,p.y-l.y),v=46;c.save();c.globalCompositeOperation='screen';const z=c.createLinearGradient(l.x,l.y,p.x,p.y);z.addColorStop(0,`rgba(225,238,255,${.42*dark})`);z.addColorStop(1,`rgba(205,225,255,${.05*dark})`);const nx=-Math.sin(n),ny=Math.cos(n);shape(c,[[l.x+nx*5,l.y+ny*5],[p.x+nx*v,p.y+ny*v*.8],[p.x-nx*v,p.y-ny*v*.8],[l.x-nx*5,l.y-ny*5]],z);c.translate(p.x,p.y);c.scale(1,.74);const o=c.createRadialGradient(0,0,8,0,0,74);o.addColorStop(0,`rgba(240,246,255,${.4*dark})`);o.addColorStop(.62,`rgba(228,239,255,${.26*dark})`);o.addColorStop(1,'rgba(215,230,255,0)');dot(c,0,0,74,o);c.restore();}
+ const dark=night?0:g.clock.light.dark;if(dark>.25)for(const s of SWEEPS){const q=TOWERS[s.t],l=lampAt(q),p=sweepAt(s,t);l.y+=48;const n=Math.atan2(p.y-l.y,p.x-l.x),d=Math.hypot(p.x-l.x,p.y-l.y),v=46;c.save();c.globalCompositeOperation='screen';const z=c.createLinearGradient(l.x,l.y,p.x,p.y);z.addColorStop(0,`rgba(225,238,255,${.42*dark})`);z.addColorStop(1,`rgba(205,225,255,${.05*dark})`);const nx=-Math.sin(n),ny=Math.cos(n);shape(c,[[l.x+nx*5,l.y+ny*5],[p.x+nx*v,p.y+ny*v*.8],[p.x-nx*v,p.y-ny*v*.8],[l.x-nx*5,l.y-ny*5]],z);c.translate(p.x,p.y);c.scale(1,.74);const o=c.createRadialGradient(0,0,8,0,0,74);o.addColorStop(0,`rgba(240,246,255,${.4*dark})`);o.addColorStop(.62,`rgba(228,239,255,${.26*dark})`);o.addColorStop(1,'rgba(215,230,255,0)');dot(c,0,0,74,o);c.restore();}
  const i=PRISON_INTERCOM;if(about(i,a,60)){box(c,i.x-3,i.y-34,6,36,'#626e76',1);box(c,i.x-10,i.y-52,20,27,'#3a454e',3);box(c,i.x-7,i.y-48,14,8,'#a9d1c5',1);for(const v of [0,4,8])line(c,i.x-5,i.y-37+v,i.x+5,i.y-37+v,'#87949b',1.4);}
  for(const b of VISITOR_BAYS){const x=b.x-9,y=b.y+b.h/2+9;if(!seen({x:x-30,y:y-40,w:60,h:50},a))continue;oval(c,x+3,y+2,7,3,'#1f2a3138');box(c,x-1.6,y-24,3.2,26,'#77828a',1);box(c,x-19,y-37,38,16,'#d9d4c4',2);box(c,x-17.5,y-35.5,35,13,'#27405c',1.5);words(c,'VISITORS',x,y-28.8,7.2,'#fff6e2',32);}
  if(seen({x:9700,y:5740,w:290,h:120},a,20))signBoard(c,9738,5772,214,'HMP NENE VIEW','VISITORS PLEASE USE THE INTERCOM',{face:'#27405c',h:58,size:22});

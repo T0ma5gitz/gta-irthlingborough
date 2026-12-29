@@ -3,12 +3,12 @@
 // is running; when it is over it is thrown away.
 import {Errand} from './errand.mjs?v=122';
 import {POD_LINES,POD_SAYS,BRIEFING,WELL_DONE} from './charlie-script.mjs?v=126';
-import {Derby} from './charlie-derby.mjs?v=126';
+import {Derby} from './charlie-derby.mjs?v=127';
 import {POD_DAY,BAY,REPAIR_BAY,DOOR,POSTER,ROLLED_OUT,EVENING,LATE,EVENING_SKY,ARRIVE,PARK,HIS_SPOT,LEANING,MEET,CASH_AT,LANE,GRID,LENGTH,DragCar,RivalDriver,DriftScore,DRIFT_START,DRIFT_TARGET,LANE_SHUT,ENTRY,FEE,PRIZE,DriftShow,WATCH,HIS_PIT,TAUNT,ROLL_UP,HANGERS,OUTSIDE} from './charlie-plan.mjs?v=126';
 import {BOWL,PAD,TREE,ICECREAM,SHOW} from './pod-plan.mjs?v=125';
 import {Crowd} from './pod-crowd.mjs?v=126';
-import {bodyShape} from './impact-physics.mjs?v=126';
-import {evade} from './pedestrian-hop.mjs?v=126';
+import {bodyShape} from './impact-physics.mjs?v=127';
+import {evade} from './pedestrian-hop.mjs?v=127';
 import {boxNear} from './larry-plan.mjs?v=125';
 const PI=Math.PI,UP=-PI/2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const PHASES=['quote','poster','handover','drive','rival','drag','dragwon','drifthim','driftcard','drift','driftdone','lost','derbytalk','derbycard','brief','derby','beaten','cash','arrived','reveal','amaze','paid','passed','tick'];

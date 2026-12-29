@@ -2,8 +2,8 @@ import {lens} from './vehicle-lights.mjs?v=95';
 import {box,dot} from './effect-draw.mjs?v=95';
 export function poly(c,p,fill,stroke){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
 export function rr(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
-import {drawCab,drawTrailer,drawForklift} from './lorry-art.mjs?v=126';
-import {drawSupercar,drawIceCreamVan,drawPickup,drawMuscle,drawBoxVan,drawCaravan,roofNumber} from './pod-cars.mjs?v=126';
+import {drawCab,drawTrailer,drawForklift} from './lorry-art.mjs?v=127';
+import {drawSupercar,drawIceCreamVan,drawPickup,drawMuscle,drawBoxVan,drawCaravan,roofNumber} from './pod-cars.mjs?v=127';
 import {trafficModels} from './traffic-models.mjs?v=126';
 
 const trim='#24323a',glass='#273f4a',shine='#ffffff55',shade='#14233255';

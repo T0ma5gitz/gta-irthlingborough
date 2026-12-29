@@ -1,5 +1,5 @@
 import {isWater} from './terrain.mjs?v=125';
-import {bodyShape} from './impact-physics.mjs?v=126';
+import {bodyShape} from './impact-physics.mjs?v=127';
 import {inArea} from './frame-space.mjs?v=90';
 import {BUILDINGS} from './borough-plan.mjs?v=125';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';

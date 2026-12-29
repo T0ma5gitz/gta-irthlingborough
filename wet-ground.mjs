@@ -3,9 +3,9 @@
 import {roads,junctionPatches,waters,pointOnRoad} from './terrain.mjs?v=125';
 import {PAVING,BUILDINGS} from './borough-plan.mjs?v=125';
 import {OUTSKIRT_PAVING,OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';
-import {trackPoints,CIRCUIT} from './circuit.mjs?v=126';
+import {trackPoints,CIRCUIT} from './circuit.mjs?v=127';
 import {RIVER} from './east-plan.mjs?v=125';
-import {ripple} from './rain-art.mjs?v=126';
+import {ripple} from './rain-art.mjs?v=127';
 
 const town=roads.filter(r=>r.surface==='road');
 const track=[{points:trackPoints,width:CIRCUIT.roadWidth}];

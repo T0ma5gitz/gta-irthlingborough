@@ -1,6 +1,6 @@
 import {brokenLamps,failures} from './vehicle-lights.mjs?v=95';
-import {bodyShape} from './impact-physics.mjs?v=126';
-import {VEHICLES} from './vehicles.mjs?v=126';
+import {bodyShape} from './impact-physics.mjs?v=127';
+import {VEHICLES} from './vehicles.mjs?v=127';
 
 const limit=(x,max=1)=>Math.max(0,Math.min(x,max));
 const clamp=x=>Math.max(-1,Math.min(1,x));

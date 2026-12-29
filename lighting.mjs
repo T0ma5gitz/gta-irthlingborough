@@ -2,19 +2,21 @@ import {fixtures as streetFixtures} from './street-fixtures.mjs?v=125';
 import {workingLights} from './vehicle-lights.mjs?v=95';
 // Adapted from Steinfurt Stories. The two light maps are viewport sized,
 // independent of map size. Nothing here writes to the simulation.
-import {lampLevel,blendColour} from './world-clock.mjs?v=114';
-import {bodyShape} from './impact-physics.mjs?v=126';
+import {BLACKOUT} from './blackout.mjs?v=127';
+import {lampLevel,blendColour} from './world-clock.mjs?v=127';
+import {bodyShape} from './impact-physics.mjs?v=127';
 import {roads,isWater} from './terrain.mjs?v=125';
 import {NATURE} from './borough-layout.mjs?v=125';
 import {BUILDINGS} from './borough-plan.mjs?v=125';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';
 import {EAST_BUILDINGS} from './east-places.mjs?v=125';
-import {charlieLights} from './charlie-art.mjs?v=126';
-import {sceneLights,sceneShadows} from './east-scenes.mjs?v=126';
+import {finaleLights} from './finale-art.mjs?v=127';
+import {charlieLights} from './charlie-art.mjs?v=127';
+import {sceneLights,sceneShadows} from './east-scenes.mjs?v=127';
 import {houseParts} from './house-art.mjs?v=112';
-import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=126';
+import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=127';
 import {STING_TREES} from './sting-plan.mjs?v=71';
-import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=126';
+import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=127';
 import {winter} from './season.mjs?v=112';
 import {bare} from './winter.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';
@@ -111,8 +113,8 @@ class Lighting{
   diffuse=surface(diffuse,w,h);glare=surface(glare,w,h);
   for(const m of [diffuse,glare]){
    m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='source-over';m.globalAlpha=1;
-   m.fillStyle=m===glare?blendColour('#000000',room?'#040307':'#040818',this.dark):
-    blendColour('#ffffff',room?'#77747f':'#43557f',this.dark);
+   const pitch=BLACKOUT.base;m.fillStyle=m===glare?pitch?.glare||blendColour('#000000',room?'#040307':'#040818',this.dark):
+    pitch?.floor||blendColour('#ffffff',room?'#77747f':'#43557f',this.dark);
    m.fillRect(0,0,w,h);m.globalCompositeOperation='lighter';
    m.setTransform(t.a*w/width,0,0,t.d*h/height,t.e*w/width,t.f*h/height);
   }
@@ -122,7 +124,7 @@ class Lighting{
  }
  point(x,y,radius,color,power,angle=null,owner=null,sides=3){
   if(!inView({x,y},this.view,radius)||this.sources.length>=220&&owner!==this.g.actor)return;
-  power*=owner?this.lamps:lampLevel(this.dark,x,y);
+  power*=owner||this.own?this.lamps:lampLevel(this.dark,x,y);
   if(!power)return;
   const a=angle??0;
   const light={x,y,radius,color,power,angle:a,beam:angle!==null,owner,sides,cos:Math.cos(a),sin:Math.sin(a)};
@@ -130,7 +132,7 @@ class Lighting{
  }
  glow(x,y,r,color,power=.45,h=r){
   if(this.cores>=900||!inView({x,y},this.view,Math.max(r,h)))return;
-  if(!this.lamps)return;
+  if(!this.lamps||BLACKOUT.on&&!this.own)return;
   this.cores++;
   this.layers.push({x,y,r,h,color,power});
  }
@@ -246,14 +248,19 @@ class Lighting{
   }
   c.restore();
  }
- vehicle(c,body,vehicle,police=false){
+ // Whatever is drawn in here has its own supply.
+ powered(fn){const was=this.own;this.own=true;try{return fn();}finally{this.own=was;}}
+ vehicle(c,body,vehicle,police=false){return this.powered(()=>this.motor(c,body,vehicle,police));}
+ motor(c,body,vehicle,police=false){
   if(!this.lamps)return;
   const {x,y,a=0}=body,g=this.g,player=(vehicle.cab||vehicle)===g.actor;
   if(!inView(body,this.view,320))return;
   if((g.destroyed&&vehicle===g.car)||vehicle.hp===0)return;
+  // Six floodlights on a bar. They reach a good deal further than anything Audi fitted.
+  const beast=vehicle===g.rs3&&g.beast?.on,show=g.story?.two?.finale,on=beast?show?show.dead&&show.lamps<.05?0:show.lamps:1:0;if(beast&&!on)return;
   const cycle=body.type==='bike',bike=body.type==='moto'||cycle;
   const patrol=g.cops.includes(vehicle);
-  const active=vehicle.alarmAge!=null?vehicle.alarmLit:player||patrol||g.traffic.includes(vehicle)&&!vehicle.trackExitParked||(g.race.active&&g.race.opponents.includes(vehicle))||
+  const active=beast?(player||!!show):vehicle.alarmAge!=null?vehicle.alarmLit:player||patrol||g.traffic.includes(vehicle)&&!vehicle.trackExitParked||(g.race.active&&g.race.opponents.includes(vehicle))||
     (!vehicle.fixed&&g.missionVehicles.includes(vehicle)&&(Math.abs(vehicle.speed||0)>1||vehicle.emergency||vehicle.criminal&&g.story.getaway||vehicle.scriptArrived===false));
   if(!active||vehicle.lightsOut||vehicle.disabled||vehicle.hidden||vehicle.alpha===0)return;
   // An articulated lorry has its headlamps at one end and its tail lamps at the other.
@@ -271,6 +278,7 @@ class Lighting{
   const obscured=(px,py)=>this.cover.some(p=>y<p.y+p.h&&px>=p.x&&px<p.x+p.w&&py>=p.y&&py<p.y+p.h);
   const front=body.type==='rs3'||body.type==='police'?ice:ivory;
   if(head&&!obscured(x+dx*nose,y+dy*nose))this.point(x+dx*nose,y+dy*nose,cycle?46:bike?144:player?265:211,front,cycle?.18:player?1:bike?.63:.86,a,vehicle,head);
+  if(beast&&!obscured(x+dx*nose,y+dy*nose)){const u=x+dx*(nose-6),v=y+dy*(nose-6);this.point(u,v,540,'#fff1cc',on*.92,a,vehicle,head||2);this.point(x+dx*(nose+20),y+dy*(nose+20),70,'#fff1cc',on*.8,null,vehicle);for(const [d,r,p] of [[130,130,.26],[290,190,.24],[440,210,.2]])this.point(x+dx*d,y+dy*d,r,'#fff1cc',p*on,null,vehicle);for(const s of [-15,-9,-3,3,9,15])this.glow(x+dx*8-dy*s,y+dy*8+dx*s,13,'#fff4d8',.42*on);}
   c.save();c.globalAlpha*=this.lamps;c.translate(x,y);c.rotate(a);
   const bulb=(u,v,color,r,power)=>{
    c.fillStyle=color;
@@ -304,6 +312,7 @@ class Lighting{
   c.restore();
  }
  interior(room){
+  if(BLACKOUT.room){BLACKOUT.room(this,room);return;}if(BLACKOUT.on)return;
   const {width:w,height:h}=room;
   const cols=Math.max(2,Math.ceil(w/230)),rows=Math.max(2,Math.ceil(h/240));
   const cool=['police','garage','school','market'].includes(this.g.interior);
@@ -428,7 +437,7 @@ export function beginLighting(c,g,time,area,handbrake=false,reduced=false){
  const groves=trees.query(left,top,right,bottom).filter(e=>!g.scenery.gone(e.item));
  sunlight(c,l,blocks,groves);if(l.sun>0&&right>8000)sceneShadows(c,l,area,time);
  if(!n)return;
- if(right>8000)sceneLights(n,g,area,time);charlieLights(n,g);
+ if(right>8000)sceneLights(n,g,area,time);charlieLights(n,g);finaleLights(n,g);
  n.ground(c);
  for(const b of blocks){n.roof(b,b.parts);n.facade(c,b);}
  for(const {item:t} of groves)n.caster(t.x,t.y,Math.max(5,t.r*.22),59);

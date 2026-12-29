@@ -1,6 +1,7 @@
+import {BLACKOUT} from './blackout.mjs?v=127';
 import {winter,tone} from './season.mjs?v=112';
 import {SHOW,POD,STRIP,STANDS,BANK,PATH,TOWER,TOWER_LEG,GALLERY,TREE,PADDOCK,PITS,GANTRY,BOARD,TURBINE,BOWL,WRECKS,VILLAGE,CHALET,PIZZA,ICECREAM,MONSTERS,TABLES,BINS,HATS,TIPIS,FLAGPOLES,PAD,TYRES,PAD_CARS,CARPARK,DRIFT_LANE,PARKED,CAMPERS,RIGS,STONE,FLOODS,POD_FENCES,STRIP_WALLS,BARRIERS,BANNERS,SITTERS,RUGS,LINERS,TERRACE,GATEWAY} from './pod-plan.mjs?v=125';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,tarmac,block,bricks,pane,shutter,fence,car,flood,signBoard,flag,unionFlag,chequers,hatch} from './east-kit.mjs?v=126';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,tarmac,block,bricks,pane,shutter,fence,car,flood,signBoard,flag,unionFlag,chequers,hatch} from './east-kit.mjs?v=127';
 const TAU=Math.PI*2,ink='#191c22',cream='#f6f1e3';
 const coats=['#c14a3f','#3f6c9c','#5a8f63','#d99a3a','#6d5a8c','#38424c','#b9b3a4','#d8693f','#4f8f96','#8f4766','#2f3b57','#c7ad63'];
 const hair=['#4b3527','#2b2320','#8a6239','#c9a566','#6d4a33','#a8a49c'];
@@ -188,7 +189,7 @@ function gateway(c){
  for(const [y,h] of [[top+6,44],[bottom+8,30]]){oval(c,x+4,y+1,14,5,'#00000030');box(c,x-9,y-h,18,h,'#b9b3a4',2);box(c,x-9,y-h,18,8,'#1f3f8f',2);box(c,x-9,y-h+8,18,2,'#f3efe2',0);}
 }
 export function drawPodForeground(c,g,a,time){
- const t=c.still?0:time,cap=winter?g.clock.light.wet:0,pod=g.east.pod,lit=g.clock.light.dark>.3;
+ const t=c.still?0:time,cap=winter?g.clock.light.wet:0,pod=g.east.pod,lit=g.clock.light.dark>.3&&!BLACKOUT.on;
  if(about(TURBINE,a,200,640,200,40))turbine(c,g,t,cap);
  if(!seen(POD,a,240))return;
  for(const s of POD_FENCES)fence(c,s,'mesh',a);for(const s of BARRIERS)fence(c,s,'rail',a);for(const s of BANNERS)advert(c,s,a);

@@ -103,8 +103,8 @@ function tyre(c,x,y,turn){
 const pipe=(c,pts,w=3.4)=>{const run=k=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.stroke();};c.lineCap=c.lineJoin='round';c.strokeStyle='#14181b';c.lineWidth=w+1.8;run();c.strokeStyle='#4c565e';c.lineWidth=w;run();c.save();c.translate(-.5,-.8);c.strokeStyle='#97a3ab';c.lineWidth=w*.3;run();c.restore();};
 // body paints the ordinary Gertrude at the origin; everything else goes under
 // and over her. lamps runs from 0 to 1.
-export function drawBeast(c,p,body,{lamps=0,steer=0}={}){
- c.save();c.translate(p.x,p.y);c.rotate(p.a);c.save();c.globalAlpha*=.42;box(c,-44+9,-31+13,92,62,'#0f1a1f',14);c.restore();
+export function drawBeast(c,p,body,{lamps=0,steer=0,shadow=true}={}){
+ c.save();c.translate(p.x,p.y);c.rotate(p.a);if(shadow){c.save();c.globalAlpha*=.42;box(c,-44+9,-31+13,92,62,'#0f1a1f',14);c.restore();}
  // Axles and springs, because there is now daylight underneath her.
  for(const x of [-27,27]){line(c,x,-24,x,24,'#30383e',5);for(const s of [-1,1])for(let i=0;i<3;i++)line(c,x-4,s*(15+i*2.2),x+4,s*(16+i*2.2),'#e0b133',1.4);}
  for(const x of [-27,27])for(const s of [-1,1])tyre(c,x,s*25.5,x>0?steer:0);

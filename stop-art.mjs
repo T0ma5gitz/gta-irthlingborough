@@ -1,8 +1,9 @@
 // The truck stop: a British petrol station with a shop, a lorry park, a jet
 // wash and a price sign that nobody likes looking at.
+import {BLACKOUT} from './blackout.mjs?v=127';
 import {STOP,STOP_SHOP,STOP_DOOR,FORECOURT,PUMPS,LEGS,TOTEM,STOP_FLOODS,WASH,AIR,STOP_FENCES} from './yards-plan.mjs?v=112';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,tarmac,hatch,bays,block,pane,fence,flood} from './east-kit.mjs?v=126';
-import {standing} from './power-art.mjs?v=126';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,tarmac,hatch,bays,block,pane,fence,flood} from './east-kit.mjs?v=127';
+import {standing} from './power-art.mjs?v=127';
 const TAU=Math.PI*2,navy='#1f3a63',gold='#ffc93f',cream='#f6f1e3';
 export function star(c,x,y,r,fill=gold,a=-Math.PI/2){c.fillStyle=fill;c.beginPath();for(let i=0;i<10;i++){const q=i%2?r*.44:r,u=a+i*TAU/10;i?c.lineTo(x+Math.cos(u)*q,y+Math.sin(u)*q):c.moveTo(x+Math.cos(u)*q,y+Math.sin(u)*q);}c.closePath();c.fill();}
 export function wardstar(c,x,y,s=1,ink=cream){star(c,x-52*s,y,13*s);words(c,'WARDSTAR',x+10*s,y+.5*s,19*s,ink,100*s);}
@@ -60,7 +61,7 @@ function totem(c,lit){
  for(const [i,[t,q,col]] of [['UNLEADED','146.9','#3f9c5a'],['DIESEL','153.9','#23282e'],['PREMIUM','OUCH','#c8322a']].entries()){const v=y-h+60+i*28;box(c,x-28,v,56,25,'#f3f0e6',1);box(c,x-28,v,56,8,col,1);words(c,t,x,v+4.3,6,'#fff',50);words(c,q,x,v+16.8,13,lit?'#d8541f':'#23282e',50);}
 }
 export function drawStopForeground(c,g,a,time){
- if(!seen({x:STOP.x-20,y:STOP.y-40,w:STOP.w+40,h:STOP.h+60},a,40))return;const lit=g.clock.light.dark>.3,cap=g.clock.light.wet,f=FORECOURT;
+ if(!seen({x:STOP.x-20,y:STOP.y-40,w:STOP.w+40,h:STOP.h+60},a,40))return;const lit=g.clock.light.dark>.3&&!BLACKOUT.on,cap=g.clock.light.wet,f=FORECOURT;
  for(const s of STOP_FENCES)fence(c,s,'rail',a);
  if(seen({x:f.x,y:f.y-f.rise,w:f.w,h:f.h+80},a,30)){const k=standing(c,g,'forecourt',f.x-8,f.y-f.rise-6,f.w+16,f.h+f.rise+4,f.y+f.h-f.rise+16,canopy);if(cap>.05){c.globalAlpha=k*cap*.94;box(c,f.x+2,f.y-f.rise+1,f.w-4,f.h-27,'#eef4f8',7);c.globalAlpha=1;}}
  for(const p of STOP_FLOODS)if(about(p,a,40,150,40,20))flood(c,p);

@@ -1,6 +1,6 @@
 // The destruction derby: eight of them, one caravan, one bowl. It has its own simple physics so
 // that a hit is a hit; the game's own bodywork, dents and debris do the rest.
-import {bodyContact,bodyShape} from './impact-physics.mjs?v=126';
+import {bodyContact,bodyShape} from './impact-physics.mjs?v=127';
 import {BOWL} from './pod-plan.mjs?v=125';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 // Model, colour, number, then how quick, how strong off the line, how it steers

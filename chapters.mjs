@@ -1,19 +1,22 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
-import {Game} from './world.mjs?v=126';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=126';
+import {Game} from './world.mjs?v=127';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=127';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=71';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=126';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=127';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
 import {WAYFINDING} from './wayfinding.mjs?v=125';
 import {CHIP_FAN} from './chips-easter-egg.mjs?v=125';
-import {VEHICLE_IDS} from './vehicles.mjs?v=126';
+import {VEHICLE_IDS} from './vehicles.mjs?v=127';
 import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=125';
 import {HOME} from './borough-layout.mjs?v=125';
+import {SIDE_DOOR} from './base-room.mjs?v=125';
 const POWER_ROAD={x:10262,y:1880,a:Math.PI*.7};
 // On the road by Ward Autos, a few yards short of the marker.
 const FORECOURT={x:4180,y:2790,a:Math.PI};
+// Round the side of the garage, by the door.
+const SIDE={x:SIDE_DOOR.x-16,y:SIDE_DOOR.y+4,a:0},ALL=['You Alright, Larry?','Do Not Pull','A Day at the Pod'];
 export const CHAPTERS=[
  {id:'start',act:1,name:'Act 1 from the beginning'},
  {id:'m1',act:1,name:'Before mission 1 · The Ball'},
@@ -47,7 +50,26 @@ export const CHAPTERS=[
  {id:'charliederby',act:2,name:'Charlie · The derby',two:'free',as:'charlie',at:FORECOURT,quest:{id:'charlie',phase:'derbytalk'}},
  {id:'charliecash',act:2,name:'Charlie · Leaving with the money',two:'free',as:'charlie',at:FORECOURT,quest:{id:'charlie',phase:'cash'}},
  {id:'charliereveal',act:2,name:'Charlie · Gertrude 2.0',two:'free',as:'charlie',at:FORECOURT,quest:{id:'charlie',phase:'reveal'}},
- {id:'charliedone',act:2,name:'All three brothers finished',two:'free',as:'charlie',done:['You Alright, Larry?','Do Not Pull','A Day at the Pod']}
+ {id:'charliedone',act:2,name:'All three brothers finished',two:'free',as:'charlie',done:ALL},
+ {id:'breakout',act:2,name:'Finale · Ready to commence breakout',two:'free',as:'charlie',at:SIDE,done:ALL,said:{pieces:true}},
+ {id:'fincall',act:2,name:'Finale · The coded call',two:'free',as:'charlie',at:SIDE,done:ALL,quest:{id:'finale',phase:'call'}},
+ {id:'fincover',act:2,name:'Finale · The cover comes off',two:'free',as:'charlie',at:SIDE,done:ALL,quest:{id:'finale',phase:'sheetoff'}},
+ {id:'finstart',act:2,name:'Finale · Starting her up',two:'free',as:'charlie',at:SIDE,done:ALL,quest:{id:'finale',phase:'enter'}},
+ {id:'findrive',act:2,name:'Finale · Driving to the power station',two:'free',as:'charlie',at:SIDE,done:ALL,quest:{id:'finale',phase:'topower'}},
+ {id:'finpower',act:2,name:'Finale · Isaac at the intercom',two:'free',as:'charlie',at:SIDE,done:ALL,quest:{id:'finale',phase:'buzz'}},
+ {id:'findark',act:2,name:'Finale · Lights out',two:'free',as:'charlie',at:SIDE,done:ALL,quest:{id:'finale',phase:'dark'}},
+ {id:'fincells',act:2,name:'Finale · The cells open',two:'free',as:'charlie',at:SIDE,done:ALL,quest:{id:'finale',phase:'cells'}},
+ {id:'finriot',act:2,name:'Finale · The riot',two:'free',as:'charlie',at:SIDE,done:ALL,quest:{id:'finale',phase:'riot'}},
+ {id:'finyard',act:2,name:'Finale · The searchlights',two:'free',as:'charlie',at:SIDE,done:ALL,quest:{id:'finale',phase:'yard'}},
+ {id:'fincart',act:2,name:'Finale · The laundry cart',two:'free',as:'charlie',at:SIDE,done:ALL,quest:{id:'finale',phase:'cart'}},
+ {id:'fingates',act:2,name:'Finale · At the gates',two:'free',as:'charlie',at:SIDE,done:ALL,quest:{id:'finale',phase:'gotya'}},
+ {id:'findash',act:2,name:'Finale · The dash to the bridge',two:'free',as:'charlie',at:SIDE,done:ALL,quest:{id:'finale',phase:'dash'}},
+ {id:'finjump',act:2,name:'Finale · Just before the jump',two:'free',as:'charlie',at:SIDE,done:ALL,quest:{id:'finale',phase:'dash',said:{near:true}}},
+ {id:'finstrip',act:2,name:'Finale · Back to Ward Autos',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'strip'}},
+ {id:'findrop',act:2,name:'Finale · Taking Grandma home',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'dropoff'}},
+ {id:'finlunch',act:2,name:'Finale · Sunday lunch',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'lunch'}},
+ {id:'fincredits',act:2,name:'Finale · Act 2 credits',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'credits'}},
+ {id:'afterwards',act:2,name:'Act 2 finished, back at home',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],over:true}
 ];
 const RESPECT=[0,10,15,35,50,75];
 function story(g,missions){
@@ -82,9 +104,10 @@ export function chapterSave(id){
  // Six months later it is a bright morning at home.
  if(chapter.act>1)Object.assign(save,{act:2,worldMinutes:600,interior:null,inCar:false,onBike:false,player:{x:HOME.x,y:HOME.y+35,a:Math.PI/2,walk:0}});else delete save.act;
  if(chapter.two){
-  const met=['plan','free'].includes(chapter.two);save.story.two={phase:chapter.two,passed:met?['Visiting Time',...(chapter.done||[])]:[],said:{},...(chapter.quest?{quest:chapter.quest}:{})};
+  const met=['plan','free'].includes(chapter.two);save.story.two={phase:chapter.two,passed:met?['Visiting Time',...(chapter.done||[])]:[],said:{...(chapter.said||(chapter.quest?.id==='finale'||chapter.over?{pieces:true}:{}))},...(chapter.over?{done:true}:{}),...(chapter.quest?{quest:chapter.quest}:{})};
   // One brother's mission starts with that brother, just outside the gate.
   if(chapter.as){save.family={active:chapter.as,met:['charlie',chapter.as],heelysSeen:true,told:true};Object.assign(save,{player:{x:7040,y:3405,a:Math.PI*.4,...(chapter.at||{}),walk:0}});}
+  if(chapter.over){const at={interior:'home',routine:false,away:0};save.family.records={lewis:{...at,x:241,y:326,a:Math.PI},isaac:{...at,x:158,y:355,a:Math.PI}};Object.assign(save,{interior:'home',player:{x:199,y:265,a:Math.PI/2,walk:0}});}
   if(chapter.as==='charlie'&&!chapter.done)Object.assign(save.vehicles?.rs3||save.rs3||{},{x:FORECOURT.x+40,y:FORECOURT.y,a:Math.PI,speed:0});
   // Later chapters begin on the Sunday the call came.
   if(['quiet','drive','plan'].includes(chapter.two)){save.worldMinutes=790;save.weather={seed:141,day:2,fixed:3660};if(chapter.two==='quiet')Object.assign(save,{interior:'home',player:{x:262,y:300,a:Math.PI*.6,walk:0}});}

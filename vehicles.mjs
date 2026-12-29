@@ -12,12 +12,15 @@ export const VEHICLE_IDS=Object.keys(VEHICLES);
 // Handling profiles for civilian models are never collectible vehicle IDs.
 import {streetProfiles} from './traffic-models.mjs?v=126';
 Object.assign(VEHICLES,streetProfiles);
+// Gertrude 2.0: a quarter more of everything, on tyres that do not mind what they are on.
+VEHICLES.beast={...VEHICLES.rs3,name:'Gertrude 2.0',model:'Audi RS3, more or less',topMPH:131,reverseSpeed:125,steer:2.55,brake:400,allTerrain:true,mass:3.4,
+ voice:{idleHz:27,redlineHz:152,idleRPM:720,redlineRPM:7600,topSpeed:131.25/.24,reverseSpeed:125,ratios:[.13,.25,.37,.49,.61,.73,.86,1],gearSeconds:[.5,.54,.58,.62,.66,.7,.8,.9],filterHz:560,texture:.3,waveform:'sawtooth'}};
 export const PANDA_CANOPY=CANOPY;
 export function createVehicle(type){const v=VEHICLES[type];return {...v.spawn,type,name:v.name,speed:0,hp:100};}
 export function tyrePoints(car){const a=car.a||0,c=Math.cos(a),s=Math.sin(a);if(car.type==='bike'||car.type==='moto')return [-22,23].map(x=>({x:car.x+c*x,y:car.y+s*x}));const v=VEHICLES[car.key||car.type]||VEHICLES.rs3;return [-v.axle,v.axle].flatMap(x=>[-v.track,v.track].map(y=>({x:car.x+c*x-s*y,y:car.y+s*x+c*y})));}
 export class VehicleCaption {
  constructor(){this.clear();}
  clear(){this.model='';this.type=null;this.remaining=0;}
- enter(type,model=null){if(!VEHICLES[type]&&!model)return;this.type=type;this.model=VEHICLES[type]?.displayName||model||VEHICLES[type].model;this.remaining=2.8;}
+ enter(type,model=null){if(!VEHICLES[type]&&!model)return;if(type==='rs3'&&model){this.type=type;this.model=model;this.remaining=2.8;return;}this.type=type;this.model=VEHICLES[type]?.displayName||model||VEHICLES[type].model;this.remaining=2.8;}
  step(dt,visible=true){if(visible)this.remaining=Math.max(0,this.remaining-Math.max(0,dt));return visible&&this.remaining>0;}
 }

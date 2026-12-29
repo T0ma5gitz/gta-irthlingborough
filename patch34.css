@@ -6,7 +6,7 @@
 #oddJobComplete{transform:translateX(-50%) rotate(-1deg)}#oddJobComplete>strong{letter-spacing:2px}#oddJobComplete h2{margin-top:14px}
 @media(max-height:500px) and (orientation:landscape){#oddJobComplete{top:24%;width:65vw}#oddJobComplete>strong{font-size:42px}#oddJobComplete h2{font-size:44px;margin:0}#oddJobComplete p{font-size:25px}}
 body.ios-standalone.touch-mode .touch-actions,
-body.ios-standalone.touch-mode :is(#drsButton,#wheelieButton,#boostButton){transform:translateY(calc(-1 * (env(safe-area-inset-bottom,0px) + 6vh)))}
+body.ios-standalone.touch-mode :is(#drsButton,#wheelieButton,#boostButton,#beastButton){transform:translateY(calc(-1 * (env(safe-area-inset-bottom,0px) + 6vh)))}
 body.ios-standalone.touch-mode #joystickZone{bottom:calc(env(safe-area-inset-bottom,0px) + 6vh)}
 
 body.ios-standalone.touch-mode #carInfo{transform:translateY(calc(-1 * (env(safe-area-inset-bottom,0px) + 6vh)))}

@@ -1,11 +1,12 @@
 // The Christmas tree farm: rows of firs, cut trees with prices on, cocoa, a
 // fire to stand round, and a maze with a decorated tree in the middle.
+import {BLACKOUT} from './blackout.mjs?v=127';
 import {winter} from './season.mjs?v=112';
 import {FARMYARD,LODGE,TREE_BARN,COCOA,FIRE,NETTER,TRACTOR,FARM_CARS,LOGS,SALE,ROWS,FAR_ROWS,MAZE,HEDGES,FARM_RAILS} from './yards-plan.mjs?v=112';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,tarmac,block,pane,car,signBoard} from './east-kit.mjs?v=126';
-import {standing} from './power-art.mjs?v=126';
-import {festoon} from './pod-art.mjs?v=126';
-import {firTree} from './christmas.mjs?v=126';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,tarmac,block,pane,car,signBoard} from './east-kit.mjs?v=127';
+import {standing} from './power-art.mjs?v=127';
+import {festoon} from './pod-art.mjs?v=127';
+import {firTree} from './christmas.mjs?v=127';
 const TAU=Math.PI*2,F=FARMYARD,at=(c,x,y,a,f)=>{c.save();c.translate(x,y);c.rotate(a);f();c.restore();};
 export function drawTreeFarmGround(c,a){
  if(!seen(F,a,60))return;
@@ -64,7 +65,7 @@ export function drawTreeFarmActors(c,g,a,time){
 }
 const POLES=[[11160,5930],[11396,5922],[11640,5936],[11826,6012],[11738,6158],[11528,6162]];
 export function drawTreeFarmForeground(c,g,a,time){
- if(!seen({x:F.x-20,y:F.y-60,w:F.w+40,h:F.h+80},a,60))return;const t=c.still?0:time,cap=winter?g.clock.light.wet:0,lit=g.clock.light.dark>.2;
+ if(!seen({x:F.x-20,y:F.y-60,w:F.w+40,h:F.h+80},a,60))return;const t=c.still?0:time,cap=winter?g.clock.light.wet:0,lit=g.clock.light.dark>.2&&!BLACKOUT.on;
  const rail=s=>{const flat=s.a.y===s.b.y,lo=flat?Math.max(s.a.x,a.left-40):Math.max(s.a.y,a.top-40),hi=flat?Math.min(s.b.x,a.right+40):Math.min(s.b.y,a.bottom+40);if(lo>=hi)return;if(flat){for(const v of [-14,-6]){line(c,lo,s.a.y+v,hi,s.a.y+v,'#6d4f35',4);line(c,lo,s.a.y+v-1,hi,s.a.y+v-1,'#a07a52',2);}for(let u=Math.ceil(lo/46)*46;u<=hi;u+=46){box(c,u-3,s.a.y-20,6,22,'#7d5c3c',1);}if(cap>.05){c.globalAlpha=cap;line(c,lo,s.a.y-16,hi,s.a.y-16,'#f6fafc',2.4);c.globalAlpha=1;}}else{line(c,s.a.x,lo-12,s.a.x,hi-12,'#6d4f35',5);line(c,s.a.x-1,lo-13,s.a.x-1,hi-13,'#a07a52',2.4);for(let v=Math.ceil(lo/46)*46;v<=hi;v+=46)box(c,s.a.x-3,v-20,6,22,'#7d5c3c',1);}};
  rail(FARM_RAILS[0]);
  // Trees and hedges from north to south, so each one stands in front of the last.

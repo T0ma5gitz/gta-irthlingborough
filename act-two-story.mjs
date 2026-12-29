@@ -1,30 +1,35 @@
 // Act 2's story: the tunnel, the ambush, the phone call, the garage and the
 // first visit to HMP Nene View. It runs alongside Act 1's finished story, which
 // stays exactly as it was left; nothing in here changes an Act 1 mission.
+import {stepCrew,crewVoices} from './bridge-crew.mjs?v=127';
 import {CROSS,HOME} from './borough-layout.mjs?v=125';
-import {INTERIORS} from './interiors.mjs?v=126';
+import {INTERIORS} from './interiors.mjs?v=127';
 import {ARMCHAIR_POSE,HOME_STANDING_POSE} from './home-scene.mjs?v=112';
 import {Weather} from './weather.mjs?v=112';
 import {footRoute} from './foot-route.mjs?v=96';
 import {A2_LINES,BANTER,OVERHEARD,SKETCH} from './act-two-script.mjs?v=118';
-import {Company,MATES} from './company.mjs?v=126';
+import {Company,MATES} from './company.mjs?v=127';
 import {SIDE_DOOR,BOARD_SPOT,BOARD_START,BASE_ROOM,SHEET} from './base-room.mjs?v=125';
 import {BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=125';
 import {PRISON_DOOR,PRISON,VISITOR_BAYS,PULL_UP} from './prison-plan.mjs?v=118';
 import {BOOTH} from './prison-rooms.mjs?v=118';
 import {onBridge,BRIDGE,bridgePoint} from './east-plan.mjs?v=125';
 import {LARRY_HOME} from './larry-script.mjs?v=120';
-import {Larry,LARRY,LARRY_GATE,larryReady} from './larry.mjs?v=126';
+import {Larry,LARRY,LARRY_GATE,larryReady} from './larry.mjs?v=127';
 import {COVER,PARKED,BLOCKADE,GATE_GAP,ROOM,boxNear} from './larry-plan.mjs?v=125';
-import {Isaac,isaacReady} from './isaac.mjs?v=126';
+import {Isaac,isaacReady} from './isaac.mjs?v=127';
 import {ISAAC_HOME} from './isaac-script.mjs?v=123';
 import {DO_NOT_PULL,AT_GATE as POWER_GATE,LANDED} from './isaac-plan.mjs?v=122';
-import {Charlie,POD_DAY,POD_QUOTE,charlieReady} from './charlie.mjs?v=126';
+import {Charlie,POD_DAY,POD_QUOTE,charlieReady} from './charlie.mjs?v=127';
 import {PRIZE,FEE} from './charlie-plan.mjs?v=126';
 import {CHARLIE_HOME} from './charlie-script.mjs?v=126';
 import {SHOW} from './pod-plan.mjs?v=125';
 import {VENT_END} from './power-rooms.mjs?v=122';
-import {ROADWORKS} from './traffic.mjs?v=125';
+import {ROADWORKS} from './traffic.mjs?v=127';
+import {Finale,LUNCH} from './finale.mjs?v=127';
+import {PIECES} from './finale-script.mjs?v=127';
+import {BRIDGE_STATE} from './bridge-state.mjs?v=127';
+import {BLACKOUT} from './blackout.mjs?v=127';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const LOOK='LOOK AT THE PLAN';
 export const VISITING_TIME='Visiting Time';
@@ -67,32 +72,36 @@ export const boardWith=titles=>{const done=Object.values(OWN).filter(o=>titles.i
 export class ActTwoStory{
  constructor(raw=null){
   const phase=raw?.phase==='leave'?'spread':A2_PHASES.includes(raw?.phase)?raw.phase:'dig';
-  this.state={phase:AGAIN[phase]||phase,elapsed:0,said:{...(raw?.said||{})},passed:Array.isArray(raw?.passed)?raw.passed.filter(m=>[VISITING_TIME,LARRY,DO_NOT_PULL,POD_DAY].includes(m)):[]};
+  this.state={phase:AGAIN[phase]||phase,elapsed:0,said:{...(raw?.said||{})},passed:Array.isArray(raw?.passed)?raw.passed.filter(m=>[VISITING_TIME,LARRY,DO_NOT_PULL,POD_DAY,LUNCH].includes(m)):[],done:!!raw?.done,beast:!!raw?.beast};
   if(phase==='free'&&!raw?.passed)this.state.passed=[VISITING_TIME];
   // A brother's own mission, while there is one. It answers for itself.
-  const own=phase==='free'&&OWN[raw?.quest?.id];this.quest=own?new own.make(raw.quest):null;
+  const own=phase==='free'&&OWN[raw?.quest?.id];this.quest=own?new own.make(raw.quest):phase==='free'&&raw?.quest?.id==='finale'?new Finale(raw.quest):null;
   this.company=null;this.vehicles=[];this.actors=[];this.heli=null;this.hush=false;this.chorus=null;this.dust=[];this.gone=null;this.boardAt=null;this.line=null;this.booth=null;this.walkOff=null;this.glance=330;this.queued=false;this.marks={};
  }
- snapshot(){const s=this.state;return {phase:s.phase,said:{...s.said},passed:[...s.passed],...(this.quest&&!this.quest.unsaved?{quest:this.quest.snapshot()}:{})};}
+ snapshot(){const s=this.state;return {phase:s.phase,said:{...s.said},passed:[...s.passed],...(s.done?{done:true,beast:s.beast}:{}),...(this.quest&&!this.quest.unsaved?{quest:this.quest.snapshot()}:{})};}
  // Lewis hanging about outside the works is still free roam.
  get duty(){return this.quest&&!this.quest.loose?this.quest:null;}
  get phase(){return this.state.phase;}
+ // All three jobs done, and the big night still to come.
+ get primed(){return this.phase==='free'&&!this.quest&&!this.done&&Object.values(OWN).every(o=>this.state.passed.includes(o.title));}
+ get done(){return this.state.done;}
+ get finale(){return this.quest?.id==='finale'?this.quest:null;}
  get active(){return !!this.duty||!['try','free'].includes(this.phase);}
  get locked(){if(this.duty)return this.quest.locked;return !FREE.has(this.phase)||this.phase==='cave'&&this.state.elapsed<1.9||!!this.company?.holding;}
  get scene(){return this.duty?this.quest.scene:this.looking?'board':SCENES[this.phase]||null;}
- get grandma(){return GRANDMA.has(this.phase);}
+ get grandma(){return GRANDMA.has(this.phase)||!!this.quest?.grandma;}
  get seated(){return SITTING.has(this.phase);}
  get alerting(){return this.phase==='ringing';}
  get cinematic(){return this.duty?this.quest.cinematic:!FREE.has(this.phase);}
- get silent(){return this.grandma||this.phase==='bulb'||!!this.quest?.quiet;}
+ get silent(){return GRANDMA.has(this.phase)||this.phase==='bulb'||!!this.quest?.quiet;}
  // Gertrude is under a sheet in the garage until the big night, or being fitted.
  // What Charlie has on him. Nobody ever says it out loud.
  get cash(){return this.quest?.id==='charlie'&&!this.quest.loose?this.quest.cash:this.state.passed.includes(POD_DAY)?PRIZE-FEE:null;}
  get posterKept(){return this.quest?.id==='charlie'?!!this.quest.posterKept:this.state.passed.includes(POD_DAY);}
- get sheeted(){return this.state.passed.includes(POD_DAY)&&!this.quest?.stowed;}
+ get sheeted(){return this.state.passed.includes(POD_DAY)&&!this.done&&(this.finale?this.finale.phase==='call':!this.quest?.stowed);}
  get stowed(){return this.sheeted||!!this.quest?.stowed;}
  get piano(){return !this.hush&&!this.grandma&&!(this.phase==='passed');}
- get siren(){return ['ambush','hold'].includes(this.phase)||this.phase==='arrest'&&this.state.elapsed<7;}
+ get siren(){return ['ambush','hold'].includes(this.phase)||this.phase==='arrest'&&this.state.elapsed<7||!!this.quest?.siren;}
  get mission(){if(this.duty)return this.quest.mission;return ['drive','gate','gateopen','desk','through','sitdown','visit','goodbye','back'].includes(this.phase)?1:0;}
  get switching(){return !this.duty&&['try','free'].includes(this.phase);}
  get garageOpen(){return !this.grandma&&!SITTING.has(this.phase);}
@@ -118,18 +127,31 @@ export class ActTwoStory{
  get board(){
   const p=this.phase;if(['quiet','bulb','wheel','plan1'].includes(p))return BLANK;if(['pleased','plan2','minecraft'].includes(p))return WRITTEN;if(this.mission||['passed','sketch'].includes(p))return TITLED;const now=this.quest&&!this.quest.loose?OWN[this.quest.id].title:null;return boardWith(this.state.passed.filter(m=>m!==now));
  }
- dress(g){g.family.guise=this.grandma?'grandma':null;g.family.held=TOGETHER.has(this.phase)||this.seated||this.grandma;}
+ dress(g){g.family.guise=this.grandma?'grandma':null;g.family.held=TOGETHER.has(this.phase)||this.seated||this.grandma||!!this.finale;}
 
  // ---- Getting from one moment to the next ---------------------------------
  enter(phase,g){
   this.state.phase=phase;this.state.elapsed=0;this.queued=false;this.chorus=null;this.line=null;this.marks={};this.begin(g);g.resetDrivingInputs?.(true);g.emit('save');g.emit('lockInput');
  }
- attach(g){Object.assign(SHOW,{wrecks:true,van:true});delete g.player.kit;this.begin(g,true);this.quest?.attach(g);this.sheet(g);this.roadworks(g);this.seal(g);}
+ attach(g){Object.assign(SHOW,{wrecks:true,van:true});delete g.player.kit;BLACKOUT.on=false;BLACKOUT.room=BLACKOUT.base=null;BRIDGE_STATE.phase=this.done?'patched':'whole';this.begin(g,true);this.quest?.attach(g);this.sheet(g);this.roadworks(g);this.seal(g);}
  // ---- A mission of somebody's own -------------------------------------------
  // She takes up room, sheet or no sheet.
  sheet(g){const list=BASE_ROOM.furniture,i=list.findIndex(f=>f.kind==='sheet'),on=this.sheeted;if(on&&i<0)list.push({...SHEET});if(!on&&i>=0)list.splice(i,1);
   if(on)for(const p of [g.interior==='base'?g.player:null,...Object.values(g.family.records).filter(r=>r.interior==='base')])if(p&&p.x>SHEET.x-16&&p.x<SHEET.x+SHEET.w+34&&p.y>SHEET.y-16&&p.y<SHEET.y+SHEET.h+18)p.x=SHEET.x-24;}
  pass(title,g){if(!this.state.passed.includes(title))this.state.passed.push(title);g.emit('missionPassed',{title,respect:0,totalRespect:0,tally:'Act 2 · '+this.state.passed.length+' of 5 missions'});}
+ // ---- The big night -------------------------------------------------------
+ breakout(g){this.quest=new Finale();this.quest.begin(g);g.emit('save');g.emit('lockInput');g.emit('scene');}
+ // Everything they know, out loud, once.
+ pieces(g){
+  this.setting=true;for(const id of ['charlie',...MATES])if(id!==g.family.active)Object.assign(g.family.records[id],TRIANGLE[id],{interior:'base',routine:false,away:0,ride:null,walk:0,lift:0,opacity:1,passenger:false,rolling:false,washing:false,sweeping:false,lying:false,controller:false});this.home=1.2;this.homeSays=null;
+ }
+ finaleDone(g){
+  this.quest.end(g);this.quest=null;Object.assign(this.state,{done:true,beast:false});BRIDGE_STATE.phase='patched';g.story.sting.state.grandmaArrested=false;
+  const at={interior:'home',routine:false,away:0,ride:null,walk:0,lift:0,opacity:1,passenger:false,rolling:false,washing:false,sweeping:false};
+  if(g.family.active!=='charlie'){g.family.switchTo(g,'charlie');g.family.arriving=null;}
+  Object.assign(g.family.records.lewis,at,{...ARMCHAIR_POSE,lying:false,controller:true});Object.assign(g.family.records.isaac,at,{x:158,y:355,a:PI,lying:true,controller:false});
+  this.dress(g);this.sheet(g);this.roadworks(g);this.inside(g,'home',{x:199,y:265,a:PI/2,lift:0});g.pookie.settle?.(HERS);g.emit('scene');g.emit('save');g.emit('afterFinale');
+ }
  startQuest(id,g){this.quest=new OWN[id].make({phase:'approach'});this.quest.begin(g);}
  // Nobody gets into the power station by the front door until Isaac has been.
  get ventBroken(){return !this.powerShut||!!this.quest?.ventBroken;}
@@ -140,10 +162,10 @@ export class ActTwoStory{
   const done=OWN[this.quest.id];this.quest.end(g);this.quest=null;const taken=(x,y)=>MATES.concat('charlie').some(id=>{const r=g.family.records[id];return id!==g.family.active&&r?.interior==='base'&&Math.hypot(r.x-x,r.y-y)<44;});
   // Everybody is in, for once.
   for(const id of ['charlie',...MATES])if(id!==g.family.active)Object.assign(g.family.records[id],TRIANGLE[id],{interior:'base',routine:false,away:0,ride:null,walk:0,lift:0,opacity:1,passenger:false,rolling:false,washing:false,lying:false,controller:false});
-  this.sheet(g);const at=[[250,214],[306,214],[200,236],[262,262]].find(([x,y])=>!taken(x,y))||[250,214];this.inside(g,'base',{x:at[0],y:at[1],a:-PI/2});g.syncPookie();g.emit('scene');g.emit('save');this.home=1.1;this.homeSays=done.home;
+  this.sheet(g);const at=[[250,214],[306,214],[200,236],[262,262]].find(([x,y])=>!taken(x,y))||[250,214];this.inside(g,'base',{x:at[0],y:at[1],a:-PI/2});g.syncPookie();g.emit('scene');g.emit('save');this.home=1.1;this.homeSays=done.home;if(this.primed&&!this.state.said.pieces)this.pieces(g);
  }
  // The transporter on the far side of the bridge, for as long as it is needed.
- get parked(){return this.state.passed.includes(LARRY)||!!this.quest?.coning&&this.quest.rig===null&&(this.quest.phase!=='park'||this.quest.state.elapsed>.75);}
+ get parked(){return this.state.passed.includes(LARRY)&&!this.done&&BRIDGE_STATE.phase==='whole'||!!this.quest?.coning&&this.quest.rig===null&&(this.quest.phase!=='park'||this.quest.state.elapsed>.75);}
  // Vans across the works gate, for as long as Lewis still has to get past them.
  gateShut(g){return this.phase==='free'&&!this.state.passed.includes(LARRY)&&g.family.active==='lewis'&&!this.quest?.open;}
  seal(g){
@@ -155,7 +177,8 @@ export class ActTwoStory{
   this.sealed=on;
  }
  roadworks(g){
-  const on=this.parked;if(on&&!ROADWORKS.on){
+  // One lane past the lorry; one lane of planks; or no bridge at all.
+  const on=this.parked||this.done,shut=!!this.finale?.shut;if(shut&&!ROADWORKS.shut){g.traffic=g.traffic.filter(c=>![c.from,c.to].every(n=>n&&n.x>7700&&n.y<1300)&&!(c.x>7800&&c.x<9500&&c.y<1300));}ROADWORKS.shut=shut;if(on&&!ROADWORKS.on){
    // Anybody already coming that way has thought better of it.
    const near=c=>dist(c,PARKED.bed)<420;for(const c of g.traffic)if(c.from?.x>9000&&c.to?.x<8100)Object.assign(c,{from:c.to,to:c.from,t:1-c.t,junction:null,turnDistance:null,roadPose:null});
    // Nobody's car ends up underneath it.
@@ -164,9 +187,9 @@ export class ActTwoStory{
   ROADWORKS.on=on;
  }
  blocked(x,y,r){
-  if(this.grandma)return false;
+  if(this.finale?.blocked(x,y,r))return true;if(this.grandma)return false;
   if(x>5800&&x<7000&&y>3500&&y<4200)for(const b of COVER)if(boxNear(b,x,y,r))return true;
-  if(this.quest?.blocked(x,y,r))return true;
+  if(!this.finale&&this.quest?.blocked(x,y,r))return true;
   if(this.sealed&&x>6900&&x<7260&&y>3470&&y<3650){for(const b of BLOCKADE)if(boxNear(b,x,y,r))return true;if(r>11.5&&boxNear(GATE_GAP,x,y,r))return true;}
   if(this.parked&&x>8250&&x<8900&&y<1100)for(const [b,w,h] of [[PARKED.cab,90,46],[PARKED.bed,186,50],[PARKED.foot,48,46]])if(boxNear({...b,w,h},x,y,r))return true;
   return false;
@@ -275,6 +298,7 @@ export class ActTwoStory{
  cue(what){this.hush=what==='hush';}
  dialogueDone(key,g){
   if(this.quest?.dialogueDone(key,g))return;
+  if(key==='pieces'){this.state.said.pieces=true;this.setting=false;g.emit('breakoutReady');g.emit('save');return;}
   if(key==='ambush'&&this.phase==='hold')this.enter('arrest',g);
   if(key==='call'&&this.phase==='call')this.enter('dug',g);
   if(key==='gate'&&this.phase==='gate')this.enter('gateopen',g);
@@ -286,7 +310,7 @@ export class ActTwoStory{
  }
  answer(g){if(this.phase!=='ringing')return false;this.enter('call',g);return true;}
  sceneDone(kind,g){
-  if(kind==='board'){this.looking=false;g.resetDrivingInputs?.(true);return;}
+  if(kind==='board'){this.looking=false;g.resetDrivingInputs?.(true);if(this.committed){this.committed=false;if(this.primed)this.breakout(g);}return;}
   if(this.quest){this.quest.sceneDone(kind,g);return;}
   if(kind!==this.scene)return;
   this.enter({dig:'cave',title:'sunday',write1:'pleased',write2:'drive',visit:'goodbye',plan:'spread'}[kind],g);
@@ -354,6 +378,11 @@ export class ActTwoStory{
   }
   if(this.phase==='through'){const at=g.interior==='prison'?{...BOOTH.marker,room:'prison'}:g.interior?{...INTERIORS[g.interior].exit,room:g.interior}:{x:PRISON_DOOR.x,y:PRISON_DOOR.y+34};return {...v,step:2,progress:.45,kind:'interact',title:'Sit down at booth three.',hint:'Through the door by reception.',...at};}
   if(this.phase==='back'){const at=g.interior?{...INTERIORS[g.interior].exit,room:g.interior}:!g.inCar&&dist(g.player,g.rs3)<1500&&dist(g.player,SIDE_DOOR)>1500?{x:g.rs3.x,y:g.rs3.y,kind:'car'}:{x:SIDE_DOOR.x,y:SIDE_DOOR.y};return {...v,step:3,progress:.7,kind:'interact',title:'Get back to the garage.',hint:'You all need to see that board.',...at};}
+  if(this.primed){
+   const n={...m,mission:0,available:true,kind:'interact'},at=g.interior&&g.interior!=='base'?{...INTERIORS[g.interior].exit,room:g.interior}:{x:SIDE_DOOR.x,y:SIDE_DOOR.y};
+   if(g.interior!=='base')return {...n,title:this.state.said.pieces?'Return to the garage when you’re ready.':'Get back to the garage.',hint:this.state.said.pieces?'The board has everything you need.':'All three jobs are done.',...at};
+   return this.state.said.pieces?{...n,title:'Look at the board.',hint:'When you’re ready to attempt the prison break.',...BASE_ROOM.spots[0],room:'base'}:null;
+  }
   const todo=Object.values(OWN).filter(o=>!this.state.passed.includes(o.title));
   if(this.phase==='free'&&todo.length){
    const next={...m,mission:0,available:true,kind:'interact'},mine=todo.find(o=>o.who===g.family.active);
@@ -393,7 +422,7 @@ export class ActTwoStory{
  onEnterInterior(id,g){
   if(this.duty){this.quest.onEnterInterior(id,g);return;}
   this.company?.gather(g);
-  if(id!=='base')return;
+  if(id!=='base')return;if(this.primed&&!this.state.said.pieces){this.pieces(g);return;}
   if(this.phase==='quiet')this.enter('bulb',g);
   else if(this.phase==='back')this.enter('passed',g);
  }
@@ -425,6 +454,7 @@ export class ActTwoStory{
  }
  voices(g){
   if(this.quest)return this.quest.voices(g);
+  const crew=crewVoices();if(crew.length)return crew;
   if(this.line){const {who,text}=this.line,p=who==='Dad'?g.story.sting.visibleActors(g).find(p=>p.name==='Dad'):g.family.others(g).find(p=>p.name===who);return p?[{actor:p,text,id:'a2-line-'+text}]:[];}
   if(!this.chorus)return [];return [{actor:g.actor,text:this.chorus,id:'a2-charlie',player:true},...g.family.others(g).map(p=>({actor:p,text:this.chorus,id:'a2-'+p.who}))];}
 
@@ -436,11 +466,12 @@ export class ActTwoStory{
  walkTo(g,p,to,speed,dt,face){const d=dist(p,to);if(d<2){if(face!==undefined)p.a+=Math.atan2(Math.sin(face-p.a),Math.cos(face-p.a))*Math.min(1,dt*8);return true;}const n=Math.min(d,speed*dt);p.a=Math.atan2(to.y-p.y,to.x-p.x);p.x+=Math.cos(p.a)*n;p.y+=Math.sin(p.a)*n;p.walk=(p.walk||0)+n/16;return false;}
  huddle(g,dt,lewis=spots.lewis){const r=g.family.records;this.walkTo(g,g.player,spots.charlie,120,dt,-PI/2);this.walkTo(g,r.isaac,spots.isaac,112,dt,-PI/2-.2);return this.walkTo(g,r.lewis,lewis,130,dt,PI/2+.2);}
  step(dt,g){
-  this.seal(g);
+  this.seal(g);if(!this.quest)stepCrew(dt,g);
   if(this.quest){this.quest.step(dt,g);if(this.parked!==ROADWORKS.on)this.roadworks(g);if(this.duty)return;}
   else if(this.phase==='free'&&!g.family.arriving&&!g.incident)for(const [id,o] of Object.entries(OWN))if(!this.state.passed.includes(o.title)&&o.ready(g)){this.startQuest(id,g);break;}
   if(this.phase==='free'){
-   if(this.home>0&&(this.home-=dt)<=0)this.say(g,this.homeSays,2.6);
+   if(this.primed&&!this.state.said.pieces&&!this.setting&&g.interior==='base'&&!g.family.arriving)this.pieces(g);
+   if(this.home>0&&(this.home-=dt)<=0){if(this.setting){this.queued=false;g.resetDrivingInputs?.(true);const lines=PIECES.map(([who,text])=>[who,'THE GARAGE',text,{exact:true}]);lines.at(-1)[3].after='story:a2-pieces';g.emit('extraDialog',{lines});}else if(this.homeSays)this.say(g,this.homeSays,2.6);}
    // The first time he is trusted with anything that has an engine.
    if(!g.family.drove&&g.family.active==='lewis'&&!g.family.arriving&&!g.access.sequence&&(g.inCar||g.onBike&&g.activeBike==='motocross')&&Math.abs(g.actor.speed)>55){g.family.drove=true;this.say(g,[['Lewis','Whoa, this is cool.']],2.8);g.emit('save');}
   }

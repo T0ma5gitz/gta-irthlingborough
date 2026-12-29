@@ -1,10 +1,11 @@
 // Painting for the land east of the Nene: river, bridge, fields and wires.
 // Ground art is baked into terrain tiles; anything with height is drawn in the
 // foreground pass so cars and people pass beneath it.
+import {BRIDGE_STATE,GAP,PLANKS} from './bridge-state.mjs?v=127';
 import {eastOpen} from './act.mjs?v=112';
 import {tone,winter} from './season.mjs?v=112';
 import {signText} from './text-legibility.mjs?v=71';
-import {sceneGround,sceneStructures,sceneForeground,sceneBare,sceneSnow,sceneMap} from './east-scenes.mjs?v=126';
+import {sceneGround,sceneStructures,sceneForeground,sceneBare,sceneSnow,sceneMap} from './east-scenes.mjs?v=127';
 import {RIVER,WEST_BANK,EAST_BANK,RIVERSIDE,WORLD_EAST,riverAt,isRiver,BRIDGE,bridgePoint,BRIDGE_LAMPS,CLOSURE,EAST_WOODS,EAST_FIELDS,PYLONS} from './east-plan.mjs?v=125';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;
 export const box=(c,x,y,w,h,fill,r=2)=>{c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
@@ -27,10 +28,12 @@ for(const [side,bank] of [[-1,WEST_BANK],[1,EAST_BANK]])for(let i=1;i<bank.lengt
 }
 const ink=winter?{edge:'#7f8b76',lip:'#d3d2c4',near:'#8fb3bd',mid:'#6b97a8',deep:'#4f7b92',light:'#d9ecf0',dark:'#3c637a',reeds:['#8c7a5a','#a8956c','#c7b88f'],head:'#6f5140',stone:'#939a96'}
  :{edge:'#649355',lip:'#e2d29b',near:'#77c7ba',mid:'#4eacb7',deep:'#34849b',light:'#c8f3dd',dark:'#246f91',reeds:['#346c52','#659743','#a9c649'],head:'#905331',stone:'#919b81'};
-function water(c,a){
+// The river is kept in two halves either side of the bridge; with the deck gone it is one again.
+const under=()=>{const l=[],r=[];for(let y=700;y<=1240;y+=12){const q=riverAt(y);l.push({x:q.left,y});r.push({x:q.right,y});}return [...l,...r.reverse()];};
+function water(c,a,bare=false){
  if(a.right<RIVERSIDE-40||a.left>9480)return;
  for(const p of RIVER){c.beginPath();trace(c,p);c.closePath();c.lineJoin='round';c.strokeStyle=ink.edge;c.lineWidth=24;c.stroke();c.strokeStyle=ink.lip;c.lineWidth=12;c.stroke();}
- c.save();c.beginPath();for(const p of RIVER){trace(c,p);c.closePath();}c.fillStyle=ink.near;c.fill();c.clip();
+ c.save();c.beginPath();if(bare)trace(c,under());else for(const p of RIVER){trace(c,p);c.closePath();}c.closePath();c.fillStyle=ink.near;c.fill();c.clip();
  // Deeper and darker towards the middle of the channel.
  const top=Math.max(-190,a.top-20),bottom=Math.min(7390,a.bottom+20);
  for(let k=0;k<14;k++){
@@ -50,7 +53,7 @@ function water(c,a){
   oval(c,p.x,p.y,46,20,winter?'#d5e8ef45':'#bcf5bf36',p.angle);oval(c,p.x,p.y,34,11,winter?'#e6f3f766':'#d4efaa44',p.angle);
  }
  // The deck's shade falls on the water, south-east like every other shadow.
- deck(c,()=>{c.fillStyle='#17334a4d';c.fillRect(-60,BRIDGE.half-6,BRIDGE.length+120,46);
+ if(!bare)deck(c,()=>{c.fillStyle='#17334a4d';c.fillRect(-60,BRIDGE.half-6,BRIDGE.length+120,46);
   for(const d of piers){c.fillStyle='#17334a40';c.beginPath();c.moveTo(d-20,BRIDGE.half);c.lineTo(d+20,BRIDGE.half);c.lineTo(d+30,BRIDGE.half+74);c.lineTo(d+4,BRIDGE.half+84);c.closePath();c.fill();}});
  c.restore();
  for(const p of margins){
@@ -93,7 +96,7 @@ function bridge(c){
  });
 }
 // Laid over the road ribbon: patched tarmac, joints and hairline cracks.
-function bridgeSurface(c){
+function bridgeSurface(c,area){
  const {length:L}=BRIDGE;
  deck(c,()=>{
   for(const [x,y,w,h,k] of [[150,-52,96,44,0],[286,6,74,50,1],[470,-58,120,52,1],[640,-4,88,58,0],[806,-46,70,40,1],[930,12,84,46,0]]){box(c,x,y,w,h,k?'#535b68':'#6d7480',2);c.strokeStyle='#3f4753';c.lineWidth=1.6;c.strokeRect(x+.5,y+.5,w-1,h-1);}
@@ -107,17 +110,56 @@ function bridgeSurface(c){
   c.setLineDash([22,26]);line(c,-60,0,L+60,0,'#fff6d8bb',2);c.setLineDash([]);
   for(const s of [-1,1])line(c,-60,s*59,L+60,s*59,'#fff6d87a',2);
  });
+ if(BRIDGE_STATE.phase!=='whole')mended(c,area);
+}
+// Where the deck used to be, and what they have put there since.
+const torn=(end,s)=>Array.from({length:13},(_,i)=>[end+s*(-6+hash(i,end)%19),-BRIDGE.half-4+i*(BRIDGE.half*2+8)/12]);
+function mended(c,area){
+ const {length:L,half}=BRIDGE,open=BRIDGE_STATE.phase==='gone',P=PLANKS;
+ c.save();deck(c,()=>{c.beginPath();c.rect(GAP.from-30,-half-44,GAP.to-GAP.from+60,half*2+88);});c.clip();
+ // The river again, and only the river, all the way across.
+ c.save();deck(c,()=>{const a=torn(GAP.from,1),b=torn(GAP.to,-1).reverse(),e=[[GAP.from+4,-half-44],...a,[GAP.from+4,half+44],[GAP.to-4,half+44],...b,[GAP.to-4,-half-44]];c.beginPath();e.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();});c.clip();water(c,area,true);
+ deck(c,()=>{
+  // What is left of the piers: stumps, each at its own idea of level.
+  for(const d of piers.filter(d=>d>GAP.from&&d<GAP.to)){c.fillStyle='#17334a50';c.beginPath();c.ellipse(d+12,14,40,half*.95,0,0,TAU);c.fill();const p=Array.from({length:18},(_,i)=>{const n=i/18*TAU,k=.84+hash(i,d)%30/100;return [d+Math.cos(n)*24*k,Math.sin(n)*(half+10)*k];}),draw=(k,f,dx=0,dy=0)=>{c.fillStyle=f;c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(d+(x-d)*k+dx,y*k+dy):c.moveTo(d+(x-d)*k+dx,y*k+dy));c.closePath();c.fill();};draw(1,'#6f6a63',4,6);draw(1,'#8f8a82');draw(.82,'#a9a296');
+   for(let i=0;i<9;i++){const n=hash(i,d+5),x=d-14+n%28,y=-half*.8+(n>>>6)%Math.round(half*1.6);line(c,x,y,x+(n>>>4)%9-4,y-7-(n>>>9)%7,'#7a4a34',1.8);}c.fillStyle='#e9f4f8';c.globalAlpha=.55;for(const s of [-1,1]){c.beginPath();c.ellipse(d,s*(half+4),30,7,0,0,TAU);c.fill();}c.globalAlpha=1;}
+  // Slabs that did not get far.
+  for(let i=0;i<15;i++){const n=hash(i,77),x=GAP.from+30+n%Math.round(GAP.to-GAP.from-60),y=-half+(n>>>8)%(half*2),s=9+(n>>>5)%19;c.save();c.translate(x,y);c.rotate(n%628/100);c.globalAlpha=.9;box(c,-s+3,-s*.5+4,s*2,s,'#28485a',2);box(c,-s,-s*.55,s*2,s*1.1,i%3?'#8e877c':'#5d6572',2);box(c,-s,-s*.55,s*2,2.6,'#c9c2b4',1);c.restore();c.fillStyle='#e9f4f8';c.globalAlpha=.4;c.beginPath();c.ellipse(x,y+s*.7,s*1.2,3,0,0,TAU);c.fill();c.globalAlpha=1;}
+ });c.restore();
+ deck(c,()=>{
+  // Torn edges: broken tarmac, concrete underneath it, and what held it up.
+  for(const [end,s] of [[GAP.from,1],[GAP.to,-1]]){const e=torn(end,s);for(const [w,k,o] of [[11,'#6f6a63',2],[6,'#a9a296',0],[2,'#3f4753',-4]]){c.strokeStyle=k;c.lineWidth=w;c.lineJoin='round';c.beginPath();e.forEach(([x,y],i)=>i?c.lineTo(x+s*o,y):c.moveTo(x+s*o,y));c.stroke();}
+   if(open)for(let i=0;i<14;i++){const y=-half+6+i*(half*2-12)/13,x=end+s*4,l=9+hash(i,end|0)%15;c.strokeStyle='#7a4a34';c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+s*l*.6,y,x+s*l,y+(hash(i,3)%9-4));c.stroke();}
+   for(let i=0;i<12;i++){const n=hash(i,end|0+9);c.save();c.globalAlpha=.5;c.strokeStyle='#22272f';c.lineWidth=1.5;c.beginPath();const y=-60+n%120;c.moveTo(end-s*2,y);c.lineTo(end-s*(14+n%26),y+(n>>>7)%22-11);c.stroke();c.restore();}}
+  if(open)return;
+  // Fresh concrete at either end, still a completely different colour.
+  for(const [x,w] of [[GAP.from-4,P.from-GAP.from+4],[P.to,GAP.to-P.to+4]]){box(c,x+5,-half+8,w,half*2,'#17334a55',2);box(c,x,-half,w,half*2,'#8f8a82',2);box(c,x+1,-half+2,w-2,half*2-5,'#cfcabf',2);for(let u=x+26;u<x+w-6;u+=41)line(c,u,-half+3,u,half-4,'#b2ada1',1.4);for(let i=0;i<9;i++){const n=hash(i,x|0);c.globalAlpha=.16;c.fillStyle=n%2?'#fff':'#6f6a63';c.beginPath();c.ellipse(x+12+n%Math.round(w-24),-half+14+(n>>>7)%(half*2-28),14+n%12,7,n%3,0,TAU);c.fill();c.globalAlpha=1;}line(c,x+w*.1,58,x+w*.9,58,'#e0a92f',3);}
+  // Poles and couplings below; one lane of planks on top of them.
+  const w=P.to-P.from,m=(P.left+P.right)/2,h=P.right-P.left;box(c,P.from,P.left+20,w,h,'#17334a5a',0);for(let u=P.from+16;u<P.to;u+=48){line(c,u,P.left-14,u,P.right+15,'#59656e',5);line(c,u,P.left-14,u,P.right+15,'#a9b4b9',2);for(const v of [P.left-9,P.right+10])dot(c,u,v,4,'#3a454e');}
+  for(const v of [P.left+7,m,P.right-7])line(c,P.from-8,v,P.to+8,v,'#6b4a2e',7);
+  for(let i=0,u=P.from-10;u<P.to+8;i++){const n=hash(i,41),g=11+n%5,j=(n>>>4)%7-3,k=(n>>>8)%7-3,tone=['#b98c57','#a87a47','#c79a64','#9a7044','#bd8f5b','#d0a873'][n%6];if(i%13!==7){c.save();c.translate(u+g/2,m);c.rotate(((n>>>3)%9-4)*.006);box(c,-g/2+.6,P.left-m+j,g-1.4,h+k,'#6b4a2e',1);box(c,-g/2+.6,P.left-m+j,g-2.6,h+k-1.4,tone,1);line(c,-g/4,P.left-m+j+5,-g/4,P.right-m+k-6,'#7d5a3666',1);for(const v of [P.left-m+9,-3,P.right-m-9])dot(c,0,v,1.2,'#4c4038');c.restore();}
+   else box(c,u+.6,P.left+2,g-2,h-6,'#6f9db5',1);u+=g;}
+  // One of them was somebody's front door.
+  box(c,P.from+188,P.left+3,23,h-9,'#2f6a4c',1);box(c,P.from+191,P.left+8,17,24,'#3f8562',1);box(c,P.from+191,P.left+37,17,26,'#3f8562',1);dot(c,P.from+195,P.left+35,1.8,'#e0c15a');
+  for(const v of [P.left-9,P.right+10]){line(c,P.from-6,v,P.to+6,v,'#e0a92f',2.4);c.setLineDash([9,9]);line(c,P.from-6,v,P.to+6,v,'#20242b',2.4);c.setLineDash([]);}
+ });
+ c.restore();
 }
 // Parapets have height, so they sit above cars that hug the edge.
 function parapets(c,cap){
  const {length:L,half}=BRIDGE;
- deck(c,()=>{for(const s of [-1,1]){
-  const y=s*(half-5);c.fillStyle='#3b434d55';c.fillRect(-60,y+4,L+120,9);
-  c.fillStyle='#8e877c';c.fillRect(-60,y-6,L+120,13);c.fillStyle='#d6cfc0';c.fillRect(-60,y-7,L+120,9);
-  c.strokeStyle='#a59d90';c.lineWidth=1;c.beginPath();for(let d=-46;d<L+58;d+=31){c.moveTo(d,y-7);c.lineTo(d,y+2);}c.stroke();
-  for(const d of [-60,...piers,L+60]){box(c,d-13,y-11,26,22,'#8e877c',2);box(c,d-12,y-13,24,19,'#e0d9ca',2);}
-  if(cap>.03){c.globalAlpha=cap;c.fillStyle='#f7fbfd';c.beginPath();c.roundRect(-60,y-8,L+120,6,3);for(const d of [-60,...piers,L+60])c.roundRect(d-12,y-14,24,12,4);c.fill();c.globalAlpha=1;}
- }});
+ const ends=BRIDGE_STATE.phase==='whole'?[[-60,L+60]]:[[-60,GAP.from-4],[GAP.to+4,L+60]];
+ deck(c,()=>{for(const [from,to] of ends)for(const s of [-1,1]){
+  const y=s*(half-5);c.fillStyle='#3b434d55';c.fillRect(from,y+4,to-from,9);
+  c.fillStyle='#8e877c';c.fillRect(from,y-6,to-from,13);c.fillStyle='#d6cfc0';c.fillRect(from,y-7,to-from,9);
+  c.strokeStyle='#a59d90';c.lineWidth=1;c.beginPath();for(let d=from+14;d<to-2;d+=31){c.moveTo(d,y-7);c.lineTo(d,y+2);}c.stroke();
+  if(ends.length>1){const d=from<0?to:from;c.fillStyle='#8e877c';c.beginPath();c.moveTo(d-3,y-8);c.lineTo(d+(from<0?9:-9),y-2);c.lineTo(d+(from<0?2:-2),y+7);c.lineTo(d-3,y+7);c.fill();}
+  for(const d of [-60,...piers,L+60].filter(d=>d>=from&&d<=to)){box(c,d-13,y-11,26,22,'#8e877c',2);box(c,d-12,y-13,24,19,'#e0d9ca',2);}
+  if(cap>.03){c.globalAlpha=cap;c.fillStyle='#f7fbfd';c.beginPath();c.roundRect(from,y-8,to-from,6,3);for(const d of [-60,...piers,L+60].filter(d=>d>=from&&d<=to))c.roundRect(d-12,y-14,24,12,4);c.fill();c.globalAlpha=1;}
+ }
+ // Netting on poles, where there used to be a wall.
+ if(BRIDGE_STATE.phase==='patched')for(const [v,a,b] of [[-half+4,GAP.from+12,PLANKS.from],[half-6,GAP.from+12,PLANKS.from],[-half+4,PLANKS.to,GAP.to-12],[half-6,PLANKS.to,GAP.to-12],[PLANKS.left-9,PLANKS.from,PLANKS.to]]){c.globalAlpha=.55;c.fillStyle='#e9702c';c.fillRect(a,v-17,b-a,14);c.globalAlpha=1;c.strokeStyle='#b8481c';c.lineWidth=1;c.beginPath();for(let u=a;u<b;u+=7){c.moveTo(u,v-17);c.lineTo(u,v-3);}c.stroke();line(c,a,v-18,b,v-18,'#c9ced1',2.4);for(let u=a;u<=b;u+=Math.max(30,(b-a)/Math.round((b-a)/46)))line(c,u,v+2,u,v-22,'#a9b4b9',3);}
+ });
 }
 function digger(c,p){
  c.save();c.translate(p.x,p.y);c.rotate(p.a);
@@ -176,10 +218,10 @@ export function drawWires(c,area){
 // ---- Passes called by the borough painter, snow and maps ----------------------------
 export function drawEastGround(c,a){if(a.right<RIVERSIDE-40)return;fields(c,a);}
 export function drawEastWater(c,a){if(a.right<RIVERSIDE-40)return;water(c,a);if(seen(deckArea,a))bridge(c);}
-export function drawEastRoadDetail(c,a){if(a.right<RIVERSIDE-40)return;if(seen(deckArea,a))bridgeSurface(c);for(const p of PYLONS)if(seen({x:p.x-30,y:p.y-30,w:60,h:60},a))pylonFoot(c,p);sceneGround(c,a);sceneStructures(c,a);}
+export function drawEastRoadDetail(c,a){if(a.right<RIVERSIDE-40)return;if(seen(deckArea,a))bridgeSurface(c,a);for(const p of PYLONS)if(seen({x:p.x-30,y:p.y-30,w:60,h:60},a))pylonFoot(c,p);sceneGround(c,a);sceneStructures(c,a);}
 // Solid things that lying snow must not bury, and the snow that sits on them.
 export function eastBare(c,a){
- if(seen(deckArea,a))deck(c,()=>{for(const s of [-1,1])c.fillRect(-62,s*BRIDGE.half-(s<0?0:14),BRIDGE.length+124,14);});
+ if(seen(deckArea,a))deck(c,()=>{for(const s of [-1,1])c.fillRect(-62,s*BRIDGE.half-(s<0?0:14),BRIDGE.length+124,14);if(BRIDGE_STATE.phase==='gone')c.fillRect(GAP.from-2,-BRIDGE.half-30,GAP.to-GAP.from+4,BRIDGE.half*2+60);else if(BRIDGE_STATE.phase!=='whole'){const w=PLANKS.to-PLANKS.from;c.fillRect(PLANKS.from,PLANKS.right+2,w,BRIDGE.half-PLANKS.right+30);c.fillRect(PLANKS.from,-BRIDGE.half-30,w,BRIDGE.half+30+PLANKS.left);}});
  for(const p of PYLONS)for(const [u,v] of [[-20,-15],[20,-15],[-20,17],[20,17]])c.fillRect(p.x+u-6,p.y+v-5,12,11);
  sceneBare(c,a);
 }

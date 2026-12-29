@@ -1,8 +1,9 @@
 // The boatyard: a shed, a slipway, two narrowboats, a small car ferry that is
 // shut for the winter, and something in the water that nobody believes in.
+import {BLACKOUT} from './blackout.mjs?v=127';
 import {BOAT,JETTY,BOAT_SHED,BOAT_OFFICE,SLIP,HOIST,CRADLES,NARROWBOATS,FERRY,TIMBER,BOAT_FLOODS,BOAT_FENCES} from './yards-plan.mjs?v=112';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,slabs,hatch,block,pane,fence,flood,signBoard} from './east-kit.mjs?v=126';
-import {standing} from './power-art.mjs?v=126';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,slabs,hatch,block,pane,fence,flood,signBoard} from './east-kit.mjs?v=127';
+import {standing} from './power-art.mjs?v=127';
 const TAU=Math.PI*2,deck='#a07a52';
 const at=(c,x,y,a,f)=>{c.save();c.translate(x,y);c.rotate(a);f();c.restore();};
 const planks=(c,b,flat)=>{box(c,b.x,b.y,b.w,b.h,'#6d4f35',2);box(c,b.x+1,b.y+1,b.w-2,b.h-4,deck,1);c.strokeStyle='#7d5c3c';c.lineWidth=1.5;c.beginPath();if(flat)for(let u=b.x+9;u<b.x+b.w;u+=9){c.moveTo(u,b.y+1);c.lineTo(u,b.y+b.h-3);}else for(let v=b.y+9;v<b.y+b.h-3;v+=9){c.moveTo(b.x+1,v);c.lineTo(b.x+b.w-1,v);}c.stroke();};
@@ -62,7 +63,7 @@ function nennie(c,p){
  c.globalAlpha=p.fade;const hx=X(-.6),hy=Y(-.6);line(c,X(1),Y(1),hx,hy-14,'#2b5a58',8);oval(c,hx,hy-17,7,5.6,'#3f7a72');dot(c,hx-2.6,hy-19,1.5,'#e9f7c8');dot(c,hx+2.6,hy-19,1.5,'#e9f7c8');c.restore();
 }
 export function drawBoatActors(c,g,a,time){
- if(!seen({x:8120,y:3820,w:1100,h:700},a,40))return;const t=c.still?0:time,lit=g.clock.light.dark>.3,n=nennieAt(time,g.clock.light.dark);if(n)nennie(c,n);
+ if(!seen({x:8120,y:3820,w:1100,h:700},a,40))return;const t=c.still?0:time,lit=g.clock.light.dark>.3&&!BLACKOUT.on,n=nennieAt(time,g.clock.light.dark);if(n)nennie(c,n);
  // Piles first, then the boards.
  for(const b of [JETTY.deck,JETTY.head]){c.globalAlpha=.3;box(c,b.x+5,b.y+9,b.w,b.h,'#0f2730',2);c.globalAlpha=1;}
  for(const [x,y] of [[8332,3948],[8368,3948],[8332,4042],[8332,4136],[8368,4136],[8410,4058],[8450,4058]])box(c,x-3.5,y-2,7,14,'#4f3a28',2);

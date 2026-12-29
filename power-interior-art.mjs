@@ -1,7 +1,8 @@
 import {POWER_ROOM,VENT_ROOM,MEZZ,LEVER,HOT_VENTS,WEAK_VENTS,VENT_GRATES,VENT_END,ventHeat} from './power-rooms.mjs?v=122';
-import {box,line,dot,oval,shape,hash,words,shade,hatch,pane} from './east-kit.mjs?v=126';
-import {neneLogo} from './power-art.mjs?v=126';
-import {drawFound,drawVentIsaac,drawVentScene,drawFan} from './isaac-art.mjs?v=126';
+import {drawFinaleRoom} from './finale-art.mjs?v=127';
+import {box,line,dot,oval,shape,hash,words,shade,hatch,pane} from './east-kit.mjs?v=127';
+import {neneLogo} from './power-art.mjs?v=127';
+import {drawFound,drawVentIsaac,drawVentScene,drawFan} from './isaac-art.mjs?v=127';
 const TAU=Math.PI*2;
 const halo=(c,x,y,r,colour,k=1)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,colour);g.addColorStop(1,colour.slice(0,7)+'00');c.globalAlpha=k;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.globalAlpha=1;};
 function dial(c,x,y,r,v,face='#f1eddc'){dot(c,x,y,r+1.6,'#39434c');dot(c,x,y,r,face);c.strokeStyle='#c5473a';c.lineWidth=r*.22;c.beginPath();c.arc(x,y,r*.72,-.6,.5);c.stroke();const a=-Math.PI*1.15+v*Math.PI*1.3;line(c,x,y,x+Math.cos(a)*r*.78,y+Math.sin(a)*r*.78,'#22292f',Math.max(1,r*.16));dot(c,x,y,r*.16,'#22292f');}
@@ -115,7 +116,7 @@ function vents(c,g,t){
 }
 export function drawPowerInterior(c,g,time,person){
  if(g.interior==='power-station')hall(c,g,time);else if(g.interior==='power-vents')vents(c,g,time);else return false;
- c.save();if(g.interior==='power-station')drawFound(c,g,person,time);
+ c.save();if(g.interior==='power-station'){drawFound(c,g,person,time);drawFinaleRoom(c,g,person,null,time);}
  if(g.interior==='power-vents'){c.lineCap='butt';drawVentIsaac(c,g,person,time);}
  if(g.interior==='power-vents'){const p=g.player,k=c.createRadialGradient(p.x,p.y,90,p.x,p.y,330);k.addColorStop(0,'#04050700');k.addColorStop(1,'#040507a8');c.fillStyle=k;c.fillRect(-900,-900,VENT_ROOM.width+1800,VENT_ROOM.height+1800);}
  c.restore();return true;

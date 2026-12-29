@@ -2,7 +2,7 @@
 // by missions, police, traffic or Pookie. The one thing it moves is the handful
 // of named regulars, who used to stand frozen on their spots.
 import {winter} from './season.mjs?v=112';
-import {PLAZA} from './living-world.mjs?v=126';
+import {PLAZA} from './living-world.mjs?v=127';
 import {PARK_BENCHES,OUTSKIRT_NPCS as TOWN_NPCS} from './outskirts-plan.mjs?v=122';
 import {EAST_NPCS,strolling} from './east-places.mjs?v=125';
 import {STOP_VISITORS} from './stop-rooms.mjs?v=112';
@@ -10,14 +10,14 @@ import {PRISON_VISITORS,PONG,ping} from './prison-rooms.mjs?v=118';
 import {POWER_VISITORS} from './power-rooms.mjs?v=122';
 const OUTSKIRT_NPCS=[...TOWN_NPCS,...EAST_NPCS];
 import {NATURE} from './borough-layout.mjs?v=125';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=126';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=127';
 import {surfaceAt,onRoad} from './terrain.mjs?v=125';
-import {evade} from './pedestrian-hop.mjs?v=126';
-import {withinVehicle} from './walk-clearance.mjs?v=126';
-import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=126';
+import {evade} from './pedestrian-hop.mjs?v=127';
+import {withinVehicle} from './walk-clearance.mjs?v=127';
+import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=127';
 import {inArea} from './frame-space.mjs?v=90';
-import {umbrella} from './rain-art.mjs?v=126';
-import {contentActors} from './optional-content.mjs?v=126';
+import {umbrella} from './rain-art.mjs?v=127';
+import {contentActors} from './optional-content.mjs?v=127';
 
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -210,7 +210,8 @@ export class TownLife{
  step(g,dt,area){
   if(g!==this.game){this.game=g;this.regulars.clear();this.outskirts=OUTSKIRT_NPCS.map(p=>({...p}));this.room=null;this.visitors=[];this.benches.forEach(s=>s.people=null);}
   const room=g.interior||null;
-  if(room!==this.room){this.room=room;this.visitors=room?enterRoom(room):[];}
+  // On the night of the riot the prison supplies its own crowd.
+  const rowdy=room==='prison'&&!!g.story?.two?.finale?.riot;if(rowdy&&this.visitors.length||room!==this.room||this.rowdy&&!rowdy){this.room=room;this.rowdy=rowdy;this.visitors=room&&!rowdy?enterRoom(room):[];}
   if(room){
    const others=[g.player,...(g.pookie?.following?[g.pookie]:[]),...this.visitors];
    for(const v of this.visitors)stepVisitor(room,v,dt,others);

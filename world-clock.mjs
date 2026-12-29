@@ -1,3 +1,4 @@
+import {BLACKOUT} from './blackout.mjs?v=127';
 import {Weather} from './weather.mjs?v=112';
 // Steinfurt's time scale and daylight curves. Keep the display preference
 // separate from the saved world minute, including across a new story.
@@ -62,6 +63,7 @@ export class WorldClock{
 
 // Position-stable staggering for fixtures. Moving lights use a shared ramp.
 export function lampLevel(dark,x,y){
+ if(BLACKOUT.on&&x!==undefined)return 0;
  if(dark<=0||dark>=1)return dark;
  const delay=x===undefined?.11:.04+.19*(.5+.5*Math.sin(x*.132+y*.451));
  return ease((dark-delay)/.72);
