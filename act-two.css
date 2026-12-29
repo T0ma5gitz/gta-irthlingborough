@@ -53,7 +53,7 @@
 .scene-next.alone:not(.idle){gap:0}.scene-next.alone:not(.idle)::before{width:0;overflow:hidden}
 @keyframes scene-next{0%,100%{transform:translateY(-2px);opacity:.55}50%{transform:translateY(2px);opacity:1}}
 @media(prefers-reduced-motion:reduce){.scene-next::after{animation:none}}
-#sceneLayer[data-kind=visit]{background:none;backdrop-filter:none}
+#sceneLayer[data-kind=giantwake],#sceneLayer[data-kind=visit]{background:none;backdrop-filter:none}
 #sceneLayer[data-kind=keypad],#sceneLayer[data-kind=drag],#sceneLayer[data-kind=podcard]{background:none;backdrop-filter:none}
 .keypad{position:absolute;left:50%;bottom:0;box-sizing:border-box;width:min(286px,calc(100% - 40px));padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;border:2px solid #56636b;border-bottom:0;background:linear-gradient(160deg,#39454d,#232c33 60%,#1b2329);box-shadow:0 -12px 46px #000b,inset 0 1px 0 #8494a0;transform:translate(-50%,112%);transition:transform .32s cubic-bezier(.2,.86,.3,1.08);touch-action:none}
 .keypad.up{transform:translate(-50%,0)}.keypad.wrong{animation:keypad-no .32s linear}

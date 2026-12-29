@@ -3,9 +3,9 @@
 import {box,dot,line,oval,shape,words,hash,about,shade} from './east-kit.mjs?v=135';
 import {cover} from './season.mjs?v=112';
 import {CRANE,CRUSHER,RIG,cubeArt} from './yards-plan.mjs?v=135';
-import {festoon} from './pod-art.mjs?v=135';
+import {festoon} from './pod-art.mjs?v=137';
 import {ICECREAM} from './pod-plan.mjs?v=125';
-import {drawJobRing,jobWaiting} from './odd-jobs-two.mjs?v=136';
+import {drawJobRing,jobWaiting} from './odd-jobs-two.mjs?v=137';
 import {MATTRESS,OUTLET,PIT,PITCH,PLUG,KENNEL,HOME_SPOT,CAB,TOUCH} from './crane-plan.mjs?v=136';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),SHADE='#1f242845',GOOD='#8dffb0',BAD='#ff6a55',GOLD='#ffd65a';
 const snow=(c,x,y,w,h,r=4,k=.9)=>{if(cover.depth<.12)return;c.save();c.globalAlpha*=Math.min(k,cover.depth);box(c,x,y,w,h,'#f3f8fb',r);c.restore();};

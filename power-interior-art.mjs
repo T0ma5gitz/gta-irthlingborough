@@ -1,8 +1,9 @@
-import {POWER_ROOM,VENT_ROOM,MEZZ,LEVER,HOT_VENTS,WEAK_VENTS,VENT_GRATES,VENT_END,ventHeat} from './power-rooms.mjs?v=122';
-import {drawFinaleRoom} from './finale-art.mjs?v=135';
+import {POWER_ROOM,VENT_ROOM,MEZZ,LEVER,HOT_VENTS,WEAK_VENTS,VENT_GRATES,VENT_END,ventHeat} from './power-rooms.mjs?v=137';
+import {drawModelTable} from './model-town.mjs?v=137';
+import {drawFinaleRoom} from './finale-art.mjs?v=137';
 import {box,line,dot,oval,shape,hash,words,shade,hatch,pane} from './east-kit.mjs?v=135';
-import {neneLogo} from './power-art.mjs?v=135';
-import {drawFound,drawVentIsaac,drawVentScene,drawFan} from './isaac-art.mjs?v=135';
+import {neneLogo} from './power-art.mjs?v=137';
+import {drawFound,drawVentIsaac,drawVentScene,drawFan} from './isaac-art.mjs?v=137';
 const TAU=Math.PI*2;
 const halo=(c,x,y,r,colour,k=1)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,colour);g.addColorStop(1,colour.slice(0,7)+'00');c.globalAlpha=k;c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.globalAlpha=1;};
 function dial(c,x,y,r,v,face='#f1eddc'){dot(c,x,y,r+1.6,'#39434c');dot(c,x,y,r,face);c.strokeStyle='#c5473a';c.lineWidth=r*.22;c.beginPath();c.arc(x,y,r*.72,-.6,.5);c.stroke();const a=-Math.PI*1.15+v*Math.PI*1.3;line(c,x,y,x+Math.cos(a)*r*.78,y+Math.sin(a)*r*.78,'#22292f',Math.max(1,r*.16));dot(c,x,y,r*.16,'#22292f');}
@@ -15,6 +16,7 @@ function mug(c,x,y,colour){dot(c,x+1,y+1.5,4,'#0003');c.strokeStyle=colour;c.lin
 // The drinking bird that keeps an eye on things.
 function bird(c,x,y,time){const dip=Math.max(0,Math.sin(time*1.1))**4;box(c,x+9,y+1,7,8,'#bfe3ea',1);line(c,x-3,y+9,x,y,'#c3463b',1.6);line(c,x+3,y+9,x,y,'#c3463b',1.6);c.save();c.translate(x,y);c.rotate(dip*1.35);line(c,0,8,0,-9,'#d8ecf1',2);dot(c,0,8,3.4,'#e2554a');dot(c,0,-10,3.4,'#c33a34');line(c,2,-10,7,-9,'#f0b63f',2);box(c,-3.6,-16,7.2,4,'#23313f',1);box(c,-5,-13,10,1.6,'#23313f',0);c.restore();}
 const paint={
+ model:(c,f,t,g)=>drawModelTable(c,g,t),
  'boss-desk'(c,f,t){const {x,y,w,h}=f;chair(c,x+w/2,y-14,Math.PI/2,'#5a2f2c');box(c,x+4,y+6,w,h,'#0000002e',4);box(c,x,y,w,h,'#5c3626',4);box(c,x+3,y+3,w-6,h-12,'#8a5539',3);box(c,x+w/2-34,y+10,68,34,'#2f5a48',2);box(c,x+12,y+10,30,22,'#2c3640',2);box(c,x+15,y+12,24,16,'#8fc7d6',1);box(c,x+130,y+12,22,28,'#f4efdf',1);for(let i=0;i<4;i++)line(c,x+133,y+18+i*5,x+148,y+18+i*5,'#9aa0a3',1);mug(c,x+118,y+42,'#f7c83c');c.save();c.translate(x+60,y+42);box(c,0,0,50,9,'#d9b45c',1);words(c,'BOSS',25,4.8,7,'#4c3420',44);c.restore();},
  files(c,f){const {x,y,w,h}=f;box(c,x+3,y+5,w,h,'#0000002a',2);for(let i=0;i<4;i++){box(c,x+i*30,y,29,h,'#64727b',2);box(c,x+i*30+2,y+2,25,h-16,'#8b989f',1);box(c,x+i*30+3,y+h-13,23,11,'#75838b',1);box(c,x+i*30+10,y+h-9,9,3,'#d4dadb',1);}},
  trophies(c,f){const {x,y,w,h}=f;box(c,x,y,w,h,'#5c3626',2);box(c,x+3,y+3,w-6,h-9,'#7a4a33',1);for(let i=0;i<4;i++){const u=x+13+i*20;dot(c,u,y+13,5.5,'#d9a83a');dot(c,u-1,y+12,3.2,'#f7dd87');box(c,u-3,y+18,6,8,'#b98526',1);}},
@@ -75,7 +77,7 @@ function hall(c,g,t){
  box(c,452,36,150,50,'#233743',2);words(c,'DAYS SINCE LAST',527,48,11,'#f6e7c2');words(c,'ACCIDENT',500,68,11,'#f6e7c2');box(c,554,56,28,24,'#11181d',1);words(c,'0',568,69,20,'#ff5b46');
  // Lever: a very red reason to behave.
  const L=LEVER;box(c,L.x-34,32,68,70,'#d9b233',2);hatch(c,L.x-34,32,68,8,'#23282e',11,4);box(c,L.x-28,43,56,54,'#3a444c',2);const on=g.east?.lever||0;c.save();c.translate(L.x,72);box(c,-7,-20,14,40,'#171c20',3);const v=-13+on*26;line(c,0,0,0,v,'#c9d2d5',5);dot(c,0,v,9,'#a51d1d');dot(c,-1,v-2,7,'#ef3a32');dot(c,-3,v-4,2.2,'#ffb5a8');c.restore();box(c,L.x-33,104,66,15,'#f6e7c2',1);words(c,'DO NOT PULL',L.x,112,9,'#b3241f',62);
- for(const f of a.furniture)paint[f.kind]?.(c,f,t);
+ for(const f of a.furniture)paint[f.kind]?.(c,f,t,g);
  if(g.story?.two?.ventBroken)wreck(c);
  // Front edge of the mezzanine: steel fascia, windows for the two rooms.
  const y=M.y;for(const [x,q] of [[28,460],[572,680]]){c.fillStyle='#00000038';c.fillRect(x,y+M.drop,q,34);box(c,x,y,q,M.drop,'#4a555d',0);box(c,x,y,q,5,'#8b99a1',0);for(let u=x+12;u<x+q-8;u+=40)dot(c,u,y+18,2,'#8b99a1');hatch(c,x,y+M.drop-7,q,7,'#e0b133',14,5);}

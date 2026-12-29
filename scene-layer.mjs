@@ -8,8 +8,10 @@ import {VisitScene} from './scene-visit.mjs?v=129';
 import {KeypadScene,FaceScene} from './scene-keypad.mjs?v=123';
 import {PosterScene,PodCardScene,DragScene} from './scene-pod.mjs?v=135';
 import {DarkScene,DetonateScene,LeverScene} from './scene-finale.mjs?v=135';
+import {GiantScene} from './scene-giant.mjs?v=137';
+import {GiantWake,BoardScene} from './scene-giant-board.mjs?v=137';
 import {portraitOf} from './brother-look.mjs?v=131';
-const KINDS={dig:DigScene,title:TitleScene,write1:WriteScene,write2:WriteScene,plan:PlanScene,visit:VisitScene,tick:TickScene,board:LookScene,keypad:KeypadScene,face:FaceScene,poster:PosterScene,podcard:PodCardScene,drag:DragScene,dark:DarkScene,detonate:DetonateScene,lever:LeverScene};
+const KINDS={dig:DigScene,title:TitleScene,write1:WriteScene,write2:WriteScene,plan:PlanScene,visit:VisitScene,tick:TickScene,board:LookScene,keypad:KeypadScene,face:FaceScene,poster:PosterScene,podcard:PodCardScene,drag:DragScene,dark:DarkScene,detonate:DetonateScene,lever:LeverScene,giant:GiantScene,giantwake:GiantWake,giantboard:BoardScene};
 export const readingTime=text=>1.5+text.length*.055;
 const FACES={Guard:'assets/portraits/guard.svg'};
 const faceOf=name=>(FACES[name]||portraitOf(name.toLowerCase()))+'?v=114';
@@ -29,7 +31,7 @@ export class SceneLayer{
  }
  get open(){return !!this.scene;}
  // The visit happens in the real room, so the room has to be drawn behind it.
- get clear(){return ['visit','keypad','podcard','drag','detonate','lever'].includes(this.kind);}
+ get clear(){return ['visit','keypad','podcard','drag','detonate','lever','giantwake'].includes(this.kind);}
  begin(kind,g){
   this.kind=kind;this.g=g;this.keys.clear();this.drag=null;this.say(null);this.tip('');this.act('');this.fade(0);this.rest(null);this.root.dataset.kind=kind;for(const n of this.root.querySelectorAll('.scene-next'))n.dataset.word=this.touch()?'TAP':'CLICK';this.t=0;this.resize();
   this.scene=new KINDS[kind](this,kind,g);

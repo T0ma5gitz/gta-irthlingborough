@@ -1,4 +1,5 @@
 // The noises the opening of Act 2 needs, each built the first time it is heard.
+import {giantNoises,GIANT_LEVEL,TRACKS} from './giant-sound.mjs?v=137';
 const RATE=24000,TAU=Math.PI*2;
 const env=(t,a,d)=>Math.min(1,t/a)*Math.exp(-Math.max(0,t-a)*d);
 let later=null;
@@ -180,6 +181,7 @@ const RECIPES={
 function crowd(t,s,wild){let v=0;for(let i=0;i<13;i++){const f=108+i*23%150,syl=Math.max(0,Math.sin(t*(4.3+i*.73)+i*2.1)),up=1+.16*Math.sin(t*(2.1+i*.31)+i)*wild,q=t*f*up*TAU;v+=(Math.sin(q)+.7*Math.sin(q*2+i)+.55*Math.sin(q*3)+.5*wild*Math.sin(q*5+i)+.3*wild*Math.sin(q*7))*syl*.062;}const n=s.noise(),l=s.soft(.17);return v+(n-l)*.045*wild+l*.32;}
 const hum=t=>Math.sin(t*100*TAU)*.5+Math.sin(t*200*TAU)*.36+Math.sin(t*300*TAU)*.2+Math.sin(t*500*TAU)*.12+Math.sin(t*1100*TAU)*.05;
 const LEVEL={clunkOn:1.25,clunkOff:1.15,winch:.9,chainRattle:1.05,magnetJam:1.25,press:1.15,engineCatch:1.1,plates:.95,boing:1.05,backfire:.95,batonBars:.95,cellSlide:1,whoosh:.8,shutterLong:.95,starter:1.25,exhaustBang:1.3,alarm:.85,leverPull:1.35,leverNotch:.95,leverClunk:1.7,powerDown:1.3,gridThud:1.45,redLamp:1,cellsSlide:1.35,splat:1,riotRoar:1.2,riotMurmur:1,tyrePop:1.35,cageUnwrap:1.25,lampBar:1.05,spotted:1.1,busted:1.5,gateSmash:1.6,skidLong:1,crunch:1.3,rampHit:1.4,slowmo:1.3,heartbeat:1.5,detonate:1.1,bridgeBoom:1.4,bridgeFall:1.35,firework:1.15,bigLand:1.6,posterRip:1.25,banked:.95,cashIn:1,cashLand:.8,cashTick:.8,posterSlap:1.1,cardGo:.9,countIn:.75,countGo:.85,shift:1.2,multUp:.8,multLost:.9,gatePing:.6,lapDone:.8,eventWon:.95,chime:.62,vanChime:.75,derbyHit:1.15,tyreWall:1.1,engineOut:1.1,shutterDown:1.05,drill:.75,sparks:.95,bigClang:1.25,beastStart:1.25,floodlights:1.3,rattle:1.1,mesh:1,ventOpen:1.1,tin:.62,creak:1.1,buckle:1.1,ventCrash:1.35,dustOff:1,sizzle:1.2,fallIn:1.15,powerDip:1.15,beep:1,wrong:.95,right:1.05,panelUp:1.1,doorSlide:1.1,wail:.8,vanStop:1,vanBeep:.9,breathIn:1.7,breathOut:.45,scrape:1.7,soil:1.7,clang:1.1,stones:1.6,rumble:1,drip:.9,thud:1.35,tray:1.2,ladder:1.2,buzz:1.3,hangup:1.1,doorShut:1.4,click:1.2,bulb:.8,bulbDie:.8,bulb2:.8,castor:1.5,pen:.75,pin:1.1,gateClunk:1.2,gateHorn:.8,gateMotor:1.15,gateStop:1.35,zip:1.1,alert:1.25,clank:.9,reversing:.7,hoist:1,landed:1.2,fireworks:1.15,whizz:1.1,shutterUp:1.05,diesel:.95,airBrake:.9,rampDown:1.15,teaHorn:.62,keys:1.1,caughtKeys:1.1,cone:1.2,sign:1,look:1.2,caught:1.2,found:1,cell:1.1};
+Object.assign(RECIPES,giantNoises({make,loopOf,env,ring,metal}));Object.assign(LEVEL,GIANT_LEVEL);
 export const NIGHT=['starter','exhaustBang','beastStart','shutterLong','crunch','alarm','leverNotch','leverClunk','powerDown','gridThud','redLamp','cellsSlide','riotMurmur','splat','riotRoar','spotted','busted','gateSmash','skidLong','rampHit','slowmo','heartbeat','detonate','bridgeBoom','bridgeFall','firework','bigLand'];
 export const CREDITS='assets/act-2-credits.mp3?v=127';
 export const JINGLE='assets/act-2-jingle.mp3?v=114';
@@ -211,6 +213,14 @@ export class ActTwoSound{
   const a=this.audio;a.init?.();const c=a.ctx;this.stopCredits();if(!c||c.state==='closed')return;const mark=this.rolling={};
   try{this.reel??=fetch(CREDITS).then(r=>r.ok?r.arrayBuffer():Promise.reject(Error('credits '+r.status)));const buffer=await c.decodeAudioData((await this.reel).slice(0));if(this.rolling!==mark)return;const s=c.createBufferSource(),v=c.createGain();s.buffer=buffer;v.gain.value=JINGLE_LEVEL;s.connect(v);v.connect(a.music||a.sfx);s.start(c.currentTime+.05);this.credits={s,v,c};s.onended=()=>{s.disconnect();v.disconnect();if(this.credits?.s===s)this.credits=null;};}catch{this.reel=null;}
  }
+ // Music that goes with one scene. Asked for early, started when it is wanted.
+ track(name){const c=this.audio.ctx,t=(this.tracks??={})[name]??={};t.bytes??=fetch(TRACKS[name].src).then(r=>r.ok?r.arrayBuffer():Promise.reject(Error(name+' '+r.status))).catch(()=>{t.bytes=null;return null;});if(!c||t.ctx===c)return;t.ctx=c;t.buffer=null;t.ready=t.bytes.then(b=>b&&c.decodeAudioData(b.slice(0))).then(b=>{t.buffer=b||null;if(!b)t.ctx=null;else if(t.wanted!==undefined)this.startTrack(name,t.wanted+(c.currentTime-t.asked));}).catch(()=>{t.ctx=null;});}
+ startTrack(name,from=0){
+  this.track(name);this.endTrack(name,.05);const a=this.audio,c=a.ctx,t=this.tracks[name];if(!c||c.state==='closed')return;if(!t.buffer){t.wanted=from;t.asked=c.currentTime;return;}t.wanted=undefined;if(from>=t.buffer.duration)return;
+  const s=c.createBufferSource(),v=c.createGain();s.buffer=t.buffer;v.gain.value=TRACKS[name].level;s.connect(v);v.connect(a.music||a.sfx);s.start(c.currentTime+.02,Math.max(0,from));t.on={s,v,c,at:c.currentTime+.02-from};s.onended=()=>{s.disconnect();v.disconnect();if(t.on?.s===s)t.on=null;};
+ }
+ seek(name,to){const t=this.tracks?.[name];if(t?.on&&Math.abs(t.on.c.currentTime-t.on.at-to)>.12||t?.wanted!==undefined)this.startTrack(name,to);}
+ endTrack(name,seconds=.6){const t=this.tracks?.[name];if(!t)return;t.wanted=undefined;const m=t.on;t.on=null;if(!m)return;m.v.gain.cancelScheduledValues(m.c.currentTime);m.v.gain.setTargetAtTime(0,m.c.currentTime,seconds/3);try{m.s.stop(m.c.currentTime+seconds*1.4);}catch{}}
  stopCredits(){this.rolling=null;const m=this.credits;this.credits=null;if(!m)return;m.v.gain.cancelScheduledValues(m.c.currentTime);m.v.gain.setTargetAtTime(0,m.c.currentTime,.25);try{m.s.stop(m.c.currentTime+1.2);}catch{}}
  startJingle(buffer){
   const a=this.audio,c=a.ctx;if(!c||!buffer||c.state==='closed')return null;const s=c.createBufferSource(),v=c.createGain();s.buffer=buffer;v.gain.value=JINGLE_LEVEL;s.connect(v);v.connect(a.music||a.sfx);const at=c.currentTime+.03;s.start(at);

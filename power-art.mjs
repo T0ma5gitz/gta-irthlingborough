@@ -77,7 +77,7 @@ export function coolingTower(c,t,cap=0){
  if(cap>.05){c.globalAlpha=cap;c.strokeStyle='#fafcfd';c.lineWidth=6;c.beginPath();c.ellipse(x,top-1,q+1,qy+1,0,0,TAU);c.stroke();c.globalAlpha=1;}
 }
 function beacons(c,time){const {x,y,r,h}=CHIMNEY;for(const v of [.55,.98]){const on=Math.sin(time*2.4)>-.1;for(const s of [-1,1])dot(c,x+s*(r*(1-.38*v)+2),y-h*v,on?3.6:2.4,on?'#ff4a35':'#7e2b24');}}
-function chimney(c){
+export function chimney(c){
  const {x,y,r,h}=CHIMNEY;oval(c,x,y,r+9,16,'#77736d');const at=v=>r*(1-.38*v);
  for(let i=0;i<14;i++){const a=i/14,b=(i+1)/14,p=at(a),q=at(b),ya=y-h*a,yb=y-h*b;c.fillStyle=i>=8?(i%2?'#ece6da':'#b8483c'):'#a5644f';c.beginPath();c.moveTo(x-p,ya);c.ellipse(x,ya,p,p*.36,0,Math.PI,0,true);c.lineTo(x+q,yb);c.ellipse(x,yb,q,q*.36,0,0,Math.PI,false);c.closePath();c.fill();}
  const g=c.createLinearGradient(x-r,0,x+r,0);g.addColorStop(0,'#1b202833');g.addColorStop(.3,'#ffffff30');g.addColorStop(.65,'#00000000');g.addColorStop(1,'#12161d66');c.fillStyle=g;c.beginPath();c.moveTo(x-r,y);c.lineTo(x-at(1),y-h);c.lineTo(x+at(1),y-h);c.lineTo(x+r,y);c.fill();
@@ -100,6 +100,7 @@ function chain(c){
 const sheets=new Map(),veil=new Map();
 function sheet(key,x,y,w,h,paint){let s=sheets.get(key);if(!s){const k=2;s=document.createElement('canvas');s.width=w*k;s.height=h*k;const p=s.getContext('2d');p.scale(k,k);p.translate(-x,-y);paint(p);sheets.set(key,s);}return s;}
 export function standing(c,g,key,x,y,w,h,foot,paint){
+ if(g.felled?.has(key))return 0;
  const p=g.actor,hid=p.x>x+6&&p.x<x+w-6&&p.y>y+20&&p.y<foot,was=veil.get(key)??1,now=was+((hid?.34:1)-was)*.12;veil.set(key,now);
  c.save();c.globalAlpha=now;c.drawImage(sheet(key,x,y,w,h,paint),x,y,w,h);c.restore();return now;
 }
@@ -112,9 +113,9 @@ export function drawPowerForeground(c,g,a,time){
  if(!seen({x:POWER.x-40,y:1180,w:POWER.w+120,h:POWER.h+300},a,40))return;
  const cap=winter?g.clock.light.wet:0,still=c.still,t=still?20:time;
  for(const s of POWER_FENCES.slice(0,1))fence(c,s,'high',a);
- const ch=CHIMNEY;standing(c,g,'chimney',ch.x-46,ch.y-ch.h-14,92,ch.h+40,ch.y-10,chimney);beacons(c,t);
+ const ch=CHIMNEY;standing(c,g,'chimney',ch.x-46,ch.y-ch.h-14,92,ch.h+40,ch.y-10,chimney);if(!g.felled)beacons(c,t);
  for(const [i,q] of COOLING.entries()){const k=standing(c,g,'tower'+i,q.x-q.rx-10,q.y-q.h-54,q.rx*2+20,q.h+q.ry+68,q.y,p=>coolingTower(p,q));if(cap>.05){const u=q.rx*.685+1,v=q.ry*.685+1;c.globalAlpha=cap*k;c.strokeStyle='#fafcfd';c.lineWidth=6;c.beginPath();c.ellipse(q.x,q.y-q.h-1,u,v,0,0,TAU);c.stroke();c.globalAlpha=1;}}
- c.save();for(const [i,q] of COOLING.entries())steam(c,q.x,q.y-q.h+4,172,t,{seed:i,alpha:.9,n:13,rise:290,drift:165});steam(c,CHIMNEY.x,CHIMNEY.y-CHIMNEY.h,46,t,{n:7,rise:130,drift:150,alpha:.42,rate:.09});c.restore();
+ c.save();if(!g.felled)for(const [i,q] of COOLING.entries())steam(c,q.x,q.y-q.h+4,172,t,{seed:i,alpha:.9,n:13,rise:290,drift:165});if(!g.felled)steam(c,CHIMNEY.x,CHIMNEY.y-CHIMNEY.h,46,t,{n:7,rise:130,drift:150,alpha:.42,rate:.09});c.restore();
  if(cap>.05)coalInSnow(c,cap);
  // Conveyor from the coal heap up into the boiler house.
  line(c,COAL.x+6,COAL.y-20,9334,2078,'#1f2a3138',20);for(const v of [.2,.55,.85]){const x=COAL.x+(9325-COAL.x)*v,y=COAL.y-26+(2050-COAL.y+26)*v;line(c,x-8,y,x-12,y+26,'#56616a',3);line(c,x+8,y,x+12,y+26,'#56616a',3);}

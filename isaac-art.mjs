@@ -1,8 +1,9 @@
 // What Isaac's visit to the power station needs drawing: him in a vent, what
 // the vents do to him, the mess in the control room, and the van home.
+import {drawTableRing,drawModelTools} from './model-town.mjs?v=137';
 import {box,dot,line,oval,words,hash,about} from './east-kit.mjs?v=135';
-import {drawPowerVan} from './power-art.mjs?v=135';
-import {VENT_END,VENT_FAN,WEAK_VENTS,LEVER} from './power-rooms.mjs?v=122';
+import {drawPowerVan} from './power-art.mjs?v=137';
+import {VENT_END,VENT_FAN,WEAK_VENTS,LEVER} from './power-rooms.mjs?v=137';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const mine=g=>{const q=g.story?.two?.quest;return q?.id==='isaac'?q:null;};
 const mark=(c,p)=>{c.save();c.translate(p.x,p.y-36);words(c,'!',0,0,28,'#ff5a4c',40);c.restore();};
@@ -44,7 +45,7 @@ export function drawVentIsaac(c,g,person,time){
 // ---- In the control room -----------------------------------------------------------
 // Everybody up there, and whatever he has just done to the place.
 export function drawFound(c,g,person,time){
- const q=mine(g),all=q?q.crew.filter(p=>p.visible!==false):[];
+ const q=mine(g),m=g.story?.two?.model,all=[...(q?q.crew.filter(p=>p.visible!==false):[]),...(m?.crew||[])];if(m?.ringed(g))drawTableRing(c,time);if(m)drawModelTools(c,m);
  for(const p of [...all,g.player].sort((a,b)=>a.y-b.y)){if(p===g.player){person(c,p,'#73d3d3',1.1);continue;}person(c,p,p.color,1.1,p.trim);if(p.alert)mark(c,p);}
  if(!q)return;const e=q.state.elapsed;
  if(q.phase==='landed'&&e<3){

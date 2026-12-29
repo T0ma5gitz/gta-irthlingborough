@@ -1,15 +1,15 @@
 // The drawing Act 2's opening needs inside the ordinary world: the hole in the
 // cave wall, the welcome at the Cross, and Charlie in his armchair.
-import {TUNNEL,LADDER} from './act-two-story.mjs?v=136';
-import {drawSideDoor} from './base-art.mjs?v=135';
+import {TUNNEL,LADDER} from './act-two-story.mjs?v=137';
+import {drawSideDoor} from './base-art.mjs?v=137';
 import {ACT} from './act.mjs?v=112';
 import {drawCharlieGround,drawCharlieActors} from './charlie-art.mjs?v=135';
-import {drawIsaacActors} from './isaac-art.mjs?v=135';
-import {drawFinaleGround,drawFinaleActors} from './finale-art.mjs?v=135';
-import {drawBridgeCrew} from './bridge-crew.mjs?v=135';
+import {drawIsaacActors} from './isaac-art.mjs?v=137';
+import {drawFinaleGround,drawFinaleActors} from './finale-art.mjs?v=137';
+import {drawBridgeCrew} from './bridge-crew.mjs?v=137';
 import {drawLarryGround,drawLarryActors} from './larry-art.mjs?v=135';
-import {drawJobGround,drawJobActors} from './larry-job-art.mjs?v=136';
-import {drawCraneGround,drawCraneActors} from './crane-art.mjs?v=136';
+import {drawJobGround,drawJobActors} from './larry-job-art.mjs?v=137';
+import {drawCraneGround,drawCraneActors} from './crane-art.mjs?v=137';
 const TAU=Math.PI*2;
 const box=(c,x,y,w,h,k,r=2)=>{c.fillStyle=k;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const dot=(c,x,y,r,k)=>{c.fillStyle=k;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};

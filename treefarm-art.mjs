@@ -6,9 +6,9 @@ import {BLACKOUT} from './blackout.mjs?v=127';
 import {winter} from './season.mjs?v=112';
 import {FARMYARD,LODGE,TREE_BARN,COCOA,FIRE,NETTER,TRACTOR,FARM_CARS,LOGS,SALE,ROWS,FAR_ROWS,MAZE,HEDGES,FARM_RAILS} from './yards-plan.mjs?v=135';
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,tarmac,block,pane,car,signBoard} from './east-kit.mjs?v=135';
-import {standing} from './power-art.mjs?v=135';
-import {festoon} from './pod-art.mjs?v=135';
-import {firTree} from './christmas.mjs?v=135';
+import {standing} from './power-art.mjs?v=137';
+import {festoon} from './pod-art.mjs?v=137';
+import {firTree} from './christmas.mjs?v=137';
 const TAU=Math.PI*2,F=FARMYARD,at=(c,x,y,a,f)=>{c.save();c.translate(x,y);c.rotate(a);f();c.restore();};
 export function drawTreeFarmGround(c,a){
  if(!seen(F,a,60))return;

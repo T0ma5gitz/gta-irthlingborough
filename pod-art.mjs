@@ -168,7 +168,7 @@ const LINES=[[11286,2900,11424,3190,14],[11424,3190,11640,3010,16],[11126,3246,1
 // The turbine: white tower, slow blades, the same angles for the shadow.
 export const turbineAngle=(time,still)=>still?.5:time*.42;
 function blade(c,x,y,r,a,s=1){const u=Math.cos(a),v=Math.sin(a),p=(d,w)=>[x+u*d-v*w,y+(v*d+u*w)*s];shape(c,[p(0,-3),p(r*.2,-8.4),p(r*.55,-4.6),p(r,-.6),p(r,.8),p(r*.3,3),p(0,3)],'#f4f5f3');shape(c,[p(0,1),p(r*.3,.4),p(r,.2),p(r,.8),p(r*.3,3),p(0,3)],'#c5cbcd');}
-function turbine(c,g,time,cap){
+export function turbine(c,g,time,cap){
  const t=TURBINE,top=t.y-t.h,a=turbineAngle(time,c.still);oval(c,t.x,t.y+2,20,10,'#8e9088');oval(c,t.x,t.y,16,7,'#b7b9b1');
  const s=c.createLinearGradient(t.x-12,0,t.x+12,0);s.addColorStop(0,'#c3c9cb');s.addColorStop(.35,'#ffffff');s.addColorStop(1,'#a9b1b5');shape(c,[[t.x-11,t.y],[t.x-5,top],[t.x+5,top],[t.x+11,t.y]],s);box(c,t.x-4,t.y-15,8,14,'#7d878c',2);
  box(c,t.x-10,top-10,20,20,'#dfe3e3',5);box(c,t.x-10,top+3,20,7,'#aab2b5',4);for(let k=0;k<3;k++)blade(c,t.x,top,t.blade,a+k*TAU/3);dot(c,t.x,top,9,'#c5cbcd');dot(c,t.x-1,top-1,7,'#fbfcfa');dot(c,t.x,top,2.4,'#aab2b5');
@@ -192,7 +192,7 @@ function gateway(c){
 }
 export function drawPodForeground(c,g,a,time){
  const t=c.still?0:time,cap=winter?g.clock.light.wet:0,pod=g.east.pod,lit=g.clock.light.dark>.3&&!BLACKOUT.on;
- if(about(TURBINE,a,200,640,200,40))turbine(c,g,t,cap);
+ if(!g.felled?.has('turbine')&&about(TURBINE,a,200,640,200,40))turbine(c,g,t,cap);
  if(!seen(POD,a,240))return;
  for(const s of POD_FENCES)fence(c,s,'mesh',a);for(const s of BARRIERS)fence(c,s,'rail',a);for(const s of BANNERS)advert(c,s,a);
  const b=BOARD;if(seen(b,a,60)){for(const u of [18,b.w-26])box(c,b.x+u,b.y-46,8,64,'#4a545d',1);box(c,b.x-4,b.y-84,b.w+8,80,'#2a3138',3);box(c,b.x,b.y-80,b.w,72,'#f8f6ef',2);logo(c,b.x+b.w/2,b.y-48,1.18);chequers(c,b.x,b.y-14,b.w,8,40,2);}
