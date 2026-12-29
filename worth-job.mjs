@@ -131,7 +131,7 @@ export class Worth{
  }
  tow(dt,g,j,q){
   if(!j.paid){if(this.body)this.drop(g);return;}
-  if(!this.body)this.make(g,j.sleigh??this.home(g));const s=this.body;if(!g.access.cars.includes(s))g.access.cars.push(s);
+  if(!this.body)this.make(g,j.sleigh??(j.done?SLEIGH_REST:this.home(g)));const s=this.body;if(!g.access.cars.includes(s))g.access.cars.push(s);
   this.rest=Math.max(0,this.rest-dt);const c=s.cab;
   if(c&&(s.lost||c.crushed||c.hoisted||g.circuit.active||g.destroyed&&g.car===c||!g.vehicles.includes(c)||s.recall&&!(g.inCar&&g.car===c)||this.two.duty&&!q))this.release();
   // Back to the farm, but never while anybody is looking.
