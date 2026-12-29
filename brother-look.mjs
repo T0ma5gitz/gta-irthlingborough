@@ -9,8 +9,11 @@ export const LOOKS={
  lewis:{color:'#3b6fc0',hair:'#e3cb7c',trim:'#f4f4f1',heelys:true},
  isaac:{color:'#3f8f56',hair:'#a17e59',trim:'#5a4636'},
  dad:{color:'#b3282f',hair:'#46342b',trim:'#34483f'},
- grandma:{color:'#ece9df',hair:null,trim:'#25272d'}
+ grandma:{color:'#ece9df',hair:null,trim:'#25272d'},
+ grandmaHome:{color:'#b48fc0',hair:null,trim:'#4a4f68'}
 };
+// Stripes for as long as she is inside, or on the run. Her own clothes from Sunday lunch on.
+export const HER_CLOTHES={home:false};
 export function dressRider(id){const k=winterCast?LOOKS[id]:null;RIDER.top=k?.color||'#73d3d3';RIDER.arm=k?({charlie:'#d2621d',lewis:'#335fa6',isaac:'#367b4a'}[id]):'#79c6c6';}
 // Everything below is drawn in the person's own turned frame: x forward, the
 // jacket is the rounded box from (-8,-10) to (7,10).
@@ -28,6 +31,10 @@ export function clothes(c,who){
   if(who==='dad'){c.fillStyle='#ffd95e';for(const y of [-7,0,7]){c.beginPath();c.arc(1.5,y,1.1,0,TAU);c.fill();}}
  }else if(who==='grandma'){
   c.beginPath();c.roundRect(-8,-10,15,20,6);c.clip();c.fillStyle='#25272d';for(let y=-9.4;y<10;y+=4.2)c.fillRect(-9,y,17,2);
+ }else if(who==='grandmaHome'){
+  // A lilac cardigan over a cream top.
+  c.beginPath();c.roundRect(-8,-10,15,20,6);c.clip();c.strokeStyle='#9873a6';c.lineWidth=1;for(const y of [-7.6,-5,5,7.6]){c.beginPath();c.moveTo(-8,y);c.lineTo(7,y);c.stroke();}
+  c.fillStyle='#f4ecdc';c.beginPath();c.moveTo(-1,0);c.lineTo(8,-4.6);c.lineTo(8,4.6);c.fill();c.strokeStyle='#d9bfe0';c.lineWidth=1.5;c.beginPath();c.moveTo(8,-4.8);c.lineTo(-1.500,0);c.lineTo(8,4.8);c.stroke();c.beginPath();c.moveTo(-6.900,-10);c.lineTo(-6.900,10);c.stroke();
  }
  c.restore();
 }
@@ -41,4 +48,4 @@ const props={
  sweeping(c,p,t){c.save();c.translate(p.x,p.y);c.rotate((p.a||0)+Math.sin(t*5)*.3);c.strokeStyle='#a9794a';c.lineWidth=2.2;c.beginPath();c.moveTo(-2,9);c.lineTo(20,4);c.stroke();c.fillStyle='#caa05a';c.beginPath();c.roundRect(18,-3,5,14,1.5);c.fill();c.restore();}
 };
 export function carrying(c,p,time){if(p.washing)props.washing(c,p,time);else if(p.sweeping)props.sweeping(c,p,time);}
-export const portraitOf=id=>winterCast?'assets/portraits/winter/'+id+'.svg':id==='lewis'?'assets/lewis-portrait.svg':'assets/portraits/'+id+'.svg';
+export const portraitOf=id=>winterCast?'assets/portraits/winter/'+(id==='grandma'&&HER_CLOTHES.home?'grandma-home':id)+'.svg':id==='lewis'?'assets/lewis-portrait.svg':'assets/portraits/'+id+'.svg';

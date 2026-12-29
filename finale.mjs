@@ -688,7 +688,7 @@ export class Finale extends Errand{
   if(p==='sheetoff')return {x:w<h?470:400,y:w<h?286:272,zoom:clamp(Math.min(w/360,h/420),.8,1.6)};
   if(p==='cells'){const e=this.state.elapsed,f=ease((e-3)/2)*(1-ease((e-10)/1.2)),z=clamp(Math.min(w/420,h/420),.8,1.5),far=clamp(Math.min(w/820,h/700),.5,1.1),zoom=mix(z,far,f);return {x:mix(g.player.x,w<h?900:760,f),y:mix(g.player.y+40,270,f),zoom};}
   if(p==='riot'||p==='chaos'){const zoom=clamp(Math.min(w/520,h/470),.72,1.25);return {x:clamp(g.player.x,w/2/zoom-40,1960-w/2/zoom+40),y:clamp(g.player.y,h/2/zoom-60,1330-h/2/zoom+60),zoom,follow:true};}
-  if(p==='lunch')return {x:379,y:331,zoom:clamp(Math.min(w/272,h/262),.8,2.3)};
+  if(p==='lunch')return {x:w<h?400:379,y:326,zoom:clamp(Math.min(w/380,h/400),.8,1.7)};
   return null;
  }
 }

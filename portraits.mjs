@@ -1,5 +1,5 @@
 import {warmPortraitMarkup,cachedPortraitSource} from './portrait-cache.mjs?v=71';
-import {winterCast,portraitOf} from './brother-look.mjs?v=114';
+import {winterCast,portraitOf,HER_CLOTHES} from './brother-look.mjs?v=131';
 import {animalPortraitHTML,animalSpecies,animalFaceSVG,ANIMAL_PORTRAITS} from './animal-portraits.mjs?v=71';
 // Important spoken dialogue always uses a face. New speakers get a stable,
 // individually coloured portrait in this same illustrated style, never an initial.
@@ -42,7 +42,7 @@ function makePortraitHTML(name,role='',extra={}){
  if(extra?.kit==='larry')return `<img src="${cachedPortraitSource('assets/portraits/winter/larry.svg?v=119')}" alt="Lewis, in a hard hat that is too big for him">`;
  if(extra?.kit==='crying')return `<img src="${cachedPortraitSource('assets/portraits/winter/isaac-crying.svg?v=121')}" alt="Isaac, crying his eyes out">`;
  const canonical=Object.keys(PORTRAIT_CAST).find(k=>k.toLowerCase()===name.toLowerCase())||name,alias=Object.hasOwn(PORTRAIT_CAST,canonical)&&['Guard','Main officer'].includes(canonical)?canonical:/stranger|criminal|guard|bad guy/i.test(name)?'Stranger':/helicopter|pilot/i.test(name)?'Pilot':canonical==='Officer'&&['A FAMILIAR CAR','BOROUGH POLICE'].includes(role)?'Clerk':canonical,design=Object.hasOwn(PORTRAIT_CAST,alias)?PORTRAIT_CAST[alias]:null;
- if(winterCast&&DRESSED.includes(alias))return `<img src="${cachedPortraitSource(design.src+'?v=112')}" alt="${esc(name)} portrait">`;
+ if(winterCast&&DRESSED.includes(alias))return `<img src="${cachedPortraitSource(portraitOf(alias.toLowerCase())+'?v=112')}" alt="${esc(name)} portrait">`;
  if(alias==='Lewis')return '<img src="assets/lewis-portrait.svg?v=71" alt="Lewis, with blonde hair, blue eyes and glasses">';
  if(design)return `<img src="${cachedPortraitSource(design.src+'?v=71')}" alt="${esc(name)} portrait">`;
  let hash=0;for(const letter of name)hash=(hash*31+letter.charCodeAt(0))>>>0;
@@ -51,7 +51,7 @@ function makePortraitHTML(name,role='',extra={}){
 }
 
 const markupCache=new Map(),entries=new Map();
-const portraitKey=(name,role,extra)=>JSON.stringify([name,role,animalSpecies(name,extra),extra?.kit||'']);
+const portraitKey=(name,role,extra)=>JSON.stringify([name,role,animalSpecies(name,extra),extra?.kit||'',HER_CLOTHES.home&&name==='Grandma']);
 export function portraitHTML(name,role='',extra={}){
  const key=portraitKey(name,role,extra);if(!markupCache.has(key))markupCache.set(key,makePortraitHTML(name,role,extra));return markupCache.get(key);
 }

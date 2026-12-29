@@ -10,7 +10,7 @@ const row=(who,what)=>`<p>${who}${what?` <small>${what}</small>`:''}</p>`,head=t
 const ROLL=head('STARRING')+row('Charlie','THE REAL PODMASTER')+row('Lewis','FIREWORKS TECHNICIAN')+row('Isaac','ELECTRICAL ENGINEER')+row('Grandma','GOOD BEHAVIOUR')+row('Dad','DIDN’T MISS ANYTHING')
  +head('FEATURING')+row('Pookie','PARTNER IN CRIME')+row('The Podfather','SECOND PLACE')+row('Dave and Steve','NIGHT SHIFT')+row('The Borough','AND EVERYONE WHO CALLS IT HOME')
  +['CASTING','ORIGINAL SCORE','COSTUME DESIGN','EDITOR','PRODUCTION DESIGN','ENVIRONMENT ARTIST','CINEMATOGRAPHY','EXECUTIVE PRODUCER','WRITING','DIRECTOR'].map(t=>head(t)+row('Dad')).join('')
- +head('SPECIAL THANKS TO')+row('Claude')+row('Larry');
+ +head('PROGRAMMING')+row('Claude')+head('SPECIAL THANKS TO')+row('Larry');
 export class FinaleUI{
  constructor({parent,canvas,onCreditsDone,reduced}){
   Object.assign(this,{canvas,onCreditsDone,reduced});const b=this.busted=document.createElement('section');b.className='fake-busted';b.hidden=true;b.setAttribute('aria-label','Busted');

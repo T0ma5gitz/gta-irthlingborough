@@ -1,7 +1,7 @@
 import {drawSheet} from './pod-cars.mjs?v=129';
 import {drawFinaleRoom} from './finale-art.mjs?v=130';
 import {BASE_ROOM,BOARD_SPOT,BOARD_START,BULB,SIDE_DOOR} from './base-room.mjs?v=125';
-import {drawBoard,BLANK} from './plan-board.mjs?v=125';
+import {drawBoard,BLANK} from './plan-board.mjs?v=131';
 const TAU=Math.PI*2,W=BASE_ROOM.width,H=BASE_ROOM.height,X=28,Y=28;
 const box=(c,x,y,w,h,k,r=2)=>{c.fillStyle=k;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const dot=(c,x,y,r,k)=>{c.fillStyle=k;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};

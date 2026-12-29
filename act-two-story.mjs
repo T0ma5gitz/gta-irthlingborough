@@ -10,7 +10,7 @@ import {footRoute} from './foot-route.mjs?v=96';
 import {A2_LINES,BANTER,OVERHEARD,SKETCH} from './act-two-script.mjs?v=129';
 import {Company,MATES} from './company.mjs?v=130';
 import {SIDE_DOOR,BOARD_SPOT,BOARD_START,BASE_ROOM,SHEET} from './base-room.mjs?v=125';
-import {BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=125';
+import {BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=131';
 import {PRISON_DOOR,PRISON,VISITOR_BAYS,PULL_UP} from './prison-plan.mjs?v=118';
 import {BOOTH} from './prison-rooms.mjs?v=128';
 import {onBridge,BRIDGE,bridgePoint} from './east-plan.mjs?v=128';
@@ -26,7 +26,7 @@ import {CHARLIE_HOME} from './charlie-script.mjs?v=129';
 import {SHOW} from './pod-plan.mjs?v=125';
 import {VENT_END} from './power-rooms.mjs?v=122';
 import {ROADWORKS} from './traffic.mjs?v=128';
-import {Finale,LUNCH} from './finale.mjs?v=130';
+import {Finale,LUNCH} from './finale.mjs?v=131';
 import {PIECES,FIN_SAYS} from './finale-script.mjs?v=130';
 import {BRIDGE_STATE} from './bridge-state.mjs?v=128';
 import {BLACKOUT} from './blackout.mjs?v=127';
@@ -133,7 +133,7 @@ export class ActTwoStory{
  enter(phase,g){
   this.state.phase=phase;this.state.elapsed=0;this.queued=false;this.chorus=null;this.line=null;this.marks={};this.begin(g);g.resetDrivingInputs?.(true);g.emit('save');g.emit('lockInput');
  }
- attach(g){Object.assign(SHOW,{wrecks:true,van:true});delete g.player.kit;BLACKOUT.on=false;BLACKOUT.room=BLACKOUT.base=null;BRIDGE_STATE.phase=this.done?'patched':'whole';this.begin(g,true);this.quest?.attach(g);this.sheet(g);this.roadworks(g);this.seal(g);}
+ attach(g){Object.assign(SHOW,{wrecks:true,van:true});delete g.player.kit;BLACKOUT.on=false;BLACKOUT.room=BLACKOUT.base=null;BRIDGE_STATE.phase=this.done?'patched':'whole';if(this.done)g.story.sting.state.grandmaArrested=false;this.begin(g,true);this.quest?.attach(g);this.sheet(g);this.roadworks(g);this.seal(g);}
  // ---- A mission of somebody's own -------------------------------------------
  // She takes up room, sheet or no sheet.
  sheet(g){const list=BASE_ROOM.furniture,i=list.findIndex(f=>f.kind==='sheet'),on=this.sheeted;if(on&&i<0)list.push({...SHEET});if(!on&&i>=0)list.splice(i,1);

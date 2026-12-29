@@ -1,6 +1,6 @@
 // The boys' board: a big wooden-framed thing on castors. One painter draws it
 // close up while Lewis writes, and small at the back of the garage.
-import {portraitOf} from './brother-look.mjs?v=114';
+import {portraitOf} from './brother-look.mjs?v=131';
 export const BOARD={w:1000,h:600};
 const TAU=Math.PI*2,FONT='"Village Hand","Comic Sans MS",cursive';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));

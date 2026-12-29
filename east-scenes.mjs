@@ -7,7 +7,7 @@ import {drawPrisonGround,drawPrisonStructures,drawPrisonActors,drawPrisonForegro
 import {drawStopGround,drawStopStructures,drawStopForeground,stopShadow,stopLights,stopBare} from './stop-art.mjs?v=128';
 import {drawScrapGround,drawScrapStructures,drawScrapActors,drawScrapForeground,scrapShadow,scrapLights,scrapBare} from './scrap-art.mjs?v=128';
 import {drawBoatGround,drawBoatStructures,drawBoatActors,drawBoatForeground,boatShadow,boatLights,boatBare} from './boat-art.mjs?v=128';
-import {drawTreeFarmGround,drawTreeFarmStructures,drawTreeFarmActors,drawTreeFarmForeground,treeFarmLights,treeFarmBare} from './treefarm-art.mjs?v=130';
+import {drawTreeFarmGround,drawTreeFarmStructures,drawTreeFarmActors,drawTreeFarmForeground,treeFarmLights,treeFarmBare} from './treefarm-art.mjs?v=131';
 import {drawBridgeLamps,bridgeLampLights} from './bridge-lamps.mjs?v=130';
 import {PLACES} from './east-places.mjs?v=128';
 import {box,cleared} from './east-kit.mjs?v=127';

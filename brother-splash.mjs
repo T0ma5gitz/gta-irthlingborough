@@ -1,5 +1,5 @@
 // Pictures for the two splash screens that introduce the brothers.
-import {portraitOf} from './brother-look.mjs?v=114';
+import {portraitOf} from './brother-look.mjs?v=131';
 // Lewis's own pair, drawn like everything else in the borough: flat colours, one
 // thick dark outline, and the thing that matters, a wheel in the heel.
 const shoe=`<g stroke="#17131f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">

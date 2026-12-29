@@ -393,13 +393,26 @@ export function drawOverhead(c,g,area){
  for(const s of spans)if(s.x>area.left-40&&s.x<area.right+40&&s.b>area.top&&s.a-40<area.bottom)overStreet(c,g,s);
 }
 // ---- Indoors ------------------------------------------------------------------
+// Somebody has put a hat on it. It is only felt, so the top half has flopped over.
+function santaHat(c,x,y){
+ c.save();c.translate(x,y);c.rotate(-.07);c.lineJoin='round';c.lineCap='round';
+ const cap=()=>{c.beginPath();c.moveTo(-9.5,0);c.bezierCurveTo(-9,-9,-6.5,-17,.5,-18.5);c.bezierCurveTo(9,-20,17.500,-13,19.300,3);c.lineTo(15,3.600);c.bezierCurveTo(14.200,-4,12,-8,8.600,-9.200);c.bezierCurveTo(9.3,-6,9.6,-3,9.5,0);c.closePath();};
+ c.save();c.translate(1.4,1.8);cap();c.fillStyle='#1b2a2440';c.fill();c.restore();
+ cap();c.fillStyle='#c8242f';c.fill();c.save();cap();c.clip();
+ c.fillStyle='#e04a4c';c.beginPath();c.moveTo(-9,0);c.bezierCurveTo(-8,-9,-5,-15,.5,-17.5);c.bezierCurveTo(-3,-12,-4.500,-6,-4.500,0);c.fill();
+ c.fillStyle='#97161f';c.beginPath();c.moveTo(3,-13.500);c.bezierCurveTo(8.500,-13.500,14,-8,15.600,3.500);c.lineTo(8,0);c.lineTo(8.400,-8);c.closePath();c.fill();
+ c.strokeStyle='#97161f';c.lineWidth=.9;for(const [a,b,d,e,f,g] of [[-1,-11,2,-13.500,7,-12.500],[1,-6.500,4,-8,7.500,-7.500]]){c.beginPath();c.moveTo(a,b);c.quadraticCurveTo(d,e,f,g);c.stroke();}c.restore();
+ cap();c.strokeStyle='#7d1119';c.lineWidth=.7;c.stroke();
+ box(c,-11.800,-2.200,23.600,6.600,'#c9cfd2',3.300);box(c,-11.800,-3,23.600,6.200,'#fbfaf5',3.100);for(let i=0;i<7;i++)dot(c,-9.600+i*3.200,i%2?-1.700:1.200,1.900,i%2?'#ffffff':'#eef0ee');
+ dot(c,18,6.800,4.500,'#c9cfd2');dot(c,17.600,6,4.300,'#fbfaf5');dot(c,16.400,4.800,1.700,'#ffffff');c.restore();
+}
 export function indoorTree(c,x,y,id){
  if(id==='home'){
   // The proper one: green, and every single thing in the box is on it.
   const h=92;c.fillStyle='#2b2a3a30';c.beginPath();c.ellipse(x+3,y+4,33,9,0,0,TAU);c.fill();firTree(c,x,y,h,{bulbs:MIX,n:40,glow:9,top:null});
   c.lineCap='round';for(const [k,half] of [[.16,25],[.33,19.5],[.5,14.5],[.67,9]]){const v=y-h*k,sag=half*.3;for(const [ink,w,dash] of [['#b98a2c',3.4,[]],['#f3d679',2.2,[]],['#fff6cf',1.3,[1.4,3.2]]]){c.strokeStyle=ink;c.lineWidth=w;c.setLineDash(dash);c.beginPath();c.moveTo(x-half,v-3);c.quadraticCurveTo(x-half*.1,v+sag+3,x+half,v-5);c.stroke();}}c.setLineDash([]);
   for(const [u,v,r,ink] of [[-20,.13,3.4,'#c9303c'],[-6,.1,3.6,'#3f78c2'],[10,.13,3.4,'#d9a62e'],[21,.15,3.1,'#8c4bb0'],[-13,.28,3.2,'#d9a62e'],[1,.25,3.4,'#c9303c'],[14,.31,3,'#3f78c2'],[-8,.43,3,'#8c4bb0'],[6,.42,3,'#d9a62e'],[-4,.59,2.7,'#c9303c'],[6,.62,2.5,'#3f78c2'],[0,.76,2.4,'#d9a62e']]){const X=x+u,Y0=y-h*v;dot(c,X+.6,Y0+.9,r,'#12281e55');dot(c,X,Y0,r,ink);dot(c,X-r*.3,Y0-r*.35,r*.36,'#ffffffc8');box(c,X-.8,Y0-r-1.4,1.6,1.8,'#e6cf87',0);}
-  star(c,x,y-h*.985,7.2,Y,1,'steady',22);
+  santaHat(c,x,y-h*.93);
   gift(c,x-30,y-4,14,'#3a8f95','#f2efe2');gift(c,x+13,y-2,13,'#b8323b','#f2d68a');gift(c,x-12,y+2,11,'#e4d9c4','#b8323b');gift(c,x+3,y+4,9,'#5a4a8c','#f2d68a');
  }
  else{firTree(c,x,y,58,{bulbs:MIX,n:36,glow:9});gift(c,x+8,y-2,12,'#7a4b86','#f2d68a');gift(c,x-19,y-1,10,'#2f6f55','#f3efe4');}

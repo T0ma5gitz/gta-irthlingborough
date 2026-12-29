@@ -1,16 +1,16 @@
-import {portraitOf} from './brother-look.mjs?v=114';
+import {portraitOf} from './brother-look.mjs?v=131';
 import {SnakeApp} from './snake.mjs?v=98';
 import {cameras,setCamera} from './phone-preferences.mjs?v=98';
 import {inventoryPicture} from './inventory.mjs?v=130';
 import {animalPicture,SPECIES} from './compendium.mjs?v=71';
 import {MESSAGE_HISTORY,PHONE_REPLY} from './phone-message.mjs?v=107';
 import {LEWIS_MESSAGE} from './familiar-car.mjs?v=130';
-import {DAD_HISTORY} from './the-sting.mjs?v=130';
+import {DAD_HISTORY} from './the-sting.mjs?v=131';
 import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=130';
 import {HOME,CHURCH_DOOR,REPAIR,POLICE_DOOR,MARKET_DOOR,CLUB_GATE,REC} from './borough-layout.mjs?v=128';
-import {VEHICLE_NOTES} from './home-garage.mjs?v=129';
-import {progressionPage,recordsPage,mapsPage,controlsPage,whereabouts,safe,row,para,back} from './phone-pages.mjs?v=130';
-import {openFresh} from './phone-fresh.mjs?v=130';
+import {VEHICLE_NOTES} from './home-garage.mjs?v=131';
+import {progressionPage,recordsPage,mapsPage,controlsPage,whereabouts,safe,row,para,back} from './phone-pages.mjs?v=131';
+import {openFresh} from './phone-fresh.mjs?v=131';
 import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=128';
 function displayRows(timeOfDay,touch){
  const rows=[['foot','On-foot camera',cameras.foot],['vehicle','In-vehicle camera',cameras.vehicle],['time','Time of Day',timeOfDay],['touch','Touch controls',touch?'on':'off']];
@@ -39,7 +39,7 @@ const heading=name=>'<h2>'+safe(name)+'</h2>';
 // The first four indexes are saved photo slots from 2.0.9; new landmarks only append.
 export const PHOTO_SPOTS=[['Home',HOME],['St Peter’s Church',CHURCH_DOOR],['Ward Autos',REPAIR],['Borough Police',POLICE_DOOR],['Aldi',MARKET_DOOR],['Whilton Mill',CLUB_GATE],['The Lakes',{x:3300,y:6530}],['The Rec',REC]];
 const spots=PHOTO_SPOTS;
-const portraits={Lewis:portraitOf('lewis'),Dad:portraitOf('dad'),Grandma:portraitOf('grandma')};
+const portraits={Lewis:portraitOf('lewis'),Dad:portraitOf('dad'),get Grandma(){return portraitOf('grandma');}};
 const photosUnlocked=g=>g.story.sting.complete&&g.free;
 function threads(g){
  const s=g.story,d=g.adventure.data;
