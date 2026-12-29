@@ -24,8 +24,8 @@ const QUIET=new Set(['kart','f1','bike','moto','police']);
 export class BeastMode{
  constructor(g){this.g=g;this.wrecks=[];this.folk=[];this.lift=0;this.tip=0;this.roll=0;this.shake=0;this.push=0;this.flames=[];this.clock=0;this.crushed=0;this.boot=null;this.fold=0;this.ringing=[];this.view=null;this.hot=0;this.rest=0;this.drifting=false;this.roll2=0;this.pace=0;this.last=null;this.was=null;this.jolt=0;}
  // On during the finale, and afterwards whenever Charlie fancies it.
- get unlocked(){const two=this.g.story?.two;return !!two?.done&&!two.quest;}
- get on(){const two=this.g.story?.two;return two?.quest?!!two.quest.beast:!!two?.done&&!!two.state.beast;}
+ get unlocked(){const two=this.g.story?.two;return !!two?.done&&(!two.quest||!!two.quest.oddJob);}
+ get on(){const two=this.g.story?.two;return two?.quest&&!two.quest.oddJob?!!two.quest.beast:!!two?.done&&!!two.state.beast;}
  get active(){return this.on&&!this.g.circuit.active;}
  get driving(){return this.active&&this.g.inCar&&this.g.activeVehicle==='rs3';}
  // Only ever from a standstill: she needs a moment.
@@ -35,7 +35,7 @@ export class BeastMode{
   const on=two.state.beast=!two.state.beast;this.lift=this.tip=this.roll=0;g.rs3.speed=0;g.emit('a2Sound',{kind:'clank',level:.7});this.was=on?0:1;if(on){this.boot={t:0,crank:0,lamps:0,done:{}};this.fold=0;}else{this.fold=BOOT.fold;this.hush();}g.resetDrivingInputs?.(true);g.emit('save');return true;
  }
  // Fitted, but nothing under the bonnet has caught yet.
- get dead(){const q=this.g.story?.two?.quest;return q?!!q.dead:!!this.boot&&!this.boot.done.caught;}
+ get dead(){const q=this.g.story?.two?.quest;return q&&!q.oddJob?!!q.dead:!!this.boot&&!this.boot.done.caught;}
  get crank(){return this.g.story?.two?.finale?.crank||this.boot?.crank||0;}
  // How much of her is ordinary Gertrude: none of it, once everything is on.
  get peel(){const q=this.g.story?.two?.finale;if(q?.phase==='fitting')return q.peel;if(!this.on)return this.fold>0?1-this.fold/BOOT.fold:1;return this.boot?clamp(1-this.boot.t/BOOT.fit):0;}
@@ -90,14 +90,15 @@ export class BeastMode{
   for(const w of this.wrecks){const hit=bodyContact(c,w,-3);if(!hit)continue;const dx=w.x-c.x,dy=w.y-c.y,along=dx*Math.cos(c.a)+dy*Math.sin(c.a),across=-dx*Math.sin(c.a)+dy*Math.cos(c.a),k=1-Math.min(1,Math.hypot(along/84,across/52));on=Math.max(on,.35+k*.65);side+=clamp(across/30,-1,1);nose+=clamp(along/50,-1,1);if(v>40&&Math.random()<dt*34)this.sparks(w,2);if(on>.5&&v>30)c.speed*=Math.exp(-dt*.55);}
   const k=Math.min(1,dt*11);this.lift+=((on?8+on*9:0)-this.lift)*k;this.tip+=(-nose*.5*on-this.tip)*k;this.roll+=(-side*.75*on+Math.sin(this.clock*17)*.14*on-this.roll)*Math.min(1,dt*9);
  }
- crush(b){
-  const g=this.g,c=g.rs3,police=!!b.police,home={traffic:g.traffic.includes(b),cop:g.cops.includes(b),mission:g.missionVehicles.includes(b)||!!b.mission,parked:g.access.cars.includes(b)};
+ // By Gertrude, usually. By anything heavy enough, if it comes to that.
+ crush(b,c=this.g.rs3){
+  const g=this.g,police=!!b.police,home={traffic:g.traffic.includes(b),cop:g.cops.includes(b),mission:g.missionVehicles.includes(b)||!!b.mission,parked:g.access.cars.includes(b)};
   const heading=Math.atan2(b.y-c.y,b.x-c.x),speed=c.speed;
   b.crushed={age:0,seed:Math.random()*99,home,squash:0,drift:{x:Math.cos(c.a)*speed*.16,y:Math.sin(c.a)*speed*.16,spin:clamp(Math.sin(heading-c.a)*1.1,-1,1)}};b.speed=0;b.roadSpeed=0;b.brokenLights=15;b.lightsOut=true;b.emergency=false;delete b.alarmAge;delete b.alarmLit;delete b.blink;
   g.impacts.clear(b);g.vehicleContacts.delete(b);
   if(home.traffic)g.traffic.splice(g.traffic.indexOf(b),1);if(home.cop)g.cops.splice(g.cops.indexOf(b),1);
-  this.wrecks.push(b);this.crushed++;c.speed*=CRUSH.keep;this.shake=1;
-  this.sparks(b,16);this.scraps(b);g.emit('a2Sound',{kind:'crunch',rate:.86+Math.random()*.3});g.emit('beastCrush',{police});g.story.two?.whoops?.(g);
+  this.wrecks.push(b);this.crushed++;c.speed*=CRUSH.keep;if(c===g.rs3)this.shake=1;
+  this.sparks(b,16,c);this.scraps(b);g.emit('a2Sound',{kind:'crunch',rate:.86+Math.random()*.3});g.emit('beastCrush',{police});if(c===g.rs3)g.story.two?.whoops?.(g);
   if(home.traffic||police&&!b.empty)this.bail(b,police);
  }
  bail(b,police){
@@ -106,7 +107,7 @@ export class BeastMode{
   if(!to)to={x:b.x+Math.cos(a)*78,y:b.y+Math.sin(a)*78};
   const list=police?POLICE:GRIPES;this.folk.push({id:'bailed-'+this.crushed,name:'',role:police?'officer':'worker',kit:police?'police':'',x:b.x,y:b.y,a,walk:0,from:{x:b.x,y:b.y},to,age:0,lift:0,opacity:1,color:police?'#3b5475':['#b77c74','#7894ab','#8e8661','#766e8a'][this.crushed%4],trim:'#1d2735',text:this.crushed%2||police?list[gripe++%list.length]:null});
  }
- sparks(b,n){const g=this.g,c=g.rs3;for(let i=0;i<n;i++){const a=Math.random()*PI*2,p=50+Math.random()*190,life=.25+Math.random()*.4;g.collisionFX.add({x:(b.x+c.x)/2+(Math.random()-.5)*44,y:(b.y+c.y)/2+(Math.random()-.5)*30,z:6+Math.random()*8,life,total:life,vx:Math.cos(a)*p+Math.cos(c.a)*c.speed*.2,vy:Math.sin(a)*p+Math.sin(c.a)*c.speed*.2,vz:40+Math.random()*90,angle:a,spin:9,spark:true,player:true,size:1.4,color:'#ffcf72'});}}
+ sparks(b,n,c=this.g.rs3){const g=this.g;for(let i=0;i<n;i++){const a=Math.random()*PI*2,p=50+Math.random()*190,life=.25+Math.random()*.4;g.collisionFX.add({x:(b.x+c.x)/2+(Math.random()-.5)*44,y:(b.y+c.y)/2+(Math.random()-.5)*30,z:6+Math.random()*8,life,total:life,vx:Math.cos(a)*p+Math.cos(c.a)*c.speed*.2,vy:Math.sin(a)*p+Math.sin(c.a)*c.speed*.2,vz:40+Math.random()*90,angle:a,spin:9,spark:true,player:true,size:1.4,color:'#ffcf72'});}}
  scraps(b){const g=this.g;for(let i=0;i<20;i++){const a=Math.random()*PI*2,p=40+Math.random()*130,shard=i%2===0;g.collisionFX.add({x:b.x+(Math.random()-.5)*50,y:b.y+(Math.random()-.5)*30,z:10,life:2,total:2,vx:Math.cos(a)*p,vy:Math.sin(a)*p,vz:50+Math.random()*90,angle:a,spin:Math.random()*40-20,shard,player:true,size:1.4+Math.random()*2.6,color:shard?'#b7e2eb':b.color||'#8d979d'});}}
  // A brief puff of flame from each pipe.
  puff(power=1){this.flames.push({age:0,span:.55*power,power});}

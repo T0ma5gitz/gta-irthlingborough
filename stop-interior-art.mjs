@@ -1,3 +1,4 @@
+import {drawSadLarry} from './larry-job-art.mjs?v=133';
 import {winter} from './season.mjs?v=112';
 import {STOP_ROOM} from './stop-rooms.mjs?v=112';
 import {star} from './stop-art.mjs?v=128';
@@ -39,5 +40,5 @@ export function drawStopInterior(c,g,time,person){
  for(const y of [180,340]){box(c,W-30,y,14,116,'#3a444d',1);box(c,W-27,y+4,9,108,winter?'#a9c4d6':'#8fc3dc',0);line(c,W-24,y+20,W-20,y+70,'#ffffff90',2);}
  if(winter)for(let k=0;k<22;k++){const x=50+k*42;if(x>596&&x<608)continue;dot(c,x,34+Math.sin(k*1.4)*3,2.6,['#ff5a4a','#ffd257','#6fe08f','#6fc3ff'][(k+Math.floor(t*1.4))%4]);}
  const x=STOP_ROOM.exit.x;box(c,x-64,H-28,128,12,'#c9c1b0',1);box(c,x-54,H-24,108,7,'#a9c9d1',1);words(c,'↓',x,H-13,13,'#f3e6cc');
- person(c,g.player,'#73d3d3',1.1);return true;
+ drawSadLarry(c,g,person,t);person(c,g.player,'#73d3d3',1.1);return true;
 }

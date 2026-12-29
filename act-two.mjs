@@ -2,6 +2,7 @@
 import {ACT} from './act.mjs?v=112';
 import {NOOKS} from './nooks.mjs?v=122';
 import {PLACES} from './east-places.mjs?v=128';
+import {jobGroup} from './odd-jobs-two.mjs?v=133';
 import {INTERIORS} from './interiors.mjs?v=130';
 import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=130';
 const TITLES={power:'Nene Power',prison:'HMP Nene View'};
@@ -21,6 +22,7 @@ export function actTwoGroups(g){
  const f=g.family,passed=g.story?.two?.state.passed||[],places=EAST_PLACES.filter(p=>f.seen.has(p.id)),rooms=ACT_TWO_ROOMS.filter(id=>f.seen.has(id)),met=Object.keys(ACT_TWO_NAMES).filter(id=>f.met.has(id)),ways=NOOKS.filter(n=>f.nooks.has(n.id));
  return [
   {id:'act2-story',icon:'🎯',title:'Story',n:passed.length,total:ACT_TWO_MISSIONS.length,list:ACT_TWO_MISSIONS.map(m=>passed.includes(m)?[m,'','Passed','done']:['???','','Still to come','unknown'])},
+  jobGroup(g),
   {id:'act2-brothers',icon:'👟',title:'Brothers played',n:met.length,total:3,list:Object.entries(ACT_TWO_NAMES).map(([id,name])=>[name,'',f.met.has(id)?'Played':'Not yet',f.met.has(id)?'done':''])},
   {id:'act2-places',icon:'🌉',title:'Over the river',n:places.length,total:EAST_PLACES.length,list:places.map(p=>[p.name,'','Found','done']),rest:'place'},
   {id:'act2-rooms',icon:'🚪',title:'New interiors',n:rooms.length,total:ACT_TWO_ROOMS.length,list:rooms.map(id=>[INTERIORS[id].name,'','Visited','done']),rest:'door'},

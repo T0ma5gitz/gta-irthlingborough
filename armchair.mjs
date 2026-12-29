@@ -2,7 +2,7 @@
 // Charlie nodding off to Dad's piano. Nothing here runs once Act 2 has begun.
 import {ARMCHAIR_POSE,HOME_STANDING_POSE,HOME_ARMCHAIR} from './home-scene.mjs?v=130';
 import {interiorBlocked} from './interiors.mjs?v=130';
-import {walkingPath} from './following-trail.mjs?v=131';
+import {walkingPath} from './following-trail.mjs?v=133';
 import {HOME} from './borough-layout.mjs?v=128';
 import {actTwo,ACT_W} from './title-letters.mjs?v=114';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);

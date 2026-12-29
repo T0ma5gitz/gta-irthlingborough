@@ -12,8 +12,8 @@ import {MAZE} from './yards-plan.mjs?v=112';
 import {Heelys} from './heelys.mjs?v=112';
 import {SQUEEZE,cleanNooks,nookAt,NOOKS} from './nooks.mjs?v=122';
 
-import {afterTalk,AFTER_HOME,AFTER_GARAGE} from './endgame-dialogue.mjs?v=132';
-import {cleanSeen,lookAround} from './act-two.mjs?v=130';
+import {afterTalk,AFTER_HOME,AFTER_GARAGE} from './endgame-dialogue.mjs?v=133';
+import {cleanSeen,lookAround} from './act-two.mjs?v=133';
 
 export const BROTHER_IDS=['charlie','lewis','isaac'];
 export const BROTHERS={

@@ -1,7 +1,7 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
-import {Game} from './world.mjs?v=132';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=131';
+import {Game} from './world.mjs?v=133';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=133';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=71';
 import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=130';
@@ -38,6 +38,12 @@ export const CHAPTERS=[
  {id:'larryyard',act:2,name:'Lewis · The fireworks',two:'free',as:'lewis',quest:{id:'larry',phase:'yard',loaded:0}},
  {id:'larryhaul',act:2,name:'Lewis · The transporter',two:'free',as:'lewis',quest:{id:'larry',phase:'haul',loaded:3}},
  {id:'larrydone',act:2,name:'Lewis · After You Alright, Larry?',two:'free',as:'lewis',done:['You Alright, Larry?']},
+ {id:'jobcafe',act:2,name:'Odd job · Larry in the truck stop',two:'free',as:'lewis',done:['You Alright, Larry?'],at:{x:500,y:560,a:-Math.PI/2},room:'truck-stop'},
+ {id:'jobgate',act:2,name:'Odd job · Larry at the works gate',two:'free',as:'lewis',done:['You Alright, Larry?'],at:{x:7051,y:3440,a:Math.PI/2},quest:{id:'larryjob',phase:'drive'}},
+ {id:'jobfetch',act:2,name:'Odd job · Fetching the high-vis',two:'free',as:'lewis',done:['You Alright, Larry?'],at:{x:6900,y:3930,a:Math.PI},quest:{id:'larryjob',phase:'fetch'}},
+ {id:'jobtwo',act:2,name:'Odd job · Two Larrys',two:'free',as:'lewis',done:['You Alright, Larry?'],at:{x:6700,y:3930,a:0},quest:{id:'larryjob',phase:'dressed'}},
+ {id:'jobchase',act:2,name:'Odd job · The slowest chase',two:'free',as:'lewis',done:['You Alright, Larry?'],at:{x:7050,y:3742,a:-Math.PI/2},quest:{id:'larryjob',phase:'dash'}},
+ {id:'jobout',act:2,name:'Odd job · Walking out with Larry',two:'free',as:'lewis',done:['You Alright, Larry?'],at:{x:7056,y:4046,a:-Math.PI/2},quest:{id:'larryjob',phase:'out'}},
  {id:'isaac',act:2,name:'Isaac · Before Do Not Pull',two:'free',as:'isaac',at:POWER_ROAD},
  {id:'isaacyard',act:2,name:'Isaac · Dodging the workers',two:'free',as:'isaac',at:POWER_ROAD,quest:{id:'isaac',phase:'sneak'}},
  {id:'isaacvents',act:2,name:'Isaac · The vents',two:'free',as:'isaac',at:POWER_ROAD,quest:{id:'isaac',phase:'vents',check:0}},
@@ -109,6 +115,7 @@ export function chapterSave(id){
   if(chapter.as){save.family={active:chapter.as,met:['charlie',chapter.as],heelysSeen:true,told:true};Object.assign(save,{player:{x:7040,y:3405,a:Math.PI*.4,...(chapter.at||{}),walk:0}});}
   if(chapter.over){const at={interior:'home',routine:false,away:0};save.family.records={lewis:{...at,x:241,y:326,a:Math.PI},isaac:{...at,x:158,y:355,a:Math.PI}};Object.assign(save,{interior:'home',player:{x:199,y:265,a:Math.PI/2,walk:0}});}
   if(chapter.as==='charlie'&&!chapter.done)Object.assign(save.vehicles?.rs3||save.rs3||{},{x:FORECOURT.x+40,y:FORECOURT.y,a:Math.PI,speed:0});
+  if(chapter.room)save.interior=chapter.room;
   // Later chapters begin on the Sunday the call came.
   if(['quiet','drive','plan'].includes(chapter.two)){save.worldMinutes=790;save.weather={seed:141,day:2,fixed:3660};if(chapter.two==='quiet')Object.assign(save,{interior:'home',player:{x:262,y:300,a:Math.PI*.6,walk:0}});}
  }

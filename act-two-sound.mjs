@@ -6,6 +6,13 @@ function make(seconds,fn){const out=new Float32Array(Math.round(seconds*RATE));l
 const ring=(t,partials,d)=>partials.reduce((n,[f,a,k=1])=>n+Math.sin(t*f*TAU)*a*Math.exp(-t*d*k),0);
 const metal=[[412,.5],[683,.42,1.2],[1129,.34,1.5],[1744,.26,2],[2617,.2,2.6],[3820,.12,4]];
 const RECIPES={
+ // Timber, tin, a portaloo, and a dumper truck in some sand.
+ woodCrash:()=>make(1.1,(t,s)=>{let v=0;const n=s.noise();s.soft(.2);const d=s.softer(.4);for(let i=0;i<9;i++){const u=t-i*.045-(i*i%5)*.022;if(u>0){const f=210+i*67%330;v+=(Math.sin(u*f*TAU)*.42+Math.sin(u*f*2.7*TAU)*.18)*Math.exp(-u*34)*(1-i*.07)+n*Math.exp(-u*95)*.2;}}return Math.tanh(v+d*1.5*Math.exp(-t*15))*.85;}),
+ metalCrash:()=>make(1.5,(t,s)=>{let v=0;const n=s.noise();s.soft(.1);const d=s.softer(.3);for(const [at,l,k] of [[0,1,1],[.07,.7,1.3],[.17,.6,.82],[.29,.45,1.5],[.42,.35,1.1],[.6,.24,1.7],[.74,.16,1.36]]){const u=t-at;if(u>0)v+=ring(u*k,metal,7.5)*l*.42+n*Math.exp(-u*110)*l*.22;}return Math.tanh(v+d*1.6*Math.exp(-t*17))*.85;}),
+ slosh:()=>make(1.5,(t,s)=>{const n=s.noise(),l=s.soft(.12+.1*Math.sin(Math.min(1,t/.4)*Math.PI));let v=(n-l)*.2*env(t,.03,4.2)+l*.9*env(t,.02,3.4)*(.7+.3*Math.sin(t*37));for(let i=0;i<11;i++){const u=t-.18-i*.085-(i*i%4)*.02;if(u>0)v+=Math.sin((420+i*83%420+u*1700)*u*TAU)*Math.exp(-u*30)*.15;}return v;}),
+ sandThump:()=>make(1,(t,s)=>{const n=s.noise();s.soft(.06);const d=s.softer(.35);return Math.tanh(Math.sin((40*t+18*(1-Math.exp(-t*20))/20)*TAU)*.9*env(t,.005,9)+d*2.1*env(t,.006,9)+(n-0)*.1*env(t,.06,5));}),
+ // Everything out there that runs on red diesel, all at once. Goes round and round.
+ plant:()=>make(2,(t,s)=>{const k=t*11%1,j=t*8.5%1,n=s.noise();s.soft(.08);const d=s.softer(.4);return (Math.sin(t*44*TAU)*.42+Math.sin(t*88*TAU)*.24+Math.sin(t*132*TAU)*.12)*(.55+.45*Math.exp(-k*6))+d*1.5*Math.exp(-k*7)+n*.05*Math.exp(-j*9)+Math.sin(t*34*TAU)*.3*Math.exp(-j*5);}),
  breathIn:()=>make(.95,(t,s)=>{const n=s.noise()-s.soft(.32);return n*.16*Math.sin(Math.min(1,t/.95)*Math.PI)**1.4;}),
  breathOut:()=>make(1.25,(t,s)=>{s.soft(.24);return s.softer(.6)*.62*2.2*Math.sin(Math.min(1,t/1.25)**.7*Math.PI)**1.3;}),
  scrape:()=>make(.5,(t,s)=>{const n=s.noise()-s.soft(.18),grit=.55+.45*Math.sin(t*150+Math.sin(t*63)*4);return n*.42*grit*env(t,.05,7)+Math.sin(t*88*TAU)*.35*env(t,.004,26);}),

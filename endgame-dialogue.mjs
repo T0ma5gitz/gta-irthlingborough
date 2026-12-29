@@ -18,6 +18,8 @@ export const AFTER_TALK={
  dad:{
   charlie:[['Dad','Somebody blew up the bridge, you know.'],['Charlie','Did they?'],['Dad','Kids, probably.'],['Charlie','…Probably.']],
   lewis:[['Dad','Someone’s nicked a load of fireworks from Nene Works.'],['Lewis','No way. Who?'],['Dad','Some bloke called Larry.']],
+  // The story has changed.
+  cleared:[['Dad','Someone’s nicked a load of fireworks from Nene Works.'],['Lewis','No way. Who?'],['Dad','Some bloke who looks like Larry.']],
   isaac:[['Dad','That power cut reset the oven clock.'],['Isaac','Sorry.'],['Dad','What for?'],['Isaac','…Nothing.']]
  },
  charlie:{

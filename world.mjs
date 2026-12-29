@@ -1,5 +1,5 @@
 import {tow} from './towing.mjs?v=111';
-import {afterTalk} from './endgame-dialogue.mjs?v=132';
+import {afterTalk} from './endgame-dialogue.mjs?v=133';
 import {readPhoneMemory} from './phone-memory.mjs?v=112';
 import {followOfficer,beginTackle} from './foot-pursuit.mjs?v=128';
 import {startIncident,stepIncident,pendingIncident,restoreIncident} from './incident.mjs?v=128';
@@ -8,7 +8,7 @@ import {VehicleAccess} from './vehicle-access.mjs?v=128';
 import {evade} from './pedestrian-hop.mjs?v=128';
 import {pathPose} from './pedestrians.mjs?v=128';
 import {CollisionEffects} from './collision-effects.mjs?v=128';
-import {Scenery} from './scenery.mjs?v=132';
+import {Scenery} from './scenery.mjs?v=133';
 import {restorePanels} from './vehicle-lights.mjs?v=95';
 import {repairState,advanceRepair} from './repair.mjs?v=128';
 import {resetGrip,steerVehicle,waterContact} from './tyre-dynamics.mjs?v=93';
@@ -26,7 +26,7 @@ import {pursuitPerformance,pursuitProximity,canAdvanceEscape,activePursuit} from
 import {AldiMode} from './aldi-mode.mjs?v=129';
 import {stingTreeBlocked} from './sting-plan.mjs?v=71';
 import {staticImpact,slideHeading} from './static-impact.mjs?v=93';
-import {GarageIntro} from './garage-intro.mjs?v=131';
+import {GarageIntro} from './garage-intro.mjs?v=133';
 import {beginPursuitFrame} from './pursuit-navigation.mjs?v=128';
 import {impoundDialogue} from './impound-dialogue.mjs?v=71';
 import {policeActors} from './audi-art.mjs?v=114';
@@ -40,40 +40,40 @@ import {CustodyRelease} from './custody.mjs?v=71';
 import {TrackAccess,trackKioskBlocked,inTrackParking} from './track-access.mjs?v=128';
 import {AmbientSpeech,ambientActors} from './speech.mjs?v=128';
 import {VehicleIncidents} from './vehicle-incidents.mjs?v=128';
-import {MainStory,missions,missionNames,isGameSave,STORY_CONFIG} from './story.mjs?v=132';
+import {MainStory,missions,missionNames,isGameSave,STORY_CONFIG} from './story.mjs?v=133';
 export {missions,missionNames};
 import {GloboEncounter} from './globo.mjs?v=130';
 import {Hiroji} from './hiroji.mjs?v=130';
 import {WildlifeCompendium} from './compendium.mjs?v=71';
 import {inventoryItems,pickupLine} from './inventory.mjs?v=130';
-import {VEHICLE_NOTES,HomeGarage} from './home-garage.mjs?v=131';
+import {VEHICLE_NOTES,HomeGarage} from './home-garage.mjs?v=133';
 import {healthScale,damageable} from './vehicle-health.mjs?v=128';
-import {ThreeLapRace} from './three-lap-race.mjs?v=131';
+import {ThreeLapRace} from './three-lap-race.mjs?v=133';
 import {TreasureQuest} from './treasure.mjs?v=128';
 import {SKYLINE_SPAWN} from './treasure-plan.mjs?v=71';
 import {speedMPH} from './speed-units.mjs?v=71';
 import {Exploration} from './exploration.mjs?v=112';
-import {LivingWorld,flourishBlocked} from './living-world.mjs?v=131';
+import {LivingWorld,flourishBlocked} from './living-world.mjs?v=133';
 import {WoodenSigns} from './wayfinding.mjs?v=128';
 import {PandaBoost,PANDA_BOOST,SkylineBoost,SKYLINE_BOOST} from './panda-boost.mjs?v=71';
 import {WORLD_LAYOUT,HOME,HOME_ROAD_GATE,GRANDMA_DOOR,SCHOOL_DOOR,CHURCH_DOOR,SUB_DOOR,MARKET_DOOR,CROSS,LEWIS,ISAAC,DISTRICTS,POLICE_YARD,REPAIR,REPAIR_BAY,NATURE,CAMPUS,CAR_SPAWNS,isLakes} from './borough-layout.mjs?v=128';
-import {BIKE,MOTO,bikeStats,isTwoWheel,createBike,createMotocross,createBikeMotion,cycle} from './bicycle.mjs?v=131';
+import {BIKE,MOTO,bikeStats,isTwoWheel,createBike,createMotocross,createBikeMotion,cycle} from './bicycle.mjs?v=133';
 import {BUILDINGS} from './borough-plan.mjs?v=128';
 import {houseParts} from './house-art.mjs?v=112';
 import {INTERIORS,INTERIOR_LAYOUT,EXIT_REACH,roomSpot,interiorBlocked,doorNear,spotNear} from './interiors.mjs?v=130';
 import {squeezed} from './nooks.mjs?v=122';
 import {ACT} from './act.mjs?v=112';
-import {Family} from './family.mjs?v=132';
+import {Family} from './family.mjs?v=133';
 import {outskirtsBlocked,OUTSKIRT_PLACES} from './outskirts-plan.mjs?v=122';
 import {eastBlocked} from './east-plan.mjs?v=128';
 import {EastLife} from './east-life.mjs?v=128';
 import {Wildlife} from './wildlife.mjs?v=128';
 import {VEHICLES,VEHICLE_IDS,createVehicle} from './vehicles.mjs?v=128';
 import {BrakeLatch} from './controls.mjs?v=93';
-import {Pookie,POOKIE_HOME,DANDELIONS} from './companions.mjs?v=131';
+import {Pookie,POOKIE_HOME,DANDELIONS} from './companions.mjs?v=133';
 export {POOKIE_HOME,DANDELIONS};
 import {stepPedestrian,pedestrianAllowed,pedestrianPaths,assignPedestrianPath} from './pedestrians.mjs?v=128';
-import {BeastMode} from './beast-mode.mjs?v=129';
+import {BeastMode} from './beast-mode.mjs?v=133';
 import {deckBlocked} from './bridge-state.mjs?v=128';
 import {W,H,ROAD,XS,YS,LAKES,roads,bigLake,waters,lake,lake2,inPoly,onRoad,surfaceAt,SURFACES,isWater,nodes,nearestNode,adjacent,connection,roadPoint,route,pointOnRoad} from './terrain.mjs?v=128';
 import {ENGINE_VOICES,MPH_PER_UNIT,accelerationAt} from './engine.mjs?v=128';
@@ -81,8 +81,8 @@ import {DriveAssist,DRS_TOP_MPH,LAUNCH_TOP_MPH} from './performance.mjs?v=71';
 import {ImpactPhysics,bodyShape,bodyContact,separateVehicleBodies,VEHICLE_CONTACT_MARGIN} from './impact-physics.mjs?v=128';
 import {stepTraffic,lanePose,trafficRoad} from './traffic.mjs?v=128';
 import {GHOST_SECONDS,launchSmoke,TerrainTrails} from './vehicle-effects.mjs?v=103';
-import {CircuitSession,CIRCUIT_GATE,CIRCUIT_CAMPUS,circuitSurface,circuitBlocked} from './circuit.mjs?v=131';
-import {Adventure,JOBS} from './adventure.mjs?v=131';
+import {CircuitSession,CIRCUIT_GATE,CIRCUIT_CAMPUS,circuitSurface,circuitBlocked} from './circuit.mjs?v=133';
+import {Adventure,JOBS} from './adventure.mjs?v=133';
 import {PURSUIT} from './pursuit.mjs?v=128';
 import {Wheelie} from './bike-stunts.mjs?v=71';
 export {W,H,ROAD,XS,YS,LAKES,roads,bigLake,waters,lake,lake2,inPoly,onRoad,surfaceAt,SURFACES,isWater,nodes,nearestNode,adjacent,roadPoint,route};
@@ -402,7 +402,7 @@ export class Game {
  startRepair(){if(!this.canRepair())return false;this.repair=repairState(this);this.impacts.clear(this.actor);this.clearGhost();this.actor.speed=0;this.resetDrivingInputs(true);this.emit('repairStart');this.emit('save');return true;}
  startRace(){return this.race.start(this);}
  beginVehicleDeath(){if(this.story?.fifth&&this.story.sting.active)return this.story.sting.fail(this,'Gertrude couldn’t make it. Try the checkpoint.');if(this.story?.fourth&&['heli-brake','heli-protest'].includes(this.story.audi.phase)){this.actor.speed=0;this.impacts.clear(this.actor);this.resetDrivingInputs(true);return true;}if(this.story?.fourth&&this.story.audi.policeActive)return this.story.audi.fail(this,'The vehicle couldn’t make it. Try the pursuit checkpoint.');if(this.story?.third&&this.story.trail.active)return this.story.trail.fail(this,'The vehicle couldn’t make it.');if(this.story?.getaway)return this.story.fail(this,'Gertrude couldn’t make it. Try again from the confrontation.');if(this.destroyed||!this.riding||!damageable(this.actor))return false;this.destroyed={id:this.rideId,age:0,pose:{x:this.actor.x,y:this.actor.y,a:this.actor.a}};this.actor.hp=0;this.repair=null;this.race.cancel();this.emit('vehicleExplosion');startIncident(this,'wasted');return true;}
- respawnVehicle(id){if(this.story?.two?.duty)return this.story.two.duty.again(this);const loan=this[id]?.temporary;if(id!==null&&!loan&&![...VEHICLE_IDS,'motocross'].includes(id))return;const base=this.circuit.townVehicle;if(this.circuit.active&&base&&base!==id&&this[base])Object.assign(this[base],this.circuit.returnPose,{speed:0});this.circuit.active=false;this.circuit.resetRun();this.race.cancel();if(id!==null){this.impacts.clear(this[id]);this.collisionFX.clear(this[id]);if(loan){this.access.remove(this[id]);this.access.onFootLoan=false;}else if(id==='motocross')Object.assign(this.motocross,createMotocross());else Object.assign(this[id],createVehicle(id));if(id==='kart')this.kartAtTrack=true;}this.destroyed=null;this.repair=null;this.inCar=false;this.onBike=false;this.arrested=false;this.impounded=this.impounded===id?null:this.impounded;this.wanted=0;this.cops=[];this.bust=0;this.escape=0;this.interior='home';this.insideShop=false;Object.assign(this.player,INTERIORS.home.entry,{a:-Math.PI/2,walk:0});this.shopReturn=INTERIORS.home.door;this.resetDrivingInputs(true);this.clearGhost();this.syncPookie();this.emit('respawn');this.emit('scene');this.emit('save');}
+ respawnVehicle(id){if(this.story?.two?.duty&&!this.story.two.duty.roaming)return this.story.two.duty.again(this);const loan=this[id]?.temporary;if(id!==null&&!loan&&![...VEHICLE_IDS,'motocross'].includes(id))return;const base=this.circuit.townVehicle;if(this.circuit.active&&base&&base!==id&&this[base])Object.assign(this[base],this.circuit.returnPose,{speed:0});this.circuit.active=false;this.circuit.resetRun();this.race.cancel();if(id!==null){this.impacts.clear(this[id]);this.collisionFX.clear(this[id]);if(loan){this.access.remove(this[id]);this.access.onFootLoan=false;}else if(id==='motocross')Object.assign(this.motocross,createMotocross());else Object.assign(this[id],createVehicle(id));if(id==='kart')this.kartAtTrack=true;}this.destroyed=null;this.repair=null;this.inCar=false;this.onBike=false;this.arrested=false;this.impounded=this.impounded===id?null:this.impounded;this.wanted=0;this.cops=[];this.bust=0;this.escape=0;this.interior='home';this.insideShop=false;Object.assign(this.player,INTERIORS.home.entry,{a:-Math.PI/2,walk:0});this.shopReturn=INTERIORS.home.door;this.resetDrivingInputs(true);this.clearGhost();this.syncPookie();this.emit('respawn');this.emit('scene');this.emit('save');}
  step(dt,input={},clock=dt){
   this.npcFrame=(this.npcFrame||0)+1;this.playerMoving=false;this.cropMovers=[];dt=clamp(dt,0,.05);let pursuitDriven=false;
   if(this.incidentLocked){stepIncident(this,clamp(clock,0,.25));return;}

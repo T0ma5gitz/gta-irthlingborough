@@ -7,7 +7,7 @@ import {sweepClear} from './npc-driving.mjs?v=128';
 import {drivePursuer} from './pursuit-driving.mjs?v=128';
 import {beginPursuitFrame} from './pursuit-navigation.mjs?v=128';
 import {trackExitPlan} from './track-exit.mjs?v=128';
-import {ENDGAME_DIALOGUE,GRANDMA_RADIO,afterTalk} from './endgame-dialogue.mjs?v=132';
+import {ENDGAME_DIALOGUE,GRANDMA_RADIO,afterTalk} from './endgame-dialogue.mjs?v=133';
 import {stingHomeExitPlan} from './sting-home-exit.mjs?v=128';
 import {footRoute} from './foot-route.mjs?v=96';
 import {stepScriptedCar,scriptedBodyClear} from './scripted-driving.mjs?v=128';
@@ -16,9 +16,9 @@ import {messageState} from './phone-message.mjs?v=107';
 import {HOME,POLICE_DOOR,REPAIR} from './borough-layout.mjs?v=128';
 import {INTERIORS,interiorBlocked} from './interiors.mjs?v=130';
 import {roads,roadPoint,route} from './terrain.mjs?v=128';
-import {walkingPath} from './following-trail.mjs?v=131';
+import {walkingPath} from './following-trail.mjs?v=133';
 import {ARMCHAIR_POSE,HOME_STANDING_POSE} from './home-scene.mjs?v=130';
-import {LEWIS_BY_TV} from './armchair.mjs?v=131';
+import {LEWIS_BY_TV} from './armchair.mjs?v=133';
 import {bodyShape,bodyContact} from './impact-physics.mjs?v=128';
 import {STING_PARK,STING_STOP,STING_HOME_PARK,STING_POLICE_HIDE,STING_POLICE_FINAL,STING_REVEAL_PARK,STING_BOYS_FINAL,STING_LAUNCH,STING_OFFICER_HIDE,stingTreeBlocked} from './sting-plan.mjs?v=71';
 import {visibleVehicle} from './vehicle-visibility.mjs?v=71';
@@ -128,7 +128,7 @@ export class TheSting {
   if(this.phase==='run-home')return {...meta,step:9,title:'Get inside the house!',hint:'Leave Gertrude and use the front door. Hurry!',...HOME,room:'home'};return null;
  }
  actionLabel(g){if(this.phase==='available'&&!g.story.audi.exitInteractionLocked&&!g.interior&&!g.circuit.active&&distance(g.actor,g.rs3)<115)return 'START THE STING';if(this.complete){if(g.adventure.canAct(g))return '';if(g.interior==='home'&&!g.riding){if(distance(g.player,STING_DAD)<65)return 'TALK TO DAD';const boy=this.brothers(g).filter(p=>distance(p,g.player)<60).sort((a,b)=>distance(a,g.player)-distance(b,g.player))[0];if(boy)return 'TALK TO '+boy.name.toUpperCase();}if(g.interior==='grandma'&&this.state.radioStage==='ready'&&distance(g.player,GRANDMA_RADIO)<65)return 'USE TWO-WAY RADIO';if(g.interior==='police'&&!g.story.two&&distance(g.player,{x:575,y:247})<64)return 'TALK TO GRANDMA';}return '';}
- act(g){const label=this.actionLabel(g);if(label==='START THE STING'){this.begin(g);return true;}if(this.complete){const name={'TALK TO DAD':'Dad','TALK TO LEWIS':'Lewis','TALK TO ISAAC':'Isaac','TALK TO GRANDMA':'Grandma'}[label];if(name){g.emit('extraDialog',{lines:name==='Dad'&&g.story.two?.done?afterTalk('dad',g.family.active):copy(ENDGAME_DIALOGUE[name])});return true;}if(label==='USE TWO-WAY RADIO'){this.state.radioStage='done';this.speak('Charlie','Give up, you lost. OVER!',g);return true;}}return false;}
+ act(g){const label=this.actionLabel(g);if(label==='START THE STING'){this.begin(g);return true;}if(this.complete){const name={'TALK TO DAD':'Dad','TALK TO LEWIS':'Lewis','TALK TO ISAAC':'Isaac','TALK TO GRANDMA':'Grandma'}[label];if(name){g.emit('extraDialog',{lines:name==='Dad'&&g.story.two?.done?afterTalk('dad',g.family.active==='lewis'&&g.story.two.state.jobs.larry.done?'cleared':g.family.active):copy(ENDGAME_DIALOGUE[name])});return true;}if(label==='USE TWO-WAY RADIO'){this.state.radioStage='done';this.speak('Charlie','Give up, you lost. OVER!',g);return true;}}return false;}
  begin(g){this.state.started=true;this.state.brothers=copy(g.story.audi.state.brothers||[]).map((p,i)=>({...p,name:NAMES[i],color:i?'#9ac6a2':'#d9b56f',room:null}));if(this.state.brothers.length!==2)this.state.brothers=NAMES.map((name,i)=>({name,color:i?'#9ac6a2':'#d9b56f',x:g.rs3.x-70+i*60,y:g.rs3.y+75,room:null}));this.state.actors=[{id:'sting-officer',name:'Officer',kind:'officer',x:g.rs3.x-85,y:g.rs3.y-50,a:0,room:null}];this.state.cars=[police(6010,2525,Math.PI/4,0),police(6125,2525,Math.PI/4,1)];g.wanted=0;g.cops=[];g.rs3.hp=Math.max(STING_CONFIG.gertrudeFloor,g.rs3.hp);g.resetDrivingInputs(true);g.actor.speed=0;this.state.convoyOrigin={x:g.rs3.x,y:g.rs3.y};this.state.convoyDeparted=false;this.state.guide='industrial';this.transition('start-dialog',g);this.beat('start',g);}
  footBlocked(g,x,y,r=12){if(g.worldBlocked(x,y,r))return true;return [...g.vehicles,...g.bikes,...this.vehicles].some(b=>{const shape=bodyShape(b),dx=x-b.x,dy=y-b.y;return Math.abs(dx*Math.cos(b.a)+dy*Math.sin(b.a))<shape.length/2+r&&Math.abs(-dx*Math.sin(b.a)+dy*Math.cos(b.a))<shape.width/2+r;});}
  doorPose(c,i=0,side=1){const x=i?-22:10,y=42*side;return {x:c.x+Math.cos(c.a)*x-Math.sin(c.a)*y,y:c.y+Math.sin(c.a)*x+Math.cos(c.a)*y};}

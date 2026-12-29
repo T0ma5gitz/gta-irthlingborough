@@ -1,6 +1,6 @@
-import {parkingGuide} from './sting-art.mjs?v=132';
+import {parkingGuide} from './sting-art.mjs?v=133';
 import {drawGamingBrother} from './home-scene.mjs?v=130';
-import {BALL} from './story.mjs?v=132';
+import {BALL} from './story.mjs?v=133';
 const box=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
 const circle=(c,x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();};
 

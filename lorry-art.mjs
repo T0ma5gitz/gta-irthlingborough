@@ -1,6 +1,6 @@
 // An articulated lorry, seen from above: the tractor unit and its trailer are
 // drawn separately because they turn separately.
-import {rr,poly} from './traffic-art.mjs?v=129';
+import {rr,poly} from './traffic-art.mjs?v=133';
 import {trafficModels} from './traffic-models.mjs?v=126';
 const wheel='#1b2226',mix=(hex,k)=>{const n=parseInt(hex.slice(1),16),t=k<0?0:255,p=Math.abs(k),f=s=>Math.round(((n>>s)&255)+(t-((n>>s)&255))*p);return '#'+(f(16)<<16|f(8)<<8|f(0)).toString(16).padStart(6,'0');};
 const box=(c,x,y,w,h,fill,r=1)=>rr(c,x,y,w,h,r,fill);
@@ -64,7 +64,7 @@ export function drawForklift(c,p){
  box(c,-X+2,-Y+7,7,width-14,'#30393f',4);for(let v=-6;v<=6;v+=4)box(c,-X+3,v-1,5,2,'#59666e',0);
  // Whoever is driving it sits under the bars of the guard.
  rr(c,-12,-9,14,18,4,'#262e33');
- if(!p.empty){c.fillStyle='#eb8b39';c.beginPath();c.ellipse(-4,0,6.5,10,0,0,Math.PI*2);c.fill();for(const [r,k] of [[7.4,'#c98f1c'],[6.4,'#f7c83c']]){c.fillStyle=k;c.beginPath();c.arc(-2,0,r,0,Math.PI*2);c.fill();}c.fillStyle='#fbe08a';c.fillRect(-8,-1,12,2);c.fillStyle='#e8ce7e';for(const s of [-1,1]){c.beginPath();c.arc(-6.6,s*5,2.2,0,Math.PI*2);c.fill();}}
+ if(!p.empty){c.fillStyle='#eb8b39';c.beginPath();c.ellipse(-4,0,6.5,10,0,0,Math.PI*2);c.fill();const hat=p.driver==='boss'?['#b9c0c2','#fbfbf7','#ffffff']:['#c98f1c','#f7c83c','#fbe08a'];for(const [r,k] of [[7.4,hat[0]],[6.4,hat[1]]]){c.fillStyle=k;c.beginPath();c.arc(-2,0,r,0,Math.PI*2);c.fill();}c.fillStyle=hat[2];c.fillRect(-8,-1,12,2);c.fillStyle='#e8ce7e';if(!p.driver)for(const s of [-1,1]){c.beginPath();c.arc(-6.6,s*5,2.2,0,Math.PI*2);c.fill();}}
  c.strokeStyle='#232b30';c.lineWidth=2.4;c.strokeRect(-14,-13,31,26);c.lineWidth=1.8;for(const u of [-4,6]){c.beginPath();c.moveTo(u,-13);c.lineTo(u,13);c.stroke();}
  box(c,-X+9,-3,5,6,'#ff9d2e',2);if(p.load)load(c,47);
  c.restore();

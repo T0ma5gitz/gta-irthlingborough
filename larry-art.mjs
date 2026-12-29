@@ -1,7 +1,7 @@
 // Everything Lewis's day at work needs drawing: things to hide behind, what the
 // workers can see, the loading yard, and the transporter left at the bridge.
 import {box,dot,line,oval,words,hash,about} from './east-kit.mjs?v=127';
-import {drawTraffic} from './traffic-art.mjs?v=129';
+import {drawTraffic} from './traffic-art.mjs?v=133';
 import {VIEW,COVER,BLOCKADE,BLOCKADE_CONES,GATE,ROOM,ICE,CRANE,hookAt,CRATES,SHUTTER,FOOT,PARKED,CONES,HOOK,sightLine} from './larry-plan.mjs?v=128';
 import {cover} from './season.mjs?v=112';
 import {STACKS} from './stacks-art.mjs?v=127';
@@ -33,7 +33,7 @@ export function drawLarryTorches(c,g,area){
  c.save();c.globalAlpha=Math.min(1,dark*1.15);for(const w of q.actors)if(about(w,area,220)){sight(c,w,hot(q,w));dot(c,w.x+Math.cos(w.a)*11,w.y+Math.sin(w.a)*11,3.4,'#fff7d2');}c.restore();
 }
 // Parked across the gate, nose to tail, with room for one small boy.
-function digger(c,p){
+export function digger(c,p){
  c.save();c.translate(p.x,p.y);c.rotate(p.a);box(c,-46,-20,104,52,'#14233255',6);for(const s of [-1,1]){box(c,-46,s*19-7.5,78,15,'#2b3038',6);for(let u=-41;u<28;u+=8.5)line(c,u,s*19-6.5,u,s*19+6.5,'#4b525c',2);}
  box(c,-40,-17,58,34,'#b9801a',6);box(c,-38,-15.5,54,31,'#efb52f',5);box(c,-36,-11,11,22,'#a8731a',3);for(let v=-8;v<=8;v+=4)line(c,-34,v,-27,v,'#6f4c12',1.4);
  box(c,-14,-15,26,17,'#39485a',4);box(c,-11,-12.5,20,12,'#9fc6cf',3);line(c,-9,-10,3,-3,'#dff0f3',2);
@@ -50,7 +50,7 @@ function blockade(c,area){
 }
 // The way through, faintly marked, until he has found it.
 function wayIn(c,time){c.save();const wave=.5+.5*Math.sin(time*4);c.globalAlpha=.4+.35*wave;c.strokeStyle='#ffd65a';c.lineWidth=4;c.lineCap=c.lineJoin='round';for(let i=0;i<2;i++){const y=GATE.y-74+i*15+wave*5;c.beginPath();c.moveTo(GATE.x-10,y-7);c.lineTo(GATE.x,y+3);c.lineTo(GATE.x+10,y-7);c.stroke();}c.restore();}
-function roadCone(c,p){oval(c,p.x+3,p.y+4,9,5,'#20283240');box(c,p.x-8,p.y-5,16,11,'#c9541f',2);dot(c,p.x,p.y-2,5.5,'#ef6d2c');dot(c,p.x,p.y-4,3.6,'#fff4e6');dot(c,p.x,p.y-6,2.2,'#ef6d2c');}
+export function roadCone(c,p){oval(c,p.x+3,p.y+4,9,5,'#20283240');box(c,p.x-8,p.y-5,16,11,'#c9541f',2);dot(c,p.x,p.y-2,5.5,'#ef6d2c');dot(c,p.x,p.y-4,3.6,'#fff4e6');dot(c,p.x,p.y-6,2.2,'#ef6d2c');}
 const parkedCab={type:'traffic',model:'lorry',color:'#2f6f8f',speed:0},parkedBed={type:'traffic',model:'trailer',color:'#5d6a72',speed:0,flat:true,load:3,ramp:1,sheet:true};
 // ---- On the ground, under everybody -----------------------------------------------
 export function drawLarryGround(c,g,area,time=0){
@@ -114,7 +114,7 @@ export function drawPegs(c,g,time=0){
  if(taken)return;
  c.save();c.translate(x-10,y+12);box(c,-12,-9,27,34,'#1d282f45',4);c.fillStyle='#eb8b39';c.beginPath();c.moveTo(-8,-13);c.lineTo(8,-13);c.lineTo(14,-3);c.lineTo(12,22);c.lineTo(-12,22);c.lineTo(-14,-3);c.closePath();c.fill();c.strokeStyle='#a85a1b';c.lineWidth=1.4;c.stroke();box(c,-12.5,4,25,4.5,'#eef3e6',0);box(c,-12,13,24,4.5,'#eef3e6',0);line(c,0,-12,0,22,'#a85a1b',1.4);c.restore();
  dot(c,x+21,y+7,10,'#1d282f40');dot(c,x+20,y+4,10,'#c98f1c');dot(c,x+19.5,y+3,8.8,'#f7c83c');line(c,x+20,y-5,x+20,y+11,'#fbe08a',2.6);
- if(two.quest?.phase==='sneak'){c.save();c.globalAlpha=.35+.3*Math.sin(time*4);c.strokeStyle='#ffd65a';c.lineWidth=2.5;c.beginPath();c.roundRect(x-34,y-18,68,58,10);c.stroke();c.restore();}
+ if(two.quest?.phase==='sneak'||two.quest?.id==='larryjob'&&two.quest.phase==='fetch'){c.save();c.globalAlpha=.35+.3*Math.sin(time*4);c.strokeStyle='#ffd65a';c.lineWidth=2.5;c.beginPath();c.roundRect(x-34,y-18,68,58,10);c.stroke();c.restore();}
 }
 // The crew in there, drawn with everybody else.
-export function drawCrew(c,g,person){const q=g.story?.two?.quest;if(q?.id==='larry'&&g.interior===ROOM)for(const p of q.crew)person(c,p,p.color,1.05,p.trim);}
+export function drawCrew(c,g,person){const q=g.story?.two?.quest;if(['larry','larryjob'].includes(q?.id)&&g.interior===ROOM)for(const p of q.crew)person(c,p,p.color,1.05,p.trim);}

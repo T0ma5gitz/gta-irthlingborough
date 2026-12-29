@@ -1,5 +1,5 @@
 import {RIDER} from './brother-look.mjs?v=131';
-import {drawDented} from './panel-art.mjs?v=129';
+import {drawDented} from './panel-art.mjs?v=133';
 import {healthScale,drawVehicleDamage} from './vehicle-health.mjs?v=128';
 import {MPH_PER_UNIT} from './speed-units.mjs?v=71';
 import {BIKE_HOME} from './borough-plan.mjs?v=128';
