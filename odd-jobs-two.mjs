@@ -4,7 +4,7 @@ import {BOSS} from './crane-plan.mjs?v=136';
 import {CRANE_JOB} from './crane-script.mjs?v=135';
 import {POWER_DOOR} from './power-plan.mjs?v=122';
 import {topScore} from './giant-scores.mjs?v=137';
-import {WORTH_JOB} from './worth-script.mjs?v=139';
+import {WORTH_JOB} from './worth-script.mjs?v=140';
 import {DAD} from './worth-plan.mjs?v=139';
 import {STOP_DOOR} from './yards-plan.mjs?v=135';
 export const LARRY_JOB='Don’t Lie, Larry',GIANT_JOB='Isaaczilla';

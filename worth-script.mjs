@@ -1,6 +1,6 @@
 // "Worth Every Penny": every word of it.
 export const WORTH_JOB='Worth Every Penny';
-export const TROUBLED='Troubled Father',HAPPY='Happy Father';
+export const TROUBLED='Troubled Father';
 // me: whichever brother it happens to be.
 export const CHAT=[['me','Merry Christmas.'],['dad','Yea... Merry Christmas.'],['me','What’s wrong?'],['dad','Oh, it’s nothing. It’s just that everything is so expensive these days. I wish I could afford to make things a bit more special for my daughters.']];
 export const SIGH='Sigh...';

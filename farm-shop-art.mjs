@@ -2,7 +2,7 @@
 import {box,line,dot,oval,shape,hash,words,shade} from './east-kit.mjs?v=139';
 import {firTree,wreath} from './christmas.mjs?v=139';
 import {lamp,glowOf} from './sleigh-art.mjs?v=139';
-import {drawJobRing} from './odd-jobs-two.mjs?v=139';
+import {drawJobRing} from './odd-jobs-two.mjs?v=140';
 import {FARM_SHOP} from './farm-shop-room.mjs?v=139';
 import {TILL} from './worth-plan.mjs?v=139';
 const W=FARM_SHOP.width,H=FARM_SHOP.height,TAU=Math.PI*2,MIX=['#ff3b3f','#ffc23c','#45d468','#4a8dff','#ff7ec2'],warm='#ffe2a6',cream='#f6f1e3',ink='#4a3020';

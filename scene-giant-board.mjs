@@ -1,6 +1,6 @@
 // Waking up, and then the important part: the score.
 import {ripple,Snapshot,calmDown} from './giant-dream.mjs?v=137';
-import {inked,haze,safe} from './scene-giant.mjs?v=139';
+import {inked,haze,safe} from './scene-giant.mjs?v=140';
 import {drawPrint} from './giant-legs.mjs?v=137';
 import {board,enter,makesIt,PLACES} from './giant-scores.mjs?v=137';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},comma=n=>Math.round(n).toLocaleString('en-GB'),FACE='Impact,"Arial Black",sans-serif',PI=Math.PI;

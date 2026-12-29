@@ -4,7 +4,7 @@
 // themselves; the short scenes in between are the job.
 import {Errand} from './errand.mjs?v=134';
 import {hand} from './larry-site.mjs?v=139';
-import {jobWaiting} from './odd-jobs-two.mjs?v=139';
+import {jobWaiting} from './odd-jobs-two.mjs?v=140';
 import {INTERIORS} from './interiors.mjs?v=139';
 import {footRoute} from './foot-route.mjs?v=96';
 import {withinVehicle} from './walk-clearance.mjs?v=139';
@@ -14,7 +14,7 @@ import {SLEIGH_BAR} from './towing.mjs?v=139';
 import {sayAmbient} from './speech.mjs?v=139';
 import {WORTH_LIGHTS} from './worth-lights.mjs?v=139';
 import {DOOR,DAD,LAWN,GIRLS,SNOWMAN,MARK,SLEIGH_REST,PITCHES,EYE,SHOP,TILL,STAFF} from './worth-plan.mjs?v=139';
-import {WORTH_JOB,TROUBLED,CHAT,SIGH,TREE,SNOW,TAG,TILL_SAYS,POTTER,AFTER,PASSING,ARRIVE,MEET,LAUGH,WISH} from './worth-script.mjs?v=139';
+import {WORTH_JOB,TROUBLED,CHAT,SIGH,TREE,SNOW,TAG,TILL_SAYS,POTTER,AFTER,PASSING,ARRIVE,MEET,LAUGH,WISH} from './worth-script.mjs?v=140';
 const PI=Math.PI,TAU=PI*2,DAY=1440,UP=-PI/2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),rand=(a,b)=>a+Math.random()*(b-a),any=l=>l[Math.floor(Math.random()*l.length)];
 const face=(p,o,dt,k=8)=>{p.a+=turn(Math.atan2(o.y-p.y,o.x-p.x)-p.a)*Math.min(1,dt*k);};
 export const ROPE={n:10,gap:7.4};
