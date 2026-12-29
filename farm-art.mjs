@@ -1,9 +1,9 @@
 import {winter,cover} from './season.mjs?v=112';
 import {drawLockedScreen,drawFarmPandaKeys} from './item-sprites.mjs?v=71';
 import {FARM_BOUNDARY,FARM_FENCES,FARM_GATE,FARM_CLUTTER,CROP_PATCHES,VAULT_CRATE,CONE,inCrop} from './farm-plan.mjs?v=71';
-import {bodyShape} from './impact-physics.mjs?v=127';
-import {INTERIORS} from './interiors.mjs?v=127';
-import {drawRadio} from './mission-rooms.mjs?v=125';
+import {bodyShape} from './impact-physics.mjs?v=128';
+import {INTERIORS} from './interiors.mjs?v=128';
+import {drawRadio} from './mission-rooms.mjs?v=128';
 const box=(c,x,y,w,h,color,r=2)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();},dot=(c,x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();},line=(c,a,b,color,w=2)=>{c.strokeStyle=color;c.lineWidth=w;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();};
 // Fence rails, gates, crates, soil and cones belong beneath actors. Crop tips
 // alone draw in the foreground, obscuring Charlie only inside a visible patch.

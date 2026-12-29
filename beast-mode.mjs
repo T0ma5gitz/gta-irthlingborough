@@ -2,11 +2,11 @@
 // by anything parked in front of her: she climbs on, drives over and carries on.
 // Lorries are the exception. Nobody is ever hurt: they are out and shaking a fist
 // long before the roof meets the seats.
-import {bodyContact,bodyShape} from './impact-physics.mjs?v=127';
-import {nodes,adjacent} from './terrain.mjs?v=125';
-import {trafficRoad,lanePose} from './traffic.mjs?v=127';
-import {resetTrafficDriver} from './traffic-driver.mjs?v=127';
-import {CAR_SPAWNS} from './borough-layout.mjs?v=125';
+import {bodyContact,bodyShape} from './impact-physics.mjs?v=128';
+import {nodes,adjacent} from './terrain.mjs?v=128';
+import {trafficRoad,lanePose} from './traffic.mjs?v=128';
+import {resetTrafficDriver} from './traffic-driver.mjs?v=128';
+import {CAR_SPAWNS} from './borough-layout.mjs?v=128';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),PI=Math.PI,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const CRUSH={gone:10,blink:8.7,keep:.86};
 const TOO_BIG=new Set(['lorry','trailer','london-bus','boxvan']);
@@ -14,20 +14,61 @@ export const heavy=v=>!!(v.cab||v.trailer||TOO_BIG.has(v.model)||TOO_BIG.has(v.t
 const GRIPES=['My no-claims bonus!','I’d only just washed that!','It’s a rental!','That was my mum’s!','I had shopping in there!','Oi! Come back here!','I was PARKED!'];
 const POLICE=['That’s police property!','Not the new one!','The sergeant’s going to kill me.','Oi! STOP!'];
 let gripe=0;
+// Waking her up: three goes on the starter, and then everybody knows about it.
+export const BOOT={cranks:[[.45,1],[1.75,1.05],[3.1,1.15]],caught:4.2,long:5.1,alarms:5};
+const QUIET=new Set(['kart','f1','bike','moto','police']);
 export class BeastMode{
- constructor(g){this.g=g;this.wrecks=[];this.folk=[];this.lift=0;this.tip=0;this.roll=0;this.shake=0;this.push=0;this.flames=[];this.clock=0;this.crushed=0;}
+ constructor(g){this.g=g;this.wrecks=[];this.folk=[];this.lift=0;this.tip=0;this.roll=0;this.shake=0;this.push=0;this.flames=[];this.clock=0;this.crushed=0;this.boot=null;this.fold=0;this.ringing=[];this.view=null;this.hot=0;this.rest=0;this.drifting=false;}
  // On during the finale, and afterwards whenever Charlie fancies it.
  get unlocked(){const two=this.g.story?.two;return !!two?.done&&!two.quest;}
  get on(){const two=this.g.story?.two;return two?.quest?!!two.quest.beast:!!two?.done&&!!two.state.beast;}
  get active(){return this.on&&!this.g.circuit.active;}
  get driving(){return this.active&&this.g.inCar&&this.g.activeVehicle==='rs3';}
- toggle(){const g=this.g,two=g.story.two;if(!this.unlocked||!g.inCar||g.activeVehicle!=='rs3'||g.circuit.active||g.story.controlLocked||g.arrested||g.destroyed||g.repair||Math.abs(g.car.speed)>120)return false;two.state.beast=!two.state.beast;this.lift=this.tip=this.roll=0;this.morph=0;g.emit('a2Sound',{kind:two.state.beast?'beastStart':'clank'});if(two.state.beast)this.puff(1);g.emit('save');return true;}
+ // Only ever from a standstill: she needs a moment.
+ get still(){return Math.abs(this.g.rs3.speed||0)<6;}
+ toggle(){
+  const g=this.g,two=g.story.two;if(!this.unlocked||!g.inCar||g.activeVehicle!=='rs3'||g.circuit.active||g.story.controlLocked||g.arrested||g.destroyed||g.repair||this.boot||!this.still)return false;
+  const on=two.state.beast=!two.state.beast;this.lift=this.tip=this.roll=0;g.rs3.speed=0;g.emit('a2Sound',{kind:'clank'});if(on){this.boot={t:0,crank:0,lamps:0,done:{}};this.fold=0;g.resetDrivingInputs?.(true);}else this.fold=.4;g.emit('save');return true;
+ }
+ // Fitted, but nothing under the bonnet has caught yet.
+ get dead(){const q=this.g.story?.two?.quest;return q?!!q.dead:!!this.boot&&!this.boot.done.caught;}
+ get crank(){return this.g.story?.two?.finale?.crank||this.boot?.crank||0;}
+ // How much of her is ordinary Gertrude: none of it, once everything is on.
+ get peel(){const q=this.g.story?.two?.finale;if(q?.phase==='fitting')return q.peel;if(!this.on)return this.fold>0?1-this.fold/.4:1;return this.boot?clamp(1-this.boot.t/.4):0;}
+ get lamps(){return this.boot?this.boot.lamps:1;}
+ wake(dt){
+  const g=this.g,b=this.boot,c=g.rs3,sound=(kind,o)=>g.emit('a2Sound',{kind,...o}),at=(key,when,fn)=>{if(!b.done[key]&&b.t>=when){b.done[key]=true;fn();}};if(!this.driving){this.boot=null;return;}
+  b.t+=dt;c.speed=0;b.crank=0;for(const [i,[when,long]] of BOOT.cranks.entries()){at('crank'+i,when,()=>sound('starter',{rate:.94+i*.05}));if(b.t>when&&b.t<when+long)b.crank=Math.sin((b.t-when)*47)*(1-(b.t-when)/long*.35);}
+  b.lamps=b.done.caught?clamp((b.t-BOOT.caught)/.3):b.crank?.12+.1*Math.random():0;
+  at('caught',BOOT.caught,()=>{sound('beastStart');sound('exhaustBang');this.puff(1.5);this.smoke(7);g.emit('quake',{power:7});this.alarm();g.emit('beastAwake');});
+  at('again',BOOT.caught+.5,()=>this.puff(.7));if(b.t>=BOOT.long)this.boot=null;
+ }
+ // Every car that can see her go off has an opinion. Five seconds, and that is that.
+ alarm(){
+  const g=this.g,c=g.rs3,v=this.view||{left:c.x-560,right:c.x+560,top:c.y-420,bottom:c.y+420},list=[...new Set([...g.traffic,...g.access.cars,...g.missionVehicles,...g.vehicles])];
+  this.hush();this.ringing=list.filter(b=>b&&b!==c&&!b.crushed&&!b.trailer?.gone&&b.visible!==false&&!b.hidden&&!b.police&&!b.criminal&&b.alarmAge==null&&!QUIET.has(b.type)&&b.x>v.left-30&&b.x<v.right+30&&b.y>v.top-30&&b.y<v.bottom+30)
+   .sort((a,b)=>dist(a,c)-dist(b,c)).map((b,i)=>{const wait=.12+Math.min(.9,i*.13);return {v:b,t:-wait,end:BOOT.alarms-wait-.05-(i%3)*.35,every:.46+(i%4)*.035,rate:.9+(i*7%5)*.07,loud:i<5};});
+ }
+ ring(dt){
+  const c=this.g.rs3;for(const a of this.ringing){a.t+=dt;if(a.t<0)continue;const over=a.t>=a.end||a.v.crushed||a.v.visible===false,on=!over&&a.t%a.every<a.every/2;if(on&&!a.on&&a.loud)this.g.emit('a2Sound',{kind:'alarm',rate:a.rate,level:clamp(1-dist(a.v,c)/1000,.12,.75)});a.on=on;if(on)a.v.alarmLit=true;else delete a.v.alarmLit;a.over=over;}
+  if(this.ringing.length)this.ringing=this.ringing.filter(a=>!a.over);
+ }
+ hush(){for(const a of this.ringing)delete a.v.alarmLit;this.ringing=[];}
+ // Flat out, and then off it all at once. She clears her throat.
+ cough(dt,input){
+  const g=this.g,c=g.rs3,v=Math.abs(c.speed),slide=!!g.motion.sliding||!!input.brake&&v>150,top=g.topSpeed;this.rest=Math.max(0,this.rest-dt);
+  if(c.speed>top*.85&&input.up)this.hot=.8;else this.hot=Math.max(0,this.hot-dt);const go=this.rest<=0&&(this.hot>0&&!input.up||slide&&!this.drifting&&v>top*.62);this.drifting=slide;
+  if(!go)return;this.hot=0;this.rest=1.6;this.smoke(16);this.puff(.55);g.emit('a2Sound',{kind:'backfire',rate:.92+Math.random()*.16});
+ }
+ smoke(n=14){const g=this.g,c=g.rs3,ca=Math.cos(c.a),sa=Math.sin(c.a);for(let i=0;i<n;i++){const s=i%2?9:-9,life=.8+Math.random()*.75,back=24+Math.random()*70,side=(Math.random()-.5)*34;g.particles.push({kind:'smoke',source:'beast-backfire',x:c.x-ca*50-sa*s,y:c.y-sa*50+ca*s,vx:-ca*back-sa*side,vy:-sa*back+ca*side,life,duration:life,size:5+Math.random()*5,growth:21,opacity:.74});}}
+ // The little ones, in time with the pops everybody can already hear.
+ pop(){const beast=this.driving;this.flames.push({age:0,span:.17+Math.random()*.05,power:(beast?.62:.5)+Math.random()*.16,back:beast?48:39,wide:beast?9:10});}
  // What a crushed car no longer takes part in.
  ignores(a,b){return !!(a.crushed||b.crushed);}
  candidates(){const g=this.g;return [...g.traffic,...g.cops,...g.missionVehicles,...g.vehicles].filter(v=>v!==g.rs3&&!v.crushed&&v.visible!==false&&v.type!=='kart'&&Math.abs(v.x-g.rs3.x)<130&&Math.abs(v.y-g.rs3.y)<130&&!heavy(v));}
  // Called as she moves, before anything has the chance to be solid.
  drive(dt,input){
-  if(!this.driving)return;const g=this.g,c=g.rs3,v=Math.abs(c.speed);let on=0,side=0,nose=0;
+  if(!this.driving)return;if(!this.boot)this.cough(dt,input);const g=this.g,c=g.rs3,v=Math.abs(c.speed);let on=0,side=0,nose=0;
   for(const b of this.candidates()){
    if(!bodyContact(c,b,7))continue;const dx=b.x-c.x,dy=b.y-c.y,ahead=(dx*Math.cos(c.a)+dy*Math.sin(c.a))*Math.sign(c.speed||1)>-18;
    // A gentle nudge is still a nudge. Lean on it and up she goes.
@@ -58,7 +99,7 @@ export class BeastMode{
  // A brief puff of flame from each pipe.
  puff(power=1){this.flames.push({age:0,span:.55*power,power});}
  step(dt){
-  const g=this.g;this.clock+=dt;this.shake=Math.max(0,this.shake-dt*3);if(!this.driving){this.lift=Math.max(0,this.lift-dt*40);this.tip*=.8;this.roll*=.8;this.push=0;}else if(!g.riding||Math.abs(g.rs3.speed)<1)this.push=Math.max(0,this.push-dt);
+  const g=this.g;this.clock+=dt;this.fold=Math.max(0,this.fold-dt);if(this.boot)this.wake(dt);if(this.ringing.length)this.ring(dt);if(this.on&&g.rs3.brokenLights!==0)g.rs3.brokenLights=0;this.shake=Math.max(0,this.shake-dt*3);if(!this.driving){this.lift=Math.max(0,this.lift-dt*40);this.tip*=.8;this.roll*=.8;this.push=0;}else if(!g.riding||Math.abs(g.rs3.speed)<1)this.push=Math.max(0,this.push-dt);
   for(const f of this.flames)f.age+=dt;this.flames=this.flames.filter(f=>f.age<f.span);
   for(const w of this.wrecks){const k=w.crushed;k.age+=dt;k.squash=clamp(k.age/.16);const d=k.drift,slow=Math.exp(-dt*5);if(Math.hypot(d.x,d.y)>4&&!g.worldBlocked(w.x+d.x*dt,w.y+d.y*dt,22)){w.x+=d.x*dt;w.y+=d.y*dt;}w.a+=d.spin*dt*2.2;d.x*=slow;d.y*=slow;d.spin*=slow;}
   for(const w of this.wrecks.filter(w=>w.crushed.age>=CRUSH.gone))this.vanish(w);
@@ -81,10 +122,10 @@ export class BeastMode{
   // One of the boys' own. It goes back where it lives.
   mend();if(CAR_SPAWNS[w.type]){Object.assign(w,CAR_SPAWNS[w.type]);g.emit('save');}
  }
- clear(){for(const w of this.wrecks.slice())this.vanish(w);this.folk=[];this.lift=this.tip=this.roll=0;this.flames=[];}
+ clear(){this.hush();this.boot=null;this.fold=0;for(const w of this.wrecks.slice())this.vanish(w);this.folk=[];this.lift=this.tip=this.roll=0;this.flames=[];}
  // How she sits: climbing, tipping, swaying, and never quite still.
  get pose(){
-  const g=this.g,idle=this.driving&&!g.story.two?.quest?.dead?Math.max(0,1-Math.abs(g.rs3.speed)/60):0,t=this.clock,l=this.lift;
+  const g=this.g,idle=this.driving&&!this.dead?Math.max(0,1-Math.abs(g.rs3.speed)/60):0,t=this.clock,l=this.lift;
   return {dx:Math.sin(t*71)*.42*idle,dy:Math.sin(t*83+1)*.42*idle-l*.55,angle:this.roll*.07+Math.sin(t*64)*.0035*idle,scale:1+l*.0062,squashX:1-Math.abs(this.tip)*.075,squashY:1-Math.abs(this.roll)*.06,lift:l};
  }
 }

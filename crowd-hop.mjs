@@ -2,9 +2,9 @@
 // (pedestrian-hop.mjs); this covers everyone else, indoors and out, on foot and
 // on wheels. It only moves the drawing: the actor's real position, dialogue
 // reach, mission state and collision never change.
-import {withinVehicle} from './walk-clearance.mjs?v=127';
-import {interiorBlocked} from './interiors.mjs?v=127';
-import {hopLift,hopSeconds} from './pedestrian-hop.mjs?v=127';
+import {withinVehicle} from './walk-clearance.mjs?v=128';
+import {interiorBlocked} from './interiors.mjs?v=128';
+import {hopLift,hopSeconds} from './pedestrian-hop.mjs?v=128';
 const byObject=new WeakMap();let byName=new Map(),game=null,room=null,last=null,running=false,blips=0;
 const NONE={x:0,y:0,lift:0,a:0,moving:false};
 const keyOf=p=>p.id??('walk' in p||'phase' in p?p:Math.round(p.x)+','+Math.round(p.y));

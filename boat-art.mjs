@@ -1,9 +1,11 @@
 // The boatyard: a shed, a slipway, two narrowboats, a small car ferry that is
 // shut for the winter, and something in the water that nobody believes in.
+import {EAST_SIGNS} from './east-props.mjs?v=128';
+import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {BOAT,JETTY,BOAT_SHED,BOAT_OFFICE,SLIP,HOIST,CRADLES,NARROWBOATS,FERRY,TIMBER,BOAT_FLOODS,BOAT_FENCES} from './yards-plan.mjs?v=112';
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,slabs,hatch,block,pane,fence,flood,signBoard} from './east-kit.mjs?v=127';
-import {standing} from './power-art.mjs?v=127';
+import {standing} from './power-art.mjs?v=128';
 const TAU=Math.PI*2,deck='#a07a52';
 const at=(c,x,y,a,f)=>{c.save();c.translate(x,y);c.rotate(a);f();c.restore();};
 const planks=(c,b,flat)=>{box(c,b.x,b.y,b.w,b.h,'#6d4f35',2);box(c,b.x+1,b.y+1,b.w-2,b.h-4,deck,1);c.strokeStyle='#7d5c3c';c.lineWidth=1.5;c.beginPath();if(flat)for(let u=b.x+9;u<b.x+b.w;u+=9){c.moveTo(u,b.y+1);c.lineTo(u,b.y+b.h-3);}else for(let v=b.y+9;v<b.y+b.h-3;v+=9){c.moveTo(b.x+1,v);c.lineTo(b.x+b.w-1,v);}c.stroke();};
@@ -81,12 +83,12 @@ export function drawBoatForeground(c,g,a,time){
  const h=HOIST;if(seen({x:h.x-90,y:h.y-180,w:180,h:280},a)){// A little cruiser in the slings.
   const sway=Math.sin(t*.8)*2,y=h.y-24;oval(c,h.x+4,h.y+20,28,46,'#1f2a3138');at(c,h.x+sway,y,-Math.PI/2,()=>{hull(c,104,42,'#1f4f63');c.save();c.scale(.95,.88);hull(c,104,42,'#f3f0e6');c.restore();c.save();c.scale(.78,.66);hull(c,104,42,'#d5cdb8');c.restore();box(c,-20,-13,34,26,'#f7f5ee',5);box(c,6,-11,7,22,'#5f8794',2);line(c,-48,-14,20,-19,'#c8453a',2.4);line(c,-48,14,20,19,'#c8453a',2.4);});for(const v of [-26,22])line(c,h.x-h.w/2,h.y+v-h.rise*.8,h.x-20+sway,y+v,'#e0b133',3.4);for(const v of [-26,22])line(c,h.x+h.w/2,h.y+v-h.rise*.8,h.x+20+sway,y+v,'#e0b133',3.4);
   standing(c,g,'hoist',h.x-h.w/2-12,h.y-h.h/2-h.rise-12,h.w+24,h.h+h.rise+28,h.y+h.h/2-4,hoist);}
- for(const p of BOAT_FLOODS)if(about(p,a,40,150,40,20))flood(c,p);for(const s of BOAT_FENCES.slice(3))fence(c,s,'mesh',a);
- signBoard(c,8578,4270,142,'CAR FERRY','CLOSED FOR WINTER. SORRY.',{face:'#1f4f63',trim:'#e9e4d3',h:50,size:18});signBoard(c,8890,3874,150,'NENE BOATYARD','MIND THE GEESE',{face:'#1f4f63',trim:'#e9e4d3',h:46,size:15});
+ for(const p of BOAT_FLOODS)if(about(p,a,40,150,40,20))sceneryLayer(c,g.scenery,p,k=>flood(k,p));for(const s of BOAT_FENCES.slice(3))fence(c,s,'mesh',a);
+ sceneryLayer(c,g.scenery,EAST_SIGNS.ferry,c=>signBoard(c,8578,4270,142,'CAR FERRY','CLOSED FOR WINTER. SORRY.',{face:'#1f4f63',trim:'#e9e4d3',h:50,size:18}));sceneryLayer(c,g.scenery,EAST_SIGNS.boat,c=>signBoard(c,8890,3874,150,'NENE BOATYARD','MIND THE GEESE',{face:'#1f4f63',trim:'#e9e4d3',h:46,size:15}));
 }
 export function boatShadow(c,l,a){if(!seen(BOAT,a,120))return;const p=HOIST,h=p.rise*.8,dx=l.x*h,dy=l.y*h;c.save();c.strokeStyle='#163342';c.globalAlpha=l.sun*(.2-.07*l.soft);c.lineWidth=11;c.strokeRect(p.x-p.w/2+dx,p.y-p.h/2+dy,p.w,p.h);c.restore();}
 export function boatLights(n,g,a,time){
- if(!seen({x:8280,y:3880,w:1060,h:580},a,300))return;const warm='#ffd49a';for(const p of BOAT_FLOODS){n.point(p.x,p.y+34,215,'#ffe9c4',.7);n.glow(p.x,p.y-115,32,'#ffe9c4',.5);}
+ if(!seen({x:8280,y:3880,w:1060,h:580},a,300))return;const warm='#ffd49a';for(const p of BOAT_FLOODS)if(g.scenery.lit(p)){n.point(p.x,p.y+34,215,'#ffe9c4',.7);n.glow(p.x,p.y-115,32,'#ffe9c4',.5);}
  const b=BOAT_SHED;n.point(b.x+102,b.y+b.h+18,170,warm,1);n.glow(b.x+102,b.y+b.h-30,90,warm,.4,44);const o=BOAT_OFFICE;n.point(o.x+60,o.y+o.h+16,100,warm,.8);for(const p of o.panes)n.glow(p.x+15,p.y+9,30,warm,.5);
  n.point(8350,3990,110,warm,.6);n.point(8350,4110,110,warm,.6);for(const p of NARROWBOATS)for(const k of [-.18,0,.16]){const x=p.x+Math.cos(p.a)*p.l*k,y=p.y+Math.sin(p.a)*p.l*k;n.glow(x,y,34,'#ffcf82',.42);}const m=nennieAt(time,g.clock.light.dark);if(m)n.point(m.x,m.y-m.d*50,95,'#b8e6dc',.4*m.fade);n.glow(FERRY.x+15,FERRY.y-57,26,'#ffb52e',Math.sin(time*2)>0?.6:.1);
 }

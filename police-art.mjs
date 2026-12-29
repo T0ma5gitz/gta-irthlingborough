@@ -1,5 +1,5 @@
 import {lens} from './vehicle-lights.mjs?v=95';
-import {rr,poly} from './traffic-art.mjs?v=127';
+import {rr,poly} from './traffic-art.mjs?v=128';
 import {line} from './effect-draw.mjs?v=95';
 // Patrols always run their blues. Mission cars carry emergency:false until told.
 export const bluesOn=car=>car.emergency!==false;

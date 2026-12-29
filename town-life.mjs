@@ -2,22 +2,22 @@
 // by missions, police, traffic or Pookie. The one thing it moves is the handful
 // of named regulars, who used to stand frozen on their spots.
 import {winter} from './season.mjs?v=112';
-import {PLAZA} from './living-world.mjs?v=127';
+import {PLAZA} from './living-world.mjs?v=128';
 import {PARK_BENCHES,OUTSKIRT_NPCS as TOWN_NPCS} from './outskirts-plan.mjs?v=122';
-import {EAST_NPCS,strolling} from './east-places.mjs?v=125';
+import {EAST_NPCS,strolling} from './east-places.mjs?v=128';
 import {STOP_VISITORS} from './stop-rooms.mjs?v=112';
-import {PRISON_VISITORS,PONG,ping} from './prison-rooms.mjs?v=118';
+import {PRISON_VISITORS,PONG,ping} from './prison-rooms.mjs?v=128';
 import {POWER_VISITORS} from './power-rooms.mjs?v=122';
 const OUTSKIRT_NPCS=[...TOWN_NPCS,...EAST_NPCS];
-import {NATURE} from './borough-layout.mjs?v=125';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=127';
-import {surfaceAt,onRoad} from './terrain.mjs?v=125';
-import {evade} from './pedestrian-hop.mjs?v=127';
-import {withinVehicle} from './walk-clearance.mjs?v=127';
-import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=127';
+import {NATURE} from './borough-layout.mjs?v=128';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=128';
+import {surfaceAt,onRoad} from './terrain.mjs?v=128';
+import {evade} from './pedestrian-hop.mjs?v=128';
+import {withinVehicle} from './walk-clearance.mjs?v=128';
+import {HIGH_STREET_BEDS} from './living-world-art.mjs?v=128';
 import {inArea} from './frame-space.mjs?v=90';
-import {umbrella} from './rain-art.mjs?v=127';
-import {contentActors} from './optional-content.mjs?v=127';
+import {umbrella} from './rain-art.mjs?v=128';
+import {contentActors} from './optional-content.mjs?v=128';
 
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -212,6 +212,8 @@ export class TownLife{
   const room=g.interior||null;
   // On the night of the riot the prison supplies its own crowd.
   const rowdy=room==='prison'&&!!g.story?.two?.finale?.riot;if(rowdy&&this.visitors.length||room!==this.room||this.rowdy&&!rowdy){this.room=room;this.rowdy=rowdy;this.visitors=room&&!rowdy?enterRoom(room):[];}
+  // The landing belongs to somebody else while Grandma is on the phone.
+  if(room==='prison'&&g.story?.two?.finale?.phase==='call')this.visitors=this.visitors.filter(v=>!v.plan.tier);
   if(room){
    const others=[g.player,...(g.pookie?.following?[g.pookie]:[]),...this.visitors];
    for(const v of this.visitors)stepVisitor(room,v,dt,others);

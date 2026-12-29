@@ -1,14 +1,18 @@
-import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=127';
-import {DECOR} from './christmas.mjs?v=127';
-import {poles} from './street-fixtures.mjs?v=125';
-import {GLOBO_TREES} from './globo.mjs?v=127';
-import {HIGH_STREET_BEDS,HIGH_STREET_BEACONS,plazaBeds} from './living-world-art.mjs?v=127';
-import {PLAZA} from './living-world.mjs?v=127';
+import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=128';
+import {DECOR} from './christmas.mjs?v=128';
+import {EAST_PROPS,setBroken,mendAll,propPaint} from './east-props.mjs?v=128';
+import {BRIDGE_LAMPS} from './east-plan.mjs?v=128';
+import {OUTSKIRT_SIGNS} from './outskirts-plan.mjs?v=122';
+import {REC_SIGN} from './world-signs.mjs?v=128';
+import {poles} from './street-fixtures.mjs?v=128';
+import {GLOBO_TREES} from './globo.mjs?v=128';
+import {HIGH_STREET_BEDS,HIGH_STREET_BEACONS,plazaBeds} from './living-world-art.mjs?v=128';
+import {PLAZA} from './living-world.mjs?v=128';
 import {PARK_BENCHES} from './outskirts-plan.mjs?v=122';
 import {StaticGrid} from './frame-space.mjs?v=90';
 import {lampLevel} from './world-clock.mjs?v=127';
-import {bodyShape} from './impact-physics.mjs?v=127';
-import {Fragments} from './scenery-debris.mjs?v=112';
+import {bodyShape} from './impact-physics.mjs?v=128';
+import {Fragments} from './scenery-debris.mjs?v=128';
 
 // Breaking load, fraction of normal velocity absorbed, relative inertia.
 const materials={
@@ -16,7 +20,7 @@ const materials={
  post:[145,.32,.92],machine:[169,.39,1.2],wood:[115,.14,.66],tree:[230,.66,2],
  sapling:[151,.33,1],shrub:[56,.047,.24],flowers:[34,.021,.12],straw:[86,.084,.4],
  fir:[215,.6,1.9],minifir:[104,.17,.7],mast:[140,.24,.85],strand:[44,.02,.15],hedge:[92,.1,.4],
- cane:[62,.04,.25],deer:[70,.05,.3],gift:[30,.02,.2]
+ crate:[88,.09,.5],cane:[62,.04,.25],deer:[70,.05,.3],gift:[30,.02,.2]
 };
 // Fairy lights stay on all day, so a damaged string stutters all day too.
 const fairy=new Set(['fir','minifir','mast','strand','hedge','deer']);
@@ -46,12 +50,16 @@ for(const p of [...PLAZA.benches,...PARK_BENCHES]){
  if(p.id!=='rec-west-fork')register(p,'wood',p.x,p.y,24,10,54,Math.abs(p.a)>1);
 }
 for(const p of DECOR)register(p,p.kind,p.x,p.y,p.h,p.r,p.span||0,!!p.vertical);
+for(const p of EAST_PROPS)register(p.key,p.kind,p.x,p.y,p.h,p.r,p.span||0);
+for(const p of BRIDGE_LAMPS)register(p,'lamp',p.x,p.y,70,6);
+for(const p of [...OUTSKIRT_SIGNS,REC_SIGN])register(p,'sign',p.x+p.w/2,p.y+82,82,8,p.w-26);
 const footprints=new StaticGrid(shapes,p=>({x:p.x-p.r,y:p.y-p.r,w:p.r*2,h:p.r*2}),128);
 
 const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 export class Scenery {
  states=new Map(); moving=new Set(); debris=new Fragments();
  lamps=new Set();contacts=new WeakMap();cleanup=0;
+ constructor(){mendAll();}
  lit(p,still=false){
   const s=this.states.get(p);
   if(!s)return true;
@@ -64,6 +72,8 @@ export class Scenery {
  strike(g,c,dt,angle=c.a,field='speed'){
   const speed=c[field],player=c===g.actor;
   if(!speed||Math.abs(speed)<4||g.interior||g.circuit.active||g.repair||g.globo?.active||g.garageIntro?.active||g.destroyed)return;
+  // Gertrude 2.0 does not bend lampposts. She collects them.
+  const beast=player&&c===g.rs3&&!!g.beast?.driving;
   const {length,width,mass}=bodyShape(c),r=Math.min(10,width*.4),a=length/2-r,b=width/2-r;
   const dx=Math.cos(angle)*speed,dy=Math.sin(angle)*speed,reach=Math.hypot(length,width)*.5+Math.abs(speed)*dt+4;
   const cs=Math.cos(c.a),sn=Math.sin(c.a),vx=dx*cs+dy*sn,vy=dy*cs-dx*sn;
@@ -91,7 +101,7 @@ export class Scenery {
    this.states.set(t.key,s);
    const speed=c[field],normal={x:h.nx,y:h.ny},point={x:h.x,y:h.y},ratio=Math.abs(speed)/Math.hypot(dx,dy);
    const force=h.closing*ratio*clamp(Math.sqrt(mass/1.4),.82,1.48),blow=force/t.load;
-   s.damage+=Math.max(.035,Math.pow(blow,1.28));s.broken=s.damage>=1;
+   s.damage+=Math.max(.035,Math.pow(blow,1.28));if(beast&&(Math.abs(speed)>26||s.damage>.3))s.damage=Math.max(1,s.damage);s.broken=s.damage>=1;
    s.age=0;s.dx=h.nx;s.dy=h.ny;s.swing=Math.min(.28,.055+blow*.2);
    s.lit=lampLevel(g.clock.light.dark,t.x,t.y)>0;s.failed=s.broken||s.damage>.8;
    if(t.kind==='lamp'||fairy.has(t.kind)){
@@ -100,7 +110,7 @@ export class Scenery {
    }
    this.moving.add(s);
    if(s.broken){
-
+    setBroken(t.key,true);s.paint??=propPaint(t.key);
     const push=clamp(40+force*.69/Math.sqrt(t.mass),56,345);
     const spin=((h.x-t.x)*h.ny-(h.y-t.y)*h.nx)/Math.max(10,t.r);
     s.vx=push*(h.nx*.68+dx/Math.hypot(dx,dy)*.32);
@@ -116,11 +126,11 @@ export class Scenery {
    const effective=h.closing*ratio*Math.min(1,t.loss*1.9);
    if(effective>8)g.collisionFX.contact(g,c,null,{point,normal,ra:{x:h.x-c.x,y:h.y-c.y},
     va:{x:dx*ratio,y:dy*ratio},vb:{x:0,y:0},closing:effective,slip:0});
-   c[field]*=1-Math.min(.83,t.loss*clamp(1.45/mass,.5,1.2)*h.closing/Math.hypot(dx,dy)*(s.broken?1:1.23));
+   c[field]*=1-(beast?.35:1)*Math.min(.83,t.loss*clamp(1.45/mass,.5,1.2)*h.closing/Math.hypot(dx,dy)*(s.broken?1:1.23));
    if(t.key.solid&&!s.broken&&h.closing>Math.abs(speed)*.65)c[field]=0;
    if(!player)continue;
    // Keep the full impact for visuals and momentum. Only permanent obstacles can wreck instantly.
-   if(effective>60&&!g.hitCooldown)g.crash(Math.min(2+t.loss*5,effective*(.006+.008*t.loss)),{point,closing:effective,vehicleContact:true});
+   if(effective>60&&!g.hitCooldown&&!beast)g.crash(Math.min(2+t.loss*5,effective*(.006+.008*t.loss)),{point,closing:effective,vehicleContact:true});
    if(g.destroyed)break;
   }
  }
@@ -166,7 +176,7 @@ export class Scenery {
    if(Math.hypot(s.t.x-p.x,s.t.y-p.y)<2150||this.moving.has(s)&&s.age<3)continue;
    const v=this.view;
    if(v&&s.x>v.left-450&&s.x<v.right+450&&s.y>v.top-450&&s.y<v.bottom+450)continue;
-   this.lamps.delete(s);this.moving.delete(s);this.states.delete(key);
+   this.lamps.delete(s);this.moving.delete(s);this.states.delete(key);setBroken(key,false);
   }
  }
 }

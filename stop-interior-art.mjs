@@ -1,6 +1,6 @@
 import {winter} from './season.mjs?v=112';
 import {STOP_ROOM} from './stop-rooms.mjs?v=112';
-import {star} from './stop-art.mjs?v=127';
+import {star} from './stop-art.mjs?v=128';
 import {box,line,dot,oval,shape,hash,words,shade} from './east-kit.mjs?v=127';
 const TAU=Math.PI*2,navy='#1f3a63',gold='#ffc93f',cream='#f6f1e3',W=STOP_ROOM.width,H=STOP_ROOM.height,packs=['#c8322a','#e0b133','#3f7f6a','#2f6fb5','#7a4a8a','#e8842a','#f1ece0','#d9618c'];
 const mug=(c,x,y,col='#f6f1e3')=>{dot(c,x+1,y+1.5,5,'#0003');dot(c,x+4.6,y,2.6,col);dot(c,x,y,4.8,col);dot(c,x,y,3.4,'#5d3a26');};

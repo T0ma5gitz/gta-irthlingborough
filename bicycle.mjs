@@ -1,9 +1,9 @@
 import {RIDER} from './brother-look.mjs?v=114';
-import {drawDented} from './panel-art.mjs?v=127';
-import {healthScale,drawVehicleDamage} from './vehicle-health.mjs?v=127';
+import {drawDented} from './panel-art.mjs?v=128';
+import {healthScale,drawVehicleDamage} from './vehicle-health.mjs?v=128';
 import {MPH_PER_UNIT} from './speed-units.mjs?v=71';
-import {BIKE_HOME} from './borough-plan.mjs?v=125';
-import {MOTOCROSS_HOME} from './borough-layout.mjs?v=125';
+import {BIKE_HOME} from './borough-plan.mjs?v=128';
+import {MOTOCROSS_HOME} from './borough-layout.mjs?v=128';
 import {wheeliePose} from './bike-stunts.mjs?v=71';
 // Keep the original cycling coefficients for handling. Patch 13 raises only
 // the motocross speed cap; the bicycle retains seventy percent performance.

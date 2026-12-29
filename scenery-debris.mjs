@@ -73,7 +73,7 @@ export class Fragments {
    if(k==='post'&&b){burst('letter',12);burst('soil',5);sound('paperRush',.14);}
    if((k==='signal'||k==='clock'||k==='machine'||k==='lamp')&&b){burst('glass',10);sound('glassScatter',.12);}
    if(b&&k==='board')burst('splinter',8);
-  }else if(k==='wood'){
+  }else if(k==='wood'||k==='crate'){
    burst('splinter',n);sound('woodHit');
    if(b||s.damage>.35){burst('slat',b?5:1);burst('soil',4);sound('woodSnap',.052);}
   }else{

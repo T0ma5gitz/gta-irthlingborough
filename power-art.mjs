@@ -1,3 +1,5 @@
+import {EAST_SIGNS} from './east-props.mjs?v=128';
+import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {winter} from './season.mjs?v=112';
 import {POWER,POWER_HALL,POWER_DOOR,POWER_VENT,POWER_GAP,POWER_BUILDINGS,COOLING,CHIMNEY,COAL,TRANSFORMERS,POWER_FENCES,YARD_FENCES,POWER_FLOODS,POWER_CARS,POWER_VAN,POWER_STACKS,INTERCOM} from './power-plan.mjs?v=122';
 import {STACKS} from './stacks-art.mjs?v=127';
@@ -118,7 +120,7 @@ export function drawPowerForeground(c,g,a,time){
  line(c,COAL.x+6,COAL.y-20,9334,2078,'#1f2a3138',20);for(const v of [.2,.55,.85]){const x=COAL.x+(9325-COAL.x)*v,y=COAL.y-26+(2050-COAL.y+26)*v;line(c,x-8,y,x-12,y+26,'#56616a',3);line(c,x+8,y,x+12,y+26,'#56616a',3);}
  line(c,COAL.x,COAL.y-30,9325,2050,'#4d5963',21);line(c,COAL.x,COAL.y-30,9325,2050,'#23272d',12);for(let k=0;k<7;k++){const u=((still?0:time*.11)+k/7)%1,x=COAL.x+(9325-COAL.x)*u,y=COAL.y-30+(2050-COAL.y+30)*u;oval(c,x,y,6,4,'#4a4f58');}
  for(const s of YARD_FENCES)fence(c,s,'mesh',a);
- signBoard(c,9892,2268,196,'DANGER OF DEATH','KEEP OUT',{face:'#f0c22f',ink:'#22262c',trim:'#2b3037',h:44,size:19});
+ sceneryLayer(c,g.scenery,EAST_SIGNS.danger,c=>signBoard(c,9892,2268,196,'DANGER OF DEATH','KEEP OUT',{face:'#f0c22f',ink:'#22262c',trim:'#2b3037',h:44,size:19}));
  for(const s of POWER_FENCES.slice(1))fence(c,s,'high',a);
  // Bent mesh peeled back at the gap.
  const p=POWER_GAP,rag=(x,y,s)=>{c.strokeStyle='#9eabb0';c.lineWidth=1.6;c.beginPath();for(let k=0;k<5;k++)for(const d of [-1,1]){c.moveTo(x+d*(15-k*2.4)*s,y-30*s+k*2);c.quadraticCurveTo(x+d*(17-k*2)*s,y-10*s,x+d*(23-k*4)*s,y+(6-k*1.5)*s);}c.stroke();};
@@ -129,13 +131,13 @@ export function drawPowerForeground(c,g,a,time){
  // Main canopy, over the doorstep.
  const d=POWER_DOOR;box(c,d.x-84,d.y-94,168,34,'#28333c',3);box(c,d.x-82,d.y-92,164,29,'#e9e5d8',2);neneLogo(c,d.x-40,d.y-78,.74);
  const i=INTERCOM;box(c,i.x-3,i.y-34,6,36,'#626e76',1);box(c,i.x-10,i.y-52,20,27,'#3a454e',3);box(c,i.x-7,i.y-48,14,8,'#a9d1c5',1);for(const v of [0,4,8])line(c,i.x-5,i.y-37+v,i.x+5,i.y-37+v,'#87949b',1.4);dot(c,i.x,i.y-23+0,0.1,'#000');dot(c,i.x+5,i.y-28,2,'#ff5a3c');
- signBoard(c,10170,1770,150,'NENE POWER','KEEPING THE LIGHTS ON',{face:'#1f5f86',h:58,size:20});
- for(const q of POWER_FLOODS)flood(c,q);
+ sceneryLayer(c,g.scenery,EAST_SIGNS.power,c=>signBoard(c,10170,1770,150,'NENE POWER','KEEPING THE LIGHTS ON',{face:'#1f5f86',h:58,size:20}));
+ for(const q of POWER_FLOODS)sceneryLayer(c,g.scenery,q,k=>flood(k,q));
 }
 export function drawPowerActors(c,g,a,time){if(about(POWER_VAN,a,80))drawPowerVan(c,POWER_VAN,time,g.clock.light.dark>.35);}
 export function powerLights(n,g,a,time){
  if(!seen(POWER,a,420))return;const ice='#cfe4ff',warm='#ffc783';
- for(const p of POWER_FLOODS){n.point(p.x,p.y+34,235,ice,.92);n.glow(p.x,p.y-115,34,ice,.5);}
+ for(const p of POWER_FLOODS)if(g.scenery.lit(p)){n.point(p.x,p.y+34,235,ice,.92);n.glow(p.x,p.y-115,34,ice,.5);}
  // Uplights make the towers loom.
  for(const t of COOLING){n.point(t.x,t.y+24,215,warm,.8);for(const s of [-1,1])n.glow(t.x+s*70,t.y-40,95,warm,.26,130);n.glow(t.x,t.y-150,110,'#ffdcae',.17,150);n.glow(t.x,t.y-t.h,86,'#ffd9a8',.2,40);}
  n.glow(CHIMNEY.x,CHIMNEY.y-60,40,warm,.3,110);if(Math.sin(time*2.4)>-.1)for(const v of [.55,.98])n.glow(CHIMNEY.x,CHIMNEY.y-CHIMNEY.h*v,46,'#ff3b28',.5);

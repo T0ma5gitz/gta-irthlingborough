@@ -1,7 +1,7 @@
 // The action at Santa Pod. Two dragsters race whenever the strip is clear and
 // two drift cars lay down smoke until somebody walks onto their pad.
 import {STRIP,PAD,TYRES} from './pod-plan.mjs?v=125';
-import {MOVERS} from './east-places.mjs?v=125';
+import {MOVERS} from './east-places.mjs?v=128';
 const UP=-Math.PI/2,far=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const HOMES=[{x:10696,y:5030},{x:11012,y:5030}];
 const turn=(a,b,k)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return a+d*k;};

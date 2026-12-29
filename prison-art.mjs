@@ -1,9 +1,11 @@
+import {EAST_SIGNS,BROKEN,paintProp} from './east-props.mjs?v=128';
+import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {winter} from './season.mjs?v=112';
 import {BLACKOUT} from './blackout.mjs?v=127';
-import {drawGateWreck} from './finale-art.mjs?v=127';
+import {drawGateWreck} from './finale-art.mjs?v=128';
 import {PRISON,BLOCK,PRISON_DOOR,YARD_DOOR,PRISON_BUILDINGS,TOWERS,SWEEPS,sweepAt,CAGE,HELIPAD,PRISON_FLOODS,VANS,CRATES,OLD_VAN,CARTS,BENCHES,WEIGHTS,TUNNEL,PRISON_WALLS,CAGE_FENCES,PRISON_INTERCOM,VISITOR_BAYS} from './prison-plan.mjs?v=118';
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,tarmac,hatch,block,bricks,pane,fan,fence,car,flood,signBoard} from './east-kit.mjs?v=127';
-import {standing} from './power-art.mjs?v=127';
+import {standing} from './power-art.mjs?v=128';
 const TAU=Math.PI*2,G=PRISON.gate,stone='#c9bda6';
 export function crest(c,x,y,s=1){c.save();c.translate(x,y);c.scale(s,s);shape(c,[[-15,-14],[15,-14],[15,4],[0,19],[-15,4]],'#d9b45c');shape(c,[[-12,-11],[12,-11],[12,3],[0,15],[-12,3]],'#27405c');line(c,-7,-6,7,8,'#e8dfc6',3);line(c,7,-6,-7,8,'#e8dfc6',3);dot(c,-7,-6,3.2,'#e8dfc6');dot(c,7,-6,3.2,'#e8dfc6');box(c,-10,-23,20,8,'#d9b45c',1);for(const u of [-8,0,8])dot(c,u,-24,2.4,'#f0d27e');c.restore();}
 export function drawPrisonGround(c,a){
@@ -48,12 +50,12 @@ export function drawPrisonStructures(c,a){
  if(!seen(PRISON,a,60))return;facade(c);
  const [,l,p]=PRISON_BUILDINGS;block(c,l);for(const q of l.panes)pane(c,q.x,q.y,q.w,q.h,q.n);box(c,l.x+66,l.y+70,20,32,'#48545e',1);
  block(c,p);for(let k=0;k<5;k++)box(c,p.x+12,p.y+64+k*5,58,3,'#59636b',0);box(c,p.x+92,p.y+62,36,31,'#c7a233',1);shape(c,[[p.x+110,p.y+66],[p.x+101,p.y+80],[p.x+109,p.y+80],[p.x+106,p.y+90],[p.x+119,p.y+75],[p.x+111,p.y+75]],ink);
- for(const b of BENCHES){box(c,b.x+3,b.y+5,b.w,b.h,'#0000002c',2);box(c,b.x,b.y,b.w,b.h,'#8a6a49',2);for(let k=1;k<3;k++)line(c,b.x,b.y+k*6,b.x+b.w,b.y+k*6,'#67492f',1.2);}
+ for(const b of BENCHES)if(!BROKEN.has(b))yardBench(c,b);
  const w=WEIGHTS;box(c,w.x,w.y,w.w,w.h,'#3c4650',3);box(c,w.x+14,w.y+16,38,14,'#b8443a',3);line(c,w.x+4,w.y+20,w.x+62,w.y+20,'#c9d2d5',3);for(const u of [8,14,52,58])box(c,w.x+u-2.5,w.y+8,5,24,'#171b20',1);
  for(const v of VANS){car(c,v.x,v.y,v.a,'#eef0ee','van');c.save();c.translate(v.x,v.y);c.rotate(v.a);for(let k=0;k<4;k++)box(c,-37+k*11,-12,7,5,'#2b343d',1);box(c,-38,8,48,5,'#27405c',0);words(c,'HMP',-14,1,11,'#27405c');c.restore();}
  {const v=OLD_VAN;car(c,v.x,v.y,v.a,'#8c9aa3','van');c.save();c.translate(v.x,v.y);c.rotate(v.a);oval(c,-14,-4,22,10,'#8a5a3c55');c.restore();}
- for(const k of CRATES.filter(k=>!k.top).concat(CRATES.filter(k=>k.top))){const x=k.x-20,y=k.y-20-(k.top?10:0);box(c,x+5,y+8,40,40,'#1b242a40',1);box(c,x,y-12,40,52,'#7b5a38',1);box(c,x+1,y-11,38,34,'#b08a5a',1);for(let i=1;i<4;i++)line(c,x+i*10,y-11,x+i*10,y+23,'#8a6840',1.4);box(c,x,y+24,40,16,'#94703f',0);line(c,x+2,y+25,x+38,y+39,'#6d4f2c',2.4);line(c,x+2,y+32,x+38,y+32,'#6d4f2c',1.4);}
- for(const k of CARTS)laundryCart(c,k.x,k.y);
+ for(const k of CRATES.filter(k=>!k.top).concat(CRATES.filter(k=>k.top)))if(!BROKEN.has(k))crate(c,k);
+ for(const k of CARTS)if(!BROKEN.has(k))laundryCart(c,k.x,k.y);
  const t=TUNNEL;box(c,t.x+36,t.y-30,4,34,'#6d5a42',1);box(c,t.x+12,t.y-46,52,22,'#f3efe2',2);words(c,'NO DIGGING',t.x+38,t.y-35,8.5,'#b3241f',48);
 }
 export function laundryCart(c,x,y,a=0){c.save();c.translate(x,y);c.rotate(a);box(c,-19,-9,42,28,'#1b242a40',3);for(const u of [-15,15])for(const v of [-12,12])dot(c,u,v+2,3.4,'#23272c');box(c,-21,-14,42,28,'#5b7f95',3);box(c,-18,-11,36,21,'#3f5c70',2);for(const [u,v,r,q] of [[-9,-3,8,'#f3f1ea'],[3,1,9,'#dfe4e4'],[11,-4,7,'#f8f6ef'],[-4,4,6,'#c9d2d6']])oval(c,u,v,r,r*.72,q,u);line(c,-6,-6,2,-2,'#30363d',2);line(c,-6,-2,2,2,'#30363d',2);c.restore();}
@@ -92,13 +94,13 @@ export function drawPrisonForeground(c,g,a,time){
  if(!seen({x:PRISON.x-40,y:PRISON.y-260,w:PRISON.w+80,h:PRISON.h+300},a,40))return;
  const t=c.still?0:time,open=g.east?.gates.prison||0,cap=winter?g.clock.light.wet:0,night=BLACKOUT.on?g.story?.two?.finale:null;
  for(const s of PRISON_WALLS.slice(0,2))fence(c,s,'wall',a);
- if(about(G,a,140,170,140,40)){if(g.story?.two?.finale?.smashed)drawGateWreck(c,G);else gates(c,open);turrets(c,open,t);}
+ if(about(G,a,140,170,140,40)){if(g.story?.two?.finale?.smashed)drawGateWreck(c,G,g.story.two.finale.wreck);else gates(c,open);turrets(c,open,t);}
  for(const s of CAGE_FENCES)fence(c,s,'high',a);
  if(seen(CAGE,a,60)){const p=CAGE;c.strokeStyle='#c4cfd366';c.lineWidth=1;c.beginPath();for(let u=p.x+22;u<p.x+p.w;u+=22){c.moveTo(u,p.y-24);c.lineTo(u,p.y+p.h-24);}for(let v=p.y;v<p.y+p.h;v+=22){c.moveTo(p.x,v-24);c.lineTo(p.x+p.w,v-24);}c.stroke();for(let k=1;k<3;k++){line(c,p.x+p.w*k/3,p.y-24,p.x+p.w*k/3,p.y+p.h-24,'#7f8c92',3);}line(c,p.x,p.y+p.h/2-24,p.x+p.w,p.y+p.h/2-24,'#7f8c92',3);
   for(const s of [-1,1]){const u=p.x+p.w/2+s*(p.w/2-22);line(c,u,p.y+182,u,p.y+122,'#59656e',4);box(c,u-(s<0?1:5),p.y+106,6,32,'#f0ede2',1);c.strokeStyle='#e8622a';c.lineWidth=2.6;c.beginPath();c.ellipse(u-s*12,p.y+128,9,5,0,0,TAU);c.stroke();}}
  // Razor wire on the roofline.
  const b=BLOCK;if(seen(b,a,30)){c.strokeStyle='#68737a';c.lineWidth=1.3;c.beginPath();for(let u=b.x+6;u<b.x+b.w;u+=9){c.moveTo(u+5,b.y+2);c.arc(u,b.y+2,5,0,TAU);}c.stroke();line(c,b.x+30,b.y+26,b.x+30,b.y-64,'#a8b4ba',2.6);const s=Math.sin(t*2);shape(c,[[b.x+31,b.y-62],[b.x+60,b.y-59+s*2],[b.x+88,b.y-61-s*2],[b.x+88,b.y-39-s*2],[b.x+60,b.y-37+s*2],[b.x+31,b.y-40]],'#27405c');crest(c,b.x+58,b.y-49,.5);}
- for(const f of PRISON_FLOODS)if(about(f,a,60,150,60,20))flood(c,f);
+ for(const f of PRISON_FLOODS)if(about(f,a,60,150,60,20))sceneryLayer(c,g.scenery,f,k=>flood(k,f));
  for(const s of PRISON_WALLS.slice(2))fence(c,s,'wall',a);
  for(const q of TOWERS){if(!about(q,a,60,260,60,40))continue;const k=standing(c,g,'watch'+q.i,q.x-46,q.y-q.h-62,92,q.h+88,q.y-6,p=>tower(p,q));if(cap>.05){c.globalAlpha=cap*k;shape(c,[[q.x-34,q.y-q.h-21],[q.x-22,q.y-q.h-38],[q.x+22,q.y-q.h-38],[q.x+34,q.y-q.h-21]],'#fafcfd');c.globalAlpha=1;}
   const w=SWEEPS.find(s=>s.t===q.i),l=lampAt(q),p=night?night.beams().find(b=>b.t===q.i)||{x:q.x,y:q.y+200}:w?sweepAt(w,t):{x:q.x,y:q.y+200},n=Math.atan2(p.y-l.y,p.x-l.x);c.save();c.globalAlpha=k;c.translate(l.x,l.y+48);box(c,-3,-6,6,14,'#4a545c',1);c.rotate(n);box(c,-10,-8,18,16,'#2b343c',4);box(c,6,-8,4,16,'#fff7dc',1);c.restore();
@@ -106,8 +108,8 @@ export function drawPrisonForeground(c,g,a,time){
  // Beams, only once it is dark enough to need them.
  const dark=night?0:g.clock.light.dark;if(dark>.25)for(const s of SWEEPS){const q=TOWERS[s.t],l=lampAt(q),p=sweepAt(s,t);l.y+=48;const n=Math.atan2(p.y-l.y,p.x-l.x),d=Math.hypot(p.x-l.x,p.y-l.y),v=46;c.save();c.globalCompositeOperation='screen';const z=c.createLinearGradient(l.x,l.y,p.x,p.y);z.addColorStop(0,`rgba(225,238,255,${.42*dark})`);z.addColorStop(1,`rgba(205,225,255,${.05*dark})`);const nx=-Math.sin(n),ny=Math.cos(n);shape(c,[[l.x+nx*5,l.y+ny*5],[p.x+nx*v,p.y+ny*v*.8],[p.x-nx*v,p.y-ny*v*.8],[l.x-nx*5,l.y-ny*5]],z);c.translate(p.x,p.y);c.scale(1,.74);const o=c.createRadialGradient(0,0,8,0,0,74);o.addColorStop(0,`rgba(240,246,255,${.4*dark})`);o.addColorStop(.62,`rgba(228,239,255,${.26*dark})`);o.addColorStop(1,'rgba(215,230,255,0)');dot(c,0,0,74,o);c.restore();}
  const i=PRISON_INTERCOM;if(about(i,a,60)){box(c,i.x-3,i.y-34,6,36,'#626e76',1);box(c,i.x-10,i.y-52,20,27,'#3a454e',3);box(c,i.x-7,i.y-48,14,8,'#a9d1c5',1);for(const v of [0,4,8])line(c,i.x-5,i.y-37+v,i.x+5,i.y-37+v,'#87949b',1.4);}
- for(const b of VISITOR_BAYS){const x=b.x-9,y=b.y+b.h/2+9;if(!seen({x:x-30,y:y-40,w:60,h:50},a))continue;oval(c,x+3,y+2,7,3,'#1f2a3138');box(c,x-1.6,y-24,3.2,26,'#77828a',1);box(c,x-19,y-37,38,16,'#d9d4c4',2);box(c,x-17.5,y-35.5,35,13,'#27405c',1.5);words(c,'VISITORS',x,y-28.8,7.2,'#fff6e2',32);}
- if(seen({x:9700,y:5740,w:290,h:120},a,20))signBoard(c,9738,5772,214,'HMP NENE VIEW','VISITORS PLEASE USE THE INTERCOM',{face:'#27405c',h:58,size:22});
+ for(const b of VISITOR_BAYS){const x=b.x-9,y=b.y+b.h/2+9;if(!seen({x:x-30,y:y-40,w:60,h:50},a))continue;sceneryLayer(c,g.scenery,b,c=>{oval(c,x+3,y+2,7,3,'#1f2a3138');box(c,x-1.6,y-24,3.2,26,'#77828a',1);box(c,x-19,y-37,38,16,'#d9d4c4',2);box(c,x-17.5,y-35.5,35,13,'#27405c',1.5);words(c,'VISITORS',x,y-28.8,7.2,'#fff6e2',32);});}
+ if(seen({x:9700,y:5740,w:290,h:120},a,20))sceneryLayer(c,g.scenery,EAST_SIGNS.prison,c=>signBoard(c,9738,5772,214,'HMP NENE VIEW','VISITORS PLEASE USE THE INTERCOM',{face:'#27405c',h:58,size:22}));
 }
 export function prisonShadow(c,l,a){
  if(!seen(PRISON,a,200))return;c.save();c.fillStyle='#163342';c.globalAlpha=l.sun*(.22-.07*l.soft);c.beginPath();
@@ -116,7 +118,7 @@ export function prisonShadow(c,l,a){
 }
 export function prisonLights(n,g,a,time){
  if(!seen(PRISON,a,420))return;const ice='#d7e6ff',warm='#ffc783',d=PRISON_DOOR;
- for(const p of PRISON_FLOODS){n.point(p.x,p.y+34,215,ice,.72);n.glow(p.x,p.y-115,34,ice,.5);}
+ for(const p of PRISON_FLOODS)if(g.scenery.lit(p)){n.point(p.x,p.y+34,215,ice,.72);n.glow(p.x,p.y-115,34,ice,.5);}
  for(const s of SWEEPS){const p=sweepAt(s,time),l=lampAt(TOWERS[s.t]);n.point(p.x,p.y,130,'#f0f6ff',.85);n.glow(l.x,l.y+48,46,'#f0f6ff',.75);}
  for(const t of TOWERS){n.glow(t.x,t.y-t.h-4,42,warm,.45,26);if(Math.sin(time*2.2+t.i)>0)n.glow(t.x,t.y-t.h-58,26,'#ff3b28',.6);}
  n.point(d.x,d.y+20,175,warm,.95);n.glow(d.x,d.y-100,110,warm,.32,80);n.point(YARD_DOOR.x,YARD_DOOR.y+20,95,'#ff8a5c',.6);n.point(G.x,G.y+10,200,ice,.8);n.glow(G.x,G.y-98,100,'#fff0cf',.35,24);
@@ -128,3 +130,7 @@ export function prisonBare(c,a){if(!seen(PRISON,a,40))return;c.save();
  for(const b of VISITOR_BAYS)for(const s of [-1,1]){const x=b.x+20,l=c.createLinearGradient(x,0,x+230,0);for(const [at,k] of [[0,0],[.12,.2],[.6,.17],[1,0]])l.addColorStop(at,`rgba(0,0,0,${k})`);c.fillStyle=l;for(const w of [10,6])c.fillRect(x,b.y+b.h/2+4+s*13-w/2,230,w);}c.fillStyle='#000';
  c.globalAlpha=.94;c.beginPath();c.arc(HELIPAD.x,HELIPAD.y,HELIPAD.r+4,0,TAU);c.fill();c.globalAlpha=1;c.fillRect(TUNNEL.x+10,TUNNEL.y-48,56,52);c.restore();}
 export function prisonSnow(c,a){if(!seen(PRISON,a,40))return;const v=OLD_VAN;c.save();c.translate(v.x,v.y);c.rotate(v.a);c.globalAlpha=.95;box(c,-42,-18,84,36,'#f4f8fb',9);c.globalAlpha=1;c.restore();}
+
+function yardBench(c,b){box(c,b.x+3,b.y+5,b.w,b.h,'#0000002c',2);box(c,b.x,b.y,b.w,b.h,'#8a6a49',2);for(let k=1;k<3;k++)line(c,b.x,b.y+k*6,b.x+b.w,b.y+k*6,'#67492f',1.2);}
+function crate(c,k){const x=k.x-20,y=k.y-20-(k.top?10:0);box(c,x+5,y+8,40,40,'#1b242a40',1);box(c,x,y-12,40,52,'#7b5a38',1);box(c,x+1,y-11,38,34,'#b08a5a',1);for(let i=1;i<4;i++)line(c,x+i*10,y-11,x+i*10,y+23,'#8a6840',1.4);box(c,x,y+24,40,16,'#94703f',0);line(c,x+2,y+25,x+38,y+39,'#6d4f2c',2.4);line(c,x+2,y+32,x+38,y+32,'#6d4f2c',1.4);}
+paintProp(BENCHES,yardBench);paintProp(CRATES,crate);paintProp(CARTS,(c,k)=>laundryCart(c,k.x,k.y));

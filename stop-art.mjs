@@ -1,9 +1,10 @@
 // The truck stop: a British petrol station with a shop, a lorry park, a jet
 // wash and a price sign that nobody likes looking at.
+import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {STOP,STOP_SHOP,STOP_DOOR,FORECOURT,PUMPS,LEGS,TOTEM,STOP_FLOODS,WASH,AIR,STOP_FENCES} from './yards-plan.mjs?v=112';
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,tarmac,hatch,bays,block,pane,fence,flood} from './east-kit.mjs?v=127';
-import {standing} from './power-art.mjs?v=127';
+import {standing} from './power-art.mjs?v=128';
 const TAU=Math.PI*2,navy='#1f3a63',gold='#ffc93f',cream='#f6f1e3';
 export function star(c,x,y,r,fill=gold,a=-Math.PI/2){c.fillStyle=fill;c.beginPath();for(let i=0;i<10;i++){const q=i%2?r*.44:r,u=a+i*TAU/10;i?c.lineTo(x+Math.cos(u)*q,y+Math.sin(u)*q):c.moveTo(x+Math.cos(u)*q,y+Math.sin(u)*q);}c.closePath();c.fill();}
 export function wardstar(c,x,y,s=1,ink=cream){star(c,x-52*s,y,13*s);words(c,'WARDSTAR',x+10*s,y+.5*s,19*s,ink,100*s);}
@@ -64,7 +65,7 @@ export function drawStopForeground(c,g,a,time){
  if(!seen({x:STOP.x-20,y:STOP.y-40,w:STOP.w+40,h:STOP.h+60},a,40))return;const lit=g.clock.light.dark>.3&&!BLACKOUT.on,cap=g.clock.light.wet,f=FORECOURT;
  for(const s of STOP_FENCES)fence(c,s,'rail',a);
  if(seen({x:f.x,y:f.y-f.rise,w:f.w,h:f.h+80},a,30)){const k=standing(c,g,'forecourt',f.x-8,f.y-f.rise-6,f.w+16,f.h+f.rise+4,f.y+f.h-f.rise+16,canopy);if(cap>.05){c.globalAlpha=k*cap*.94;box(c,f.x+2,f.y-f.rise+1,f.w-4,f.h-27,'#eef4f8',7);c.globalAlpha=1;}}
- for(const p of STOP_FLOODS)if(about(p,a,40,150,40,20))flood(c,p);
+ for(const p of STOP_FLOODS)if(about(p,a,40,150,40,20))sceneryLayer(c,g.scenery,p,k=>flood(k,p));
  if(about(TOTEM,a,60,200,60,20)){standing(c,g,'totem'+lit,TOTEM.x-44,TOTEM.y-TOTEM.h-6,88,TOTEM.h+22,TOTEM.y-6,q=>totem(q,lit));}
 }
 export function stopShadow(c,l,a){
@@ -72,7 +73,7 @@ export function stopShadow(c,l,a){
 }
 export function stopLights(n,g,a){
  if(!seen(STOP,a,300))return;const ice='#dfeaff',warm='#ffd49a',f=FORECOURT;
- for(const p of STOP_FLOODS){n.point(p.x,p.y+(p.y>600?-80:34),245,ice,.58);n.glow(p.x,p.y-115,32,ice,.5);}
+ for(const p of STOP_FLOODS)if(g.scenery.lit(p)){n.point(p.x,p.y+(p.y>600?-80:34),245,ice,.58);n.glow(p.x,p.y-115,32,ice,.5);}
  for(const x of [11190,11380])for(const y of [490,580])n.point(x,y,160,'#f2f6ff',.55);n.glow(f.x+f.w/2,f.y-f.rise+f.h-10,200,'#8fb8ff',.34,24);n.glow(f.x+30,f.y-f.rise+f.h-11,40,gold,.4);
  n.point(STOP_DOOR.x,366,150,warm,.55);n.glow(STOP_SHOP.x+STOP_SHOP.w/2,260,200,'#9cc0ff',.3,20);for(const p of STOP_SHOP.panes)n.glow(p.x+p.w/2,p.y+16,p.w*.7,warm,.5,34);
  n.glow(TOTEM.x,TOTEM.y-90,90,'#ffcf8a',.42,130);n.point(TOTEM.x,TOTEM.y+14,80,warm,.3);n.point(WASH.x+78,WASH.y+70,110,'#bfe6ff',.7);

@@ -1,7 +1,7 @@
 import {winter} from './season.mjs?v=112';
-import {drawRiot,drawRiotOver} from './finale-art.mjs?v=127';
-import {PRISON_ROOM,TIER,AREAS,cellAt,PONG,ping,BOOTH} from './prison-rooms.mjs?v=118';
-import {crest,laundryCart} from './prison-art.mjs?v=127';
+import {drawRiot,drawRiotOver} from './finale-art.mjs?v=128';
+import {PRISON_ROOM,TIER,AREAS,cellAt,PONG,ping,BOOTH} from './prison-rooms.mjs?v=128';
+import {crest,laundryCart} from './prison-art.mjs?v=128';
 import {box,line,dot,oval,shape,hash,words,shade,hatch,pane} from './east-kit.mjs?v=127';
 const TAU=Math.PI*2,steel='#8b979e',dark='#2f3942',navy='#27405c',red='#b3241f',cream='#f3efe2',H=PRISON_ROOM.height,W=PRISON_ROOM.width;
 const mug=(c,x,y,col)=>{dot(c,x+1,y+1.5,4,'#0003');dot(c,x+4,y,2.3,col);dot(c,x,y,3.8,col);dot(c,x,y,2.7,'#5d3a26');};
@@ -26,7 +26,7 @@ function cell(c,g,i,t,open,person){
   dot(c,x+58,120,7,'#c86a8c');line(c,x+62,116,x+74,108,'#d9b45c',1.6);line(c,x+60,122,x+75,117,'#d9b45c',1.6);}
  else{for(let k=0;k<4+n%8;k++)line(c,x+54+k*4,34,x+54+k*4,41,'#59656e',1.2);if(n%3===0)box(c,x+72,56,16,20,['#c14a3f','#3f6c9c','#d9b45c'][n%9%3],1);}
  c.restore();
- if(own){if(!g.east?.freed&&!g.story?.two?.booth&&!loose(g))person(c,{name:'Grandma',x:x+72+Math.sin(t*.45)*14,y:104+Math.sin(t*.9)*7,a:Math.PI/2+Math.sin(t*.3)*.5,kit:'stripes',seated:true},'#eceae2',1.02);}
+ if(own){if(!g.east?.freed&&g.family?.guise!=='grandma'&&!g.story?.two?.booth&&!loose(g))person(c,{name:'Grandma',x:x+72+Math.sin(t*.45)*14,y:104+Math.sin(t*.9)*7,a:Math.PI/2+Math.sin(t*.3)*.5,kit:'stripes',seated:true},'#eceae2',1.02);}
  else if(n%4&&open<.5&&!loose(g))person2(person,c,x+72+Math.sin(t*.35+i*2)*12,100+Math.cos(t*.3+i)*12,Math.PI/2+Math.sin(t*.4+i)*.8,'#eceae2','stripes');
 }
 function bars(c,i,open,t){const s=TIER.cell,x=28+i*s,y=TIER.bars;box(c,x-4,28,8,y-22,'#6d777d',0);box(c,x-4,28,3,y-22,'#98a3a8',0);
@@ -36,9 +36,11 @@ function cellBlock(c,g,t,person){
  for(const [x,y,k] of [[158,560,1],[600,600,.8],[980,440,.9]]){const o=c.createRadialGradient(x,y,0,x,y,230*k);o.addColorStop(0,'#fff6d62e');o.addColorStop(1,'#fff6d600');c.fillStyle=o;c.fillRect(x-240,Math.max(E,y-240),480,Math.min(480,806-Math.max(E,y-240)));}
  // Painted lines everybody has to stand behind.
  c.strokeStyle='#d9b33288';c.lineWidth=4;c.beginPath();c.moveTo(64,E+34);c.lineTo(530,E+34);c.moveTo(668,E+34);c.lineTo(1150,E+34);c.stroke();
- for(let i=0;i<T.count;i++)cell(c,g,i,t,open,person);for(let i=0;i<T.count;i++)bars(c,i,open,t);
+ for(let i=0;i<T.count;i++)cell(c,g,i,t,open,person);for(let i=0;i<T.count;i++)bars(c,i,i===T.grandma?Math.max(open,g.east?.hers||0):open,t);
  // Landing: steel grating on brackets.
  c.fillStyle='#77838a';c.fillRect(28,T.bars+6,r.w,T.edge-T.bars-6);c.strokeStyle='#5a656c';c.lineWidth=1.1;c.beginPath();for(let x=28;x<1186;x+=9){c.moveTo(x,T.bars+6);c.lineTo(x,T.edge);}for(let y=T.bars+12;y<T.edge;y+=9){c.moveTo(28,y);c.lineTo(1186,y);}c.stroke();c.fillStyle='#00000026';c.fillRect(28,T.bars+6,r.w,7);
+ // One phone, at the end of the landing, on a very short cord.
+ box(c,1165,162,24,46,'#00000030',3);box(c,1168,160,18,46,'#3f5f80',3);box(c,1171,164,12,38,'#23303c',2);box(c,1172,184,10,15,'#8b979e',1);for(let k=0;k<9;k++)dot(c,1174.4+k%3*2.7,187+Math.floor(k/3)*3.8,.9,'#1b2228');{const up=g.story?.two?.finale,on=up?.phase==='call'&&!!up.marks.lift&&!up.marks.hang;if(on){c.strokeStyle='#15181c';c.lineWidth=1.8;c.beginPath();c.moveTo(1172,176);c.quadraticCurveTo(1163,196,1157,181);c.stroke();}else box(c,1173,165,5,17,'#15181c',2);words(c,'PHONE',1176,155,6.5,cream);}
  // Lower tier: solid doors in the wall under the landing.
  for(const [x,q] of [[28,528],[640,546]]){c.fillStyle='#c5c7ba';c.fillRect(x,T.edge,q,T.drop);c.fillStyle='#7f9a94';c.fillRect(x,E-40,q,40);c.fillStyle='#5f7973';c.fillRect(x,E-42,q,3);c.fillStyle='#00000030';c.fillRect(x,T.edge+10,q,14);c.fillStyle='#00000026';c.fillRect(x,E,q,12);box(c,x,T.edge-4,q,14,'#4a555d',0);box(c,x,T.edge-4,q,4,'#93a0a7',0);hatch(c,x,T.edge+6,q,6,'#e0b133',14,5);}
  for(let i=0;i<T.count;i++){const x=28+(i+.5)*T.cell-24;if(x+48>550&&x<646)continue;box(c,x-4,E-78,56,78,'#4a555d',1);box(c,x,E-74,48,74,i%2?'#5f7f95':'#577689',1);box(c,x+3,E-71,42,68,i%2?'#6f8fa5':'#66869a',1);box(c,x+15,E-62,18,11,'#1f282f',1);for(let k=0;k<3;k++)line(c,x+19+k*5,E-62,x+19+k*5,E-51,'#93a0a7',1.4);box(c,x+12,E-34,24,7,'#3f5668',1);dot(c,x+40,E-38,2.4,'#d9b45c');for(const v of [E-68,E-10])for(const u of [6,42])dot(c,x+u,v,1.4,'#a9b9c2');words(c,String(i+11),x+24,E-43,7,cream);}
@@ -47,6 +49,12 @@ function cellBlock(c,g,t,person){
  const s=T.stairs;box(c,s.x-6,T.edge,s.w+12,s.foot-T.edge+7,'#00000028',0);for(let i=0;i<16;i++){const v=T.edge+i*11.62;box(c,s.x,v,s.w,11.8,i%2?'#7c8890':'#8b979e',0);box(c,s.x,v+8,s.w,3.6,'#4d585f',0);box(c,s.x,v,s.w,1.6,'#b8c3c8',0);}for(const x of [s.x-4,s.x+s.w+1]){line(c,x+1.5,T.edge-28,x+1.5,s.foot,'#4a555d',5);line(c,x+.6,T.edge-28,x+.6,s.foot,'#c2cbcf',1.8);}
 
  words(c,'NO RUNNING',290,770,13,'#6d7a72');words(c,'NO JUMPING',290,787,13,'#6d7a72');words(c,'NO DIGGING',620,770,15,red);
+}
+// The guard who has come to fetch her, and what he does to the bars on the way.
+function escort(c,g,person,t){
+ const q=g.story?.two?.finale;if(q?.phase!=='call')return;const up=q.marks.lift&&!q.marks.hang;
+ for(const p of q.actors){person(c,p,p.color,1.04,p.trim);if(p.baton){const j=Math.sin(t*46)*2.2,x=p.x+13+j,y=TIER.bars+1;line(c,p.x+8,p.y-9,x,y,'#0d1115',5.4);line(c,p.x+8,p.y-10,x,y-1,'#39434c',2);dot(c,p.x+8,p.y-9,3.3,'#d5b28a');if(Math.sin(t*46)>.2)for(const u of [-1,0,1])line(c,x+u*3,y-3,x+u*8,y-9-Math.abs(u?0:4),'#ffe9a8',1.5);}}
+ if(up)line(c,g.player.x+9,g.player.y-6,g.player.x+12,g.player.y+5,'#15181c',4);
 }
 let blackGone=false;
 const paint={
@@ -140,5 +148,5 @@ export function drawPrisonInterior(c,g,time,person){
  // Barred gates between the wings, all standing open for now.
  for(const [x,y,a] of [[1193,332,Math.PI],[562,812,Math.PI/2],[1502,480,Math.PI/2],[1642,812,Math.PI/2]]){c.save();c.translate(x,y);c.rotate(a);box(c,0,-4,62,7,dark,1);for(let k=0;k<8;k++)dot(c,6+k*7.4,-.5,2,'#a9b4b9');box(c,50,-6,10,11,'#c9a04a',1);c.restore();}
  if(on(A.canteen))menu(c);
- mainDoors(c);c.riotView=v;drawRiot(c,g,person,t);person(c,g.player,'#73d3d3',1.1);drawRiotOver(c,g,t);if(on(A.laundry))washing(c,t);return true;
+ mainDoors(c);c.riotView=v;drawRiot(c,g,person,t);escort(c,g,person,t);person(c,g.player,'#73d3d3',1.1);drawRiotOver(c,g,t);if(on(A.laundry))washing(c,t);return true;
 }

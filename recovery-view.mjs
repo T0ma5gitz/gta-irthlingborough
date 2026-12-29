@@ -1,4 +1,4 @@
-import {titles} from './incident-art.mjs?v=97';
+import {titles} from './incident-art.mjs?v=128';
 // Visible ink rectangles in the two original 1672 × 941 PNGs, including a soft edge.
 const artwork={busted:[611,403,450,134],wasted:[448,366,771,202]};
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};

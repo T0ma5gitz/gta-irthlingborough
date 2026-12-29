@@ -1,7 +1,8 @@
+import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {tone} from './season.mjs?v=112';
 import {meadow} from './season-art.mjs?v=112';
 import {polishBuilding} from './building-exteriors.mjs?v=1';
-import {RIM_HEIGHT} from './sports.mjs?v=127';
+import {RIM_HEIGHT} from './sports.mjs?v=128';
 import {signText} from './text-legibility.mjs?v=71';
 import {COURT,FARM,CROP_FIELDS,PADDOCK,WORKS,WORKS_GROUND,OUTSKIRT_BUILDINGS,OUTSKIRT_PAVING,PARK_BENCHES,CONTAINERS,TYRE_ISLANDS,OUTSKIRT_SIGNS,COURT_FENCES,PADDOCK_FENCES,WORKS_FENCES} from './outskirts-plan.mjs?v=122';
 const TAU=Math.PI*2;
@@ -80,7 +81,7 @@ export function drawOutskirtsForeground(c,g,camera=null,w=0,h=0){
  if(g.interior||g.circuit.active)return;
  for(const s of COURT_FENCES)fence(c,s,'mesh',camera,w,h);for(const s of PADDOCK_FENCES)fence(c,s,'wood',camera,w,h);for(const s of WORKS_FENCES)fence(c,s,'mesh',camera,w,h);
  const gate=COURT.gate;for(const x of [gate.x-gate.width/2,gate.x+gate.width/2])box(c,x-4,gate.y-10,8,24,'#d9c28f',2);
- for(const s of OUTSKIRT_SIGNS)sign(c,s.x,s.y,s.w,s.title,s.subtitle,s.industrial);
+ for(const s of OUTSKIRT_SIGNS)sceneryLayer(c,g.scenery,s,c=>sign(c,s.x,s.y,s.w,s.title,s.subtitle,s.industrial));
  for(const b of OUTSKIRT_BUILDINGS)if(b.kind==='foundry'){box(c,b.x+50,b.y+b.h-48,b.w-100,34,'#3f4e56',2);label(c,'NENE METALWORKS',b.x+b.w/2,b.y+b.h-31,21,'#e2c18f');}
 }
 export function drawOutskirtsMap(c){

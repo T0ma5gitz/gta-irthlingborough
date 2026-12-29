@@ -1,43 +1,47 @@
 // "Grand Theft Grandma": one long night, from the board in the garage to Sunday
 // lunch. The act's story owns this and hands it every question while it runs.
 import {Errand} from './errand.mjs?v=122';
-import {Company} from './company.mjs?v=127';
-import {Riot,POOL} from './riot.mjs?v=127';
-import {INTERIORS} from './interiors.mjs?v=127';
+import {Company} from './company.mjs?v=128';
+import {Riot,POOL} from './riot.mjs?v=128';
+import {INTERIORS} from './interiors.mjs?v=128';
 import {BLACKOUT} from './blackout.mjs?v=127';
-import {BRIDGE_STATE,bridgePoint,onBridge,BRIDGE} from './bridge-state.mjs?v=127';
-import {repairState,advanceRepair} from './repair.mjs?v=127';
-import {boxNear} from './larry-plan.mjs?v=125';
-import {cellAt} from './prison-rooms.mjs?v=118';
+import {BRIDGE_STATE,bridgePoint,onBridge,BRIDGE} from './bridge-state.mjs?v=128';
+import {repairState,advanceRepair} from './repair.mjs?v=128';
+import {boxNear} from './larry-plan.mjs?v=128';
+import {cellAt} from './prison-rooms.mjs?v=128';
 import {LEVER_STAND} from './isaac-plan.mjs?v=122';
 import {POWER_DOOR,INTERCOM} from './power-plan.mjs?v=122';
 import {Weather} from './weather.mjs?v=112';
-import {FIN_LINES,FIN_SAYS as T,FAILED} from './finale-script.mjs?v=127';
-import {LUNCH,THREE_AM,NIGHT_SKY,ROLL,BESIDE,SLEEPERS,CALL_BY,ON_FOOT,HOSTS,HOSTS_IN,DOORSTEP,HIDES,LAUNDRY,BEAMS,DRIVE_BEAMS,STOPS,TOP,LANE_EDGE,GATE,CAUGHT,RUN_UP,SKID,CORDON,BLOCKS,INSIDE_GATES,BEFORE_BRIDGE,FACING,LANE,RAMP,SPARE,EDGE_CARS,FIT_BAY,WAITING,inBay,DROP,HER_PATH,DRIVEWAY,FRONT_DOOR,TABLE} from './finale-plan.mjs?v=127';
+import {FIN_LINES,FIN_SAYS as T,FAILED} from './finale-script.mjs?v=128';
+import {LUNCH,THREE_AM,NIGHT_SKY,ROLL,BESIDE,SLEEPERS,CALL_BY,ON_FOOT,HOSTS,HOSTS_IN,DOORSTEP,HIDES,LAUNDRY,BEAMS,DRIVE_BEAMS,STOPS,TOP,LANE_EDGE,GATE,CAUGHT,RUN_UP,SKID,CORDON,BLOCKS,INSIDE_GATES,BEFORE_BRIDGE,FACING,LANE,RAMP,SPARE,EDGE_CARS,FIT_BAY,WAITING,inBay,DROP,HER_PATH,DRIVEWAY,FRONT_DOOR,TABLE} from './finale-plan.mjs?v=128';
 export {LUNCH};
 const PI=Math.PI,UP=-PI/2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),mix=(a,b,f)=>a+(b-a)*f;
-const PHASES=['call','sheetoff','push','enter','start','topower','buzz','intercom','stroll','lever','dark','cells','riot','chaos','yard','cart','spotted','gotya','busted','smash','getin','dash','jump','landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside','lunch','credits','lost'];
+const PHASES=['call','gotit','sheetoff','push','enter','start','topower','buzz','intercom','stroll','lever','dark','cells','riot','chaos','yard','cart','spotted','gotya','busted','smash','getin','dash','jump','landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside','next','lunch','credits','lost'];
 const FREE=new Set(['enter','topower','buzz','stroll','riot','chaos','yard','cart','dash','strip','dropoff','homeward']);
 // Loading part-way through a scene starts that scene again, never an earlier one.
-const AGAIN={push:'sheetoff',start:'enter',intercom:'buzz',lever:'stroll',spotted:'yard',busted:'gotya',smash:'gotya',jump:'dash',landed:'strip',mechanic:'strip',fitting:'strip',hopout:'dropoff',inside:'lunch'};
-const OPENS=new Set(['sheetoff','push','enter','buzz','cells','yard','cart','gotya','getin','dash','lunch']);
-const HERS=new Set(['cells','riot','chaos','yard','cart','spotted','gotya','busted','smash']);
-const DARK=new Set(['dark','cells','riot','chaos','yard','cart','spotted','gotya','busted','smash','getin','dash','jump','landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside']);
+const AGAIN={push:'sheetoff',start:'enter',intercom:'buzz',lever:'stroll',spotted:'yard',busted:'gotya',smash:'gotya',jump:'dash',landed:'strip',mechanic:'strip',fitting:'strip',hopout:'dropoff',inside:'lunch',next:'lunch'};
+const OPENS=new Set(['call','gotit','sheetoff','push','enter','buzz','cells','yard','cart','gotya','getin','dash']);
+const HERS=new Set(['call','cells','riot','chaos','yard','cart','spotted','gotya','busted','smash']);
+const DARK=new Set(['dark','cells','riot','chaos','yard','cart','spotted','gotya','busted','smash','getin','dash','jump','landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside','next']);
 const PRISON=new Set(['cells','riot','chaos']),GROUNDS=new Set(['yard','cart','spotted','gotya','busted','smash','getin']);
 const IN_CAR=new Set(['start','topower','dash','jump','landed','strip','mechanic','fitting','dropoff']);
-const GONE=new Set(['landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside','lunch','credits']);
-const PLAIN=new Set(['dropoff','hopout','homeward','inside','lunch','credits']);
+const GONE=new Set(['landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside','next','lunch','credits']);
+const PLAIN=new Set(['dropoff','hopout','homeward','inside','next','lunch','credits']);
 const someone=(id,p,kit,extra={})=>({id,name:'',role:'worker',kit,color:'#5f7f95',trim:'#2f3b46',walk:0,x:p.x,y:p.y,a:p.a||0,...extra});
 const guard=(id,p,extra={})=>someone(id,p,'guard',{role:'officer',color:'#34465a',trim:'#1d2631',...extra});
 const officer=(id,p,extra={})=>someone(id,p,'police',{role:'officer',color:'#3b5475',trim:'#1d2735',...extra});
 const patrolCar=(id,p,extra={})=>({id,type:'police',police:true,x:p.x,y:p.y,a:p.a,speed:0,emergency:true,hp:100,visible:true,mission:true,...extra});
+// Where the phone is, and what the last scene is waiting for.
+const PHONE={x:1147,y:187},NEXT='The next Sunday...',spell=t=>{let n=0;for(let at=.7;n<NEXT.length&&t>=at;n++)at+=NEXT[n+1]==='.'?.36:.085;return n;};
 const cell=cellAt(8),COLOURS=['#ff5b6e','#ffd257','#6fd3ff','#8dffb0','#ff9be0','#ffb05a','#c9a2ff','#ffffff'];
+// How big and how high she already is by the time everything stops.
+const HANG={scale:3.3,z:165};
 export class Finale extends Errand{
  id='finale';who='charlie';title=LUNCH;coning=false;rig=null;posterKept=true;cash=undefined;ventBroken=true;open=true;
  constructor(raw=null){
-  super();let phase=PHASES.includes(raw?.phase)?raw.phase:'call';if(phase==='lost')phase=raw.back||'dash';if(phase==='spotted')phase=raw.hid==='cart'?'cart':'yard';
+  super();let phase=PHASES.includes(raw?.phase)?raw.phase:'call';if(phase==='lost'){phase=raw.back||'dash';this.bay=phase==='dropoff';}if(phase==='spotted')phase=raw.hid==='cart'?'cart':'yard';
   this.state={phase:AGAIN[phase]||phase,elapsed:0,said:{...(raw?.said||{})},hide:Math.max(0,Math.min(3,Number(raw?.hide)||0)),stop:Math.max(0,Math.min(2,Number(raw?.stop)||0))};
-  Object.assign(this,{chat:[],actors:[],line:null,marks:{},clock:0,queued:false,fleet:[],company:null,riot:null,second:null,sheet:1,door:0,roll:null,pushers:[],lamps:1,crank:0,bits:[],bursts:[],blasts:[],trail:[],look:null,j:null,edge:[],hat:0,torch:null,peel:0,cartAt:null,gateDown:false,back:null,hush:0,flash:0,alarms:0});
+  Object.assign(this,{chat:[],actors:[],line:null,marks:{},clock:0,queued:false,fleet:[],company:null,riot:null,second:null,sheet:1,door:0,roll:null,pushers:[],lamps:1,crank:0,bits:[],bursts:[],blasts:[],trail:[],look:null,j:null,edge:[],hat:0,torch:null,peel:0,rate:1,trio:null,broke:null,cartAt:null,gateDown:false,back:null,hush:0,flash:0,alarms:0});
  }
  snapshot(){const s=this.state;return {id:'finale',phase:s.phase,said:{...s.said},hide:s.hide,stop:s.stop,...(this.back?{back:this.back}:{}),...(this.hid?{hid:this.hid}:{})};}
  get mission(){return this.phase==='credits'?0:5;}
@@ -59,16 +63,23 @@ export class Finale extends Errand{
  // Nothing under the bonnet has caught yet.
  // Jobs that are done on foot, however tempting the car is.
  get afoot(){return ['buzz','intercom','stroll','lever','yard','cart','spotted'].includes(this.phase);}
- get dead(){return ['enter','sheetoff','push','call'].includes(this.phase)||this.phase==='start'&&!this.marks.caught;}
+ get dead(){return ['enter','sheetoff','push','call','gotit'].includes(this.phase)||this.phase==='start'&&!this.marks.caught;}
  get quiet(){const p=this.phase;return ['sheetoff','push','enter','start','dark','cells','yard','cart','spotted','gotya','busted','smash','credits'].includes(p)||p==='lever'&&this.marks.pull||p==='jump'&&['slow','still'].includes(this.j?.stage);}
  get intense(){return ['riot','chaos'].includes(this.phase)&&(this.riot?.level||0)>0||['getin','dash','jump'].includes(this.phase);}
  get siren(){return ['dash','jump'].includes(this.phase)&&!this.scene||this.phase==='getin'&&this.state.elapsed>.4;}
  get airborne(){return this.phase==='jump'||this.phase==='landed'&&(this.j?.z||0)>.5;}
  get walls(){return null;}
  get smashed(){return this.gateDown;}
+ get wreck(){return this.broke==null?1:ease(this.broke/.55);}
+ // No sensor is letting her out tonight.
+ get gateHeld(){return !this.gateDown&&['yard','cart','spotted','gotya','busted','smash'].includes(this.phase);}
+ // Nobody is up at home until Sunday.
+ get asleepAtHome(){return DARK.has(this.phase);}
+ // Typed across the dark, a letter at a time.
+ get caption(){if(this.phase!=='next')return null;const e=this.state.elapsed;return {full:NEXT,text:NEXT.slice(0,spell(e)),alpha:1-clamp((e-4.9)/.6)};}
  get fade(){
   const e=this.state.elapsed,p=this.phase,m=this.marks;let f=OPENS.has(p)&&!m.straight?1-clamp((e-.12)/.6):0;
-  if(p==='cells')f=0;if(p==='getin'||p==='gotya')f=m.fresh?f:0;
+  if(p==='cells')f=0;if(p==='inside')f=ease((e-1.4)/1.8);if(p==='next')f=1;if(p==='lunch')f=1-ease((e-.25)/2.3);if(p==='getin'||p==='gotya')f=m.fresh?f:0;
   if(m.cut!=null)f=Math.max(f,clamp((e-m.cut)/.42));if(p==='spotted')f=clamp((e-.75)/.35);
   return p==='credits'||p==='dark'?1:f;
  }
@@ -79,7 +90,7 @@ export class Finale extends Errand{
   const p=this.phase,two=g.story.two;g.wanted=0;g.cops=[];g.player.lift=0;this.marks.fresh=loading;
   g.family.held=true;g.family.guise=this.grandma?'grandma':null;g.family.hidden=['cart','push','dark'].includes(p);
   if(p==='call'||p==='credits'){if(g.clock.staged!=null&&p==='call')this.dawn(g);}else if(p==='lunch')this.sunday(g);else if(g.clock.staged!==THREE_AM)two.stage(g,THREE_AM,NIGHT_SKY);
-  BLACKOUT.on=DARK.has(p);BLACKOUT.room=PRISON.has(p)?(n,room)=>this.emergency(n,g.player):null;BRIDGE_STATE.phase=GONE.has(p)?'gone':'whole';
+  BLACKOUT.on=DARK.has(p);BLACKOUT.base=PRISON.has(p)?{glare:'#010102',floor:'#07070b'}:null;this.rate=1;this.trio=null;if(p!=='smash')this.broke=null;g.east.hers=0;BLACKOUT.room=PRISON.has(p)?(n,room)=>this.emergency(n,g.player):null;BRIDGE_STATE.phase=GONE.has(p)?'gone':'whole';
   if(p!=='jump'&&p!=='landed')this.j=null;
   this.gateDown=['getin','dash','jump','landed','smash'].includes(p)&&(p!=='smash'||this.gateDown);
   if(!PRISON.has(p)&&this.riot){this.riot=null;}g.east.freed=PRISON.has(p);if(!PRISON.has(p))g.east.cells=0;
@@ -93,9 +104,12 @@ export class Finale extends Errand{
  sunday(g){g.clock.staged=g.clock.stagedSnow=null;g.clock.minutes=780;g.clock.weather=new Weather({seed:141,day:2,fixed:3660});g.clock.update(0,false);}
  be(g,id){if(g.family.active!==id){g.family.guise=null;g.family.switchTo(g,id);g.family.arriving=null;}}
  indoors(g,room,pose){g.inCar=false;g.onBike=false;g.access.sequence=null;g.interior=room;g.insideShop=false;g.shopReturn=INTERIORS[room].door;Object.assign(g.player,{walk:0},pose);g.emit('scene');}
- park(g,at){const c=g.rs3;Object.assign(c,{x:at.x,y:at.y,a:at.a??c.a},{speed:0,hp:100,vx:0,vy:0,panels:undefined,brokenLights:0});g.impacts.clear(c);g.collisionFX.clear(c);if(g.impounded==='rs3')g.impounded=null;
+ park(g,at){const c=g.rs3;Object.assign(c,{x:at.x,y:at.y,a:at.a??c.a},{speed:0,hp:100,vx:0,vy:0,panels:undefined,brokenLights:0});this.mend(g);if(g.impounded==='rs3')g.impounded=null;
   // Nothing else is left standing where she has just been put.
   let n=0;for(const v of [...g.vehicles,...g.bikes])if(v!==c&&!v.temporary&&dist(v,c)<104){v.x+=v.x<c.x?-(130+n*70):130+n*70;n++;g.impacts.clear(v);}for(const v of [...g.access.cars])if(dist(v,c)<104&&!v.cab)g.access.remove(v);for(const v of g.traffic)if(dist(v,c)<190){v.t=Math.max(0,(v.t||0)-.3);v.pause=3;}}
+ // Not a mark on her.
+ mend(g){const c=g.rs3;Object.assign(c,{hp:100,vx:0,vy:0,panels:undefined,brokenLights:0});delete c.windowSide;g.impacts.clear(c);g.collisionFX.clear(c);}
+ hurt(g){const c=g.rs3;return (c.hp??100)<99.9||!!c.panels?.length||!!c.brokenLights;}
  mount(g){g.access.sequence=null;g.interior=null;g.insideShop=false;g.onBike=false;g.inCar=true;g.activeVehicle='rs3';g.access.onFootLoan=false;g.seatVehicle?.(g.rs3);Object.assign(g.player,{x:g.rs3.x,y:g.rs3.y,a:g.rs3.a});g.clearGhost();this.together(g);}
  together(g){this.be(g,'charlie');this.company??=new Company();this.company.gather(g);}
  // Into the car, wherever this part of the night starts from.
@@ -103,7 +117,12 @@ export class Finale extends Errand{
  talk(g,key,role=''){if(this.queued)return;this.queued=true;const lines=FIN_LINES[key].map(([who,text])=>[who,role,text,{exact:true}]);lines.at(-1)[3].after='story:a2-fin-'+key;g.emit('extraDialog',{lines});}
 
  // ---- The call, and getting her out --------------------------------------------
- at_call(g){this.be(g,'charlie');if(g.interior!=='base')this.indoors(g,'base',{x:262,y:238,a:UP});else Object.assign(g.player,{walk:0});for(const [id,p] of [['lewis',{x:222,y:176,a:.6}],['isaac',{x:326,y:250,a:PI-.5}]])Object.assign(g.family.records[id],p,{interior:'base',routine:false,away:0,ride:null,walk:0,lift:0,opacity:1,passenger:false,rolling:false,washing:false,lying:false,controller:false});Object.assign(g.player,{x:262,y:238,a:PI/2});}
+ // Her end of it: a corridor with a guard in it.
+ at_call(g){
+  this.be(g,'charlie');for(const [id,p] of [['lewis',{x:222,y:176,a:.6}],['isaac',{x:326,y:250,a:PI-.5}]])Object.assign(g.family.records[id],p,{interior:'base',routine:false,away:0,ride:null,passenger:false});
+  this.indoors(g,'prison',{x:cell.x-4,y:100,a:PI/2});g.family.guise='grandma';g.east.cells=0;this.actors=[guard('caller',{x:850,y:177,a:0})];
+ }
+ at_gotit(g){this.actors=[];this.be(g,'charlie');if(g.interior!=='base')this.indoors(g,'base',{x:262,y:238,a:UP});else Object.assign(g.player,{walk:0});for(const [id,p] of [['lewis',{x:222,y:176,a:.6}],['isaac',{x:326,y:250,a:PI-.5}]])Object.assign(g.family.records[id],p,{interior:'base',routine:false,away:0,ride:null,walk:0,lift:0,opacity:1,passenger:false,rolling:false,washing:false,lying:false,controller:false});Object.assign(g.player,{x:262,y:238,a:PI/2});}
  at_sheetoff(g){this.sheet=1;this.lamps=0;this.be(g,'charlie');this.indoors(g,'base',{x:440,y:232,a:.3});Object.assign(g.family.records.lewis,{x:418,y:300,a:-.1,interior:'base',routine:false,ride:null,passenger:false,opacity:1,lift:0,walk:0});Object.assign(g.family.records.isaac,{x:424,y:356,a:-.35,interior:'base',routine:false,ride:null,passenger:false,opacity:1,lift:0,walk:0});}
  at_push(g){this.stand(g,{x:BESIDE.x,y:BESIDE.y-60,a:PI/2});this.park(g,ROLL[2]);this.roll={...ROLL[0]};this.door=0;this.lamps=0;for(const id of ['lewis','isaac'])Object.assign(g.family.records[id],{interior:'base'});this.pushers=['Charlie','Lewis','Isaac'].map((name,i)=>({id:'push-'+name,name,role:'brother',walk:i*2,x:0,y:0,a:PI/2,scale:[1.1,1.04,.92][i]}));g.emit('scene');}
  at_enter(g){this.roll=null;this.lamps=0;this.park(g,ROLL[2]);this.stand(g,BESIDE);this.together(g);g.emit('scene');}
@@ -134,7 +153,7 @@ export class Finale extends Errand{
  at_cart(g){this.hid='cart';this.stand(g,{...STOPS[this.state.stop],a:UP});this.cartAt=g.player;this.lit=0;this.grace=1;this.torch=null;this.actors=[];g.emit('scene');}
  at_gotya(g,loading){this.hid=null;this.cartAt={x:TOP.x,y:TOP.y};this.stand(g,{x:TOP.x,y:TOP.y,a:PI});this.torch=null;this.actors=[guard('gate-1',{x:9458,y:5990,a:.2}),guard('gate-2',{x:9470,y:6112,a:-.3})];if(loading)g.emit('scene');this.fleet=[];}
  at_busted(){this.look={t:0};}
- at_smash(g){this.tau=0;this.park(g,{x:RUN_UP[0],y:RUN_UP[1],a:PI/2});this.lamps=1;this.gateDown=false;}
+ at_smash(g){this.tau=0;this.rate=.17;this.park(g,{x:RUN_UP[0],y:RUN_UP[1],a:PI/2});this.lamps=1;this.gateDown=false;}
  at_getin(g,loading){
   this.look=null;if(loading){this.actors=[];this.cartAt=null;}this.her=someone('fin-grandma',loading?CAUGHT:g.player,'stripes',{name:'Grandma',color:'#eceae2'});this.actors=[...this.actors.filter(a=>a.kit==='guard'),this.her];
   this.park(g,{...SKID,a:UP});this.mount(g);this.hid=null;this.setPolice();if(loading)g.emit('scene');
@@ -155,7 +174,7 @@ export class Finale extends Errand{
  waiting(){this.actors=[someone('pod-mechanic',WAITING,'mechanic')];}
  at_mechanic(g){g.rs3.speed=0;g.impacts.clear(g.rs3);this.marks.from={x:g.rs3.x,y:g.rs3.y,a:g.rs3.a};}
  at_fitting(g){this.peel=0;g.repair=repairState(g);g.repair.line=T.new;g.repair.verdict=true;g.emit('repairStart');}
- at_dropoff(g,loading){this.peel=1;this.lamps=0;this.actors=[];if(loading)this.ready(g,inBay(g.rs3)||g.worldBlocked(g.rs3.x,g.rs3.y,26)?{...FIT_BAY,y:2850,a:PI/2}:{x:g.rs3.x,y:g.rs3.y,a:g.rs3.a},true);}
+ at_dropoff(g,loading){const bay=this.bay;this.bay=false;delete this.state.said.parked;this.peel=1;this.lamps=0;this.actors=[];if(!loading&&!bay)this.mend(g);else this.ready(g,bay||inBay(g.rs3)||g.worldBlocked(g.rs3.x,g.rs3.y,26)?{...FIT_BAY,y:2850,a:PI/2}:{x:g.rs3.x,y:g.rs3.y,a:g.rs3.a},true);}
  at_hopout(g){g.rs3.speed=0;this.her=null;}
  at_homeward(g,loading){this.actors=[];if(loading)this.ready(g,{...DROP,a:g.rs3.a},true);}
  at_inside(g){this.company=null;}
@@ -169,11 +188,11 @@ export class Finale extends Errand{
  dialogueDone(key,g){
   if(!key.startsWith('fin-'))return false;key=key.slice(4);const e=this.state.elapsed,p=this.phase;
   if(key==='call1'&&p==='call')this.marks.pause=e;
-  if(key==='call2'&&p==='call'){g.emit('a2Sound',{kind:'hangup'});this.marks.hung=e;}
-  if(key==='call3'&&p==='call')this.cut('sheetoff');
+  if(key==='call2'&&p==='call')this.marks.heard=e;
+  if(key==='call3'&&p==='gotit')this.cut('sheetoff');
   if(key==='intercom'&&p==='intercom')this.enter('stroll',g);
   if(key==='mech'&&p==='mechanic')this.enter('fitting',g);
-  if(key==='lunch'&&p==='lunch')this.cut('credits');
+  if(key==='lunch'&&p==='lunch')this.marks.joke=e;
   return true;
  }
  sceneDone(kind,g){
@@ -181,8 +200,8 @@ export class Finale extends Errand{
   if(kind==='detonate'&&this.j){Object.assign(this.j,{stage:'boom',t:0,from:this.j.along,z0:this.j.z});this.line=null;g.resetDrivingInputs?.(true);}
  }
  creditsDone(g){g.story.two.finaleDone(g);}
- lose(g,reason){this.back='dash';const pose=this.phase;this.reason=reason;this.state.phase='lost';this.state.elapsed=0;this.marks={from:pose};this.line=null;g.actor.speed=0;g.resetDrivingInputs?.(true);g.emit('save');g.emit('missionFailed',{reason});}
- retry(g){if(this.phase!=='lost')return false;this.back=null;this.cold=true;this.fleet=[];this.enter('dash',g);return true;}
+ lose(g,reason,back='dash'){this.back=back;const pose=this.phase;this.reason=reason;this.state.phase='lost';this.state.elapsed=0;this.marks={from:pose};this.line=null;g.actor.speed=0;g.resetDrivingInputs?.(true);g.emit('save');g.emit('missionFailed',{reason});}
+ retry(g){if(this.phase!=='lost')return false;const back=this.back;this.back=null;if(back==='dropoff'){this.bay=true;this.enter('dropoff',g);return true;}this.cold=true;this.fleet=[];this.enter('dash',g);return true;}
  // Stuck, or in the river. This part of the night again, and only this part.
  again(g){
   g.destroyed=null;g.repair=null;g.arrested=false;g.interior=null;g.wanted=0;g.cops=[];const p=this.phase,at={topower:ROLL[2],strip:{...bridgePoint(RAMP.stop,LANE),a:FACING},dropoff:{...FIT_BAY,y:2850,a:PI/2},homeward:{...DROP,a:PI}}[p];
@@ -190,17 +209,17 @@ export class Finale extends Errand{
   g.beast.lift=0;g.clearGhost();g.emit('save');
  }
  end(g){
-  BLACKOUT.on=false;BLACKOUT.room=null;g.east.cells=0;g.east.freed=false;g.east.lever=0;g.east.wants.prison=false;g.family.guise=null;g.family.hidden=false;g.family.held=false;this.actors=[];this.fleet=[];g.rs3.lightsOut=false;g.beast.clear();g.repair=null;
+  BLACKOUT.on=false;BLACKOUT.room=BLACKOUT.base=null;g.east.cells=g.east.hers=0;g.east.freed=false;g.east.lever=0;g.east.wants.prison=false;g.family.guise=null;g.family.hidden=false;g.family.held=false;this.actors=[];this.fleet=[];g.rs3.lightsOut=false;g.beast.clear();g.repair=null;
   if(g.clock.staged!=null)this.dawn(g);
  }
 
  // ---- Every frame -------------------------------------------------------------------------
  step(dt,g){
-  const s=this.state,m=this.marks,p=s.phase,sound=(kind,o)=>g.emit('a2Sound',{kind,...o});s.elapsed+=dt;this.clock+=dt;const e=s.elapsed;
-  if(this.locked){g.time+=dt;g.collisionFX.step(dt);}
+  const s=this.state,m=this.marks,p=s.phase,sound=(kind,o)=>g.emit('a2Sound',{kind,...o});s.elapsed+=dt;this.clock+=dt*this.rate;const e=s.elapsed;
+  if(this.locked){g.time+=dt*this.rate;g.collisionFX.step(dt*this.rate);}
   this.speak(dt);this.flash=Math.max(0,this.flash-dt*2.2);
   if(m.cut!=null&&e-m.cut>.5){this.enter(m.to,g);return;}
-  this.debris(dt);
+  this.debris(dt*this.rate);
   this.street(g);this['on_'+p]?.(dt,g,sound,e);
  }
  // Three in the morning: nobody about while they are trying to be quiet.
@@ -214,12 +233,28 @@ export class Finale extends Errand{
  }
  throwBits(n,x,y,o){for(let i=0;i<n;i++){const a=o.a+(Math.random()-.5)*o.wide,v=o.v*(.35+Math.random()*.9);this.bits.push({x:x+(Math.random()-.5)*(o.across||60),y:y+(Math.random()-.5)*(o.deep||20),z:4+Math.random()*30,vx:Math.cos(a)*v,vy:Math.sin(a)*v,vz:60+Math.random()*(o.up||220),a:Math.random()*6,spin:(Math.random()-.5)*16,w:o.size*(.4+Math.random()),h:o.size*(.18+Math.random()*.35),color:o.colors[i%o.colors.length],life:o.life*(.6+Math.random()*.6),round:o.round});}}
  idle(dt,g){super.idle(dt);if(this.phase==='jump')return;}
- voices(g){return [...super.voices(g),...(this.second?[{actor:this.second.actor,text:this.second.text,id:'finale-second',exact:true}]:[]),...(this.riot?.voices||[])];}
+ voices(g){return [...super.voices(g),...(this.second?[{actor:this.second.actor,text:this.second.text,id:'finale-second',exact:true}]:[]),...(this.trio||[]).map((actor,i)=>({actor,text:'!',id:'finale-bang-'+i,exact:true,...(actor===g.player?{player:true}:{})})),...(this.riot?.voices||[])];}
  shout(actor,text,seconds=2){this.say(actor,text,seconds);}
 
- on_call(dt,g,sound,e){const m=this.marks;if(!m.first&&e>.7){m.first=true;this.talk(g,'call1','THE PRISON PHONE');}
+ on_call(dt,g,sound,e){
+  const q=g.player,m=this.marks,w=this.actors[0];if(!w)return;
+  // Along the bars, all of them, because he can.
+  if(e<4.7){const there=e>.75&&this.walk(w,{x:cell.x+8,y:177},92,dt,UP);w.baton=e>.75&&!there?1:0;this.at('bars',.75,()=>sound('batonBars'));}
+  q.lift=e>1.95&&e<2.25?Math.sin((e-1.95)/.3*PI)*9:0;
+  this.at('phone',2.95,()=>this.say(w,T.phone,2.5));this.at('keys',4.75,()=>sound('keys'));
+  if(e>4.7&&!m.there&&q.x<1066)this.walk(w,{x:958,y:187},84,dt,0);
+  this.at('slide',5.35,()=>sound('cellSlide'));g.east.hers=ease((e-5.4)/.95);
+  if(e>6.35&&!m.there){const to=(m.route??=[{x:cell.x+8,y:150},{x:cell.x+14,y:186},PHONE]);if(this.walk(q,to[0],88,dt)){to.shift();if(!to.length)m.there=e;}}
+  if(m.there||q.x>=1066)this.walk(w,{x:m.heard!=null&&e>m.heard+.2?1104:1086,y:187},76,dt,0);
+  if(m.there==null)return;q.a+=turn(0-q.a)*Math.min(1,dt*9);
+  this.at('lift',m.there+.45,()=>sound('click',{level:.9}));if(!m.first&&e>m.there+1.15){m.first=true;this.talk(g,'call1','THE PRISON PHONE');}
   if(m.pause!=null&&e-m.pause>1.6&&!m.second){m.second=true;this.queued=false;this.talk(g,'call2','THE PRISON PHONE');}
-  if(m.hung!=null&&e-m.hung>1&&!m.third){m.third=true;this.queued=false;this.talk(g,'call3','THE GARAGE');}}
+  if(m.heard==null)return;const t=e-m.heard;
+  // He has been stood there the whole time.
+  if(t>.4)this.at('shouting',0,()=>this.say(w,T.shouting,2.6));if(t>1&&t<5)q.a+=turn(PI*.92-q.a)*Math.min(1,dt*12);
+  if(t>3.3)this.at('badline',0,()=>this.say(null,T.badline,1.8));if(t>5.4)this.at('hang',0,()=>sound('hangup'));if(t>6.1)this.cut('gotit');
+ }
+ on_gotit(dt,g,sound,e){if(e>1.05)this.talk(g,'call3','THE GARAGE');}
  on_sheetoff(dt,g,sound,e){
   const q=g.player,r=g.family.records;this.at('grab',1.2,()=>sound('whoosh',{level:.7}));this.sheet=1-ease((e-1.2)/1.15);
   if(e>1.2&&e<2.4){this.walk(q,{x:404,y:210},52,dt);q.a=.35;}
@@ -336,16 +371,20 @@ export class Finale extends Errand{
   this.at('got',2.7,()=>this.say(a,T.got,2.7));if(e>5.2)this.enter('busted',g);
  }
  on_busted(dt,g,sound,e){
-  this.look.t=e;this.torch={x:g.player.x,y:g.player.y,r:64};this.at('sting',.02,()=>sound('busted'));
-  this.at('rumble',2.2,()=>sound('rumble'));this.rattle=clamp((e-2.3)/1.5);this.cracks=clamp((e-2.6)/1.2);if(this.rattle>0)g.emit('quake',{power:this.rattle*2.2});
-  if(e>4)this.enter('smash',g);
+  // Exactly how it goes when it is real: the world slows, the colour drains, the word lands.
+  const film=kind=>g.emit('workshopSound',{kind});this.rate=.17+.83*(1-clamp(e/.42))**3;Object.assign(this.look,{t:e,grey:ease(e),shift:0});this.torch={x:g.player.x,y:g.player.y,r:64};
+  this.at('sting',0,()=>film('incidentStart'));this.at('hit',2,()=>film('incidentHit'));
+  if(e>2.75)this.enter('smash',g);
  }
  on_smash(dt,g,sound,e){
-  const c=g.rs3,m=this.marks,q=g.player;this.cracks=1;this.look??={t:4};this.look.t=4+e;
-  // It is still the middle of a slow motion shot when she arrives.
-  const k=e<.62?1:mix(.2,1,ease((e-.95)/.9));const step=dt*k;this.tau+=step;const t=this.tau;
-  if(c.y<GATE.y-60&&!m.hit){c.y+=950*step;c.a=PI/2;}
-  if(!m.hit&&c.y>=GATE.y-62){m.hit=t;this.gateDown=true;this.look.burst=e;this.flash=1;g.east.gates.prison=1;g.east.wants.prison=true;sound('gateSmash');sound('beastStart',{level:.8});g.emit('quake',{power:26});g.beast.puff(1.2);
+  const c=g.rs3,m=this.marks,q=g.player,since=m.at==null?0:e-m.at;this.look??={t:2.75,grey:1};this.look.t=2.75+e;
+  // Still black and white, still in slow motion, and something is coming down the road.
+  this.rate=m.at==null?.17:mix(.2,1,ease((since-.6)/1.05));const step=dt*this.rate;this.tau+=step;const t=this.tau;
+  this.at('lights',.05,()=>{sound('floodlights',{rate:.55,level:1.1});sound('slowmo',{level:.9});});this.at('rumble',.5,()=>sound('rumble'));this.at('heart',1.5,()=>sound('heartbeat'));this.at('heart2',2.4,()=>sound('heartbeat'));
+  const near=clamp((c.y-5560)/300);this.cracks=near;this.rattle=clamp((c.y-5660)/200);if(this.rattle>0&&m.at==null)g.emit('quake',{power:this.rattle*2.4});
+  this.look.shift=ease(e/1.5);this.look.grey=m.at==null?1:1-ease((since-.5)/1.15);this.look.burst=since>.62?since-.62:null;
+  if(!m.hit){c.y+=205*dt;c.a=PI/2;}else this.broke=t-m.hit;
+  if(!m.hit&&c.y>=GATE.y-62){m.hit=t;m.at=e;this.broke=0;this.gateDown=true;this.flash=1;g.east.gates.prison=1;g.east.wants.prison=true;sound('gateSmash');sound('beastStart',{level:.8});g.emit('quake',{power:26});g.beast.puff(1.2);
    this.throwBits(34,GATE.x,GATE.y,{a:PI/2,wide:1.9,v:460,across:150,size:26,colors:['#59666e','#8d999f','#3b464e','#e0b133'],life:3.4,up:300});this.throwBits(46,GATE.x,GATE.y,{a:PI/2,wide:2.6,v:330,across:170,size:9,colors:['#fff','#e6f1f8','#dbe7ef'],life:1.7,round:true});}
   if(m.hit){const f=clamp((t-m.hit)/1.15),h=1-(1-f)**2.2;c.x=mix(GATE.x,SKID.x,ease(f))+Math.sin(f*PI)*16;c.y=mix(GATE.y-62,SKID.y,h);c.a=PI/2-PI*ease(clamp((f-.12)/.82));
    if(f<.95&&f>.1&&(this.tyre=(this.tyre||0)+step)>.03){this.tyre=0;for(const s of [-1,1])this.bits.push({x:c.x-Math.cos(c.a)*26-Math.sin(c.a)*20*s,y:c.y-Math.sin(c.a)*26+Math.cos(c.a)*20*s,z:2,vx:(Math.random()-.5)*90,vy:60*Math.random(),vz:60,a:0,spin:0,w:9,h:9,round:true,color:'#f3f8fb',life:.8});g.skids.push({x1:this.px??c.x,y1:this.py??c.y,a1:c.a,x2:c.x,y2:c.y,a2:c.a,halfTrack:20,rearOffset:26});}
@@ -358,8 +397,8 @@ export class Finale extends Errand{
    const u=clamp((t-m.hit)/.45);q.x=mix(CAUGHT.x,CAUGHT.x-26,ease(u));q.lift=Math.sin(u*PI)*9;q.a+=turn(Math.atan2(c.y-q.y,c.x-q.x)-q.a)*Math.min(1,dt*6);
    this.torch=null;
   }
-  this.at('last',3.35,()=>{sound('clank',{level:.8});this.throwBits(3,GATE.x-60,GATE.y+30,{a:PI/2,wide:.4,v:40,size:30,colors:['#59666e'],life:2,up:30});});
-  if(e>4){this.enter('getin',g);}
+  if(since>3.7)this.at('last',0,()=>{sound('clank',{level:.8});this.throwBits(3,GATE.x-60,GATE.y+30,{a:PI/2,wide:.4,v:40,size:30,colors:['#59666e'],life:2,up:30});});
+  if(since>4.4)this.enter('getin',g);
  }
  on_getin(dt,g,sound,e){
   const h=this.her,c=g.rs3,m=this.marks,door={x:c.x-38,y:c.y-4};c.speed=0;this.company?.step(g,dt);this.scatter(dt);
@@ -404,11 +443,13 @@ export class Finale extends Errand{
  // ---- The big one -------------------------------------------------------------------------------
  at_jump(g){this.line=null;this.chat=[];g.rs3.speed=0;g.emit('a2Sound',{kind:'rampHit'});this.bursts=[];this.blasts=[];}
  place(g,along,across,z,a=0){const p=bridgePoint(along,across),c=g.rs3;Object.assign(c,{x:p.x,y:p.y,a:FACING+a,speed:0});Object.assign(g.player,{x:p.x,y:p.y,a:c.a});this.company?.ride(g);if(this.j)this.j.z=z;}
+ // She fills most of the screen by now, so nobody talks over the top of her.
+ above(g){const c=g.rs3,q=this;return {get x(){return c.x;},get y(){return c.y-(q.j?.z||0)*.55-30*(q.j?.scale||1);}};}
  on_jump(dt,g,sound,e){
   const j=this.j;if(!j){this.cold=true;this.enter('dash',g);return;}j.t+=dt;j.across+=(LANE-j.across)*Math.min(1,dt*6);
-  if(j.stage==='up'){j.along-=j.v*dt;const f=clamp((RAMP.foot-j.along)/(RAMP.foot-RAMP.top));this.place(g,j.along,j.across,f*26);j.tip=f;if(j.along<=RAMP.top){j.stage='slow';j.t=0;sound('slowmo');this.say(null,T.jesus,2.1);}return;}
-  if(j.stage==='slow'){const k=j.t<.14?mix(1,.3,j.t/.14):.3*(1-ease((j.t-.14)/2.2));j.along-=j.v*k*dt;this.place(g,j.along,j.across,26+ease(j.t/2.3)*22);j.scale=1+.35*ease(j.t/2.3);if(j.t>2.35){j.stage='still';j.t=0;this.say(null,T.now,60);sound('heartbeat');}return;}
-  if(j.stage==='still'){this.place(g,j.along,j.across,j.z);return;}
+  if(j.stage==='up'){j.along-=j.v*dt;const f=clamp((RAMP.foot-j.along)/(RAMP.foot-RAMP.top));j.scale=1+.42*ease(f);this.place(g,j.along,j.across,f*26);j.tip=f;if(j.along<=RAMP.top){j.stage='slow';j.t=0;sound('slowmo');this.say(this.above(g),T.jesus,2.1);}return;}
+  if(j.stage==='slow'){const k=j.t<.14?mix(1,.3,j.t/.14):.3*(1-ease((j.t-.14)/2.2));j.along-=j.v*k*dt;const up=1-(1-clamp(j.t/2.35))**2.1;this.place(g,j.along,j.across,26+up*(HANG.z-26));j.scale=mix(1.42,HANG.scale,up);if(j.t>2.35){j.stage='still';j.t=0;this.say(this.above(g),T.now,60);sound('heartbeat');}return;}
+  if(j.stage==='still'){j.scale=HANG.scale+.07*(1-Math.exp(-j.t*.7));this.place(g,j.along,j.across,j.z);return;}
   // Everything Lewis has got.
   const t=j.t,long=6.4,u=clamp(t/long);
   if(t<dt*1.5||!j.began){j.began=true;sound('detonate');j.next=.35;j.n=0;j.shells=.75;}
@@ -416,7 +457,7 @@ export class Finale extends Errand{
   if(t>j.shells&&t<5.6){j.shells+=.07+Math.random()*.1;const p=bridgePoint(-180+Math.random()*1120,-330+Math.random()*660),big=Math.random()<.25;this.bursts.push({x:p.x,y:p.y,t:0,span:1.5+Math.random()*.7,r:(big?190:110)+Math.random()*60,color:COLOURS[Math.floor(Math.random()*8)],two:COLOURS[Math.floor(Math.random()*8)],seed:Math.random()*99,kind:Math.floor(Math.random()*3)});if(Math.random()<.7)sound('firework',{rate:.75+Math.random()*.6,level:.35+Math.random()*.4});}
   // Up towards the camera, and hang there, and then remember about gravity.
   const f=u<.72?ease(u/.72)*.62:.62+.38*((u-.72)/.28)**1.6;j.along=mix(j.from,RAMP.land,f);
-  const up=Math.sin(PI*clamp(u)**.92)**.75;j.scale=mix(1.35,1,ease(clamp((u-.8)/.2)))+2.15*up;this.place(g,j.along,LANE,26+200*up,Math.sin(u*PI*2)*.07);j.tip=Math.cos(u*PI);
+  const up=Math.sin(PI*clamp(u)**.92)**.75;const held=1-ease(u/.42);j.scale=mix(1.35,1,ease(clamp((u-.8)/.2)))+2.15*up+held*((j.from2??=j.scale)-1.35);this.place(g,j.along,LANE,26+200*up+held*(j.z0-26),Math.sin(u*PI*2)*.07);j.tip=Math.cos(u*PI);
   if(u>=1){j.stage='down';j.v=330;j.t=0;j.scale=1;j.z=0;this.enter('landed',g);this.j=j;this.at_landed();sound('bigLand');g.emit('quake',{power:30});g.beast.puff(1);g.beast.shake=1;this.throwBits(40,g.rs3.x,g.rs3.y,{a:FACING,wide:6.3,v:260,across:70,deep:60,size:9,colors:['#fff','#e8f2f8'],life:1.4,round:true});this.throwBits(22,g.rs3.x,g.rs3.y,{a:FACING,wide:2.4,v:330,across:50,deep:40,size:5,colors:['#ffcf72','#ff9a3c','#fff0a8'],life:.7});}
  }
  on_landed(dt,g,sound,e){
@@ -444,22 +485,34 @@ export class Finale extends Errand{
  on_mechanic(dt,g,sound,e){this.settleIn(g,dt,e);const w=this.actors[0],c=g.rs3;if(w)this.walk(w,{x:3984,y:2662},84,dt,Math.atan2(c.y-2662,c.x-3984));if(e>1.35)this.talk(g,'mech','WARD AUTOS');}
  on_fitting(dt,g,sound,e){
   const r=g.repair,w=this.actors[0];if(w)this.walk(w,{x:3930,y:2640},84,dt,0);if(!r){this.peel=1;this.enter('dropoff',g);return;}
-  const slow=dt*(r.elapsed>3.3?.62:.86);if(advanceRepair(g,slow)){g.repair=null;this.peel=1;g.rs3.hp=100;g.emit('repairComplete');this.enter('dropoff',g);return;}
+  const slow=dt*(r.elapsed>3.3?.62:.86);if(r.elapsed>1.05&&!this.marks.clean){this.marks.clean=true;r.startHP=100;r.visualHP=100;this.mend(g);}if(advanceRepair(g,slow)){g.repair=null;this.peel=1;this.mend(g);g.emit('repairComplete');this.enter('dropoff',g);return;}
   this.peel=ease((r.elapsed-1.3)/2.2);this.lamps=1-this.peel;this.company?.ride(g);
  }
- on_dropoff(dt,g){const c=g.rs3;this.company.step(g,dt);if(g.inCar&&dist(c,DROP)<105&&Math.abs(c.speed)<46)this.enter('hopout',g);}
+ // One mark on her and it is back to Ward Autos.
+ // Somebody else's fault, while she is standing still, does not count.
+ careful(g,dt){const v=Math.abs(g.rs3.speed);this.moving=v>26&&g.car===g.rs3&&g.inCar?.5:Math.max(0,(this.moving||0)-dt);if(!this.hurt(g))return true;if(!this.moving){this.mend(g);return true;}this.lose(g,FAILED.hurt,'dropoff');return false;}
+ on_dropoff(dt,g){const c=g.rs3;this.company.step(g,dt);if(this.state.elapsed>.5&&this.once('careful')){g.emit('finaleCareful');g.emit('save');}if(!this.careful(g,dt))return;if(g.inCar&&dist(c,DROP)<105&&Math.abs(c.speed)<46)this.enter('hopout',g);}
  on_hopout(dt,g,sound,e){
   const c=g.rs3,m=this.marks;c.speed*=Math.exp(-dt*6);if(e<.35)return;
   if(!this.her){const s=[1,-1].map(k=>({x:c.x-Math.sin(c.a)*34*k,y:c.y+Math.cos(c.a)*34*k})).sort((a,b)=>dist(a,HER_PATH[0])-dist(b,HER_PATH[0]))[0];this.door2=s;this.her=someone('fin-grandma',c,'stripes',{name:'Grandma',color:'#eceae2',opacity:0});this.actors=[this.her];m.path=HER_PATH.slice();sound('doorShut',{level:.8});}
   const h=this.her,f=clamp((e-.35)/.36);if(f<1){h.x=mix(c.x,this.door2.x,f);h.y=mix(c.y,this.door2.y,f);h.lift=Math.sin(f*PI)*15;h.opacity=clamp(f*2.4);h.a=Math.atan2(this.door2.y-c.y,this.door2.x-c.x);return;}
   h.lift=0;h.opacity=1;if(e<3.6){h.a+=turn(Math.atan2(c.y-h.y,c.x-h.x)-h.a)*Math.min(1,dt*7);this.at('depend',.9,()=>this.say(h,T.depend,2.7));return;}
+  this.at('sunday',4.25,()=>this.say(g.family.person('lewis'),T.sunday,2.7));
   if(m.path.length){if(this.walk(h,m.path[0],112,dt))m.path.shift();if(!m.path.length){h.visible=false;g.emit('door',{kind:'shop'});m.gone=e;}}
   if(m.gone&&e-m.gone>.5||e>14)this.enter('homeward',g);
  }
  parkedHome(g){return dist(g.rs3,DRIVEWAY)<96;}
- on_homeward(dt,g,sound){const c=g.rs3,s=this.state.said;this.company.step(g,dt);if(!s.parked&&g.inCar&&g.car===c&&this.parkedHome(g)&&Math.abs(c.speed)<14){s.parked=true;sound('found');g.emit('save');}else if(s.parked&&!this.parkedHome(g))s.parked=false;}
- on_inside(dt,g,sound,e){if(e>1.5)this.cut('lunch');}
- on_lunch(dt,g,sound,e){if(e>1.7)this.talk(g,'lunch','GRANDMA’S HOUSE');}
+ on_homeward(dt,g,sound){const c=g.rs3,s=this.state.said;this.company.step(g,dt);if(!this.careful(g,dt))return;if(!s.parked&&g.inCar&&g.car===c&&this.parkedHome(g)&&Math.abs(c.speed)<14){s.parked=true;sound('found');g.emit('save');}else if(s.parked&&!this.parkedHome(g))s.parked=false;}
+ on_inside(dt,g,sound,e){if(e>3.3)this.enter('next',g);}
+ on_next(dt,g,sound,e){const n=spell(e);if(n>(this.marks.typed||0)){this.marks.typed=n;if(NEXT[n-1]!==' ')sound('click',{level:.2,rate:1.35+Math.random()*.3});}if(e>5.7)this.enter('lunch',g);}
+ on_lunch(dt,g,sound,e){
+  const m=this.marks;if(m.joke==null){if(e>3.1)this.talk(g,'lunch','GRANDMA’S HOUSE');return;}
+  // Isaac tells them exactly what happened. Nobody breathes.
+  const t=e-m.joke,when=(at,key,fn)=>{if(t>at)this.at(key,0,fn);},[dad,gran]=this.actors;
+  when(.6,'blew',()=>this.say(g.family.person('isaac'),T.blew,2.3));
+  when(3.1,'bang',()=>{this.trio=[g.player,gran,g.family.person('lewis')];sound('alert',{level:1.15});});
+  when(4.75,'phew',()=>{this.trio=null;});when(5.15,'good',()=>this.say(dad,T.good,2.9));if(t>8.4)this.cut('credits');
+ }
 
  // ---- What to do, and with which button ---------------------------------------------------------------
  objective(g){
@@ -482,9 +535,9 @@ export class Finale extends Errand{
   if(p==='cart')return {...v,step:4,progress:.66,title:'Roll up to the main gates.',hint:'Stop dead when a light is on you.',...TOP};
   if(p==='dash'){const b=onBridge(c.x,c.y),near=dist(c,BEFORE_BRIDGE)<900||b.along<1400;return car({...v,step:5,progress:near?.84:.74,title:near?'Hit the ramp.':'Get to the bridge.',hint:near?'As fast as she’ll go.':'Either road. Don’t stop for anything.',...(near?bridgePoint(RAMP.foot,LANE):BEFORE_BRIDGE)});}
   if(p==='strip'&&this.told)return car({...v,step:6,progress:.9,title:'Drive to Ward Autos.',hint:'Park in the repair bay.',x:FIT_BAY.x,y:FIT_BAY.y});
-  if(p==='dropoff')return car({...v,step:6,progress:.94,title:'Take Grandma home.',hint:'Round to her house.',...DROP});
+  if(p==='dropoff')return car({...v,step:6,progress:.94,title:'Take Grandma home.',hint:'Gently. Not a scratch on Gertrude.',...DROP});
   if(p==='homeward'){
-   if(!this.state.said.parked)return car({...v,step:6,progress:.96,title:'Park Gertrude on the drive.',hint:'Exactly where she was.',...DRIVEWAY});
+   if(!this.state.said.parked)return car({...v,step:6,progress:.96,title:'Park Gertrude on the drive.',hint:'Exactly where she was, in one piece.',...DRIVEWAY});
    return {...v,step:6,progress:.98,title:'Go inside.',hint:'As if nothing happened.',x:FRONT_DOOR.x,y:FRONT_DOOR.y+16};
   }
   return null;
@@ -530,8 +583,12 @@ export class Finale extends Errand{
   if(p==='intercom')return {x:g.player.x-30,y:g.player.y-10,zoom:fit(400,340),lead:0};
   if(p==='yard'||p==='spotted'&&this.hid==='yard')return {x:g.player.x+20,y:g.player.y,zoom:fit(560,560),lead:0};
   if(p==='cart'||p==='spotted')return {x:9592,y:g.player.y-90,zoom:fit(480,600),lead:0};
-  if(['gotya','busted'].includes(p))return {x:9560,y:6000,zoom:fit(tall?400:480,400),lead:0};
-  if(p==='smash'||p==='getin')return {x:9572,y:6046,zoom:fit(440,430),lead:0};
+  if(['gotya','busted','smash','getin'].includes(p)){
+   // In close for the word, back and up for whoever is coming, then in again behind her.
+   const near={x:9560,y:6000,zoom:fit(tall?400:480,400)},wide={x:9584,y:5922,zoom:fit(tall?430:560,tall?700:540)},last={x:9572,y:6046,zoom:fit(440,430)},go=(a,b,f)=>({x:mix(a.x,b.x,f),y:mix(a.y,b.y,f),zoom:mix(a.zoom,b.zoom,f),lead:0});
+   if(p==='gotya')return {...near,lead:0};const tight={...near,zoom:near.zoom*1.1};if(p==='busted')return go(near,tight,ease(e/2.7));
+   if(p==='getin')return {...last,lead:0};const at=this.marks.at;return at==null||e-at<.7?go(tight,wide,ease(e/1.9)):go(wide,last,ease((e-at-.7)/1.6));
+  }
   if(p==='jump'&&this.j){const j=this.j,mid=bridgePoint(420,0),k=j.stage==='up'?0:j.stage==='slow'?ease(j.t/2.2)*.5:j.stage==='still'?.5:mix(.5,0,ease((j.t-4.4)/1.9));return {x:mix(c.x,mid.x,k*.35),y:mix(c.y,mid.y,k*.35)-(j.scale>1?j.z*.18:0),zoom:j.stage==='up'?fit(620,560):mix(fit(620,560),fit(tall?760:1000,tall?1000:620),j.stage==='slow'?ease(j.t/2.2):j.stage==='still'?1:1-ease((j.t-4.8)/1.5)*.8),lead:0};}
   if(p==='landed'){const back=ease((e-3)/.8)*(1-ease((e-8.3)/.8)),at=bridgePoint(880,0);return {x:mix(c.x,at.x,back),y:mix(c.y,at.y,back),zoom:mix(fit(620,560),fit(520,460),back),lead:0};}
   if(p==='mechanic'||p==='fitting')return {x:4030,y:2650,zoom:fit(430,400),lead:0};
@@ -540,12 +597,13 @@ export class Finale extends Errand{
  }
  roomView(g,w,h){
   const p=this.phase;
-  if(p==='call')return {x:280,y:216,zoom:clamp(Math.min(w/590,h/540),.6,1.4)};
+  if(p==='call'){const f=ease((this.state.elapsed-6.3)/1.8);return {x:mix(cell.x-26,w<h?1072:1064,f),y:mix(134,w<h?176:166,f),zoom:clamp(Math.min(w/350,h/340),.8,1.7)};}
+  if(p==='gotit')return {x:280,y:216,zoom:clamp(Math.min(w/590,h/540),.6,1.4)};
   if(p==='sheetoff')return {x:w<h?470:400,y:w<h?286:272,zoom:clamp(Math.min(w/360,h/420),.8,1.6)};
   if(p==='lever')return {x:w<h?1010:1080,y:w<h?230:180,zoom:clamp(Math.min(w/470,h/420),.8,1.5)};
   if(p==='cells'){const e=this.state.elapsed,f=ease((e-3)/2)*(1-ease((e-10)/1.2)),z=clamp(Math.min(w/420,h/420),.8,1.5),far=clamp(Math.min(w/820,h/700),.5,1.1),zoom=mix(z,far,f);return {x:mix(g.player.x,w<h?900:760,f),y:mix(g.player.y+40,270,f),zoom};}
   if(p==='riot'||p==='chaos'){const zoom=clamp(Math.min(w/520,h/470),.72,1.25);return {x:clamp(g.player.x,w/2/zoom-40,1960-w/2/zoom+40),y:clamp(g.player.y,h/2/zoom-60,1330-h/2/zoom+60),zoom,follow:true};}
-  if(p==='lunch')return {x:352,y:326,zoom:clamp(Math.min(w/380,h/400),.8,1.7)};
+  if(p==='lunch')return {x:w<h?394:352,y:326,zoom:clamp(Math.min(w/380,h/400),.8,1.7)};
   return null;
  }
 }

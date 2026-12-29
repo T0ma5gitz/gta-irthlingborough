@@ -1,4 +1,4 @@
-import {bodyShape} from './impact-physics.mjs?v=127';
+import {bodyShape} from './impact-physics.mjs?v=128';
 import {clearFootSegment} from './foot-route.mjs?v=96';
 
 // Mission 5's driveway handover is a single reservation: all three use the

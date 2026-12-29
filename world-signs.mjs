@@ -1,5 +1,6 @@
+import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {signText} from './text-legibility.mjs?v=71';
-import {POLICE_YARD,CLUB_GATE,SCHOOL_FIELD,REPAIR} from './borough-layout.mjs?v=125';
+import {POLICE_YARD,CLUB_GATE,SCHOOL_FIELD,REPAIR} from './borough-layout.mjs?v=128';
 const TAU=Math.PI*2;
 const rect=(c,x,y,w,h,color,r=3)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const circle=(c,x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};
@@ -40,8 +41,8 @@ export function drawRoadNames(c){
  c.restore();
 }
 export const REC_SIGN={x:2450,y:1670,w:180,h:68};
-export function drawParkSigns(c){
- const {x,y}=REC_SIGN;panel(c,x,y,180,68,{color:'#4d7265',trim:'#cfceb0',posts:true});text(c,'THE REC',x+90,y+24,25);text(c,'ROOM TO ROAM',x+90,y+51,9,'#c7e2c0');
+export function drawParkSigns(c,g){
+ const {x,y}=REC_SIGN;sceneryLayer(c,g?.scenery,REC_SIGN,c=>{panel(c,x,y,180,68,{color:'#4d7265',trim:'#cfceb0',posts:true});text(c,'THE REC',x+90,y+24,25);text(c,'ROOM TO ROAM',x+90,y+51,9,'#c7e2c0');});
  const f=SCHOOL_FIELD;panel(c,f.x+f.w/2-127,f.y+7,254,46,{color:'#456b6a',trim:'#c4d3b5'});text(c,'HUXLOW PLAYING FIELD',f.x+f.w/2,f.y+30,15,'#e8e3cb');
  const rx=REPAIR.x+225,ry=REPAIR.y-34;panel(c,rx,ry,132,57,{color:'#3d556a',trim:'#efc393',posts:true});text(c,'REPAIR BAY',rx+66,ry+29,18);
 }

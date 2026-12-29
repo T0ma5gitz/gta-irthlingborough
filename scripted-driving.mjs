@@ -1,8 +1,8 @@
-import {bodyClear,staticBlocked,measuredRoute,routeSample,obstacleSpeed,chooseRecovery,stepRecovery} from './npc-driving.mjs?v=127';
+import {bodyClear,staticBlocked,measuredRoute,routeSample,obstacleSpeed,chooseRecovery,stepRecovery} from './npc-driving.mjs?v=128';
 const drivers=new WeakMap();
 const planningFrames=new WeakMap();
 export const SCRIPTED_NAV={workPerFrame:96,milliseconds:1};
-import {bodyShape,bodyContact} from './impact-physics.mjs?v=127';
+import {bodyShape,bodyContact} from './impact-physics.mjs?v=128';
 const d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),angle=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 // Smooth SAT depth for recovery. The physical solver deliberately switches
 // normals for deep impacts; its discontinuity is unsuitable as a search cost.

@@ -1,5 +1,5 @@
 // What he needs to know while he is sideways, and while he is being hit.
-import {DRIFT_TARGET,LAPS,GATES,TRACK} from './charlie-plan.mjs?v=126';
+import {DRIFT_TARGET,LAPS,GATES,TRACK} from './charlie-plan.mjs?v=128';
 let el=null,shown='',was='';
 const n=v=>Math.floor(v).toLocaleString('en-GB');
 export function paintPodHud(root,g,playing){

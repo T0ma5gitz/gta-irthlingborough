@@ -1,16 +1,16 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
-import {Game} from './world.mjs?v=127';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=127';
+import {Game} from './world.mjs?v=128';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=128';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=71';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=127';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=128';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
-import {WAYFINDING} from './wayfinding.mjs?v=125';
-import {CHIP_FAN} from './chips-easter-egg.mjs?v=125';
-import {VEHICLE_IDS} from './vehicles.mjs?v=127';
-import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=125';
-import {HOME} from './borough-layout.mjs?v=125';
+import {WAYFINDING} from './wayfinding.mjs?v=128';
+import {CHIP_FAN} from './chips-easter-egg.mjs?v=128';
+import {VEHICLE_IDS} from './vehicles.mjs?v=128';
+import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=128';
+import {HOME} from './borough-layout.mjs?v=128';
 import {SIDE_DOOR} from './base-room.mjs?v=125';
 const POWER_ROAD={x:10262,y:1880,a:Math.PI*.7};
 // On the road by Ward Autos, a few yards short of the marker.
@@ -66,7 +66,7 @@ export const CHAPTERS=[
  {id:'findash',act:2,name:'Finale · The dash to the bridge',two:'free',as:'charlie',at:SIDE,done:ALL,quest:{id:'finale',phase:'dash'}},
  {id:'finjump',act:2,name:'Finale · Just before the jump',two:'free',as:'charlie',at:SIDE,done:ALL,quest:{id:'finale',phase:'dash',said:{near:true}}},
  {id:'finstrip',act:2,name:'Finale · Back to Ward Autos',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'strip'}},
- {id:'findrop',act:2,name:'Finale · Taking Grandma home',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'dropoff'}},
+ {id:'findrop',act:2,name:'Finale · Taking Grandma home',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'lost',back:'dropoff'}},
  {id:'finlunch',act:2,name:'Finale · Sunday lunch',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'lunch'}},
  {id:'fincredits',act:2,name:'Finale · Act 2 credits',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'credits'}},
  {id:'afterwards',act:2,name:'Act 2 finished, back at home',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],over:true}

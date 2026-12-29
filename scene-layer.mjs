@@ -4,10 +4,10 @@
 import {DigScene} from './scene-dig.mjs?v=118';
 import {TitleScene} from './scene-title.mjs?v=114';
 import {WriteScene,PlanScene,TickScene,LookScene} from './scene-board.mjs?v=127';
-import {VisitScene} from './scene-visit.mjs?v=118';
+import {VisitScene} from './scene-visit.mjs?v=128';
 import {KeypadScene,FaceScene} from './scene-keypad.mjs?v=123';
-import {PosterScene,PodCardScene,DragScene} from './scene-pod.mjs?v=126';
-import {DarkScene,DetonateScene} from './scene-finale.mjs?v=127';
+import {PosterScene,PodCardScene,DragScene} from './scene-pod.mjs?v=128';
+import {DarkScene,DetonateScene} from './scene-finale.mjs?v=128';
 import {portraitOf} from './brother-look.mjs?v=114';
 const KINDS={dig:DigScene,title:TitleScene,write1:WriteScene,write2:WriteScene,plan:PlanScene,visit:VisitScene,tick:TickScene,board:LookScene,keypad:KeypadScene,face:FaceScene,poster:PosterScene,podcard:PodCardScene,drag:DragScene,dark:DarkScene,detonate:DetonateScene};
 export const readingTime=text=>1.5+text.length*.055;

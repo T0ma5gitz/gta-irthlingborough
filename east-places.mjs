@@ -6,6 +6,7 @@ import {squeezed} from './nooks.mjs?v=122';
 import {POWER,POWER_BUILDINGS,POWER_SOLIDS,POWER_ROUNDS,POWER_FENCES,YARD_FENCES,POWER_NPCS,POWER_GAP,POWER_LANES} from './power-plan.mjs?v=122';
 import {POD,PITS,POD_SOLIDS,POD_ROUNDS,POD_FENCES,STRIP_WALLS,BARRIERS,BANNERS,POD_LANES,POD_SWEPT,POD_NPCS,TURBINE,podBlocked,podSurface,podRacing} from './pod-plan.mjs?v=125';
 import {PRISON,PRISON_BUILDINGS,PRISON_SOLIDS,PRISON_ROUNDS,PRISON_WALLS,CAGE_FENCES,PRISON_NPCS,PRISON_LANES,PRISON_SWEPT} from './prison-plan.mjs?v=118';
+import {BROKEN,propRound,propBox} from './east-props.mjs?v=128';
 import * as Y from './yards-plan.mjs?v=112';
 export const PLACES=[
  {id:'power',name:'NENE POWER',area:POWER,pad:40,buildings:POWER_BUILDINGS,solids:POWER_SOLIDS,rounds:POWER_ROUNDS,fences:[...POWER_FENCES,...YARD_FENCES],gate:POWER.gate,npcs:POWER_NPCS,lanes:POWER_LANES},
@@ -28,7 +29,9 @@ export const EAST_FENCES=PLACES.flatMap(p=>p.fences);
 export const MOVERS=new Set();
 export const eastSurface=(x,y,e)=>{const p=PLACES.find(q=>q.surface&&inside(x,y,q.area,0));return p?p.surface(x,y,e):null;};
 export const strolling=(x,y)=>{const p=PLACES.find(q=>inside(x,y,q.area,0));return p?!p.racing?.(x,y):null;};
-const solids=PLACES.flatMap(p=>p.solids),grid=new StaticGrid(solids,s=>s);
+const solids=PLACES.flatMap(p=>p.solids),loose=solids.map(s=>({s,key:propBox(s)?.key})).filter(q=>q.key),fixed=new Set(loose.map(q=>q.s)),grid=new StaticGrid(solids.filter(s=>!fixed.has(s)),s=>s);
+// Lampposts, crates and the like: people go round them, cars go through them.
+const rounds=new Map(PLACES.map(p=>[p,(p.rounds||[]).map(o=>({o,key:propRound(o)?.key||null}))]));
 export const EAST_SOLIDS=solids;
 const inside=(x,y,b,pad)=>x>b.x-pad&&x<b.x+b.w+pad&&y>b.y-pad&&y<b.y+b.h+pad;
 export const inPlace=(x,y,pad=0)=>PLACES.some(p=>inside(x,y,p.area,pad));
@@ -38,7 +41,8 @@ export const gateShut=p=>{const g=p.gate,o=GATES[p.id]*g.half*2;return g.flat?{a
 export function placesBlocked(x,y,r=10){
  const p=PLACES.find(q=>inside(x,y,q.area,60));if(!p)return false;
  if(grid.intersects(x-r,y-r,x+r,y+r))return true;
- for(const o of p.rounds||[])if(((x-o.x)/(o.rx+r))**2+((y-o.y)/(o.ry+r))**2<1)return true;
+ for(const {o,key} of rounds.get(p))if((!key||r<19&&!BROKEN.has(key))&&((x-o.x)/(o.rx+r))**2+((y-o.y)/(o.ry+r))**2<1)return true;
+ if(r<19)for(const {s,key} of loose)if(x+r>s.x&&x-r<s.x+s.w&&y+r>s.y&&y-r<s.y+s.h&&!BROKEN.has(key))return true;
  if(!squeezed(x,y,r))for(const s of p.fences)if(near(x,y,s)<r+4)return true;
  // A double gate parts in the middle.
  if(p.gate?.double){const g=p.gate,o=GATES[p.id]*g.half;if(o<g.half*.97&&[-1,1].some(s=>near(x,y,{a:{x:g.x+s*o,y:g.y},b:{x:g.x+s*g.half,y:g.y}})<r+6))return true;}

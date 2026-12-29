@@ -2,7 +2,7 @@ import {lens} from './vehicle-lights.mjs?v=95';
 import {box,dot} from './effect-draw.mjs?v=95';
 export function poly(c,p,fill,stroke){c.beginPath();p.forEach((q,i)=>i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
 export function rr(c,x,y,w,h,r,fill,stroke){c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
-import {drawCab,drawTrailer,drawForklift} from './lorry-art.mjs?v=127';
+import {drawCab,drawTrailer,drawForklift} from './lorry-art.mjs?v=128';
 import {drawSupercar,drawIceCreamVan,drawPickup,drawMuscle,drawBoxVan,drawCaravan,roofNumber} from './pod-cars.mjs?v=127';
 import {trafficModels} from './traffic-models.mjs?v=126';
 
@@ -66,7 +66,7 @@ function drawModel(c,p){
 }
 
 export function alarmGlow(c,v,still){
- const {length,width}=trafficModels[v.model];
+ const {length,width}=trafficModels[v.model]||{length:76,width:37};
  c.save();c.translate(v.x,v.y);c.rotate(v.a);
  for(const end of [1,-1])for(const side of [-1,1]){
   const col=end>0?'#fff6be':'#ff5946';

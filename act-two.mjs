@@ -1,9 +1,9 @@
 // Act 2's own tally, kept apart from Act 1's. Act 1's 100% is never touched.
 import {ACT} from './act.mjs?v=112';
 import {NOOKS} from './nooks.mjs?v=122';
-import {PLACES} from './east-places.mjs?v=125';
-import {INTERIORS} from './interiors.mjs?v=127';
-import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=127';
+import {PLACES} from './east-places.mjs?v=128';
+import {INTERIORS} from './interiors.mjs?v=128';
+import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=128';
 const TITLES={power:'Nene Power',prison:'HMP Nene View'};
 export const EAST_PLACES=PLACES.filter(p=>p.name).map(p=>({...p.area,id:p.id,name:TITLES[p.id]||p.name.toLowerCase().replace(/(^|[ -])[a-z]/g,s=>s.toUpperCase())}));
 export const ACT_TWO_MISSIONS=['Visiting Time','You Alright, Larry?','Do Not Pull','A Day at the Pod','Grand Theft Grandma'];

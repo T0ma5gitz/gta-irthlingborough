@@ -1,22 +1,22 @@
-import {fixtures as streetFixtures} from './street-fixtures.mjs?v=125';
+import {fixtures as streetFixtures} from './street-fixtures.mjs?v=128';
 import {workingLights} from './vehicle-lights.mjs?v=95';
 // Adapted from Steinfurt Stories. The two light maps are viewport sized,
 // independent of map size. Nothing here writes to the simulation.
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {lampLevel,blendColour} from './world-clock.mjs?v=127';
-import {bodyShape} from './impact-physics.mjs?v=127';
-import {roads,isWater} from './terrain.mjs?v=125';
-import {NATURE} from './borough-layout.mjs?v=125';
-import {BUILDINGS} from './borough-plan.mjs?v=125';
+import {bodyShape} from './impact-physics.mjs?v=128';
+import {roads,isWater} from './terrain.mjs?v=128';
+import {NATURE} from './borough-layout.mjs?v=128';
+import {BUILDINGS} from './borough-plan.mjs?v=128';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';
-import {EAST_BUILDINGS} from './east-places.mjs?v=125';
-import {finaleLights} from './finale-art.mjs?v=127';
-import {charlieLights} from './charlie-art.mjs?v=127';
-import {sceneLights,sceneShadows} from './east-scenes.mjs?v=127';
+import {EAST_BUILDINGS} from './east-places.mjs?v=128';
+import {finaleLights} from './finale-art.mjs?v=128';
+import {charlieLights} from './charlie-art.mjs?v=128';
+import {sceneLights,sceneShadows} from './east-scenes.mjs?v=128';
 import {houseParts} from './house-art.mjs?v=112';
-import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=127';
+import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=128';
 import {STING_TREES} from './sting-plan.mjs?v=71';
-import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=127';
+import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=128';
 import {winter} from './season.mjs?v=112';
 import {bare} from './winter.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';
@@ -257,7 +257,7 @@ class Lighting{
   if(!inView(body,this.view,320))return;
   if((g.destroyed&&vehicle===g.car)||vehicle.hp===0)return;
   // Six floodlights on a bar. They reach a good deal further than anything Audi fitted.
-  const beast=vehicle===g.rs3&&g.beast?.on,show=g.story?.two?.finale,on=beast?show?show.dead&&show.lamps<.05?0:show.lamps:1:0;if(beast&&!on)return;
+  const beast=vehicle===g.rs3&&g.beast?.on,show=g.story?.two?.finale,on=beast?show?show.dead&&show.lamps<.05?0:show.lamps:g.beast.lamps<.05?0:g.beast.lamps:0;if(beast&&!on)return;
   const cycle=body.type==='bike',bike=body.type==='moto'||cycle;
   const patrol=g.cops.includes(vehicle);
   const active=beast?(player||!!show):vehicle.alarmAge!=null?vehicle.alarmLit:player||patrol||g.traffic.includes(vehicle)&&!vehicle.trackExitParked||(g.race.active&&g.race.opponents.includes(vehicle))||

@@ -1,14 +1,14 @@
 // Everything the big night needs drawing, indoors and out.
 import {box,dot,line,oval,shape,hash,shutter,words} from './east-kit.mjs?v=127';
 import {drawBeast,drawSheet} from './pod-cars.mjs?v=127';
-import {crateArt} from './larry-art.mjs?v=127';
-import {laundryCart,lampAt} from './prison-art.mjs?v=127';
+import {crateArt} from './larry-art.mjs?v=128';
+import {laundryCart,lampAt} from './prison-art.mjs?v=128';
 import {TOWERS} from './prison-plan.mjs?v=118';
-import {drawVehicleExplosion} from './vehicle-health.mjs?v=127';
-import {bodyShape} from './impact-physics.mjs?v=127';
-import {SHED,UNDER,GATE,SPARE,LAUNDRY,HIDES} from './finale-plan.mjs?v=127';
-import {POOL} from './riot.mjs?v=127';
-import {BRIDGE_STATE} from './bridge-state.mjs?v=127';
+import {drawVehicleExplosion} from './vehicle-health.mjs?v=128';
+import {bodyShape} from './impact-physics.mjs?v=128';
+import {SHED,UNDER,GATE,SPARE,LAUNDRY,HIDES} from './finale-plan.mjs?v=128';
+import {POOL} from './riot.mjs?v=128';
+import {BRIDGE_STATE} from './bridge-state.mjs?v=128';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const mine=g=>g.story?.two?.finale||null;
 const near=(a,p,r)=>p.x>a.left-r&&p.x<a.right+r&&p.y>a.top-r&&p.y<a.bottom+r;
@@ -74,8 +74,8 @@ export function drawBeastFolk(c,g,person,area){
 }
 // A lick of flame from each exhaust, and enough light to see it by.
 export function drawBeastFlames(c,g){
- const b=g.beast;if(!b?.flames.length)return;const r=g.rs3;for(const f of b.flames){const u=f.age/f.span,k=Math.sin(Math.min(1,u*1.7)*PI*.5)*(1-u)**.6*f.power,x=r.x-Math.cos(r.a)*48,y=r.y-Math.sin(r.a)*48;c.night?.powered(()=>{c.night.point(x-Math.cos(r.a)*34,y-Math.sin(r.a)*34,300*k+40,'#ff9a3c',Math.min(1,k*1.25));c.night.glow(x-Math.cos(r.a)*18,y-Math.sin(r.a)*18,70*k,'#ffb04a',k*.8);});
-  c.save();c.translate(x,y);c.rotate(r.a+PI);for(const s of [-9,9]){for(const [len,wid,col] of [[62,11,'#f2662a'],[44,7.5,'#ffae3c'],[25,4.4,'#fff2b8']]){const l=len*k*(.86+.24*Math.sin(f.age*90+s)),v=wid*k;c.globalAlpha=.94;c.fillStyle=col;c.beginPath();c.moveTo(0,s-v*.6);c.quadraticCurveTo(l*.5,s-v,l,s+Math.sin(f.age*70+s)*3);c.quadraticCurveTo(l*.5,s+v,0,s+v*.6);c.fill();}}c.restore();}
+ const b=g.beast;if(!b?.flames.length)return;const r=g.rs3;for(const f of b.flames){const u=f.age/f.span,k=Math.sin(Math.min(1,u*1.7)*PI*.5)*(1-u)**.6*f.power,x=r.x-Math.cos(r.a)*(f.back||48),y=r.y-Math.sin(r.a)*(f.back||48);c.night?.powered(()=>{c.night.point(x-Math.cos(r.a)*34,y-Math.sin(r.a)*34,300*k+40,'#ff9a3c',Math.min(1,k*1.25));c.night.glow(x-Math.cos(r.a)*18,y-Math.sin(r.a)*18,70*k,'#ffb04a',k*.8);});
+  c.save();c.translate(x,y);c.rotate(r.a+PI);for(const s of [-(f.wide||9),f.wide||9]){for(const [len,wid,col] of [[62,11,'#f2662a'],[44,7.5,'#ffae3c'],[25,4.4,'#fff2b8']]){const l=len*k*(.86+.24*Math.sin(f.age*90+s)),v=wid*k;c.globalAlpha=.94;c.fillStyle=col;c.beginPath();c.moveTo(0,s-v*.6);c.quadraticCurveTo(l*.5,s-v,l,s+Math.sin(f.age*70+s)*3);c.quadraticCurveTo(l*.5,s+v,0,s+v*.6);c.fill();}}c.restore();}
 }
 
 // ---- Over the top of the dark --------------------------------------------------------------
@@ -99,11 +99,19 @@ export function drawFinaleOver(c,g,person,body,time=0){
  // Where it is safe to stand, once they are looking for it.
  if(p==='yard')for(const [i,h] of HIDES.entries()){if(i===0||i!==q.state.hide+1)continue;c.save();c.globalAlpha=.34+.12*Math.sin(time*4);c.strokeStyle='#ff9fc4';c.lineWidth=2.5;c.setLineDash([7,8]);c.beginPath();c.ellipse(h.x,h.y,h.r,h.r*.8,time*.3,0,TAU);c.stroke();c.restore();}
  const t=q.torch;if(t){if(t.t!==undefined&&t.t!==null){const l=lamp(t.t);torchBeam(c,l,t,t.r);}else for(const w of q.actors)if(w.torch)torchBeam(c,{x:w.x+Math.cos(w.a)*12,y:w.y+Math.sin(w.a)*12},t,t.r*.72,.8);}
+ if(p==='smash'&&!q.gateDown)coming(c,g.rs3,time);
  if(['busted','smash'].includes(p)&&!q.gateDown&&q.cracks>0)cracks(c,q,time);
  for(const b of q.bits)if(b.z>=60)bit(c,b);
  for(const b of q.blasts)drawVehicleExplosion(c,{pose:{x:b.x,y:b.y,a:0},x:b.x,y:b.y,age:b.age*1.6});
  for(const b of q.bursts)star(c,b);
  if(q.airborne&&q.j)flying(c,g,q,body);
+}
+// Before she is on the screen, her lights are.
+function coming(c,r,time){
+ const x=r.x,y=r.y+40,l=Math.min(420,GATE.y-y),n=420;if(l<8)return;c.save();c.globalCompositeOperation='lighter';c.beginPath();c.rect(x-260,y-90,520,l+90);c.clip();
+ for(const [s,w,a] of [[-14,34,.5],[14,34,.5],[0,120,.3]]){const b=c.createLinearGradient(0,y,0,y+n);b.addColorStop(0,`rgba(255,249,226,${a})`);b.addColorStop(.5,`rgba(255,244,210,${a*.45})`);b.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=b;c.beginPath();c.moveTo(x+s-9,y);c.lineTo(x+s+9,y);c.lineTo(x+s*2.4+w,y+n);c.lineTo(x+s*2.4-w,y+n);c.fill();}
+ for(const s of [-19,-11,-4,4,11,19]){const f=16+Math.sin(time*30+s)*2,o=c.createRadialGradient(x+s,y-14,0,x+s,y-14,f);o.addColorStop(0,'rgba(255,255,250,.95)');o.addColorStop(.3,'rgba(255,248,220,.5)');o.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=o;c.beginPath();c.arc(x+s,y-14,f,0,TAU);c.fill();}
+ c.restore();
 }
 // Six floodlights, one gate, and not quite enough gate.
 function cracks(c,q,time){
@@ -113,10 +121,12 @@ function cracks(c,q,time){
  c.globalAlpha=k;box(c,x-1.6+jig,y-78,3.4,80,'#fff8de',0);for(const u of [-68,-51,-34,-17,17,34,51,68])box(c,x+u+jig,y-74,1.1,72,'#ffe9b0aa',0);box(c,x-76,y+1,152,3.6,'#fff4cf',0);const o=c.createRadialGradient(x,y-34,4,x,y-34,120);o.addColorStop(0,'rgba(255,248,220,.65)');o.addColorStop(1,'rgba(255,240,190,0)');c.fillStyle=o;c.beginPath();c.arc(x,y-34,120,0,TAU);c.fill();c.restore();
 }
 // Bits of gate either side of where the gate was.
-export function drawGateWreck(c,G){for(const s of [-1,1]){c.save();c.translate(G.x+s*(G.half-7),G.y-20);c.rotate(s*.34);shape(c,[[-9,-44],[10,-52],[13,18],[-3,24],[-13,2]],'#2f3a43');shape(c,[[-6,-40],[7,-46],[10,14],[-2,19],[-9,0]],'#5a6a75');line(c,-7,-18,9,-22,'#3b4750',4);line(c,-8,4,10,0,'#3b4750',4);c.restore();}line(c,G.x-G.half,G.y+5,G.x+G.half,G.y+5,'#59626a',3);}
+// At first they are still a gate. Then they are bent, and then they are out of the way.
+export function drawGateWreck(c,G,k=1){for(const s of [-1,1]){const o=1-k;c.save();c.translate(G.x+s*(G.half*(.5+.5*k)-7*k),G.y-20-16*o);c.rotate(s*(.34*k+.5*Math.sin(k*PI)));c.scale(1+1.9*o,1+.12*o);shape(c,[[-9,-44],[10,-52],[13,18],[-3,24],[-13,2]],'#2f3a43');shape(c,[[-6,-40],[7,-46],[10,14],[-2,19],[-9,0]],'#5a6a75');line(c,-7,-18,9,-22,'#3b4750',4);line(c,-8,4,10,0,'#3b4750',4);c.restore();}line(c,G.x-G.half,G.y+5,G.x+G.half,G.y+5,'#59626a',3);}
 export function finaleLights(n,g){
  const q=mine(g);if(!q||g.interior)return;n.powered(()=>{
   for(const b of q.beams())n.point(b.x,b.y,b.r*1.9,'#e9f1ff',.86);const t=q.torch;if(t)n.point(t.x,t.y,150,'#fff4d6',1);
+  if(q.phase==='smash'&&!q.gateDown){const r=g.rs3;for(const [d,rad,k] of [[70,150,1],[200,200,.95],[340,220,.7]])n.point(r.x,r.y+d,rad,'#fff3d0',k);}
   if(['busted','smash'].includes(q.phase)&&!q.gateDown&&q.cracks>0){n.point(GATE.x,GATE.y+60,240*q.cracks,'#fff0c4',.95*q.cracks);n.point(GATE.x,GATE.y-90,260,'#fff0c4',q.cracks);}
   for(const b of q.bursts){const u=b.t/b.span;n.point(b.x,b.y,b.r*2.9,b.color,(1-u)*.42);}for(const b of q.blasts)n.point(b.x,b.y,320,'#ffb35a',.62*clamp(1.3-b.age));
   if(q.phase==='push'&&q.roll){n.point(SHED.cx,SHED.line+30,150,'#cfdcff',.36);}

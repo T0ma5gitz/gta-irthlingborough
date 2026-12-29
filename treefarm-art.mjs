@@ -1,12 +1,14 @@
 // The Christmas tree farm: rows of firs, cut trees with prices on, cocoa, a
 // fire to stand round, and a maze with a decorated tree in the middle.
+import {EAST_SIGNS,FARM_POLES} from './east-props.mjs?v=128';
+import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {winter} from './season.mjs?v=112';
 import {FARMYARD,LODGE,TREE_BARN,COCOA,FIRE,NETTER,TRACTOR,FARM_CARS,LOGS,SALE,ROWS,FAR_ROWS,MAZE,HEDGES,FARM_RAILS} from './yards-plan.mjs?v=112';
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,tarmac,block,pane,car,signBoard} from './east-kit.mjs?v=127';
-import {standing} from './power-art.mjs?v=127';
-import {festoon} from './pod-art.mjs?v=127';
-import {firTree} from './christmas.mjs?v=127';
+import {standing} from './power-art.mjs?v=128';
+import {festoon} from './pod-art.mjs?v=128';
+import {firTree} from './christmas.mjs?v=128';
 const TAU=Math.PI*2,F=FARMYARD,at=(c,x,y,a,f)=>{c.save();c.translate(x,y);c.rotate(a);f();c.restore();};
 export function drawTreeFarmGround(c,a){
  if(!seen(F,a,60))return;
@@ -63,7 +65,9 @@ export function drawTreeFarmActors(c,g,a,time){
  for(let i=0;i<7;i++){const u=x-11+i*3.7,s=17+Math.sin(t*(7+i)+i*2)*7-Math.abs(i-3)*3;shape(c,[[u-6,y+3],[u-3,y-s*.6],[u+Math.sin(t*6+i)*3,y-s*1.5],[u+4,y-s*.5],[u+6,y+3]],['#ff7a22','#ffb53c','#ffe08a'][i%3]);}
  for(let i=0;i<6;i++){const k=(t*.45+i/6)%1;c.globalAlpha=(1-k)*.9;dot(c,x+Math.sin(i*3+t*2)*11*k+(i%3-1)*6,y-18-k*58,1.5,'#ffcf6a');c.globalAlpha=1;}
 }
-const POLES=[[11160,5930],[11396,5922],[11640,5936],[11826,6012],[11738,6158],[11528,6162]];
+const POLES=FARM_POLES.map(p=>[p.x,p.y]);
+// A string of lights needs a pole at each end.
+const hung=(g,i)=>!g.scenery.gone(FARM_POLES[i])&&!g.scenery.gone(FARM_POLES[(i+1)%POLES.length]);
 export function drawTreeFarmForeground(c,g,a,time){
  if(!seen({x:F.x-20,y:F.y-60,w:F.w+40,h:F.h+80},a,60))return;const t=c.still?0:time,cap=winter?g.clock.light.wet:0,lit=g.clock.light.dark>.2&&!BLACKOUT.on;
  const rail=s=>{const flat=s.a.y===s.b.y,lo=flat?Math.max(s.a.x,a.left-40):Math.max(s.a.y,a.top-40),hi=flat?Math.min(s.b.x,a.right+40):Math.min(s.b.y,a.bottom+40);if(lo>=hi)return;if(flat){for(const v of [-14,-6]){line(c,lo,s.a.y+v,hi,s.a.y+v,'#6d4f35',4);line(c,lo,s.a.y+v-1,hi,s.a.y+v-1,'#a07a52',2);}for(let u=Math.ceil(lo/46)*46;u<=hi;u+=46){box(c,u-3,s.a.y-20,6,22,'#7d5c3c',1);}if(cap>.05){c.globalAlpha=cap;line(c,lo,s.a.y-16,hi,s.a.y-16,'#f6fafc',2.4);c.globalAlpha=1;}}else{line(c,s.a.x,lo-12,s.a.x,hi-12,'#6d4f35',5);line(c,s.a.x-1,lo-13,s.a.x-1,hi-13,'#a07a52',2.4);for(let v=Math.ceil(lo/46)*46;v<=hi;v+=46)box(c,s.a.x-3,v-20,6,22,'#7d5c3c',1);}};
@@ -77,14 +81,14 @@ export function drawTreeFarmForeground(c,g,a,time){
   // The way in.
   const x=m.x+m.cell*1.5;for(const s2 of [-1,1]){box(c,x+s2*34-4,m.y-62,8,66,'#7d5c3c',1);}box(c,x-46,m.y-78,92,24,'#c3935c',3);box(c,x-43,m.y-75,86,18,'#23503b',2);words(c,'THE MAZE',x,m.y-65.6,13,'#ffe2a4');box(c,x+44,m.y-34,78,17,'#f6f1e3',1);box(c,x+80,m.y-18,4,20,'#7d5c3c',1);words(c,'LOST? SHOUT.',x+83,m.y-25,8,'#c8322a',74);}
  // Bulbs strung from pole to pole over the yard.
- for(const [x,y] of POLES)if(about({x,y},a,20,100)){box(c,x-2.5,y-78,5,80,'#6d4f35',1);dot(c,x,y-79,3.4,'#a07a52');}
- for(const [i,p0] of POLES.entries()){const p1=POLES[(i+1)%POLES.length];if(Math.max(p0[0],p1[0])>a.left&&Math.min(p0[0],p1[0])<a.right&&Math.max(p0[1],p1[1])>a.top&&Math.min(p0[1],p1[1])-90<a.bottom)festoon(c,p0[0],p0[1]-78,p1[0],p1[1]-78,14,t,lit);}
+ for(const p of FARM_POLES)if(about(p,a,20,100))sceneryLayer(c,g.scenery,p,c=>{const {x,y}=p;box(c,x-2.5,y-78,5,80,'#6d4f35',1);dot(c,x,y-79,3.4,'#a07a52');});
+ for(const [i,p0] of POLES.entries())if(hung(g,i)){const p1=POLES[(i+1)%POLES.length];if(Math.max(p0[0],p1[0])>a.left&&Math.min(p0[0],p1[0])<a.right&&Math.max(p0[1],p1[1])>a.top&&Math.min(p0[1],p1[1])-90<a.bottom)festoon(c,p0[0],p0[1]-78,p1[0],p1[1]-78,14,t,lit);}
  for(const s of FARM_RAILS.slice(1))rail(s);
- signBoard(c,10824,5974,176,'CHRISTMAS TREES','NEARLY ALL OF THEM GREEN',{face:'#23503b',ink:'#ffe2a4',trim:'#c3935c',h:52,size:17});
+ sceneryLayer(c,g.scenery,EAST_SIGNS.farm,c=>signBoard(c,10824,5974,176,'CHRISTMAS TREES','NEARLY ALL OF THEM GREEN',{face:'#23503b',ink:'#ffe2a4',trim:'#c3935c',h:52,size:17}));
 }
 export function treeFarmLights(n,g,a,time){
  if(!seen(F,a,300))return;const warm='#ffd08a',k=.9+Math.sin(time*9)*.06+Math.sin(time*14.3)*.05;n.point(FIRE.x,FIRE.y,210*k,'#ff9b45',.9);n.glow(FIRE.x,FIRE.y-14,60,'#ffb45a',.7*k);
- for(const [i,p] of POLES.entries()){const q=POLES[(i+1)%POLES.length];n.point((p[0]+q[0])/2,(p[1]+q[1])/2,170,warm,.42);n.glow((p[0]+q[0])/2,(p[1]+q[1])/2-66,120,'#ffd27a',.18,40);}
+ for(const [i,p] of POLES.entries())if(hung(g,i)){const q=POLES[(i+1)%POLES.length];n.point((p[0]+q[0])/2,(p[1]+q[1])/2,170,warm,.42);n.glow((p[0]+q[0])/2,(p[1]+q[1])/2-66,120,'#ffd27a',.18,40);}
  n.point(LODGE.x+93,LODGE.y+LODGE.h+24,140,warm,.55);for(const p of LODGE.panes)n.glow(p.x+20,p.y+11,40,'#ffc873',.55);n.point(COCOA.x+52,COCOA.y+66,110,warm,.4);n.point(10900,5930,170,warm,.5);n.point(TREE_BARN.x+93,TREE_BARN.y+TREE_BARN.h+20,150,warm,.7);
  const m=MAZE;n.point(m.x+m.cell*1.5,m.y-10,130,warm,.8);n.point(m.tree.x,m.tree.y-30,190,'#ffdca0',.95);n.glow(m.tree.x,m.tree.y-60,80,'#ffd9a0',.3,130);for(const [u,v] of [[1,2],[6,1.4],[2,8],[6.6,7.6],[4,3],[.8,5.4],[7.2,4.6],[4.4,9]])n.point(m.x+u*m.cell,m.y+v*m.cell,120,warm,.55);
 }
