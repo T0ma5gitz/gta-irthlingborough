@@ -9,8 +9,8 @@ import {DAD_HISTORY} from './the-sting.mjs?v=133';
 import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=130';
 import {HOME,CHURCH_DOOR,REPAIR,POLICE_DOOR,MARKET_DOOR,CLUB_GATE,REC} from './borough-layout.mjs?v=128';
 import {VEHICLE_NOTES} from './home-garage.mjs?v=133';
-import {progressionPage,recordsPage,mapsPage,controlsPage,whereabouts,safe,row,para,back} from './phone-pages.mjs?v=133';
-import {openFresh} from './phone-fresh.mjs?v=133';
+import {progressionPage,recordsPage,mapsPage,controlsPage,whereabouts,safe,row,para,back} from './phone-pages.mjs?v=134';
+import {openFresh} from './phone-fresh.mjs?v=134';
 import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=128';
 function displayRows(timeOfDay,touch){
  const rows=[['foot','On-foot camera',cameras.foot],['vehicle','In-vehicle camera',cameras.vehicle],['time','Time of Day',timeOfDay],['touch','Touch controls',touch?'on':'off']];

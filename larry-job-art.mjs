@@ -5,7 +5,7 @@ import {cover} from './season.mjs?v=112';
 import {STACKS} from './stacks-art.mjs?v=127';
 import {drawForklift} from './lorry-art.mjs?v=133';
 import {digger} from './larry-art.mjs?v=133';
-import {SAND,SIGN,GATES,BOSS_CAR,MARK,LARRY_SAT} from './larry-job-plan.mjs?v=133';
+import {SAND,SIGN,GATES,BOSS_CAR,MARK,LARRY_SAT} from './larry-job-plan.mjs?v=134';
 import {drawJobRing,jobDone,jobWaiting} from './odd-jobs-two.mjs?v=133';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
 const SHADOW='#14233255',WHEEL='#22282d',PAINT='#efb52f',DARK='#b9801a';
@@ -41,7 +41,7 @@ function sign(c){
  words(c,'NO VEHICLES.',x,y-14,16,'#a8372c',116);words(c,'BECAUSE OF LARRY.',x,y+8,11.5,'#26303a',116);snow(c,x-66,y-35,132,5,2);
 }
 function bay(c){
- const {x,y}=BOSS_CAR;c.save();c.globalAlpha*=.9;c.strokeStyle='#f1ede0';c.lineWidth=3;c.strokeRect(x-36,y-58,72,116);words(c,'RESERVED.',x,y+68,11,'#f1ede0',70);words(c,'BOSS.',x,y+83,13,'#f1ede0',70);c.restore();
+ const {x,y}=BOSS_CAR;c.save();box(c,x-50,y-93,100,165,'#cfc3ae',7);box(c,x-45,y-88,90,166,'#5b6076',4);c.globalAlpha*=.9;c.strokeStyle='#f1ede0';c.lineWidth=3;c.beginPath();c.moveTo(x-36,y+58);c.lineTo(x-36,y-54);c.lineTo(x+36,y-54);c.lineTo(x+36,y+58);c.stroke();words(c,'RESERVED.',x,y-77,11,'#f1ede0',76);words(c,'BOSS.',x,y-63,13,'#f1ede0',76);c.restore();
 }
 // ---- Plant and machinery -------------------------------------------------------------
 const lamp=(c,x,y,time,n)=>{const on=Math.sin(time*11+n*2)>0;dot(c,x,y,4.6,'#7a3f0a');dot(c,x,y,3.6,on?'#ffd27a':'#e07a1c');};

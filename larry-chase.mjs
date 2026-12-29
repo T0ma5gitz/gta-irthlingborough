@@ -2,17 +2,21 @@
 // dumper truck and a road roller behind, and nobody going to be told.
 import {boxNear,boxesTouch,FORK,forkShapes,COVER} from './larry-plan.mjs?v=128';
 import {footRoute,clearFootSegment} from './foot-route.mjs?v=96';
-import {CHASE_SAYS,BUMPED,MY_CAR,FORM,STUCK,SMASHED,PASSING} from './larry-job-script.mjs?v=133';
-import {ARRIVALS} from './larry-job-plan.mjs?v=133';
-import {hand,stroll} from './larry-site.mjs?v=133';
+import {CHASE_SAYS,BUMPED,MY_CAR,FORM,STUCK,SMASHED,PASSING} from './larry-job-script.mjs?v=134';
+import {ARRIVALS} from './larry-job-plan.mjs?v=134';
+import {hand,stroll} from './larry-site.mjs?v=134';
 const PI=Math.PI,TAU=PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export const TOP=118,LONG=46,LATEST=74;
 const body=m=>({x:m.x,y:m.y,a:m.a,w:m.length,h:m.width});
 export class Chase{
- constructor(job,g){
-  this.job=job;this.site=job.site;this.g=g;this.t=0;this.trail=[{x:g.actor.x,y:g.actor.y}];this.smashed=0;this.told=0;this.quiet=0;this.passed=0;this.bump=0;this.jolt=0;this.crossed=new Set();
+ // On foot first: they come for him whether he has found the forklift or not.
+ constructor(job,g,foot=false){
+  this.foot=foot;this.job=job;this.site=job.site;this.g=g;this.t=0;this.trail=[{x:g.actor.x,y:g.actor.y}];this.smashed=0;this.told=0;this.quiet=0;this.passed=0;this.bump=0;this.jolt=0;this.crossed=new Set();
   for(const m of this.site.machines)Object.assign(m,{k:0,think:0,back:0,stuck:0,lost:0,sway:Math.random()*6});
  }
+ get prey(){return this.foot?this.g.player:this.site.fork;}
+ // He is aboard. Now it is fair.
+ mount(){const f=this.site.fork;this.foot=false;this.t=0;this.trail=[{x:f.x,y:f.y}];for(const m of this.site.machines)Object.assign(m,{k:0,think:0,lost:0,back:0});}
  who(id){return this.job.actor(id);}
  say(id,text,secs=2,force=false){if(this.job.line&&!force||this.job.chat.length&&!force)return false;if(force)this.job.chat=[];this.job.say(this.who(id),text,secs);return true;}
  talk(lines){if(this.job.line||this.job.chat.length)return false;lines.forEach(([who,text],i)=>this.job.tell(this.who(who),text,1.9,i?.15:0));return true;}
@@ -58,21 +62,21 @@ export class Chase{
  }
  // ---- Theirs ----------------------------------------------------------------
  step(dt){
-  const g=this.g,f=this.site.fork,s=this.site;this.t+=dt;this.bump=Math.max(0,this.bump-dt);if(dist(this.trail.at(-1),f)>12)this.trail.push({x:f.x,y:f.y});
+  const g=this.g,f=this.prey,s=this.site;this.t+=dt;this.bump=Math.max(0,this.bump-dt);if(dist(this.trail.at(-1),f)>12)this.trail.push({x:f.x,y:f.y});
   for(const m of s.machines)this.pursue(m,dt);
-  this.untangle();
+  this.untangle();if(this.foot)return;
   for(const [i,[at,lines]] of CHASE_SAYS.entries())if(this.t>at&&!this.crossed.has(i)&&this.t<at+7&&this.talk(lines))this.crossed.add(i);
   // Everybody else thinks it is a normal Tuesday.
   this.passed-=dt;if(this.passed<=0&&!this.job.shout)for(const w of s.yard)if(!w.greeted&&dist(w,f)<130){w.greeted=true;this.passed=3;this.job.shout={actor:w,text:PASSING[this.told++%PASSING.length],left:1.9,wait:0};break;}
  }
  pursue(m,dt){
-  const g=this.g,f=this.site.fork,s=this.site;m.sway+=dt;
+  const g=this.g,f=this.prey,s=this.site;m.sway+=dt;if(m.empty)return;if(this.foot&&(m.warm=(m.warm||0)+dt)<.7)return;
   if(m.sunk){m.speed=0;m.spin=(m.spin||0)+dt;if(m.sunk<12){m.sunk+=dt;if(Math.random()<dt*9)s.dig({x:m.x-Math.cos(m.a)*38,y:m.y-Math.sin(m.a)*38},m.a+PI,3,140);}return;}
   if(m.back>0){m.back-=dt;m.speed=-46;this.roll(m,m.a,dt);m.beep=(m.beep||0)-dt;if(m.beep<=0){m.beep=.6;s.sound(g,m,'reversing',{rate:m.id==='boss'?1.1:.86,level:.7});}return;}
   // The dumper driver has seen a short cut. It is not a short cut.
   let goal=null;const away=dist(m,f);
-  if(m.id==='w1'&&this.t>8){const p=s.sandNear(m,this.t>17?420:210);if(p&&dist(p,f)>90){goal=p;if(dist(m,p)<34){m.sunk=.01;m.a=m.a;s.dig(p,m.a,30,150);s.sound(g,m,'sandThump');g.emit('quake',{power:3});STUCK.forEach(([who,text],i)=>this.job.tell(this.who(who),text,1.8,i?.1:0));return;}}}
-  if(m.id==='w2'&&this.t>5.5&&!s.car.crushed&&s.car.visible!==false&&dist(m,s.car)<900)goal=s.car;
+  if(!this.foot&&m.id==='w1'&&this.t>8){const p=s.sandNear(m,this.t>17?420:210);if(p&&dist(p,f)>90){goal=p;if(dist(m,p)<34){m.sunk=.01;m.a=m.a;s.dig(p,m.a,30,150);s.sound(g,m,'sandThump');g.emit('quake',{power:3});STUCK.forEach(([who,text],i)=>this.job.tell(this.who(who),text,1.8,i?.1:0));return;}}}
+  if(!this.foot&&m.id==='w2'&&this.t>5.5&&!s.car.crushed&&s.car.visible!==false&&dist(m,s.car)<900)goal=m.y>3872&&Math.abs(m.x-s.car.x)>46?{x:s.car.x,y:3892,short:true}:s.car;
   const gap=m.gap,far=away>560;if(!goal){
    m.think-=dt;const last=this.trail.length-1;
    if(m.think<=0){m.think=.3;let best=m.k;for(let k=last;k>m.k;k-=2)if(clearFootSegment(m,this.trail[k],(x,y,r)=>this.solid(x,y,r),24)){best=k;break;}m.k=Math.min(last,best);}
@@ -80,8 +84,8 @@ export class Chase{
   }
   const want=Math.atan2(goal.y-m.y,goal.x-m.x)+Math.sin(m.sway*1.7)*.05,off=turn(want-m.a);
   // Always nearly catching him. Never quite.
-  const top=far?190:away>330?128:112,sp=goal===s.car||s.sands.includes(goal)?120:away<gap*.85&&Math.abs(turn(Math.atan2(f.y-m.y,f.x-m.x)-m.a))<1.2?-52:clamp((away-gap)*1.5,0,top);
-  m.speed+=clamp(sp-m.speed,-190*dt,90*dt);const was={x:m.x,y:m.y};this.roll(m,m.a+clamp(off,-2.2*dt,2.2*dt),dt,m.speed<0?1:Math.max(.25,Math.cos(off)),want);
+  const top=this.foot?Math.min(230,90+Math.max(0,this.t-7)*10):far?190:away>330?128:112,sp=this.foot?(g.access.sequence?0:top):goal===s.car||goal.short||s.sands.includes(goal)?120:away<gap*.85&&Math.abs(turn(Math.atan2(f.y-m.y,f.x-m.x)-m.a))<1.2?-52:clamp((away-gap)*1.5,0,top);
+  m.speed+=clamp(sp-m.speed,-190*dt,(this.foot?58:90)*dt);const was={x:m.x,y:m.y};this.roll(m,m.a+clamp(off,-2.2*dt,2.2*dt),dt,m.speed<0?1:Math.max(.25,Math.cos(off)),want);
   m.steer=clamp(off*1.4,-1,1)*-1;if(m.speed>30&&dist(was,m)<m.speed*dt*.2){m.lost+=dt;if(m.lost>.8){m.lost=0;m.back=.7;m.think=0;}}else m.lost=0;
  }
  roll(m,a,dt,k=1){
@@ -94,13 +98,15 @@ export class Chase{
   const g=this.g,f=this.site.fork,list=this.site.machines;
   for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j],d=dist(a,b)||1,n=72-d;if(n>0){const ux=(a.x-b.x)/d,uy=(a.y-b.y)/d;if(!a.sunk)this.shove(a,ux*n*.5,uy*n*.5);if(!b.sunk)this.shove(b,-ux*n*.5,-uy*n*.5);}}
   for(const m of list){
-   const shapes=forkShapes(f,false),hit=shapes.some(b=>boxesTouch(b,body(m)));if(!hit)continue;const d=dist(m,f)||1,ux=(m.x-f.x)/d,uy=(m.y-f.y)/d;
+   const shapes=forkShapes(f,false),hit=!m.empty&&shapes.some(b=>boxesTouch(b,body(m)));if(!hit)continue;const d=dist(m,f)||1,ux=(m.x-f.x)/d,uy=(m.y-f.y)/d;if(this.foot){this.shove(m,ux*4,uy*4);continue;}
    if(m.sunk){const q={x:f.x-ux*3,y:f.y-uy*3,a:f.a};if(!this.touching(q)){f.x=q.x;f.y=q.y;}}else if(!this.shove(m,ux*5,uy*5)){const q={x:f.x-ux*4,y:f.y-uy*4,a:f.a};if(!this.touching(q)){f.x=q.x;f.y=q.y;}}
    f.speed*=.9;Object.assign(g.player,{x:f.x,y:f.y});
    if(!this.bump&&!m.sunk){this.bump=2.4;m.speed=0;m.back=.95;m.beep=.05;this.jolt=.7;g.emit('a2Sound',{kind:'clank'});g.emit('quake',{power:5});this.say(m.who,BUMPED[this.told++%BUMPED.length],1.9,!this.job.chat.length);}
   }
  }
  shove(m,x,y){if(this.solid(m.x+x,m.y+y,20)&&!this.solid(m.x,m.y,20))return false;m.x+=x;m.y+=y;return true;}
+ // Whoever has just run into him, if anybody has.
+ nab(){const q=this.g.player;return this.site.machines.find(m=>!m.empty&&!m.sunk&&boxNear(body(m),q.x,q.y,17))||null;}
  // ---- The end of it ----------------------------------------------------------
  slots(){const f=this.site.fork,out=[];for(let i=0;i<8;i++){const a=i*TAU/8;let ok=true;for(const d of [70,110,150])if(this.solid(f.x+Math.cos(a)*d,f.y+Math.sin(a)*d,27))ok=false;if(ok)out.push(a);}return out;}
  get ripe(){if(this.t<LONG||this.job.line&&this.t<LATEST-6)return false;const n=this.slots().length;return n>=6||this.t>LATEST-12&&n>=4||this.t>LATEST;}

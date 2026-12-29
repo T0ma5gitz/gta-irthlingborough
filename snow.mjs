@@ -13,7 +13,7 @@ import {bodyShape} from './impact-physics.mjs?v=128';
 import {random,seed} from './summer.mjs?v=103';
 import {ripple} from './rain-art.mjs?v=128';
 import {snowyShrub} from './winter.mjs?v=112';
-import {buildings} from './lighting.mjs?v=133';
+import {buildings} from './lighting.mjs?v=134';
 import {WORLD_WEST} from './world-bounds.mjs?v=71';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;
 const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
@@ -300,7 +300,7 @@ function rolled(p,v,exact){
  m.x=x;m.y=y;m.a=a;m.ca=ca;m.sa=sa;
 }
 // Called by whatever draws a person or an animal, with where they really stand.
-// Somebody on wheels leaves one thin line instead of footprints.
+// Somebody rolling leaves one thin line; the moment he steps, footprints again.
 export function tread(p,x=p.x,y=p.y,size=1,wheels=false){
  if(!scene)return;const m=movers.get(p);
  if(!m){movers.set(p,{x,y,side:1});return;}

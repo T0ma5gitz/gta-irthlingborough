@@ -3,7 +3,7 @@
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export class Errand{
  get phase(){return this.state.phase;}
- enter(phase,g){this.state.phase=phase;this.state.elapsed=0;this.queued=false;this.marks={};this.line=null;this.chat=[];this.begin(g);g.resetDrivingInputs?.(true);g.emit('save');g.emit('lockInput');}
+ enter(phase,g){this.state.phase=phase;this.state.elapsed=0;this.queued=false;this.marks={};this.line=null;this.chat=[];g.family?.heelys?.stop();this.begin(g);g.resetDrivingInputs?.(true);g.emit('save');g.emit('lockInput');}
  // The same, without his hands ever leaving the controls.
  slip(phase,g){this.state.phase=phase;this.state.elapsed=0;this.queued=false;this.marks={};this.fresh=false;g.emit('save');}
  attach(g){this.begin(g,true);}

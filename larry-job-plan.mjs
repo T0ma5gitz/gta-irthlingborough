@@ -3,7 +3,9 @@
 import {COVER} from './larry-plan.mjs?v=128';
 const PI=Math.PI;
 export const LARRY_SAT={x:858,y:438,a:-PI/2},LARRY_UP={x:858,y:482};
-export const SIGN={x:6828,y:3446};
+// Where to leave the car: on the road, well short of the vans.
+export const PARK={x:6862,y:3376};
+export const SIGN={x:6800,y:3446};
 // Shut behind him, right across the way out. Drawn between two posts.
 export const GATES={x0:6936,x1:7224,y:3622,depth:16};
 export const gateHolds=(x,y,r)=>y>3560-r&&y<GATES.y+GATES.depth/2+r&&x>GATES.x0-14-r&&x<GATES.x1+14+r;
@@ -18,9 +20,10 @@ export const MACHINES=[
  {id:'w2',kind:'roller',x:7250,y:3972,a:PI,length:84,width:46,gap:280,who:'w2'}
 ];
 export const ARRIVALS=[{kind:'crane',length:124,width:50,back:156,beep:.8},{kind:'digger',length:104,width:54,back:142,beep:1.14},{kind:'forklift',length:56,width:34,back:118,beep:.96,color:'#3f86b5'},{kind:'forklift',length:56,width:34,back:118,beep:1.3,color:'#c9483c'}];
-export const BOSS_CAR={x:6742,y:3904,a:PI/2,model:'coupe',color:'#7a1f3d'};
+// His own little bay, off the road and nobody else's.
+export const BOSS_CAR={x:6752,y:3778,a:PI/2,model:'coupe',color:'#7a1f3d'};
 export const BEATS=[
- [[6560,4000],[6420,4000]],[[6740,3728],[6500,3700]],[[6345,3640],[6345,3850]],[[6190,3880],[5960,3880]],[[7010,4076],[6880,4086]],[[5850,4110],[6150,4080]],[[7440,3920],[7440,4000]],[[6500,4640],[6640,4760]]
+ [[6560,4000],[6420,4000]],[[6640,3700],[6470,3688]],[[6345,3640],[6345,3850]],[[6190,3880],[5960,3880]],[[7010,4076],[6880,4086]],[[5850,4110],[6150,4080]],[[7440,3920],[7440,4000]],[[6500,4640],[6640,4760]]
 ];
 // Wood, metal, and nothing anybody will miss. x, y, what, which way round.
 export const PILES=[

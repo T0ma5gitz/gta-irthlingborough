@@ -3,7 +3,7 @@
 // question while it is running; when it is over it is thrown away.
 import {INTERIORS} from './interiors.mjs?v=130';
 import {startIncident} from './incident.mjs?v=128';
-import {Errand} from './errand.mjs?v=122';
+import {Errand} from './errand.mjs?v=134';
 import {ISAAC_LINES,ISAAC_SAYS,OVERHEARD_BELOW,LOOKS_AT} from './isaac-script.mjs?v=123';
 import {DO_NOT_PULL,AT_GATE,OUTSIDE_GAP,INSIDE_GAP,VENT_STAND,inCompound,nearPower,NEARLY,FENCE_LINE,YARD_WATCH,YARD_BLOCKS,DOOR,DOOR_SIDE,LEVER_STAND,LANDED,STEVE_AT,DAVE_IN,WALK_OFF,VAN_IN,VAN_OUT,HOP_OUT,WAITING} from './isaac-plan.mjs?v=122';
 import {POWER_GAP,POWER} from './power-plan.mjs?v=122';

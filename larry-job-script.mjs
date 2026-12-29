@@ -30,7 +30,7 @@ export const RANT=[
 export const TELL_OFF=['You shouldn’t be here, kid.','This is for grown-ups only.','Where’s your hard hat?','Does anyone own this child?','Oi. Those Heelys aren’t steel toecap.','No kids on site!','School’s that way.','Mind the forklifts, kid.'];
 export const WELCOME=['Oh, good to have you back, Larry!','Where did you come from, Larry?','Larry! Looking well!','Didn’t they sack you, Larry?','Alright, Larry? Have you lost weight?','There he is! Morning, Larry!','Did you see a kid come through here, Larry?','Nice to see you smiling, Larry.'];
 // ---- The slowest chase there has ever been -----------------------------------
-export const WAITING=[['w1','Seatbelts first.'],['boss','HURRY UP!'],['w2','Check your mirrors.'],['boss','Has anybody got the key?'],['w1','Which one’s reverse?'],['boss','GET AFTER HIM!']];
+export const WAITING=[['boss','GET AFTER HIM!'],['w1','Seatbelts first.'],['boss','HURRY UP!'],['w2','Check your mirrors.'],['w1','Which one’s reverse?']],NABBED='GOT YOU!';
 export const CHASE_SAYS=[
  [1.1,[['boss','FASTER!'],['w1','This IS fast!']]],
  [10.5,[['w2','I’m gaining on him!'],['boss','You’re NOT!']]],

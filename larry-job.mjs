@@ -1,17 +1,17 @@
 // "Don't Lie, Larry": Lewis finds the man he borrowed a job from, and gives it
 // back. Act 2's first odd job. It counts towards nothing but itself.
 import {INTERIORS} from './interiors.mjs?v=130';
-import {Errand} from './errand.mjs?v=122';
+import {Errand} from './errand.mjs?v=134';
 import {Company,seats} from './company.mjs?v=133';
 import {footRoute} from './foot-route.mjs?v=96';
 import {evade} from './pedestrian-hop.mjs?v=128';
 import {GATE,OUTSIDE,FOUNDRY,HOOK,ROOM,ROOM_WATCH,DOORWAY,PARKED,FORK,inWorks,boxNear} from './larry-plan.mjs?v=128';
 import {STOP_DOOR} from './yards-plan.mjs?v=112';
 import {LARRY_JOB,jobWaiting} from './odd-jobs-two.mjs?v=133';
-import {JOB_LINES,JOB_SAYS,JOB_BRUSH,RANT,TELL_OFF,WELCOME,WAITING,AT_WORK} from './larry-job-script.mjs?v=133';
-import {LARRY_SAT,LARRY_UP,MEET,MARK,FORK_HOME,GATES,POST} from './larry-job-plan.mjs?v=133';
-import {Site,hand,stroll,GATES as SHUT} from './larry-site.mjs?v=133';
-import {Chase,Trap,body} from './larry-chase.mjs?v=133';
+import {JOB_LINES,JOB_SAYS,JOB_BRUSH,RANT,TELL_OFF,WELCOME,WAITING,NABBED,AT_WORK} from './larry-job-script.mjs?v=134';
+import {LARRY_SAT,LARRY_UP,PARK,MEET,MARK,FORK_HOME,GATES,POST} from './larry-job-plan.mjs?v=134';
+import {Site,hand,stroll,GATES as SHUT} from './larry-site.mjs?v=134';
+import {Chase,Trap,body} from './larry-chase.mjs?v=134';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const STOP='truck-stop',PHASES=['cafe','come','drive','met','fetch','wear','dressed','double','gates','dash','chase','trap','ufo','out'];
 const FREE=new Set(['drive','fetch','dressed','dash','chase']);
@@ -32,7 +32,7 @@ export class LarryJob extends Errand{
  snapshot(){return {id:this.id,phase:this.phase,said:{...this.state.said}};}
  get mission(){return 0;}
  get identity(){return this.phase;}
- get locked(){return !FREE.has(this.phase)||!!this.company?.holding;}
+ get locked(){return !FREE.has(this.phase)||this.marks.got!=null||!!this.company?.holding;}
  get cinematic(){return !FREE.has(this.phase);}
  get scene(){return null;}
  get dressed(){return WORN.has(this.phase)||this.phase==='wear'&&this.state.elapsed>=.5||this.phase==='ufo'&&!this.marks.off;}
@@ -42,7 +42,7 @@ export class LarryJob extends Errand{
  get solo(){return this.seatLocked;}
  // Big music for a very small top speed.
  get chase(){return this.phase==='chase';}
- get fade(){const e=this.state.elapsed,m=this.marks;if(this.phase==='out'&&m.cut!=null)return e<m.cut+.45?clamp((e-m.cut)/.4):1-clamp((e-m.cut-.6)/.5);return this.fresh?1-clamp(e/.5):0;}
+ get fade(){const e=this.state.elapsed,m=this.marks;if(m.got!=null)return clamp((e-m.got-1.1)/.35);if(this.phase==='out'&&m.cut!=null)return e<m.cut+.45?clamp((e-m.cut)/.4):1-clamp((e-m.cut-.6)/.5);return this.fresh?1-clamp(e/.5):0;}
  actor(who){return who==='me'?null:who==='larry'?this.larry:this.site[who];}
  lines(list,gap=.2,first=gap){list.forEach(([who,text,secs=2.2],i)=>this.tell(this.actor(who),text,secs,i?gap:first));}
 
@@ -59,8 +59,7 @@ export class LarryJob extends Errand{
   if(['fetch','wear','dressed'].includes(p)&&g.interior===ROOM&&(loading||!this.crew.length))this.clockOn();
   if(p==='dressed'&&!loading)this.me(JOB_SAYS.wear,2.2,.15);
   if(['gates','dash'].includes(p))this.wheel(g);
-  if(p==='dash'){this.crew=[];this.site.shut=1;if(loading)this.stand(g,{...MARK});this.runTo=this.site.crew.map(q=>({q,m:this.site.machine(q.id.slice(4))}));}
-  if(p==='chase')this.run=new Chase(this,g);
+  if(p==='dash'){this.crew=[];this.site.shut=1;if(loading)this.stand(g,{...MARK});this.scramble(g);this.run=new Chase(this,g,true);this.told2=0;this.wait=.1;}
   if(p==='trap'){this.trap=new Trap(this.run);this.line=null;this.chat=[];this.shout=null;}
   if(p==='out'){this.site.shut=1;if(loading){Object.assign(this.larry,{x:7040,y:4010,interior:null});this.stand(g,{x:7056,y:4046,a:-PI/2});this.marks.cut=-9;this.site.shut=1;this.site.crew.forEach((q,i)=>Object.assign(q,{x:7196+i*30,y:3960+i*20}));}}
  }
@@ -71,7 +70,21 @@ export class LarryJob extends Errand{
  // His way out, such as it is: parked, keys in, facing a very nice car.
  wheel(g){
   const s=this.site;if(s.fork)this.unpark(g);s.fork=Object.assign({x:0,y:0,key:'street-forklift',type:'traffic',model:'forklift',color:'#efb52f',name:'Forklift',temporary:true,mission:true,hp:100},FORK_HOME,{speed:0,vx:0,vy:0,steer:0,raise:0,empty:true});
-  if(!g.access.cars.includes(s.fork))g.access.cars.push(s.fork);for(const m of s.machines)Object.assign(m,m.home,{speed:0,empty:true,sunk:0,back:0});s.machines=s.machines.filter(m=>m.home);
+  if(!g.access.cars.includes(s.fork))g.access.cars.push(s.fork);for(const m of s.machines)Object.assign(m,m.home,{speed:0,empty:true,sunk:0,back:0,warm:0});s.machines=s.machines.filter(m=>m.home);
+ }
+ // Who runs to what, and the way there that does not go through the others.
+ scramble(g){
+  const s=this.site;this.runTo=s.crew.map(q=>{
+   const m=s.machine(q.id.slice(4)),to={x:m.x+Math.cos(m.a+PI/2)*(m.width/2+15),y:m.y+Math.sin(m.a+PI/2)*(m.width/2+15)},solid=(x,y,r)=>s.machines.some(o=>boxNear(body(o),x,y,r))||s.wall(g,x,y,r);
+   q.fist=0;q.lift=0;return {q,m,path:footRoute(q,to,solid,11,14,900)||[to],t:0,from:null};});
+ }
+ // Straight there, up, in, and off. True while anybody is still on foot.
+ boarding(dt,g){
+  const s=this.site;for(const r of this.runTo||[]){const {q,m}=r;if(r.in)continue;
+   if(r.path.length){if(stroll(q,r.path[0],m.who==='boss'?185:172,dt))r.path.shift();continue;}
+   r.from??={x:q.x,y:q.y};r.t+=dt;const f=clamp(r.t/.26);q.x=r.from.x+(m.x-r.from.x)*f;q.y=r.from.y+(m.y-r.from.y)*f;q.lift=Math.sin(f*PI)*13;
+   if(f>=1){r.in=true;Object.assign(q,{visible:false,lift:0});m.empty=false;s.sound(g,m,'starter',{rate:m.id==='boss'?1.1:.8,level:.6});}}
+  return !!this.runTo?.some(r=>!r.in);
  }
  unpark(g){
   const v=this.site?.fork;if(!v)return;const i=g.access.cars.indexOf(v);if(i>=0)g.access.cars.splice(i,1);g.impacts.clear(v);g.collisionFX.clear(v);
@@ -108,16 +121,18 @@ export class LarryJob extends Errand{
   const v={story:true,act:2,mission:0,oddJob:true,missionTitle:LARRY_JOB,totalSteps:4,kind:'interact'},p=this.phase,exit=()=>({...INTERIORS[g.interior].exit,room:g.interior});
   if(p==='drive'){
    const n={...v,step:1,progress:.1,title:'Take Larry to Nene Works.'};if(g.interior)return {...n,hint:'He needs his job back.',...exit()};
-   if(inWorks(g.player)&&!g.riding)return {...n,hint:'Wait for Larry.',x:MEET.larry.x,y:MEET.larry.y+10};
-   if(g.riding&&!fits(g.actor))return {...n,hint:'Get something with room for two.',x:OUTSIDE.x,y:OUTSIDE.y-60};
-   return {...n,hint:dist(g.mapActor,GATE)<900?'No vehicles past the gate. Park up and walk in.':g.riding?'Over the bridge, then south to the works.':'You’ll want something with two seats.',x:OUTSIDE.x,y:OUTSIDE.y};
+   if(!g.riding&&(inWorks(g.player)||dist(g.player,GATE)<620))return {...n,title:'Take Larry inside.',hint:inWorks(g.player)&&dist(g.player,MEET.larry)<60?'Wait for Larry.':'On foot. Through the gap in the vans.',x:MEET.larry.x,y:MEET.larry.y};
+   if(!g.riding||!fits(g.actor)){const v=this.lift(g),hint=g.riding?'Get something with room for two.':'You’ll want something with two seats.';return v?{...n,hint,kind:'car',x:v.x,y:v.y}:{...n,hint,x:PARK.x,y:PARK.y};}
+   return {...n,hint:dist(g.mapActor,GATE)<900?'No vehicles past the gate. Pull up here.':'Over the bridge, then south to the works.',x:PARK.x,y:PARK.y};
   }
   if(p==='fetch'){const n={...v,step:2,progress:.35,title:'Get the high-vis from the steelworks.',hint:g.interior===ROOM?'It’s where you left it.':'The big building on the west side.'};return g.interior===ROOM?{...n,x:HOOK.stand.x,y:HOOK.stand.y,room:ROOM}:g.interior?{...n,...exit()}:{...n,x:FOUNDRY.x,y:FOUNDRY.y};}
   if(p==='dressed'){const n={...v,step:3,progress:.55,title:'Go back to Larry and the foreman.',hint:'Walk like you’re on the clock.'};return g.interior?{...n,...exit()}:{...n,x:MARK.x,y:MARK.y};}
-  if(p==='dash')return {...v,step:4,progress:.7,kind:'car',title:'Escape your pursuers.',hint:'The forklift. Quickly. Ish.',x:this.site.fork.x,y:this.site.fork.y};
+  if(p==='dash')return {...v,step:4,progress:.7,kind:'car',title:'Escape your pursuers.',hint:'Get to the forklift before they get to you.',x:this.site.fork.x,y:this.site.fork.y};
   if(p==='chase')return {...v,step:4,progress:.8,kind:'escape',title:'Escape your pursuers.',hint:'It steers from the back, remember.',x:g.actor.x,y:g.actor.y,hideWaypoint:true};
   return null;
  }
+ // The nearest thing with a seat for Larry.
+ lift(g){const q=g.actor;return [...g.vehicles,...g.access.cars].filter(v=>v!==q&&!v.mission&&fits(v)&&v.type!==g.impounded&&v.key!==g.impounded&&dist(v,q)<1100&&!inWorks(v)).sort((a,b)=>dist(a,q)-dist(b,q))[0]||null;}
  actionLabel(g){
   if(this.locked||g.access.sequence)return '';
   if(this.phase==='fetch'&&g.interior===ROOM&&dist(g.player,HOOK.stand)<52)return 'WEAR';
@@ -175,7 +190,7 @@ export class LarryJob extends Errand{
   else if(p==='double')this.double(dt,g);
   else if(p==='gates')this.gates(dt,g,sound);
   else if(p==='dash')this.dash(dt,g);
-  else if(p==='chase'){this.site.fork.empty=false;this.run.step(dt);if(this.run.ripe)this.enter('trap',g);}
+  else if(p==='chase'){this.site.fork.empty=false;this.boarding(dt,g);this.run.step(dt);if(this.run.ripe)this.enter('trap',g);}
   else if(p==='trap')this.closing(dt,g);
   else if(p==='ufo')this.saucer(dt,g,sound);
   else if(p==='out')this.leaving(dt,g,sound);
@@ -201,6 +216,9 @@ export class LarryJob extends Errand{
    else if(two.parked&&dist(car,PARKED.bed)<300&&this.once('lorry'))this.lines(JOB_SAYS.lorry,.3,0);
    else if(dist(car,GATE)<900&&this.once('barred'))this.tell(this.larry,JOB_SAYS.barred,2.6,0);
   }
+  // Pull up on the marker and that is them there: out they both get.
+  const gone=dist(car,PARK);if(gone>190)this.here=false;this.shy=(this.shy||0)-dt;
+  if(c.seated&&!this.here&&gone<82&&Math.abs(car.speed)<20&&!g.access.sequence&&this.shy<=0){this.shy=1.5;if(g.access.begin(g.car,false))this.here=true;}
   const q=g.player,l=this.larry;if(!g.interior&&!g.riding&&!g.access.sequence&&!c.out&&!l.passenger&&!c.ways[0].leap&&inWorks(q)&&q.y>3638&&l.y>3604&&dist(l,q)<130)this.enter('met',g);
  }
  met(dt,g){
@@ -243,12 +261,14 @@ export class LarryJob extends Errand{
   if(e>6.5){this.pulse=0;s.fork.raise=0;this.enter('dash',g);}
  }
  dash(dt,g){
-  const s=this.site,e=this.state.elapsed;this.pulse=.35+.3*Math.sin(e*5);let ready=0;
-  for(const {q,m} of this.runTo){q.fist=0;const to={x:m.x+Math.cos(m.a+PI/2)*(m.width/2+14),y:m.y+Math.sin(m.a+PI/2)*(m.width/2+14)};if(q.visible===false){ready++;continue;}
-   if(e>.35&&stroll(q,to,m.who==='boss'?150:128,dt)){q.hopT=(q.hopT||0)+dt;const f=clamp(q.hopT/.3);q.x=to.x+(m.x-to.x)*f;q.y=to.y+(m.y-to.y)*f;q.lift=Math.sin(f*PI)*13;if(f>=1){Object.assign(q,{visible:false,lift:0,hopT:0});m.empty=false;s.sound(g,m,'starter',{rate:m.id==='boss'?1.1:.8,level:.6});}}}
-  this.wait=(this.wait??1)-dt;if(this.wait<=0&&!this.line&&!this.chat.length&&ready>0){const [who,text]=WAITING[Math.min(this.told2??=0,WAITING.length-1)];if(this.told2<WAITING.length){const m=s.machine(who);this.say(s[who].visible===false?m:s[who],text,1.9);this.told2++;}this.wait=1.1;}
-  for(const w of s.yard)w.greeted=false;s.fork.empty=!(g.inCar&&g.car===s.fork);
-  if(g.inCar&&g.car===s.fork&&!g.access.sequence){this.pulse=0;for(const {q,m} of this.runTo){Object.assign(q,{visible:false,lift:0,hopT:0});m.empty=false;}this.slip('chase',g);this.run=new Chase(this,g);g.living.offShift=true;}
+  const s=this.site,e=this.state.elapsed,m=this.marks;if(m.got!=null){this.pulse=0;if(e>m.got+1.5)this.again(g);return;}
+  this.pulse=.35+.3*Math.sin(e*5);this.boarding(dt,g);s.fork.empty=!(g.inCar&&g.car===s.fork);
+  this.wait-=dt;if(this.wait<=0&&!this.line&&!this.chat.length&&this.told2<WAITING.length){const [who,text]=WAITING[this.told2++];this.say(s[who],text,1.7);this.wait=1.9;}
+  for(const w of s.yard)w.greeted=false;
+  if(g.inCar&&g.car===s.fork&&!g.access.sequence){this.pulse=0;this.slip('chase',g);this.run.mount();g.living.offShift=true;return;}
+  this.run.step(dt);
+  // Too slow. Back to the shouting.
+  const by=!g.access.sequence&&!g.riding&&this.run.nab();if(by){m.got=e;for(const v of s.machines)v.speed=0;this.chat=[];this.shout=null;this.say(s[by.who]||s.boss,NABBED,1.6);g.family.heelys.stop();g.resetDrivingInputs?.(true);g.emit('lockInput');g.emit('grandmaReveal');}
  }
  // Whoever is driving speaks from the driving seat.
  say(p,text,seconds){if(p&&p.visible===false){const m=this.site?.machines.find(m=>m.who&&this.site[m.who]===p);if(m)p=m;}super.say(p,text,seconds);}
