@@ -1,4 +1,5 @@
 import {tow} from './towing.mjs?v=111';
+import {afterTalk} from './endgame-dialogue.mjs?v=132';
 import {readPhoneMemory} from './phone-memory.mjs?v=112';
 import {followOfficer,beginTackle} from './foot-pursuit.mjs?v=128';
 import {startIncident,stepIncident,pendingIncident,restoreIncident} from './incident.mjs?v=128';
@@ -7,7 +8,7 @@ import {VehicleAccess} from './vehicle-access.mjs?v=128';
 import {evade} from './pedestrian-hop.mjs?v=128';
 import {pathPose} from './pedestrians.mjs?v=128';
 import {CollisionEffects} from './collision-effects.mjs?v=128';
-import {Scenery} from './scenery.mjs?v=131';
+import {Scenery} from './scenery.mjs?v=132';
 import {restorePanels} from './vehicle-lights.mjs?v=95';
 import {repairState,advanceRepair} from './repair.mjs?v=128';
 import {resetGrip,steerVehicle,waterContact} from './tyre-dynamics.mjs?v=93';
@@ -39,7 +40,7 @@ import {CustodyRelease} from './custody.mjs?v=71';
 import {TrackAccess,trackKioskBlocked,inTrackParking} from './track-access.mjs?v=128';
 import {AmbientSpeech,ambientActors} from './speech.mjs?v=128';
 import {VehicleIncidents} from './vehicle-incidents.mjs?v=128';
-import {MainStory,missions,missionNames,isGameSave,STORY_CONFIG} from './story.mjs?v=131';
+import {MainStory,missions,missionNames,isGameSave,STORY_CONFIG} from './story.mjs?v=132';
 export {missions,missionNames};
 import {GloboEncounter} from './globo.mjs?v=130';
 import {Hiroji} from './hiroji.mjs?v=130';
@@ -62,7 +63,7 @@ import {houseParts} from './house-art.mjs?v=112';
 import {INTERIORS,INTERIOR_LAYOUT,EXIT_REACH,roomSpot,interiorBlocked,doorNear,spotNear} from './interiors.mjs?v=130';
 import {squeezed} from './nooks.mjs?v=122';
 import {ACT} from './act.mjs?v=112';
-import {Family} from './family.mjs?v=130';
+import {Family} from './family.mjs?v=132';
 import {outskirtsBlocked,OUTSKIRT_PLACES} from './outskirts-plan.mjs?v=122';
 import {eastBlocked} from './east-plan.mjs?v=128';
 import {EastLife} from './east-life.mjs?v=128';
@@ -195,7 +196,7 @@ export class Game {
  farmPandaLocked(){return !this.interior&&!this.riding&&!this.story.trail.state.keys&&inFarm(this.panda)&&this.nearestVehicle()?.type==='panda';}
  nearestVehicle(){if(this.interior||this.onBike||this.story?.two?.finale?.afoot)return null;if(this.circuit.active)return this.circuitVehicles.filter(v=>dist(v,this.player)<105).sort((a,b)=>dist(a,this.player)-dist(b,this.player))[0]||null;return this.access.nearest(this.vehicles.filter(v=>v.type!=='traffic'&&!(v===this.rs3&&this.story?.audi.exitInteractionLocked)&&dist(v,this.player)<105).sort((a,b)=>dist(a,this.player)-dist(b,this.player))[0]||null);}
  emit(type,data={}){recordAcquisition(this,{type,...data});if(type==='raceFinished')recordCleanRaceVictory(this);if(type==='scene'||type==='save')syncCompletionDiscoveries(this);if(type==='vehicleUnlock')this.garageIntro?.queue(data);this.events.push({type,...data});}
- talk(key,item=null){if(key==='grandmaHello'&&this.story.fourth&&this.story.audi.phase==='complete')key='grandmaAfterAudi';this.emit('dialog',{key,...(item?{item}:{})});}
+ talk(key,item=null){if(key==='grandmaHello'&&this.story.two?.done)return this.emit('extraDialog',{lines:afterTalk('grandma',this.family.active,'GRANDMA’S HOUSE')});if(key==='grandmaHello'&&this.story.fourth&&this.story.audi.phase==='complete')key='grandmaAfterAudi';this.emit('dialog',{key,...(item?{item}:{})});}
  trackReturnPlan(chosen){const base=this.circuit.townVehicle||this.circuit.vehicle;return trackExitPlan(this,this[chosen],this.circuit.returnPose,[...VEHICLE_IDS.filter(id=>id!=='kart'||!this.kartAtTrack||id===base).map(id=>this[id]),...this.bikes,...this.traffic,...this.cops,...this.missionVehicles],base!==chosen?this[base]:null);}
  snapshotPose(id){
   if(id==='skyline'&&this.treasure.revealing)return {...this.treasure.releasePose};

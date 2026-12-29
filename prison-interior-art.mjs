@@ -26,7 +26,7 @@ function cell(c,g,i,t,open,person){
   dot(c,x+58,120,7,'#c86a8c');line(c,x+62,116,x+74,108,'#d9b45c',1.6);line(c,x+60,122,x+75,117,'#d9b45c',1.6);}
  else{for(let k=0;k<4+n%8;k++)line(c,x+54+k*4,34,x+54+k*4,41,'#59656e',1.2);if(n%3===0)box(c,x+72,56,16,20,['#c14a3f','#3f6c9c','#d9b45c'][n%9%3],1);}
  c.restore();
- if(own){if(!g.east?.freed&&g.family?.guise!=='grandma'&&!g.story?.two?.booth&&!loose(g))person(c,{name:'Grandma',x:x+72+Math.sin(t*.45)*14,y:104+Math.sin(t*.9)*7,a:Math.PI/2+Math.sin(t*.3)*.5,kit:'stripes',seated:true},'#eceae2',1.02);}
+ if(own){if(!g.story?.two?.done&&!g.east?.freed&&g.family?.guise!=='grandma'&&!g.story?.two?.booth&&!loose(g))person(c,{name:'Grandma',x:x+72+Math.sin(t*.45)*14,y:104+Math.sin(t*.9)*7,a:Math.PI/2+Math.sin(t*.3)*.5,kit:'stripes',seated:true},'#eceae2',1.02);}
  else if(n%4&&open<.5&&!loose(g))person2(person,c,x+72+Math.sin(t*.35+i*2)*12,100+Math.cos(t*.3+i)*12,Math.PI/2+Math.sin(t*.4+i)*.8,'#eceae2','stripes');
 }
 function bars(c,i,open,t){const s=TIER.cell,x=28+i*s,y=TIER.bars;box(c,x-4,28,8,y-22,'#6d777d',0);box(c,x-4,28,3,y-22,'#98a3a8',0);

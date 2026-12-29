@@ -12,6 +12,7 @@ import {MAZE} from './yards-plan.mjs?v=112';
 import {Heelys} from './heelys.mjs?v=112';
 import {SQUEEZE,cleanNooks,nookAt,NOOKS} from './nooks.mjs?v=122';
 
+import {afterTalk,AFTER_HOME,AFTER_GARAGE} from './endgame-dialogue.mjs?v=132';
 import {cleanSeen,lookAround} from './act-two.mjs?v=130';
 
 export const BROTHER_IDS=['charlie','lewis','isaac'];
@@ -210,10 +211,10 @@ export class Family{
  actionLabel(g){const p=this.near(g);return p?'TALK TO '+p.name.toUpperCase():'';}
  act(g){
   const p=this.near(g);if(!p)return false;
-  const key=p.who+'-'+this.active,n=this.chats[key]||0;this.chats[key]=n+1;p.record.a=Math.atan2(g.player.y-p.y,g.player.x-p.x);
-  if(p.record.interior==='base'){this.chats[key]=n;const said=IN_GARAGE[p.who];g.emit('ambient',{speaker:p.name,actor:p.id,text:said[(this.said=(this.said||0)+1)%said.length]});}
-  else if(!n)g.emit('extraDialog',{lines:TALK[p.who][this.active].map(([who,text])=>[who,'',text,{exact:true}])});
-  else g.emit('ambient',{speaker:p.name,actor:p.id,text:AGAIN[p.who][(n-1)%AGAIN[p.who].length]});
+  const over=!!g.story?.two?.done,key=(over?'after-':'')+p.who+'-'+this.active,n=this.chats[key]||0;this.chats[key]=n+1;p.record.a=Math.atan2(g.player.y-p.y,g.player.x-p.x);
+  if(p.record.interior==='base'){this.chats[key]=n;const said=(over?AFTER_GARAGE:IN_GARAGE)[p.who];g.emit('ambient',{speaker:p.name,actor:p.id,text:said[(this.said=(this.said||0)+1)%said.length]});}
+  else if(!n)g.emit('extraDialog',{lines:over?afterTalk(p.who,this.active):TALK[p.who][this.active].map(([who,text])=>[who,'',text,{exact:true}])});
+  else{const said=(over&&p.record.interior==='home'?AFTER_HOME:AGAIN)[p.who];g.emit('ambient',{speaker:p.name,actor:p.id,text:said[(n-1)%said.length]});}
   g.emit('save');return true;
  }
  progress(){return {met:this.met.size,nooks:this.nooks.size,totalNooks:NOOKS.length};}

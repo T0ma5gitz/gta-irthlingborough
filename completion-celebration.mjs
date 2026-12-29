@@ -1,5 +1,5 @@
 import {completionProgress} from './expansion-view.mjs?v=131';
-import {DAD_HISTORY} from './the-sting.mjs?v=131';
+import {DAD_HISTORY} from './the-sting.mjs?v=132';
 import {messageState} from './phone-message.mjs?v=107';
 export const COMPLETION_TURNS=[['100% completion?? Wow. Well done son! I’m very proud of you.','Thanks Dad, love you'],['Love you too. Hope you had fun. 👍🏻',null]];
 
