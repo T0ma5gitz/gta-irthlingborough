@@ -1,6 +1,6 @@
 // Act 2's odd jobs. Nobody advertises: whoever needs a hand has a ring round
 // his feet, and he only goes on the map once somebody has actually met him.
-import {BOSS} from './crane-plan.mjs?v=135';
+import {BOSS} from './crane-plan.mjs?v=136';
 import {CRANE_JOB} from './crane-script.mjs?v=135';
 import {STOP_DOOR} from './yards-plan.mjs?v=135';
 export const LARRY_JOB='Don’t Lie, Larry';

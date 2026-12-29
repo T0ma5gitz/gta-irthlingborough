@@ -20,7 +20,9 @@ export const WRECKS=[
 ];
 // The last of them, all stuck to one magnet at the same time.
 export const REST_OF=['pickup','saloon','purple','van','boxvan'];
-export const BOSS={dog:{x:9500,y:4802,a:-2.2},own:{x:9394,y:4828,a:.1},wait:{x:9510,y:4840,a:PI},work:{x:9438,y:5008,a:-.35},after:{x:9500,y:4782,a:PI*.62}};
+export const BOSS={dog:{x:9500,y:4802,a:-2.2},own:{x:9394,y:4828,a:.1},wait:{x:9510,y:4840,a:PI},ask:{x:9462,y:4846,a:.1},jam:{x:9478,y:5012},pull:{x:9390,y:4998,a:-.6},work:{x:9438,y:5008,a:-.35},after:{x:9500,y:4782,a:PI*.62}};
+// Where the owner can stand and shout, wherever the magnet has got to.
+export const SPOTS=[[9438,5008],[9476,4966],[9306,4938],[9060,5012],[9150,4868],[9354,5082],[9240,5062],[9500,4802],[9570,4856],[9394,4828],[9320,4800],[9540,5012],[9040,4870]].map(([x,y])=>({x,y,a:0}));
 export const TALK={x:9554,y:4846,a:PI};
 // The plug, the cab, a pile of old mattresses, and a barrow for one cube.
 export const PLUG={x:9420,y:4980,w:26,h:16};

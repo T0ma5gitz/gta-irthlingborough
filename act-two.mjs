@@ -2,7 +2,7 @@
 import {ACT} from './act.mjs?v=112';
 import {NOOKS} from './nooks.mjs?v=122';
 import {PLACES} from './east-places.mjs?v=135';
-import {jobGroup} from './odd-jobs-two.mjs?v=135';
+import {jobGroup} from './odd-jobs-two.mjs?v=136';
 import {INTERIORS} from './interiors.mjs?v=135';
 import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=135';
 const TITLES={power:'Nene Power',prison:'HMP Nene View'};

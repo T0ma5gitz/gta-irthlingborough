@@ -6,7 +6,7 @@ import {STACKS} from './stacks-art.mjs?v=135';
 import {drawForklift} from './lorry-art.mjs?v=133';
 import {digger} from './larry-art.mjs?v=135';
 import {SAND,SIGN,GATES,BOSS_CAR,MARK,LARRY_SAT} from './larry-job-plan.mjs?v=135';
-import {drawJobRing,jobDone,jobWaiting} from './odd-jobs-two.mjs?v=135';
+import {drawJobRing,jobDone,jobWaiting} from './odd-jobs-two.mjs?v=136';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
 const SHADOW='#14233255',WHEEL='#22282d',PAINT='#efb52f',DARK='#b9801a';
 const snow=(c,x,y,w,h,r=4,k=.9)=>{if(cover.depth<.12)return;c.save();c.globalAlpha*=Math.min(k,cover.depth);box(c,x,y,w,h,'#f3f8fb',r);c.restore();};
