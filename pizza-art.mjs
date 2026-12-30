@@ -2,7 +2,7 @@
 import {PIZZA,SHOW} from './pod-plan.mjs?v=148';
 import {HATCH,PIZZA_TABLE} from './pizza-plan.mjs?v=148';
 import {pizza,pizzaSign} from './pod-art.mjs?v=148';
-import {pizzaBox,drawWasp} from './east-wildlife-art.mjs?v=148';
+import {pizzaBox,drawWasp} from './east-wildlife-art.mjs?v=155';
 import {LOOKS} from './brother-look.mjs?v=131';
 const PI=Math.PI,TAU=PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const oval=(c,x,y,rx,ry,k,a=0)=>{c.fillStyle=k;c.beginPath();c.ellipse(x,y,rx,ry,a,0,TAU);c.fill();};

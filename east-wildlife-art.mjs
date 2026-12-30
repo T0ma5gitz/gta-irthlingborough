@@ -39,7 +39,9 @@ function perched(c,k){
  const p=k.pose||0;tail(c,.05);oval(c,-1,0,13.500,7.400,'#8f4422');for(const s of [-1,1]){shape(c,[[8,s*3],[5,s*8],[-12,s*6.4],[-23,s*2.4],[-10,s*1]],'#a34f28');shape(c,[[-8,s*6.6],[-23,s*2.4],[-12,s*2.4]],'#2b2624');line(c,3,s*5.4,-8,s*4.8,'#c9723c',1.1);}
  c.save();c.translate(10+p*3,0);c.rotate((k.look||0)*(1-p));oval(c,2,0,5.4,4.9,'#ddd9d0');line(c,-1,-1.6,2.5,-1.4,'#a39d90',.9);line(c,-1,1.6,2.5,1.4,'#a39d90',.9);for(const s of [-1,1])oval(c,4,s*2.900,1.1,1.1,'#f2c94c');shape(c,[[6,-1.8],[11,0],[6,1.8]],'#e6b23a');c.restore();
 }
-function shadow(c,k){const u=clamp((k.z-20)/100);c.save();c.translate(k.x+(1-u)*2,k.y+(1-u)*3);c.rotate(k.a);const s=k.state==='perch'?.8:.86;c.scale(s,s);c.fillStyle='rgba(16,26,38,'+(.3-.09*u)+')';if(k.state==='perch'){c.beginPath();c.ellipse(-3,0,18,8,0,0,TAU);c.fill();}else{c.beginPath();for(const p of [[14,0],[9,6],[12,16],[-4,42],[-13,34],[-9,8],[-14,4],[-30,10],[-25,0],[-30,-10],[-14,-4],[-9,-8],[-13,-34],[-4,-42],[12,-16],[9,-6]])c.lineTo(...p);c.closePath();c.fill();}c.restore();}
+// A real one is about 1.8 m from tip to tip: less than half a car.
+const BIRD=.42;
+function shadow(c,k){const u=clamp((k.z-20)/100);c.save();c.translate(k.x+(1-u)*2,k.y+(1-u)*3);c.rotate(k.a);const s=BIRD*(k.state==='perch'?.95:1);c.scale(s,s);c.fillStyle='rgba(16,26,38,'+(.3-.09*u)+')';if(k.state==='perch'){c.beginPath();c.ellipse(-3,0,18,8,0,0,TAU);c.fill();}else{c.beginPath();for(const p of [[14,0],[9,6],[12,16],[-4,42],[-13,34],[-9,8],[-14,4],[-30,10],[-25,0],[-30,-10],[-14,-4],[-9,-8],[-13,-34],[-4,-42],[12,-16],[9,-6]])c.lineTo(...p);c.closePath();c.fill();}c.restore();}
 export function drawWasp(c,x,y,a,t,s=1){
  c.save();c.translate(x,y);c.scale(s,s);c.rotate(a);const f=c.still?.6:Math.sin(t*90)*.5+.5;c.globalAlpha*=.55;for(const k of [-1,1]){oval(c,-1,k*(3.4+f),3.2+f,2,'#e3f4fa',k*(.9+f*.4));oval(c,-3,k*(2.6+f),2.4,1.5,'#e3f4fa',k*(1.3+f*.3));}c.globalAlpha/=.55;
  oval(c,-4,0,4.4,2.300,'#ffc928');for(const u of [-6.2,-4,-1.900])line(c,u,-1.700,u,1.700,'#2a2621',1.1);line(c,-8,0,-9.600,0,'#2a2621',.8);oval(c,1,0,2.100,1.900,'#2a2621');oval(c,3.700,0,1.700,1.700,'#ffc928');line(c,4.800,-.8,7,-2,'#2a2621',.5);line(c,4.800,.8,7,2,'#2a2621',.5);c.restore();
@@ -62,6 +64,6 @@ export function drawBeastsBelow(c,g){
 export function drawBeastsAbove(c,g){
  const e=g.wildlife.east,k=e.kite,t=c.still?0:e.t;
  if(near(g,LEFTOVERS,1300)&&e.wasped(g)&&!g.story.two.quest){const a=e.wasp;c.save();c.globalAlpha=.25;oval(c,a.x+1,a.y+4,4,2,'#101a26');c.restore();drawWasp(c,a.x,a.y-a.z,a.a,e.t,1.15);}
- if(!near(g,k)||g.story.two?.finale)return;const u=clamp(k.z/118),s=k.state==='perch'?.92:.92+u*.3;
+ if(!near(g,k)||g.story.two?.finale)return;const u=clamp(k.z/118),s=BIRD*(1+u*.1);
  c.save();c.translate(k.x,k.y-k.z);c.rotate(k.a);c.scale(s,s);if(k.state==='perch')perched(c,k);else flying(c,k,t,c.still);c.restore();
 }

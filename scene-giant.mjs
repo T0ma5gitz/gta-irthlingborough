@@ -1,6 +1,6 @@
 // Isaaczilla. One minute, one town, and a pair of trainers the length of a house.
 import {GiantTown} from './giant-town.mjs?v=148';
-import {GiantGround,TREES,dice} from './giant-ground.mjs?v=153';
+import {GiantGround,TREES,dice} from './giant-ground.mjs?v=155';
 import {GiantFX} from './giant-fx.mjs?v=137';
 import {cobble,drawFoot,drawLegs,drawPrint,UP} from './giant-legs.mjs?v=137';
 import {WALK,LEAP,JUMP_COOL,MINUTE,HIP,FARMER,START,CHAIN,WORLD} from './giant-plan.mjs?v=148';
