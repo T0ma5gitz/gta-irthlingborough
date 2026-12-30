@@ -4,10 +4,12 @@
 import {Errand} from './errand.mjs?v=134';
 import {isRiver} from './east-plan.mjs?v=142';
 import {cameras} from './phone-preferences.mjs?v=98';
-import {CANOE,MOORING,LAIR,shore,midRiver} from './river-plan.mjs?v=142';
+import {CANOE,MOORING,LAIR,RAFT,shore,midRiver} from './river-plan.mjs?v=143';
 const PI=Math.PI,TAU=PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),ease=u=>{u=clamp(u);return u*u*(3-2*u);};
 export const LAIR_SAYS={what:'Er... what’s going on?',whoa:'Whoa, whoa, WHOA!',after:'What the...'};
-export const HOP_IN='HOP IN THE CANOE',HOP_OUT='HOP OUT';
+export const HOP_IN='HOP IN THE CANOE',HOP_OUT='HOP OUT',MOOR='MOOR UP';
+// Where there is to stand on the raft, and the nearest bit of it to anywhere.
+const onRaft=(x,y,inset=0)=>({x:clamp(x,RAFT.x-RAFT.w/2+inset,RAFT.x+RAFT.w/2-inset),y:clamp(y,RAFT.y-RAFT.h/2+inset,RAFT.y+RAFT.h/2-inset)});
 // ---- The boat itself, whoever is or is not in it -------------------------------------------------
 export class Canoe{
  constructor(two){this.two=two;this.rings=[];this.wake=[];this.drops=[];this.t=0;this.reset();}
@@ -63,7 +65,7 @@ export class CanoeTrip extends Errand{
  get identity(){return this.phase;}
  get scene(){return null;}
  get solo(){return true;}
- get locked(){return this.phase!=='paddle';}
+ get locked(){return !['paddle','raft'].includes(this.phase);}
  get cinematic(){return this.phase==='lair';}
  // Hopping in or out is over too quickly to make a film of.
  get quick(){return ['in','out'].includes(this.phase);}
@@ -89,14 +91,15 @@ export class CanoeTrip extends Errand{
  crane(dt,input){this.input=input;return true;}
  // Somewhere dry, close by, with nothing standing on it.
  landing(g){
-  const b=this.boat;let best=null,far=1e9;for(const k of [.35,-.1,-.5]){const p=b.bow(k);for(let r=22;r<=50;r+=7)for(let i=0;i<16;i++){
+  const b=this.boat;if(dist(b,RAFT)<130&&[.9,.45,0,-.45,-.9].some(k=>{const p=b.bow(k);return dist(p,onRaft(p.x,p.y))<24;}))return {...onRaft(b.x,b.y,12),raft:true};
+  let best=null,far=1e9;for(const k of [.35,-.1,-.5]){const p=b.bow(k);for(let r=22;r<=50;r+=7)for(let i=0;i<16;i++){
    const x=p.x+Math.cos(i*PI/8)*r,y=p.y+Math.sin(i*PI/8)*r;if(isRiver(x,y))continue;const n=Math.hypot(x-b.x,y-b.y);if(n<far&&!g.isBlocked(x,y,13)&&[0,1,2,3].every(q=>!isRiver(x+Math.cos(q*PI/2)*9,y+Math.sin(q*PI/2)*9))){far=n;best={x,y};}}}
   return best;
  }
- actionLabel(){return this.phase==='paddle'&&this.spot&&this.boat.speed<95?HOP_OUT:'';}
- act(g){if(!this.actionLabel())return true;this.to=this.spot;this.from={x:g.player.x,y:g.player.y};this.slip('out',g);g.emit('lockInput');return true;}
+ actionLabel(){return this.phase==='raft'?HOP_IN:this.phase==='paddle'&&this.spot&&this.boat.speed<95?this.spot.raft?MOOR:HOP_OUT:'';}
+ act(g){if(!this.actionLabel())return true;if(this.phase==='raft'){this.from={x:g.player.x,y:g.player.y};this.slip('in',g);g.emit('lockInput');return true;}this.to=this.spot;this.from={x:g.player.x,y:g.player.y};this.slip('out',g);g.emit('lockInput');return true;}
  cameraTarget(g,w,h){
-  if(this.phase!=='lair'){const b=this.boat,p=this.quick?g.player:b,z=clamp(Math.min(w/980,h/690),.55,1.15)*(cameras.foot==='far'?.95:1.28);return {x:p.x+b.vx*.55,y:p.y+b.vy*.55,zoom:z,lead:0};}
+  if(this.phase!=='lair'){const b=this.boat,p=this.quick||this.phase==='raft'?g.player:b,z=clamp(Math.min(w/980,h/690),.55,1.15)*(cameras.foot==='far'?.95:1.28);return {x:p.x+b.vx*.55,y:p.y+b.vy*.55,zoom:z,lead:0};}
   const e=this.state.elapsed,tall=w<h,zoom=clamp(Math.min(w/(tall?400:560),h/(tall?640:400)),.62,1.5),k=ease((e-4.6)/1.6)*(1-ease((e-12.2)/1.2));
   return {x:this.boat.x+k*14,y:this.boat.y-k*(tall?70:100)-6,zoom:zoom*(1+.08*ease(e/3)-(tall?.06:.13)*k),lead:0};
  }
@@ -114,6 +117,11 @@ export class CanoeTrip extends Errand{
   }else this.wait=Math.min(this.wait||0,.08);
   b.float(dt,g);
  }
+ // A few paces in any direction, and then it is all river.
+ stroll(dt,g){
+  const p=g.player,i=this.input||{};let dx=(i.right?1:0)-(i.left?1:0)+(Number.isFinite(i.axisX)?i.axisX:0),dy=(i.down?1:0)-(i.up?1:0)+(Number.isFinite(i.axisY)?i.axisY:0);const m=Math.hypot(dx,dy);p.lift=0;if(m<.15)return;if(m>1){dx/=m;dy/=m;}
+  const to=onRaft(p.x+dx*112*dt,p.y+dy*112*dt,9),d=dist(to,p);p.a=Math.atan2(dy,dx);g.playerMoving=d>.001;p.walk+=d/16;Object.assign(p,to);if((this.paces=(this.paces||0)+d)>42){this.paces=0;this.foot=1-(this.foot||0);g.emit('footstep',{surface:'indoor',side:this.foot});}
+ }
  step(dt,g){
   const s=this.state,b=this.boat;s.elapsed+=dt;this.clock+=dt;const e=s.elapsed;if(this.locked){g.time+=dt;g.collisionFX.step(dt);}this.speak(dt);
   if(this.phase==='in'){
@@ -122,13 +130,15 @@ export class CanoeTrip extends Errand{
    return;
   }
   if(this.phase==='out'){
-   const u=clamp(e/.55),k=ease(u),t=this.to;Object.assign(g.player,{x:this.from.x+(t.x-this.from.x)*k,y:this.from.y+(t.y-this.from.y)*k,lift:Math.sin(u*PI)*17,a:Math.atan2(t.y-this.from.y,t.x-this.from.x)});b.float(dt,g,true);
-   this.at('push',.05,()=>{b.roll=.8;b.vx-=Math.cos(g.player.a)*16;b.vy-=Math.sin(g.player.a)*16;b.ring(b.x,b.y,1.5);g.emit('a2Sound',{kind:'paddleDip',level:.6});});
+   const u=clamp(e/.55),k=ease(u),t=this.to;Object.assign(g.player,{x:this.from.x+(t.x-this.from.x)*k,y:this.from.y+(t.y-this.from.y)*k,lift:Math.sin(u*PI)*17,a:Math.atan2(t.y-this.from.y,t.x-this.from.x)});if(!t.raft)b.float(dt,g,true);else{b.vx=b.vy=b.va=0;}
+   this.at('push',.05,()=>{b.roll=.8;if(t.raft){b.ring(b.x,b.y,1.2);g.emit('a2Sound',{kind:'canoeBump',level:.4});return;}b.vx-=Math.cos(g.player.a)*16;b.vy-=Math.sin(g.player.a)*16;b.ring(b.x,b.y,1.5);g.emit('a2Sound',{kind:'paddleDip',level:.6});});
+   if(u>=1&&t.raft){g.player.lift=0;g.player.walk=0;for(const side of [0,1])g.emit('footstep',{surface:'indoor',side});this.slip('raft',g);g.resetDrivingInputs?.(true);return;}
    if(u>=1){this.ashore={x:t.x,y:t.y};this.leave(g);}return;
   }
+  if(this.phase==='raft'){this.stroll(dt,g);return;}
   if(this.phase==='lair'){this.lair(dt,g);return;}
   this.paddle(dt,g);this.seat(g);
-  if((this.look=(this.look||0)-dt)<=0){this.look=.12;this.spot=this.landing(g);if(this.spot)this.ashore=this.spot;}
+  if((this.look=(this.look||0)-dt)<=0){this.look=.12;this.spot=this.landing(g);if(this.spot&&!this.spot.raft)this.ashore=this.spot;}
   if(b.y<LAIR.edge&&!g.compendium.has('nennie')){this.anchor={x:b.x,y:b.y,a:b.a};this.slip('lair',g);b.wake=b.wake.slice(-20);g.emit('lockInput');}
  }
  // ---- Just short of the bridge ----------------------------------------------------------------

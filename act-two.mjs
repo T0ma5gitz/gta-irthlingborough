@@ -1,7 +1,7 @@
 // Act 2's own tally, kept apart from Act 1's. Act 1's 100% is never touched.
 import {ACT} from './act.mjs?v=112';
 import {ALL_SPECIES} from './compendium.mjs?v=141';
-import {EAST_TEA} from './tea-bags-east.mjs?v=142';
+import {EAST_TEA} from './tea-bags-east.mjs?v=143';
 import {NOOKS} from './nooks.mjs?v=142';
 import {PLACES} from './east-places.mjs?v=142';
 import {jobGroup} from './odd-jobs-two.mjs?v=141';

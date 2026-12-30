@@ -1,6 +1,6 @@
 // The canoe, the water it moves through, and what lives under it.
 import {line,dot,oval,box,words} from './east-kit.mjs?v=139';
-import {CANOE,BOOMS,RAFT} from './river-plan.mjs?v=142';
+import {CANOE,BOOMS,RAFT} from './river-plan.mjs?v=143';
 import {riverAt} from './east-plan.mjs?v=142';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),near=(p,a,m)=>p.x>a.left-m&&p.x<a.right+m&&p.y>a.top-m&&p.y<a.bottom+m;
 const HULL='#b8322b',RIM='#e9cf9a',WOOD='#b98a58',DARK='#6d4a2f',HIDE='#2f625e',LIT='#4f8f84',SHADE='#1d4244',PALE='#a9d3bd';
@@ -16,12 +16,15 @@ function boom(c,b,t,area){
  for(const s of [-38,38])box(c,m.x+s-2.5,y-20,5,20,'#6d4f35',1);box(c,m.x-54,y-50,108,34,'#8f2a24',3);box(c,m.x-52,y-48,104,30,'#fff6e8',2);words(c,b.text,m.x,y-34.5,13.5,'#b52b24',96);words(c,b.sub,m.x,y-24,6.6,'#4b5560',98);
 }
 // A bathing raft: four barrels, some planks, and room for one teabag.
+const CLEATS=[-1,1].flatMap(u=>[-1,1].map(v=>({x:u*(RAFT.w/2-6),y:v*(RAFT.h/2-6)})));
 function raft(c,t,area){
  const {x,y,w,h}=RAFT;if(!near(RAFT,area,80))return;const b=Math.sin(t*1.05)*1.1;
  c.save();c.strokeStyle='#dff2f7';c.lineWidth=1.5;for(const k of [0,.5]){const u=(t*.22+k)%1;c.globalAlpha=(1-u)*.42;c.beginPath();c.ellipse(x,y+3,w*.56+u*17,h*.56+u*13,0,0,TAU);c.stroke();}c.globalAlpha=.32;box(c,x-w/2-1,y-h/2+7,w+6,h+3,'#0f2730',6);c.globalAlpha=1;
  c.translate(x,y+b);line(c,w/2-4,-h/2+3,w/2+26,-h/2-25,'#d9c79a',1.6);dot(c,w/2+26,-h/2-25,4.4,'#a8431d');dot(c,w/2+25.4,-h/2-26,3.6,'#f0762c');
- for(const v of [-h/2+8,h/2-8])for(const s of [-1,1]){box(c,s*(w/2)-6,v-7,12,14,'#23506b',4);box(c,s*(w/2)-6,v-1.4,12,2.4,'#5f93ad',0);}
- box(c,-w/2,-h/2,w,h,DARK,2);for(let i=0;i<6;i++)box(c,-w/2+1,-h/2+1+i*6.7,w-2,5.8,i%2?'#a57a50':'#b98a58',1);for(const s of [-1,1])for(let i=0;i<6;i++)dot(c,s*(w/2-6),-h/2+4+i*6.7,.8,'#5b3d27');
+ for(const v of [-h/2+9,0,h/2-9])for(const s of [-1,1]){box(c,s*(w/2)-6,v-7,12,14,'#23506b',4);box(c,s*(w/2)-6,v-1.4,12,2.4,'#5f93ad',0);}
+ const n=Math.round(h/7),k=(h-2)/n;box(c,-w/2,-h/2,w,h,DARK,2);for(let i=0;i<n;i++)box(c,-w/2+1,-h/2+1+i*k,w-2,k-.9,i%2?'#a57a50':'#b98a58',1);for(const s of [-1,0,1])for(let i=0;i<n;i++)dot(c,s*(w/2-7),-h/2+1+(i+.45)*k,.8,'#5b3d27');
+ // Something to tie up to, whichever side you come in from.
+ for(const q of CLEATS){dot(c,q.x+1,q.y+1.6,4.2,'#2b1b1255');dot(c,q.x,q.y,3.8,'#3d454d');dot(c,q.x-.6,q.y-.8,2.2,'#7d8890');}
  for(const s of [-1,1])box(c,s*(w/2-9)-1.5,h/2-3,3,8,'#cdd6da',1);line(c,w/2-10.5,h/2+3,w/2-7.5,h/2+3,'#cdd6da',1.4);c.restore();
 }
 export function drawCanoeWater(c,g,area,time){
@@ -58,15 +61,20 @@ export function drawCanoe(c,g,area,time){
  for(const u of [-21,15]){box(c,u-3.5,-8.6,8,17.2,DARK,1);box(c,u-3.5,-8.6,6,17.2,WOOD,1);}line(c,-l*.4,0,-l*.47,0,RIM,2.4);line(c,l*.4,0,l*.47,0,RIM,2.4);
  // A lamp on the front, because somebody's mum would insist.
  box(c,29,-3,6,6,'#2b333a',2);dot(c,32,0,2.1,'#ffe2a0');
- if(!trip||trip.phase==='in')paddle(c,{u:-2,v:0,a:.13,flat:1});c.restore();
+ if(!trip||trip.phase==='in'||trip.phase==='raft')paddle(c,{u:-2,v:0,a:.13,flat:1});c.restore();
  if(b.tied){line(c,b.x-6,b.y+38,8368,4020,'#e8dcb8',1.8);line(c,b.x-5,b.y-30,8368,3948,'#e8dcb8',1.8);}
+ if(trip?.phase==='raft'||trip?.to?.raft&&trip.phase==='out'){
+  // Bow or stern, whichever is handier, to the nearest cleat. With some slack.
+  let best=null;for(const e of [b.bow(.9),b.bow(-.9)])for(const q of CLEATS){const d=Math.hypot(RAFT.x+q.x-e.x,RAFT.y+q.y-e.y);if(!best||d<best.d)best={d,e,q:{x:RAFT.x+q.x,y:RAFT.y+q.y}};}
+  c.strokeStyle='#e8dcb8';c.lineWidth=1.8;c.beginPath();c.moveTo(best.e.x,best.e.y+bob);c.quadraticCurveTo((best.e.x+best.q.x)/2+3,(best.e.y+best.q.y)/2+7,best.q.x,best.q.y);c.stroke();
+ }
  const lit=g.clock.light.dark;if(c.night&&lit>.2){const p=b.bow(.75);c.night.point(p.x,p.y,trip?170:70,'#ffe0a8',(trip?.85:.4)*lit);c.night.glow?.(p.x,p.y,16,'#ffe0a8',.5*lit);}
 }
 function paddle(c,{u,v,a}){c.save();c.translate(u,v);c.rotate(a);line(c,-27,0,24,0,'#6d4a2f',3.2);line(c,-27,-.6,24,-.6,'#d5a972',1.7);line(c,-28,-3.4,-28,3.4,'#8a5f3a',3);c.beginPath();c.ellipse(31,0,10.5,4.7,0,0,TAU);c.fillStyle='#8a5f3a';c.fill();c.beginPath();c.ellipse(31,-.6,9,3.6,0,0,TAU);c.fillStyle='#e0b67e';c.fill();c.restore();}
 // Arms and paddle go over the top of whoever is using them.
 export function drawCanoeOver(c,g,area,time){
  const b=g.story?.two?.canoe;if(!b||g.interior||!near(b,area,420))return;const trip=b.trip;
- if(trip&&trip.phase!=='in'&&trip.phase!=='out'){
+ if(trip&&!['in','out','raft'].includes(trip.phase)){
   // From out in front to back past the hip; between strokes it comes round to the other side.
   const s=b.side,k=b.stroke,pull=clamp((1-k)/.62),rest=trip.phase==='lair'&&trip.state.elapsed>1.4,back=k<=0;
   const m=rest?0:back?.45:Math.sin(clamp(.18+pull*.82)*PI),a=rest?PI/2+Math.sin(b.t*9)*.12:s*(1.02+(back?.38:pull*1.12)),reach=8-(back?.5:pull)*9;

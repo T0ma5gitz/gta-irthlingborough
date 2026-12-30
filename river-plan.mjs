@@ -10,8 +10,8 @@ export const BOOMS=[{y:1232,text:'NO BOATS',sub:'BRIDGE WORKS. AGAIN.'},{y:7040,
 export const LAIR={edge:1530,x:8500,y:1452};
 export const midRiver=y=>{const r=riverAt(y);return (r.left+r.right)/2;};
 const boats=NARROWBOATS.map(b=>({x:b.x,y:b.y,c:Math.cos(b.a),s:Math.sin(b.a),l:b.l/2,w:17}));
-// Moored a very long way downstream, for no reason anybody has written down.
-export const RAFT={x:Math.round(midRiver(6690)),y:6690,w:54,h:42};
+// Big enough to get out on. Moored a very long way downstream, for no reason anybody has written down.
+export const RAFT={x:Math.round(midRiver(6690)),y:6690,w:98,h:78};
 const decks=[JETTY.deck,JETTY.head,{x:RAFT.x-RAFT.w/2,y:RAFT.y-RAFT.h/2,w:RAFT.w,h:RAFT.h}];
 // Push a round thing back out of whatever it is touching. {x,y} of the shove, or null.
 export function shore(x,y,r=11){

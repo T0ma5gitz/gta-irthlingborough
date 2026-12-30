@@ -1,6 +1,7 @@
 // Up one ramp, over three flattened cars, down the other. It takes a proper
 // run-up and wheels in both shoes, which narrows it down to one brother.
 import {STUNT,KICKERS} from './stunt-plan.mjs?v=142';
+import {cheerJump} from './jump-fans.mjs?v=143';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export const ENOUGH=190,HOP=1.02;
 export const SHORT={
@@ -31,7 +32,7 @@ export class StuntJump{
  fly(dt,g){
   const q=this.go,p=g.player,k=q.k;q.t+=dt;const u=clamp(q.t/HOP),s=u*u*(3-2*u)*.25+u*.75;
   p.x=q.x+(q.to-q.x)*s;p.y=q.y+(STUNT.y-q.y)*Math.min(1,u*2.4);p.a=k.way>0?0:PI;p.lift=13*(1-u)+5*u+Math.sin(u*PI)*35;g.playerMoving=true;g.walkVX=k.way*q.v;g.walkVY=0;
-  this.over=Math.abs(p.x-STUNT.x)<16;
+  const was=this.over;this.over=Math.abs(p.x-STUNT.x)<16;if(this.over&&!was)cheerJump();
   if(u>=1){
    this.go=null;this.over=false;p.y=STUNT.y;const w=g.family.heelys;Object.assign(w,{gliding:true,v:Math.max(235,q.v*.95),a:p.a,steps:0,gone:0});
    for(const side of [0,1])g.emit('footstep',{surface:'road',side,sprint:true});g.emit('heelys',{indoor:false});

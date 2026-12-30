@@ -3,7 +3,7 @@ export const TEA_BAG_SIZE=14,TEA_BAG_RADIUS=7,TEA_BAG_TURN_SECONDS=6;
 export const TEA_BAG_IMAGE_CROP=Object.freeze({x:0,y:0,size:32});
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
 export let TEA_BAG_LOCATIONS=Object.freeze([]);
-import {EAST_TEA,reached} from './tea-bags-east.mjs?v=142';
+import {EAST_TEA,reached,picked} from './tea-bags-east.mjs?v=143';
 let ready=false;
 export const teaBagsReady=()=>ready;
 
@@ -66,9 +66,10 @@ export class TeaBagHunt{
    for(const p of this.locations){
     if(p.scene!==scene||ids.has(p.id)||!(p.by?reached(p,g):Math.hypot(g.player.x-p.x,g.player.y-p.y)<=11+TEA_BAG_RADIUS))continue;
     ids.add(p.id);g.adventure.data.hiddenTeaBags=[...ids];
-    const progress=teaBagProgress(g,this.locations.filter(q=>!!q.east===!!p.east));
+    // One hunt, one number: only the phone splits it into acts.
+    const progress=teaBagProgress(g,this.locations);
     pending.push(`TEA BAG COLLECTED — ${progress.collected}/${progress.total}`);
-    this.note();this.save();
+    if(p.east)picked(p,g);this.note();this.save();
    }
   }
   if(!notifications)this.hideNotice();

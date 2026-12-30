@@ -1,13 +1,14 @@
 // The drawing Act 2's opening needs inside the ordinary world: the hole in the
 // cave wall, the welcome at the Cross, and Charlie in his armchair.
-import {drawCanoeWater,drawCanoe} from './canoe-art.mjs?v=142';
-import {TUNNEL,LADDER} from './act-two-story.mjs?v=142';
+import {drawCanoeWater,drawCanoe} from './canoe-art.mjs?v=143';
+import {TUNNEL,LADDER} from './act-two-story.mjs?v=143';
 import {drawSideDoor} from './base-art.mjs?v=142';
 import {ACT} from './act.mjs?v=112';
 import {drawCharlieGround,drawCharlieActors} from './charlie-art.mjs?v=142';
 import {drawIsaacActors} from './isaac-art.mjs?v=142';
 import {drawFinaleGround,drawFinaleActors} from './finale-art.mjs?v=142';
 import {drawBridgeCrew} from './bridge-crew.mjs?v=142';
+import {drawFans} from './jump-fans.mjs?v=143';
 import {drawLarryGround,drawLarryActors} from './larry-art.mjs?v=142';
 import {drawJobGround,drawJobActors} from './larry-job-art.mjs?v=142';
 import {drawWorthGround,drawWorthActors} from './worth-art.mjs?v=142';
@@ -23,7 +24,7 @@ const rnd=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s);};
 function drawPodRings(c,g,a,time){if(a.right<10700||g.interior)return;for(const r of g.story?.two?.pod?.shown(g)||[])if(r.x>a.left-90&&r.x<a.right+90&&r.y>a.top-90&&r.y<a.bottom+120)drawObjectiveRing(c,{...r,radius:RING,color:'#ff91ae',label:EVENT[r.id].ring},time);}
 export function drawActTwoGround(c,area,g=null,time=0){if(ACT>1&&g&&area){drawCanoeWater(c,g,area,time);drawLarryGround(c,g,area,time);drawCharlieGround(c,g,area,time);drawFinaleGround(c,g,area);drawJobGround(c,g,area,time);drawCraneGround(c,g,area,time);drawWorthGround(c,g,area,time);drawPodRings(c,g,area,time);}if(ACT>1&&(!area||area.left<3110&&area.right>3060&&area.top<4900&&area.bottom>4820))drawSideDoor(c);}
 export function drawActTwoActors(c,g,person,drawCar,body,area){
- const two=g.story.two;drawLarryActors(c,g,person,drawCar);drawIsaacActors(c,g);drawCharlieActors(c,g,person,drawCar,g.time);drawFinaleActors(c,g,person,drawCar,body,g.time);drawBridgeCrew(c,g,person);drawJobActors(c,g,person,drawCar,g.time);drawCraneActors(c,g,person,drawCar,g.time);if(area){drawWorthActors(c,g,area,person);drawCanoe(c,g,area,g.time);}if(!two||!two.vehicles.length&&!two.actors.length||g.interior)return;
+ const two=g.story.two;drawLarryActors(c,g,person,drawCar);drawIsaacActors(c,g);drawCharlieActors(c,g,person,drawCar,g.time);drawFinaleActors(c,g,person,drawCar,body,g.time);drawBridgeCrew(c,g,person);drawJobActors(c,g,person,drawCar,g.time);drawCraneActors(c,g,person,drawCar,g.time);if(area){drawWorthActors(c,g,area,person);drawCanoe(c,g,area,g.time);drawFans(c,g,area,person);}if(!two||!two.vehicles.length&&!two.actors.length||g.interior)return;
  for(const car of two.vehicles)if(car.visible)drawCar(c,car,false,true);
  for(const p of two.actors)if(p.visible!==false)person(c,p,p.color,p.chief?1.16:1.08,p.trim);
 }

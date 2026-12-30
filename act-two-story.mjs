@@ -1,9 +1,11 @@
 // Act 2's story: the tunnel, the ambush, the phone call, the garage and the
 // first visit to HMP Nene View. It runs alongside Act 1's finished story, which
 // stays exactly as it was left; nothing in here changes an Act 1 mission.
-import {Canoe,HOP_IN} from './canoe.mjs?v=142';
+import {Canoe,HOP_IN} from './canoe.mjs?v=143';
 import {PodRings} from './pod-replay.mjs?v=142';
-import {stepCrew,crewVoices} from './bridge-crew.mjs?v=142';
+import {stepCrew,crewVoices as bridgeVoices} from './bridge-crew.mjs?v=142';
+import {stepFans,fanVoices} from './jump-fans.mjs?v=143';
+const crewVoices=()=>[...bridgeVoices(),...fanVoices()];
 import {CROSS,HOME} from './borough-layout.mjs?v=142';
 import {INTERIORS} from './interiors.mjs?v=142';
 import {ARMCHAIR_POSE,HOME_STANDING_POSE} from './home-scene.mjs?v=130';
@@ -504,7 +506,7 @@ export class ActTwoStory{
   if(this.state.jobs.larry.done&&this.quest?.id!=='larryjob')this.happy.step(dt,g,this.site);else if(!this.duty)this.sad.step(dt,g);
  }
  step(dt,g){
-  this.seal(g);if(!this.quest||this.quest.oddJob)stepCrew(dt,g);this.around(dt,g);
+  this.seal(g);if(!this.quest||this.quest.oddJob)stepCrew(dt,g);stepFans(dt,g);this.around(dt,g);
   if(this.quest){this.quest.step(dt,g);if(this.parked!==ROADWORKS.on)this.roadworks(g);if(this.duty)return;}
   else if(this.phase==='free'&&!g.family.arriving&&!g.incident&&!this.worth.towing)for(const [id,o] of Object.entries(OWN))if(!this.state.passed.includes(o.title)&&o.ready(g)){this.startQuest(id,g);break;}
   if(this.phase==='free'){

@@ -1,7 +1,7 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
-import {Game} from './world.mjs?v=142';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=142';
+import {Game} from './world.mjs?v=143';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=143';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=141';
 import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=142';
@@ -93,6 +93,8 @@ export const CHAPTERS=[
  {id:'afterwards',act:2,name:'Act 2 finished, back at home',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],over:true},
  {id:'canoe',act:2,name:'Easter egg · The canoe',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:8358,y:3985,a:-Math.PI/2}},
  {id:'podplay',act:2,name:'Santa Pod again · Before the finale',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:10855,y:5075,a:-Math.PI/2}},
+ {id:'leap',act:2,name:'Tea bags · Lewis and the flattened cars',two:'free',as:'lewis',at:{x:11150,y:3484,a:0},done:[...ALL,'Grand Theft Grandma'],over:true,out:true},
+ {id:'hole',act:2,name:'Tea bags · Isaac and the transformers',two:'free',as:'isaac',at:{x:9900,y:2508,a:-Math.PI/2},done:[...ALL,'Grand Theft Grandma'],over:true,out:true},
  {id:'podbeast',act:2,name:'Santa Pod again · With Gertrude 2.0',two:'free',as:'charlie',at:{x:11480,y:2850,a:-Math.PI/2},done:[...ALL,'Grand Theft Grandma'],over:true,out:true}
 ];
 const RESPECT=[0,10,15,35,50,75];
