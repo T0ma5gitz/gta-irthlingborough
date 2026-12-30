@@ -11,8 +11,14 @@
 @media(max-height:600px) and (orientation:portrait){.phone-header{flex-basis:82px;padding-top:7px}.phone-contact img{width:40px;height:40px}.phone-contact h2{margin-top:1px}.message-bubble{font-size:14px;padding:8px 12px}#phoneKeyboard{gap:5px}.keyboard-row i{height:32px}.phone-home-indicator{height:17px}.imessage-thread{gap:7px;padding-top:8px}}
 @media(max-height:500px) and (orientation:landscape){.phone-screen{padding:8px}.message-phone,.phone-device{height:calc(100dvh - 16px);width:min(600px,94vw);border-radius:17px}.phone-header{flex-basis:57px;padding-top:4px}.phone-contact img{width:29px;height:29px}.phone-contact h2{font-size:12px;margin:0}.phone-back{top:9px;font-size:28px}.phone-header #phoneDismiss{top:5px;font-size:12px}.imessage-thread{gap:5px;padding:6px 15px}.message-date{margin-bottom:1px}.message-bubble{font-size:13px;padding:7px 11px;max-width:85%}.phone-hint{font-size:10px;min-height:13px;margin:1px 10px}.phone-composer{padding:2px 10px 4px;gap:8px}.phone-composer>span{font-size:20px}.phone-composer>div{height:26px;font-size:13px}.phone-composer #phoneSend{width:19px;height:19px;font-size:17px}#phoneKeyboard{gap:4px;padding:5px 5px 3px;font-size:16px}.keyboard-row i{height:25px}.keyboard-row.bottom i{font-size:11px}.phone-home-indicator{height:12px}.phone-home-indicator i{height:3px;width:90px}}
 @media(prefers-reduced-motion:reduce){.reply-ready{animation:none;box-shadow:inset 0 0 0 3px #348ef5aa}.message-arrive,.message-send{animation:none}}
-/* A longer story reply still fits the fixed iPhone composer before sending. */
-.phone-composer #phoneDraft{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:clip}
+/* As on a real one: a long reply wraps, the box grows upwards to make room, and
+   the send button stays in the bottom corner. */
+.phone-composer{align-items:flex-end}.phone-composer>span{flex-shrink:0;height:36px;display:grid;place-items:center}
+.phone-composer>div{min-width:0;height:auto;min-height:36px;align-items:flex-end;box-sizing:border-box;padding-right:5px}
+.phone-composer .draft-placeholder,.phone-composer #phoneDraft{padding:6px 0;line-height:22px}
+.phone-composer #phoneDraft{flex:1 1 auto;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.phone-composer #phoneSend{margin-left:8px;margin-bottom:4.5px}.phone-composer:not(.has-draft) #phoneDraft{padding:0}
+@media(max-height:500px) and (orientation:landscape){.phone-composer>span{height:26px}.phone-composer>div{height:auto;min-height:26px}.phone-composer .draft-placeholder,.phone-composer #phoneDraft{padding:3px 0;line-height:18px}.phone-composer #phoneSend{margin-bottom:2.5px}}
 
 .phone-composer #phoneSend{flex-shrink:0;border:0;padding:0;min-height:0;text-transform:none;letter-spacing:0;font-family:inherit;cursor:pointer}.phone-composer #phoneSend:disabled{cursor:default;opacity:.35}.send-ready{animation:phone-send-invite 1s ease-in-out infinite}@keyframes phone-send-invite{50%{box-shadow:0 0 0 5px #007aff35;filter:brightness(1.16)}}@media(prefers-reduced-motion:reduce){.send-ready{animation:none;box-shadow:0 0 0 3px #007aff35}}
 
