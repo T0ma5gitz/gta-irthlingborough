@@ -1,4 +1,4 @@
-import {EAST_SIGNS} from './east-props.mjs?v=142';
+import {EAST_SIGNS} from './east-props.mjs?v=145';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {winter} from './season.mjs?v=112';
 import {POWER,POWER_HALL,POWER_DOOR,POWER_VENT,POWER_GAP,POWER_BUILDINGS,COOLING,CHIMNEY,COAL,TRANSFORMERS,POWER_FENCES,YARD_FENCES,POWER_FLOODS,POWER_CARS,POWER_VAN,POWER_STACKS,INTERCOM} from './power-plan.mjs?v=122';
@@ -138,7 +138,7 @@ export function drawPowerForeground(c,g,a,time){
 export function drawPowerActors(c,g,a,time){if(about(POWER_VAN,a,80))drawPowerVan(c,POWER_VAN,time,g.clock.light.dark>.35);}
 export function powerLights(n,g,a,time){
  if(!seen(POWER,a,420))return;const ice='#cfe4ff',warm='#ffc783';
- for(const p of POWER_FLOODS)if(g.scenery.lit(p)){n.point(p.x,p.y+34,235,ice,.92);n.glow(p.x,p.y-115,34,ice,.5);}
+ for(const p of POWER_FLOODS)if(g.scenery.lit(p)){n.point(p.x,p.y-108,235,ice,.92);n.glow(p.x,p.y-115,34,ice,.5);}
  // Uplights make the towers loom.
  for(const t of COOLING){n.point(t.x,t.y+24,215,warm,.8);for(const s of [-1,1])n.glow(t.x+s*70,t.y-40,95,warm,.26,130);n.glow(t.x,t.y-150,110,'#ffdcae',.17,150);n.glow(t.x,t.y-t.h,86,'#ffd9a8',.2,40);}
  n.glow(CHIMNEY.x,CHIMNEY.y-60,40,warm,.3,110);if(Math.sin(time*2.4)>-.1)for(const v of [.55,.98])n.glow(CHIMNEY.x,CHIMNEY.y-CHIMNEY.h*v,46,'#ff3b28',.5);

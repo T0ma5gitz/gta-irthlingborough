@@ -1,6 +1,6 @@
-import {roads,isWater,onRoad} from './terrain.mjs?v=144';
-import {eastBlocked} from './east-plan.mjs?v=144';
-import {BUILDINGS} from './borough-plan.mjs?v=144';
+import {roads,isWater,onRoad} from './terrain.mjs?v=145';
+import {eastBlocked} from './east-plan.mjs?v=145';
+import {BUILDINGS} from './borough-plan.mjs?v=145';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=142';
 const px0=(x,dy,d,side)=>x-side*dy*29/d,py0=(y,dx,d,side)=>y+side*dx*29/d;
 const buildings=[...BUILDINGS,...OUTSKIRT_BUILDINGS];
@@ -20,8 +20,10 @@ function makeFixtures(){
     if(isWater(x,y)||x>7940&&eastBlocked(px0(x,dy,d,side),py0(y,dx,d,side),14)||list.some(l=>Math.hypot(l.x-x,l.y-y)<135))continue;
     // Put the physical pole on the pavement, clear of lanes and junctions.
     const px=x+side*dy*29/d,py=y-side*dx*29/d;
-    const pole=!isWater(px,py)&&!onRoad(px,py,12)&&!buildings.some(b=>px>b.x-10&&px<b.x+b.w+10&&py>b.y-5&&py<b.y+b.h+25);
-    list.push({x,y,pole,px,py});
+    const stands=(u,v)=>!isWater(u,v)&&!onRoad(u,v,12)&&!buildings.some(b=>u>b.x-10&&u<b.x+b.w+10&&v>b.y-5&&v<b.y+b.h+25),pole=stands(px,py);
+    if(pole){list.push({x,y,pole,px,py});continue;}
+    // Nowhere to stand on this side, so it stands on the other. No lamp, no light.
+    const w=r.width+38,u=px-side*dy*w/d,v=py+side*dx*w/d;list.push(stands(u,v)?{x,y,pole:true,px:u,py:v}:{x,y,pole,px,py});
    }
    next-=d;
   }

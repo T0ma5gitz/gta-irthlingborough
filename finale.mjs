@@ -1,20 +1,20 @@
 // "Grand Theft Grandma": one long night, from the board in the garage to Sunday
 // lunch. The act's story owns this and hands it every question while it runs.
 import {Errand} from './errand.mjs?v=134';
-import {Company} from './company.mjs?v=144';
-import {Riot,POOL} from './riot.mjs?v=144';
-import {INTERIORS} from './interiors.mjs?v=144';
+import {Company} from './company.mjs?v=145';
+import {Riot,POOL} from './riot.mjs?v=145';
+import {INTERIORS} from './interiors.mjs?v=145';
 import {BLACKOUT} from './blackout.mjs?v=127';
-import {BRIDGE_STATE,bridgePoint,onBridge,BRIDGE} from './bridge-state.mjs?v=144';
-import {repairState,advanceRepair} from './repair.mjs?v=144';
-import {boxNear} from './larry-plan.mjs?v=144';
-import {cellAt} from './prison-rooms.mjs?v=128';
-import {startIncident} from './incident.mjs?v=144';
+import {BRIDGE_STATE,bridgePoint,onBridge,BRIDGE} from './bridge-state.mjs?v=145';
+import {repairState,advanceRepair} from './repair.mjs?v=145';
+import {boxNear} from './larry-plan.mjs?v=145';
+import {cellAt} from './prison-rooms.mjs?v=145';
+import {startIncident} from './incident.mjs?v=145';
 import {LEVER_STAND} from './isaac-plan.mjs?v=122';
 import {POWER_DOOR,INTERCOM} from './power-plan.mjs?v=122';
 import {Weather} from './weather.mjs?v=112';
 import {FIN_LINES,FIN_SAYS as T,FAILED} from './finale-script.mjs?v=130';
-import {LUNCH,THREE_AM,NIGHT_SKY,ROLL,BESIDE,SLEEPERS,CALL_BY,ON_FOOT,HOSTS,HOSTS_IN,LODGE_DOOR,GATE_RUN,GATE_FLEE,WAY_IN,torchAt,DOORSTEP,HIDES,LAUNDRY,BEAMS,DRIVE_BEAMS,STOPS,TOP,LANE_EDGE,GATE,CAUGHT,RUN_UP,SKID,CORDON,BLOCKS,INSIDE_GATES,BEFORE_BRIDGE,FACING,LANE,RAMP,SPARE,EDGE_CARS,FIT_BAY,WAITING,inBay,DROP,HER_PATH,DRIVEWAY,FRONT_DOOR,TABLE} from './finale-plan.mjs?v=144';
+import {LUNCH,THREE_AM,NIGHT_SKY,ROLL,BESIDE,SLEEPERS,CALL_BY,ON_FOOT,HOSTS,HOSTS_IN,LODGE_DOOR,GATE_RUN,GATE_FLEE,WAY_IN,torchAt,DOORSTEP,HIDES,LAUNDRY,BEAMS,DRIVE_BEAMS,STOPS,TOP,LANE_EDGE,GATE,CAUGHT,RUN_UP,SKID,CORDON,BLOCKS,INSIDE_GATES,BEFORE_BRIDGE,FACING,LANE,RAMP,SPARE,EDGE_CARS,FIT_BAY,WAITING,inBay,DROP,HER_PATH,DRIVEWAY,FRONT_DOOR,TABLE} from './finale-plan.mjs?v=145';
 export {LUNCH};
 const PI=Math.PI,UP=-PI/2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),mix=(a,b,f)=>a+(b-a)*f;
 const PHASES=['call','gotit','sheetoff','push','enter','start','topower','buzz','intercom','stroll','lever','dark','cells','riot','chaos','yard','hopin','cart','spotted','gotya','busted','smash','getin','dash','jump','blown','landed','strip','mechanic','fitting','dropoff','hopout','homeward','inside','next','lunch','credits','lost'];
@@ -610,9 +610,9 @@ export class Finale extends Errand{
    if(r.holding){const t=r.target(g.player);return {...w,title:'Throw it at somebody.',hint:'Then look innocent.',...(t?{x:t.x,y:t.y}:{x:1390,y:290}),...room};}
    if(r.black==='her')return {...w,title:'Slip the black into somebody else’s pocket.',hint:'The big man watching the game looks ideal.',x:r.mark.x,y:r.mark.y,...room};
    if(r.fight&&!r.fight.over||r.game&&!r.game.over)return {...w,title:'Look innocent.',hint:'It’s all going very well.',x:g.player.x,y:g.player.y,hideWaypoint:true,...room};
-   const food=!r.fight&&!r.fed,pool=!r.game&&!r.fouled;if(food&&pool){const near=dist(g.player,f)<dist(g.player,b)?f:b;return {...w,title:'Start a riot.',hint:near===f?'Pick up some food in the canteen. The pool table can wait.':'Ruin the pool game. Then there’s the canteen.',...near,...room};}
+   const food=!r.fight&&!r.fed,pool=!r.game&&!r.fouled;if(food&&pool){const near=dist(g.player,f)<dist(g.player,b)?f:b;return {...w,title:'Start a riot.',hint:'Disrupt the pool game and start a food fight in the canteen.',...near,...room};}
    if(food)return {...w,title:'Start a food fight.',hint:'Pick something up at the canteen counter.',...f,...room};
-   return {...w,title:'Ruin the pool game.',hint:'They won’t get far without the black.',...b,...room};
+   return {...w,title:'Disrupt the pool game.',hint:'They won’t get far without the black.',...b,...room};
   }
   if(p==='chaos')return {...v,step:3,progress:.5,title:'Get out through the front door.',hint:'Nobody is looking.',x:INTERIORS.prison.exit.x,y:INTERIORS.prison.exit.y-26,room:'prison'};
   if(p==='yard'){const n=HIDES[Math.min(HIDES.length-1,this.state.hide+1)],last=this.state.hide>=HIDES.length-1;return {...v,step:4,progress:.54+this.state.hide*.03,title:last?'Get to the laundry cart.':'Stay out of the searchlights.',hint:last?'It looks about the right size.':'Get behind something, and wait for a gap.',...(last?LAUNDRY:{x:n.x,y:n.y})};}

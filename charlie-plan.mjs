@@ -1,5 +1,5 @@
 // "A Day at the Pod": where everything happens, and the three events themselves.
-import {REPAIR,REPAIR_BAY} from './borough-layout.mjs?v=144';
+import {REPAIR,REPAIR_BAY} from './borough-layout.mjs?v=145';
 import {STRIP,BOWL,PAD,TYRES} from './pod-plan.mjs?v=142';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export const POD_DAY='A Day at the Pod',FEE=9800,PRIZE=10000;

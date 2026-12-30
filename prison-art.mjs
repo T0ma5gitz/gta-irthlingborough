@@ -1,11 +1,11 @@
-import {EAST_SIGNS,BROKEN,paintProp} from './east-props.mjs?v=142';
+import {EAST_SIGNS,BROKEN,paintProp} from './east-props.mjs?v=145';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {winter} from './season.mjs?v=112';
 import {BLACKOUT} from './blackout.mjs?v=127';
-import {drawGateWreck} from './finale-art.mjs?v=144';
+import {drawGateWreck} from './finale-art.mjs?v=145';
 import {PRISON,BLOCK,PRISON_DOOR,YARD_DOOR,PRISON_BUILDINGS,TOWERS,SWEEPS,sweepAt,CAGE,HELIPAD,PRISON_FLOODS,VANS,CRATES,OLD_VAN,CARTS,BENCHES,WEIGHTS,TUNNEL,PRISON_WALLS,CAGE_FENCES,PRISON_INTERCOM,VISITOR_BAYS} from './prison-plan.mjs?v=118';
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,tarmac,hatch,block,bricks,pane,fan,fence,car,flood,signBoard} from './east-kit.mjs?v=139';
-import {standing} from './power-art.mjs?v=142';
+import {standing} from './power-art.mjs?v=145';
 const TAU=Math.PI*2,G=PRISON.gate,stone='#c9bda6';
 export function crest(c,x,y,s=1){c.save();c.translate(x,y);c.scale(s,s);shape(c,[[-15,-14],[15,-14],[15,4],[0,19],[-15,4]],'#d9b45c');shape(c,[[-12,-11],[12,-11],[12,3],[0,15],[-12,3]],'#27405c');line(c,-7,-6,7,8,'#e8dfc6',3);line(c,7,-6,-7,8,'#e8dfc6',3);dot(c,-7,-6,3.2,'#e8dfc6');dot(c,7,-6,3.2,'#e8dfc6');box(c,-10,-23,20,8,'#d9b45c',1);for(const u of [-8,0,8])dot(c,u,-24,2.4,'#f0d27e');c.restore();}
 export function drawPrisonGround(c,a){
@@ -119,7 +119,7 @@ export function prisonShadow(c,l,a){
 }
 export function prisonLights(n,g,a,time){
  if(!seen(PRISON,a,420))return;const ice='#d7e6ff',warm='#ffc783',d=PRISON_DOOR;
- for(const p of PRISON_FLOODS)if(g.scenery.lit(p)){n.point(p.x,p.y+34,215,ice,.72);n.glow(p.x,p.y-115,34,ice,.5);}
+ for(const p of PRISON_FLOODS)if(g.scenery.lit(p)){n.point(p.x,p.y-108,215,ice,.72);n.glow(p.x,p.y-115,34,ice,.5);}
  for(const s of SWEEPS){const p=sweepAt(s,time),l=lampAt(TOWERS[s.t]);n.point(p.x,p.y,130,'#f0f6ff',.85);n.glow(l.x,l.y+48,46,'#f0f6ff',.75);}
  for(const t of TOWERS){n.glow(t.x,t.y-t.h-4,42,warm,.45,26);if(Math.sin(time*2.2+t.i)>0)n.glow(t.x,t.y-t.h-58,26,'#ff3b28',.6);}
  n.point(d.x,d.y+20,175,warm,.95);n.glow(d.x,d.y-100,110,warm,.32,80);n.point(YARD_DOOR.x,YARD_DOOR.y+20,95,'#ff8a5c',.6);n.point(G.x,G.y+10,200,ice,.8);n.glow(G.x,G.y-98,100,'#fff0cf',.35,24);

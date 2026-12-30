@@ -41,7 +41,7 @@ export const SAYS={
  lastUp:[['boss','It’s still SINGING?',2.2]],
  finally:'…Finally.',still:'How is it STILL going?',
  works:'…She still works.',
- bye:[['ices','Last time I lend you anything, kid.',2.6],['boss','You two know each other?',2.1],['me','No.',1.6]],
+ bye:[['ices','Last time I lend you anything, kid.',2.6],['boss','You two know each other?',2.1],['me','It’s complicated.',1.9]],
  yours:[['boss','Crane’s yours, whenever you like.',2.4],['boss','Bring your own cars.',2],['me','My own?',1.4],['boss','ANY cars.',2]],
  steady:['Steady!','STEADY!','Whoa, whoa, whoa!','It’s not a swing!'],
  duck:['Oi!','Mind my head!','WATCH it!','Hard hats! HARD HATS!'],

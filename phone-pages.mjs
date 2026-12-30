@@ -1,18 +1,18 @@
 // The pages that used to be spread over the journal, map, sound and pause
 // screens. Everything here only reads the game; Handset handles the taps.
-import {completionProgress} from './expansion-view.mjs?v=144';
-import {actTwoGroups,actTwoProgress} from './act-two.mjs?v=144';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=144';
-import {INTERIORS} from './interiors.mjs?v=144';
-import {inventoryItem} from './inventory.mjs?v=144';
-import {SPECIES} from './compendium.mjs?v=141';
-import {teaBagProgress} from './tea-bags.mjs?v=144';
+import {completionProgress} from './expansion-view.mjs?v=145';
+import {actTwoGroups,actTwoProgress} from './act-two.mjs?v=145';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=145';
+import {INTERIORS} from './interiors.mjs?v=145';
+import {inventoryItem} from './inventory.mjs?v=145';
+import {SPECIES} from './compendium.mjs?v=145';
+import {teaBagProgress} from './tea-bags.mjs?v=145';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
-import {DISCOVERIES,DISCOVERY_POINTS} from './adventure.mjs?v=144';
-import {chipsLost} from './chips-easter-egg.mjs?v=144';
-import {missionNames} from './story.mjs?v=144';
-import {RACE_IDS,LAP_TARGETS,clubRecord,raceTime,raceVehicleInfo} from './circuit.mjs?v=144';
-import {direction} from './vehicle-locator.mjs?v=144';
+import {DISCOVERIES,DISCOVERY_POINTS} from './adventure.mjs?v=145';
+import {chipsLost} from './chips-easter-egg.mjs?v=145';
+import {missionNames} from './story.mjs?v=145';
+import {RACE_IDS,LAP_TARGETS,clubRecord,raceTime,raceVehicleInfo} from './circuit.mjs?v=145';
+import {direction} from './vehicle-locator.mjs?v=145';
 export const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const row=(action,title,sub='',extra='')=>'<button class="hs-row" data-go="'+safe(action)+'" '+extra+'><strong>'+safe(title)+'</strong><small>'+safe(sub)+'</small><b>›</b></button>';
 export const para=t=>'<p>'+safe(t)+'</p>';

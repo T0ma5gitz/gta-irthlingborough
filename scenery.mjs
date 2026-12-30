@@ -1,17 +1,17 @@
-import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=144';
-import {DECOR} from './christmas.mjs?v=144';
-import {EAST_PROPS,setBroken,mendAll,propPaint} from './east-props.mjs?v=142';
-import {BRIDGE_LAMPS} from './east-plan.mjs?v=144';
+import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=145';
+import {DECOR} from './christmas.mjs?v=145';
+import {EAST_PROPS,setBroken,mendAll,propPaint} from './east-props.mjs?v=145';
+import {BRIDGE_LAMPS} from './east-plan.mjs?v=145';
 import {OUTSKIRT_SIGNS} from './outskirts-plan.mjs?v=142';
-import {REC_SIGN} from './world-signs.mjs?v=144';
-import {poles} from './street-fixtures.mjs?v=144';
-import {GLOBO_TREES} from './globo.mjs?v=144';
-import {HIGH_STREET_BEDS,HIGH_STREET_BEACONS,plazaBeds} from './living-world-art.mjs?v=144';
-import {PLAZA} from './living-world.mjs?v=144';
+import {REC_SIGN} from './world-signs.mjs?v=145';
+import {poles} from './street-fixtures.mjs?v=145';
+import {GLOBO_TREES} from './globo.mjs?v=145';
+import {HIGH_STREET_BEDS,HIGH_STREET_BEACONS,plazaBeds} from './living-world-art.mjs?v=145';
+import {PLAZA} from './living-world.mjs?v=145';
 import {PARK_BENCHES} from './outskirts-plan.mjs?v=142';
 import {StaticGrid} from './frame-space.mjs?v=90';
 import {lampLevel} from './world-clock.mjs?v=127';
-import {bodyShape} from './impact-physics.mjs?v=144';
+import {bodyShape} from './impact-physics.mjs?v=145';
 import {Fragments} from './scenery-debris.mjs?v=128';
 
 // Breaking load, fraction of normal velocity absorbed, relative inertia.

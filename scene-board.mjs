@@ -1,6 +1,6 @@
 // The board, close up: Lewis writing on it, and later the whole plan going up.
 import {BOARD,paintBoard,warmBoard,BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=131';
-import {PLAN_TALK} from './act-two-script.mjs?v=129';
+import {PLAN_TALK} from './act-two-script.mjs?v=145';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
 const rnd=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s);};
 let wall=null;
@@ -21,7 +21,8 @@ class BoardScene{
  arm(c){
   if(this.hand<=.01)return;const off=(1-ease(this.hand))*(this.reach||520),x=this.at.x+off*.8,y=this.at.y+off;c.save();c.translate(x,y);
   c.save();c.globalAlpha=.2;c.translate(14,22);c.fillStyle='#000';c.beginPath();c.ellipse(92,120,64,34,.9,0,TAU);c.fill();c.restore();
-  c.lineCap='round';c.strokeStyle='#27477c';c.lineWidth=124;c.beginPath();c.moveTo(172,226);c.lineTo(1300,2018);c.stroke();c.strokeStyle='#3b6fc0';c.lineWidth=112;c.beginPath();c.moveTo(172,226);c.lineTo(1300,2018);c.stroke();c.strokeStyle='#335fa6';c.lineWidth=5;for(const q of [.12,.24,.37]){c.beginPath();const u=172+248*q,v=226+394*q;c.moveTo(u-46,v+32);c.quadraticCurveTo(u+4,v+12,u+48,v-28);c.stroke();}
+  const fade=(k,o=1)=>{const f=c.createLinearGradient(172,226,346,502),[r,g,b]=[1,3,5].map(i=>parseInt(k.slice(i,i+2),16));for(const [q,v] of [[0,1],[.4,1],[.72,.5],[1,0]])f.addColorStop(q,`rgba(${r},${g},${b},${v*o})`);return f;};
+  c.lineCap='butt';for(const [k,n] of [['#27477c',124],['#3b6fc0',112]]){c.strokeStyle=fade(k);c.lineWidth=n;c.beginPath();c.moveTo(160,207);c.lineTo(350,508);c.stroke();}c.lineCap='round';c.lineWidth=5;for(const q of [.12,.26]){c.strokeStyle=fade('#335fa6');c.beginPath();const u=172+248*q,v=226+394*q;c.moveTo(u-46,v+32);c.quadraticCurveTo(u+4,v+12,u+48,v-28);c.stroke();}
   c.strokeStyle='#335fa6';c.lineWidth=26;c.beginPath();c.moveTo(118,226);c.lineTo(204,172);c.stroke();
   c.strokeStyle='#22252c';c.lineWidth=17;c.beginPath();c.moveTo(12,14);c.lineTo(106,112);c.stroke();c.strokeStyle=this.ink||'#2b3c66';c.lineWidth=17;c.beginPath();c.moveTo(12,14);c.lineTo(30,33);c.stroke();c.fillStyle='#22252c';c.beginPath();c.moveTo(-1,-1);c.lineTo(17,7);c.lineTo(6,19);c.fill();
   c.fillStyle='#f0cba6';c.strokeStyle='#c1956f';c.lineWidth=3;c.beginPath();c.ellipse(110,134,55,46,.75,0,TAU);c.fill();c.stroke();for(const [a,b,l,q] of [[56,72,46,.86],[70,104,46,.72],[84,134,42,.6],[104,160,34,.5]]){c.save();c.translate(a,b);c.rotate(q);c.beginPath();c.roundRect(-8,-13,l+14,26,13);c.fill();c.stroke();c.restore();}

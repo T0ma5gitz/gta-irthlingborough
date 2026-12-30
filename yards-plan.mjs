@@ -87,7 +87,7 @@ export const COCOA={x:11430,y:5806,w:104,h:58};
 export const FIRE={x:11650,y:6054};
 export const NETTER={x:11196,y:6064};
 export const TRACTOR={x:11602,y:5846,a:-Math.PI/2};
-export const FARM_CARS=[{x:10963,y:5830,a:Math.PI/2,color:'#4f6f8f'},{x:11024,y:5830,a:Math.PI/2,color:'#c7b89a',tree:true},{x:11086,y:5830,a:Math.PI/2,color:'#7a3f52'}];
+export const FARM_CARS=[{x:10963,y:5830,a:Math.PI/2,color:'#4f6f8f'},{x:11024,y:5830,a:Math.PI/2,color:'#c7b89a'},{x:11086,y:5830,a:Math.PI/2,color:'#7a3f52'}];
 export const LOGS=[[-64,0,0],[64,4,0],[0,-50,1],[0,54,1]].map(([u,v,flat])=>({x:FIRE.x+u,y:FIRE.y+v,flat}));
 const noise=(i,j)=>{let n=Math.imul(i+7,73856093)^Math.imul(j+3,19349663);n=Math.imul(n^n>>>13,1274126177);return (n^n>>>16)>>>0;};
 // Cut trees for sale, smallest to largest, then the planted rows.

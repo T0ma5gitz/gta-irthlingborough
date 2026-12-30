@@ -1,7 +1,7 @@
 // Everything said in "A Day at the Pod", as approved.
 export const POD_LINES={
  quote:[['Mechanic','So you want it to go faster, jump further and survive hitting a wall.'],['Charlie','A gate. It’s for a school project.'],['Mechanic','…Nine thousand, eight hundred pounds.'],['Charlie','I’ve got twelve.'],['Mechanic','Twelve thousand?'],['Charlie','Twelve pounds.']],
- rival:[['The Podfather','Nice car. Does your dad know you’ve got it?'],['Charlie','It’s his.'],['The Podfather','…That’s not a yes.']],
+ rival:[['The Podfather','Nice car. Does your dad know you’ve got it?'],['Charlie','…'],['The Podfather','…That’s not a yes.']],
  official:[['Official','You can’t enter that. Got anything else?']],
  van:[['Ice cream man','It’s December. Knock yourself out.']],
  beaten:[['The Podfather','Beaten. By a Mr Whippy.'],['The Podfather','You know what? I underestimated you. Well played.'],['Charlie','Respect.']],

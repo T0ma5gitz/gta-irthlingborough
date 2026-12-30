@@ -1,6 +1,6 @@
 // One magnet on a very long rope. The stick moves the end of the arm; whatever
 // is hanging from it turns up a little later, and then goes past.
-import {CRANE,REACH,REST,HIGH,TOUCH} from './crane-plan.mjs?v=141';
+import {CRANE,REACH,REST,HIGH,TOUCH} from './crane-plan.mjs?v=145';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 // How it handles, and how it handles with most of a car park stuck to it.
 export const FEEL={normal:{top:188,pull:3.4,swing:2.55,settle:.62,limit:74},heavy:{top:138,pull:2.3,swing:2,settle:.7,limit:52}};

@@ -1,4 +1,4 @@
-import {EAST_SIGNS,BROKEN,paintProp} from './east-props.mjs?v=142';
+import {EAST_SIGNS,BROKEN,paintProp} from './east-props.mjs?v=145';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {winter,tone} from './season.mjs?v=112';
@@ -224,7 +224,7 @@ export function drawPodForeground(c,g,a,time){
 export function podLights(n,g,a,time){
  const t=TURBINE;if(seen({x:t.x-200,y:t.y-560,w:400,h:600},a)){n.point(t.x,t.y+16,120,'#cfe4ff',.55);n.glow(t.x,t.y-150,34,'#cfe4ff',.2,210);if(Math.sin(time*1.7)>.2)n.glow(t.x,t.y-t.h-12,34,'#ff3b28',.6);}
  if(!seen(POD,a,300))return;const ice='#d7e8ff',warm='#ffd08a',pod=g.east.pod;
- for(const f of FLOODS)if(g.scenery.lit(f)){n.point(f.x+(f.flag?95:0),f.y+30,250,ice,.85);n.glow(f.x,f.y-f.h-3,36,ice,.55);}
+ for(const f of FLOODS)if(g.scenery.lit(f)){n.point(f.x,f.y-f.h+4,265,ice,.85);n.glow(f.x,f.y-f.h-3,36,ice,.55);}
  for(let y=1760;y<4700;y+=290)n.point(10855,y,235,ice,.85);for(const [x,y] of [[11310,3760],[11660,3760],[11480,4100],[11300,4450],[11700,4420]])n.point(x,y,245,ice,.72);
  n.glow(10690,1850,74,'#ffb326',.3,40);n.glow(11030,1850,74,'#ffb326',.3,40);n.glow(10855,1846,150,ice,.22,40);
  n.point(10855,4790,190,warm,.8);n.glow(10866,4848,190,'#fff0c8',.24,30);n.glow(10730,4754,60,'#fff0c8',.4,30);n.glow(10855,1384,130,ice,.3,48);

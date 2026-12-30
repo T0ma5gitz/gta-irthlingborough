@@ -1,12 +1,12 @@
 // Act 2's odd jobs. Nobody advertises: whoever needs a hand has a ring round
 // his feet, and he only goes on the map once somebody has actually met him.
-import {BOSS} from './crane-plan.mjs?v=141';
-import {CRANE_JOB} from './crane-script.mjs?v=135';
+import {BOSS} from './crane-plan.mjs?v=145';
+import {CRANE_JOB} from './crane-script.mjs?v=145';
 import {POWER_DOOR} from './power-plan.mjs?v=122';
 import {topScore} from './giant-scores.mjs?v=137';
 import {WORTH_JOB} from './worth-script.mjs?v=140';
 import {DAD} from './worth-plan.mjs?v=139';
-import {STOP_DOOR} from './yards-plan.mjs?v=141';
+import {STOP_DOOR} from './yards-plan.mjs?v=145';
 export const LARRY_JOB='Don’t Lie, Larry',GIANT_JOB='Isaaczilla';
 // after: the mission that has to be finished first. who: the only one he will tell.
 export const ODD_JOBS_TWO=[

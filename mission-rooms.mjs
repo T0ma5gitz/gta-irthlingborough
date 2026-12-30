@@ -1,7 +1,7 @@
 import {policeActors} from './audi-art.mjs?v=114';
 import {drawCellTunnel} from './cell-tunnel.mjs?v=139';
 import {CELL_BED,CELL_DOOR} from './custody.mjs?v=71';
-import {POLICE_DOOR} from './borough-layout.mjs?v=144';
+import {POLICE_DOOR} from './borough-layout.mjs?v=145';
 export const POLICE_ROOM={name:'Borough Police',door:POLICE_DOOR,width:700,height:540,entry:{x:350,y:442},exit:{x:350,y:497},walls:[{x:510,y:48,w:8,h:170,barred:true},{x:510,y:48,w:140,h:8,barred:true},{x:642,y:48,w:8,h:170,barred:true},{x:510,y:210,w:38,h:8,barred:true},{x:598,y:210,w:52,h:8,barred:true}],furniture:[{kind:'desk',x:65,y:70,w:105,h:48},{kind:'checkout',x:214,y:155,w:274,h:56},{kind:'bench',x:72,y:350,w:140,h:24},{kind:'bench',x:527,y:337,w:100,h:24},CELL_BED],spots:[{id:'police',x:350,y:248,label:'SPEAK TO CLERK'}],rugs:[{x:243,y:385,w:214,h:74,color:'#82939e'}],actors:[{x:350,y:131,a:Math.PI/2,name:'Clerk'},{x:105,y:157,a:-Math.PI/2,name:'Officer'},{id:'release-officer',x:554,y:303,a:Math.PI,name:'Officer'}]};
 const box=(c,x,y,w,h,color,r=1)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const dot=(c,x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();};

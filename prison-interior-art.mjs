@@ -1,7 +1,7 @@
 import {winter} from './season.mjs?v=112';
-import {drawRiot,drawRiotOver} from './finale-art.mjs?v=144';
-import {PRISON_ROOM,TIER,AREAS,cellAt,PONG,ping,BOOTH} from './prison-rooms.mjs?v=128';
-import {crest,laundryCart} from './prison-art.mjs?v=144';
+import {drawRiot,drawRiotOver} from './finale-art.mjs?v=145';
+import {PRISON_ROOM,TIER,AREAS,cellAt,PONG,ping,BOOTH,CELL_GATE} from './prison-rooms.mjs?v=145';
+import {crest,laundryCart} from './prison-art.mjs?v=145';
 import {box,line,dot,oval,shape,hash,words,shade,hatch,pane} from './east-kit.mjs?v=139';
 const TAU=Math.PI*2,steel='#8b979e',dark='#2f3942',navy='#27405c',red='#b3241f',cream='#f3efe2',H=PRISON_ROOM.height,W=PRISON_ROOM.width;
 const mug=(c,x,y,col)=>{dot(c,x+1,y+1.5,4,'#0003');dot(c,x+4,y,2.3,col);dot(c,x,y,3.8,col);dot(c,x,y,2.7,'#5d3a26');};
@@ -147,6 +147,7 @@ export function drawPrisonInterior(c,g,time,person){
  for(const s of PRISON_ROOM.walls)if(!s.edge&&on(s)){box(c,s.x+3,s.y+6,s.w,s.h,'#0000002e',0);box(c,s.x,s.y,s.w,s.h,'#5f686e',1);box(c,s.x,s.y,s.w,s.h>s.w?s.h:5,s.h>s.w?'#0000':'#98a2a7',0);if(s.h>s.w)box(c,s.x,s.y,4,s.h,'#98a2a7',0);}
  // Barred gates between the wings, all standing open for now.
  for(const [x,y,a] of [[1193,332,Math.PI],[562,812,Math.PI/2],[1502,480,Math.PI/2],[1642,812,Math.PI/2]]){c.save();c.translate(x,y);c.rotate(a);box(c,0,-4,62,7,dark,1);for(let k=0;k<8;k++)dot(c,6+k*7.4,-.5,2,'#a9b4b9');box(c,50,-6,10,11,'#c9a04a',1);c.restore();}
+ {const q=CELL_GATE,x=q.x-q.open*104,y=q.y;box(c,x+2,y+7,q.w,9,'#0000003a',1);box(c,q.x-4,y-7,q.w+8,3,'#39434a',1);box(c,x,y-5,q.w,5,dark,1);box(c,x,y+10,q.w,6,dark,1);for(let k=0;k<=13;k++){box(c,x+1.5+k*8.1,y-3,3,16,'#7f8b92',1);box(c,x+1.5+k*8.1,y-3,1,16,'#c3ccd1',0);}box(c,x+q.w-21,y-4,16,17,'#4a565e',2);box(c,x+q.w-17,y+1,8,6,'#c9a04a',1);dot(c,x+q.w-7.5,y+.5,1.5,q.open?'#7dff9c':'#ff5a4a');}
  if(on(A.canteen))menu(c);
  mainDoors(c);c.riotView=v;drawRiot(c,g,person,t);escort(c,g,person,t);person(c,g.player,'#73d3d3',1.1);drawRiotOver(c,g,t);if(on(A.laundry))washing(c,t);return true;
 }

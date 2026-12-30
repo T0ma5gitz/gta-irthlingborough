@@ -1,4 +1,4 @@
-import {bodyContact} from './impact-physics.mjs?v=144';
+import {bodyContact} from './impact-physics.mjs?v=145';
 export const activePursuit=g=>g.wanted>0||!!g.story?.chasing||!!g.story?.audi?.policeActive||!!g.story?.trail?.pursued;
 // Feedback observes the existing solver's contact. It never applies an impulse,
 // changes health or modifies separation, and treats a sustained scrape as one hit.

@@ -1,23 +1,23 @@
-import {fixtures as streetFixtures} from './street-fixtures.mjs?v=144';
+import {fixtures as streetFixtures} from './street-fixtures.mjs?v=145';
 import {workingLights} from './vehicle-lights.mjs?v=95';
 // Adapted from Steinfurt Stories. The two light maps are viewport sized,
 // independent of map size. Nothing here writes to the simulation.
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {lampLevel,blendColour} from './world-clock.mjs?v=127';
-import {bodyShape} from './impact-physics.mjs?v=144';
-import {roads,isWater} from './terrain.mjs?v=144';
-import {NATURE} from './borough-layout.mjs?v=144';
-import {BUILDINGS} from './borough-plan.mjs?v=144';
+import {bodyShape} from './impact-physics.mjs?v=145';
+import {roads,isWater} from './terrain.mjs?v=145';
+import {NATURE} from './borough-layout.mjs?v=145';
+import {BUILDINGS} from './borough-plan.mjs?v=145';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=142';
-import {EAST_BUILDINGS} from './east-places.mjs?v=142';
-import {finaleLights} from './finale-art.mjs?v=144';
-import {charlieLights} from './charlie-art.mjs?v=144';
-import {craneLights} from './crane-art.mjs?v=142';
-import {sceneLights,sceneShadows} from './east-scenes.mjs?v=144';
+import {EAST_BUILDINGS} from './east-places.mjs?v=145';
+import {finaleLights} from './finale-art.mjs?v=145';
+import {charlieLights} from './charlie-art.mjs?v=145';
+import {craneLights} from './crane-art.mjs?v=145';
+import {sceneLights,sceneShadows} from './east-scenes.mjs?v=145';
 import {houseParts} from './house-art.mjs?v=112';
-import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=144';
+import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=145';
 import {STING_TREES} from './sting-plan.mjs?v=71';
-import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=144';
+import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=145';
 import {winter} from './season.mjs?v=112';
 import {bare} from './winter.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';
@@ -174,14 +174,13 @@ class Lighting{
     const x=p.post?p.x:p.px,y=p.post?p.y+26:p.py;
     const dx=state?state.dx*state.damage*17:0;
     if(!p.post)this.glow(x+dx,y-26,11,ivory,.83);
-    if(p.post)this.lamp(x+dx,y-26,26);
-    else this.point(p.x,p.y,151,amber,.58);
+    if(p.post)this.lamp(x+dx,y-26);
+    else this.point(x+dx,y-20,163,amber,.62);
    }
-   else this.point(p.x,p.y,151,amber,.58);
   }
  }
- lamp(x,y,rise){
-  this.point(x,y+rise,153,amber,.89);
+ lamp(x,y){
+  this.point(x,y,158,amber,.89);
   this.glow(x,y,38,amber,.37);this.glow(x,y,11,ivory,.83);
  }
  roof(building,parts){

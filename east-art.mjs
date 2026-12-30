@@ -1,12 +1,12 @@
 // Painting for the land east of the Nene: river, bridge, fields and wires.
 // Ground art is baked into terrain tiles; anything with height is drawn in the
 // foreground pass so cars and people pass beneath it.
-import {BRIDGE_STATE,GAP,PLANKS,SLATS} from './bridge-state.mjs?v=144';
+import {BRIDGE_STATE,GAP,PLANKS,SLATS} from './bridge-state.mjs?v=145';
 import {eastOpen} from './act.mjs?v=112';
 import {tone,winter} from './season.mjs?v=112';
 import {signText} from './text-legibility.mjs?v=71';
-import {sceneGround,sceneStructures,sceneForeground,sceneBare,sceneSnow,sceneMap} from './east-scenes.mjs?v=144';
-import {RIVER,WEST_BANK,EAST_BANK,RIVERSIDE,WORLD_EAST,riverAt,isRiver,BRIDGE,bridgePoint,BRIDGE_LAMPS,CLOSURE,EAST_WOODS,EAST_FIELDS,PYLONS} from './east-plan.mjs?v=144';
+import {sceneGround,sceneStructures,sceneForeground,sceneBare,sceneSnow,sceneMap} from './east-scenes.mjs?v=145';
+import {RIVER,WEST_BANK,EAST_BANK,RIVERSIDE,WORLD_EAST,riverAt,isRiver,BRIDGE,bridgePoint,BRIDGE_LAMPS,CLOSURE,EAST_WOODS,EAST_FIELDS,PYLONS} from './east-plan.mjs?v=145';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;
 export const box=(c,x,y,w,h,fill,r=2)=>{c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 export const line=(c,ax,ay,bx,by,colour,width=2)=>{c.strokeStyle=colour;c.lineWidth=width;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();};

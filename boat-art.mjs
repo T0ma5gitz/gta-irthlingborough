@@ -1,10 +1,10 @@
 // The boatyard: a shed, a slipway, two narrowboats and an awful lot of rope.
-import {EAST_SIGNS} from './east-props.mjs?v=142';
+import {EAST_SIGNS} from './east-props.mjs?v=145';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {BLACKOUT} from './blackout.mjs?v=127';
-import {BOAT,JETTY,BOAT_SHED,BOAT_OFFICE,SLIP,HOIST,CRADLES,NARROWBOATS,TIMBER,BOAT_FLOODS,BOAT_FENCES} from './yards-plan.mjs?v=141';
+import {BOAT,JETTY,BOAT_SHED,BOAT_OFFICE,SLIP,HOIST,CRADLES,NARROWBOATS,TIMBER,BOAT_FLOODS,BOAT_FENCES} from './yards-plan.mjs?v=145';
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,slabs,hatch,block,pane,fence,flood,signBoard} from './east-kit.mjs?v=139';
-import {standing} from './power-art.mjs?v=142';
+import {standing} from './power-art.mjs?v=145';
 const TAU=Math.PI*2,deck='#a07a52';
 const at=(c,x,y,a,f)=>{c.save();c.translate(x,y);c.rotate(a);f();c.restore();};
 const planks=(c,b,flat)=>{box(c,b.x,b.y,b.w,b.h,'#6d4f35',2);box(c,b.x+1,b.y+1,b.w-2,b.h-4,deck,1);c.strokeStyle='#7d5c3c';c.lineWidth=1.5;c.beginPath();if(flat)for(let u=b.x+9;u<b.x+b.w;u+=9){c.moveTo(u,b.y+1);c.lineTo(u,b.y+b.h-3);}else for(let v=b.y+9;v<b.y+b.h-3;v+=9){c.moveTo(b.x+1,v);c.lineTo(b.x+b.w-1,v);}c.stroke();};
@@ -70,7 +70,7 @@ export function drawBoatForeground(c,g,a,time){
 }
 export function boatShadow(c,l,a){if(!seen(BOAT,a,120))return;const p=HOIST,h=p.rise*.8,dx=l.x*h,dy=l.y*h;c.save();c.strokeStyle='#163342';c.globalAlpha=l.sun*(.2-.07*l.soft);c.lineWidth=11;c.strokeRect(p.x-p.w/2+dx,p.y-p.h/2+dy,p.w,p.h);c.restore();}
 export function boatLights(n,g,a,time){
- if(!seen({x:8280,y:3880,w:1060,h:580},a,300))return;const warm='#ffd49a';for(const p of BOAT_FLOODS)if(g.scenery.lit(p)){n.point(p.x,p.y+34,215,'#ffe9c4',.7);n.glow(p.x,p.y-115,32,'#ffe9c4',.5);}
+ if(!seen({x:8280,y:3880,w:1060,h:580},a,300))return;const warm='#ffd49a';for(const p of BOAT_FLOODS)if(g.scenery.lit(p)){n.point(p.x,p.y-108,215,'#ffe9c4',.7);n.glow(p.x,p.y-115,32,'#ffe9c4',.5);}
  const b=BOAT_SHED;n.point(b.x+102,b.y+b.h+18,170,warm,1);n.glow(b.x+102,b.y+b.h-30,90,warm,.4,44);const o=BOAT_OFFICE;n.point(o.x+60,o.y+o.h+16,100,warm,.8);for(const p of o.panes)n.glow(p.x+15,p.y+9,30,warm,.5);
  n.point(8350,3990,110,warm,.6);n.point(8350,4110,110,warm,.6);for(const p of NARROWBOATS)for(const k of [-.18,0,.16]){const x=p.x+Math.cos(p.a)*p.l*k,y=p.y+Math.sin(p.a)*p.l*k;n.glow(x,y,34,'#ffcf82',.42);}
 }

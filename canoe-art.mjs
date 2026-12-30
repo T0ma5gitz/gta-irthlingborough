@@ -1,7 +1,7 @@
 // The canoe, the water it moves through, and what lives under it.
 import {line,dot,oval,box,words} from './east-kit.mjs?v=139';
-import {CANOE,BOOMS,RAFT} from './river-plan.mjs?v=144';
-import {riverAt} from './east-plan.mjs?v=144';
+import {CANOE,BOOMS,RAFT} from './river-plan.mjs?v=145';
+import {riverAt} from './east-plan.mjs?v=145';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),near=(p,a,m)=>p.x>a.left-m&&p.x<a.right+m&&p.y>a.top-m&&p.y<a.bottom+m;
 const HULL='#b8322b',RIM='#e9cf9a',WOOD='#b98a58',DARK='#6d4a2f',HIDE='#2f625e',LIT='#4f8f84',SHADE='#1d4244',PALE='#a9d3bd';
 const shell=(c,l,w)=>{c.beginPath();c.moveTo(-l/2,0);c.bezierCurveTo(-l*.36,-w*.52,-l*.2,-w/2,0,-w/2);c.bezierCurveTo(l*.2,-w/2,l*.36,-w*.52,l/2,0);c.bezierCurveTo(l*.36,w*.52,l*.2,w/2,0,w/2);c.bezierCurveTo(-l*.2,w/2,-l*.36,w*.52,-l/2,0);c.closePath();};

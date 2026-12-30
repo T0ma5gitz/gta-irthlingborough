@@ -1,15 +1,15 @@
 // Isaaczilla. One minute, one town, and a pair of trainers the length of a house.
-import {GiantTown} from './giant-town.mjs?v=144';
-import {GiantGround,TREES,dice} from './giant-ground.mjs?v=144';
+import {GiantTown} from './giant-town.mjs?v=145';
+import {GiantGround,TREES,dice} from './giant-ground.mjs?v=145';
 import {GiantFX} from './giant-fx.mjs?v=137';
 import {cobble,drawFoot,drawLegs,drawPrint,UP} from './giant-legs.mjs?v=137';
-import {WALK,LEAP,JUMP_COOL,MINUTE,HIP,FARMER,START,CHAIN,WORLD} from './giant-plan.mjs?v=144';
+import {WALK,LEAP,JUMP_COOL,MINUTE,HIP,FARMER,START,CHAIN,WORLD} from './giant-plan.mjs?v=145';
 import {FARMER_SAYS,FARMER_RUNS} from './giant-script.mjs?v=137';
-import {DECK_AREA} from './bridge-state.mjs?v=144';
-import {speechBubble} from './speech.mjs?v=144';
+import {DECK_AREA} from './bridge-state.mjs?v=145';
+import {speechBubble} from './speech.mjs?v=145';
 import {topScore} from './giant-scores.mjs?v=137';
 import {ripple,Snapshot} from './giant-dream.mjs?v=137';
-import {GIANT_NOISES} from './giant-sound.mjs?v=137';
+import {GIANT_NOISES} from './giant-sound.mjs?v=145';
 import {drawFolk,drawFarmer,drawHeli} from './giant-folk.mjs?v=137';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>{t=clamp(t);return t*t*(3-2*t);},out=t=>1-(1-clamp(t))**3;
 export const TIMES={dream:2.5,shadow:[1.5,4.7],says:3.3,first:5.15,second:6.2,title:7.1,go:8.1};

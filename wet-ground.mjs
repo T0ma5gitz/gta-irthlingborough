@@ -1,11 +1,11 @@
 // A single transparent mask keeps junctions the same shade as straight roads.
 // Cache some extra ground around the camera. No map-sized texture or dry work.
-import {roads,junctionPatches,waters,pointOnRoad} from './terrain.mjs?v=144';
-import {PAVING,BUILDINGS} from './borough-plan.mjs?v=144';
+import {roads,junctionPatches,waters,pointOnRoad} from './terrain.mjs?v=145';
+import {PAVING,BUILDINGS} from './borough-plan.mjs?v=145';
 import {OUTSKIRT_PAVING,OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=142';
-import {trackPoints,CIRCUIT} from './circuit.mjs?v=144';
-import {RIVER} from './east-plan.mjs?v=144';
-import {ripple} from './rain-art.mjs?v=144';
+import {trackPoints,CIRCUIT} from './circuit.mjs?v=145';
+import {RIVER} from './east-plan.mjs?v=145';
+import {ripple} from './rain-art.mjs?v=145';
 
 const town=roads.filter(r=>r.surface==='road');
 const track=[{points:trackPoints,width:CIRCUIT.roadWidth}];

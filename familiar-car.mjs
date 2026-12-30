@@ -1,5 +1,5 @@
-import {HOME,GRANDMA_DOOR,POLICE_DOOR,REPAIR} from './borough-layout.mjs?v=144';
-import {INTERIORS,roomSpot} from './interiors.mjs?v=144';
+import {HOME,GRANDMA_DOOR,POLICE_DOOR,REPAIR} from './borough-layout.mjs?v=145';
+import {INTERIORS,roomSpot} from './interiors.mjs?v=145';
 import {messageState} from './phone-message.mjs?v=107';
 export const FAMILIAR_CAR_ID='phase2-a-familiar-car';
 export const FAMILIAR_CONFIG={respect:5};

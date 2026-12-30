@@ -1,14 +1,14 @@
 // "Do Not Pull." Isaac goes to find out how to turn a town off, and gets
 // further in than anybody should. The act's story owns this and hands it every
 // question while it is running; when it is over it is thrown away.
-import {INTERIORS} from './interiors.mjs?v=144';
-import {startIncident} from './incident.mjs?v=144';
+import {INTERIORS} from './interiors.mjs?v=145';
+import {startIncident} from './incident.mjs?v=145';
 import {Errand} from './errand.mjs?v=134';
 import {ISAAC_LINES,ISAAC_SAYS,OVERHEARD_BELOW,LOOKS_AT} from './isaac-script.mjs?v=123';
 import {DO_NOT_PULL,AT_GATE,OUTSIDE_GAP,INSIDE_GAP,VENT_STAND,inCompound,nearPower,NEARLY,FENCE_LINE,YARD_WATCH,YARD_BLOCKS,DOOR,DOOR_SIDE,LEVER_STAND,LANDED,STEVE_AT,DAVE_IN,WALK_OFF,VAN_IN,VAN_OUT,HOP_OUT,WAITING} from './isaac-plan.mjs?v=122';
 import {POWER_GAP,POWER} from './power-plan.mjs?v=122';
 import {HOT_VENTS,WEAK_VENTS,VENT_CHECKS,VENT_END,VENT_FAN,TALK_AT,ventHeat,TOO_HOT} from './power-rooms.mjs?v=137';
-import {spots} from './larry-plan.mjs?v=144';
+import {spots} from './larry-plan.mjs?v=145';
 const LINE=DO_NOT_PULL,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const PHASES=['approach','gate','fence','squeeze','peek','sneak','caught','vents','overheard','fan','creak','landed','control','nudge','out','keypad','steve','dave','face','sorry','leave','home','ask','told','passed','tick'];
 const FREE=new Set(['approach','fence','sneak','vents','fan','control','out']);
@@ -323,7 +323,7 @@ export class Isaac extends Errand{
    this.at('hop',4.3,()=>{g.family.hidden=false;Object.assign(q,HOP_OUT[0],{a:-PI/2,walk:0});g.emit('door',{kind:'vehicle',entering:false});});
    if(e>4.3&&e<9.4){const there=this.walk(q,HOP_OUT[1],62,dt);if(e<4.6)q.lift=Math.sin((e-4.3)/.3*PI)*8;else q.lift=0;if(there)q.a+=turn(PI/2+.1-q.a)*Math.min(1,dt*6);}
    this.at('see',5.3,()=>this.say(v,ISAAC_BYE[0],2));this.at('bye',7.6,()=>this.say(null,ISAAC_BYE[1],2.3));
-   this.at('beep',10,()=>{sound('vanBeep');v.blink=1;});
+   this.at('beep',10,()=>{v.blink=1;});
    const out=e-10.9;if(out>0){const d=Math.min(AWAY.length,95*out*out);Object.assign(v,AWAY.pose(d));v.off=d>=AWAY.length-1;}
    for(const id of ['charlie','lewis']){const b=r[id],to=e>13.1?q:v,want=Math.atan2(to.y-b.y,to.x-b.x);b.a+=turn(want-b.a)*Math.min(1,dt*(id==='lewis'?5:6.5));}
    if(e>10.9&&e<13.6)q.a+=turn(Math.atan2(v.y-q.y,v.x-q.x)-q.a)*Math.min(1,dt*5);else if(e>13.6)q.a+=turn(-.45-q.a)*Math.min(1,dt*7);

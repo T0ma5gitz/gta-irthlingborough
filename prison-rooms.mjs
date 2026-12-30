@@ -40,3 +40,8 @@ export const PRISON_VISITORS=[
  con(44,[[1330,144,4,U],[1560,144,4,U],[1560,250,.2],[1380,258,8,U],[1560,250,.2],[1560,144,.2]]),con(40,[[1740,258,8,U],[1580,258,.2],[1580,352,.2],[1740,352,7,U],[1580,352,.2],[1580,258,.2]]),con(40,[[1840,1120,5,R],[1840,960,5,R],[1800,1088,5,L]]),
  {...guard(46,[[60,182,4,D],[1120,182,4,D],[600,182,3,D]]),tier:true},guard(46,[[1110,460,5,L],[1060,460,.2],[1060,366,2,L],[690,366,3,D],[690,460,.2],[620,460,3,U],[690,460,.2],[690,366,.2],[1060,366,.2],[1060,460,.2]]),guard(40,[[1340,590,8,U],[1520,620,4,R],[1720,560,5,U],[1520,620,.2]]),guard(40,[[120,890,4,R],[620,890,3,U],[1300,890,4,L],[620,890,2,D]]),guard(36,[[1276,1022,9,D],[1140,1022,4,D]])
 ];
+
+// Bars across the way up from reception. Visitors go left. They only slide
+// back when the power goes.
+export const CELL_GATE={x:1000,y:960,w:110,h:14,edge:true,open:0};
+export function barCorridor(shut){const l=PRISON_ROOM.walls,i=l.indexOf(CELL_GATE);CELL_GATE.open=shut?0:1;if(shut&&i<0)l.push(CELL_GATE);if(!shut&&i>=0)l.splice(i,1);}

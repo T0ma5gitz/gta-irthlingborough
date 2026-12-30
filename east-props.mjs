@@ -4,7 +4,7 @@
 import {POWER_FLOODS} from './power-plan.mjs?v=122';
 import {FLOODS,FLAGPOLES,BINS,TABLES} from './pod-plan.mjs?v=142';
 import {PRISON_FLOODS,CRATES,CARTS,BENCHES,VISITOR_BAYS} from './prison-plan.mjs?v=118';
-import {STOP_FLOODS,SCRAP_FLOODS,BOAT_FLOODS,SCRAP} from './yards-plan.mjs?v=141';
+import {STOP_FLOODS,SCRAP_FLOODS,BOAT_FLOODS,SCRAP} from './yards-plan.mjs?v=145';
 export const FARM_POLES=[[11160,5930],[11396,5922],[11640,5936],[11826,6012],[11738,6158],[11528,6162]].map(([x,y])=>({x,y}));
 const board=(x,y,w,h)=>({x,y,w,h});
 export const EAST_SIGNS={prison:board(9738,5772,214,58),power:board(10170,1770,150,58),danger:board(9892,2268,196,44),pod:board(10316,5030,214,62),scrap:board(SCRAP.x+SCRAP.w-12,4562,190,56),boat:board(8890,3874,150,46),farm:board(10824,5974,176,52)};

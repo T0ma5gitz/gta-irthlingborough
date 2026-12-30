@@ -7,6 +7,7 @@ export const LARRY_LINES={
 };
 // Said out loud across the yard, and by which of the onlookers.
 export const LARRY_SAYS={
+ ramp:'Hmm, that ramp could be useful.',
  oi:'Oi! No kids on site!',van:'Oi! Mind the van!',
  muse:['This place is crawling with workers…','…I could be a worker.'],
  wear:'This’ll work.',

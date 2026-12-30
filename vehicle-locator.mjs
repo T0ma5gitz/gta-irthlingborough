@@ -1,8 +1,8 @@
 // "Find my car": the ride chirps and flashes like a key fob, and if it is out
 // of sight the usual minimap route leads Charlie to it. Summoning one brings it round.
-import {bodyShape} from './impact-physics.mjs?v=144';
-import {recoveryPose} from './recovery.mjs?v=144';
-import {VEHICLES} from './vehicles.mjs?v=144';
+import {bodyShape} from './impact-physics.mjs?v=145';
+import {recoveryPose} from './recovery.mjs?v=145';
+import {VEHICLES} from './vehicles.mjs?v=145';
 const flashes=new WeakMap(),compass=['east','south-east','south','south-west','west','north-west','north','north-east'];
 export const rideName=(g,id)=>id==='rs3'?'Gertrude':g[id]?.name||({bicycle:'Mountain bike',motocross:'Motocross bike'})[id]||VEHICLES[id]?.model||id;
 export const rideOutside=(g,id)=>{const v=g[id];return !!v&&[...g.vehicles,...g.bikes].includes(v)&&v.visible!==false&&g.impounded!==id;};
@@ -10,7 +10,7 @@ export function canLocate(g,id){return rideOutside(g,id)&&!g.circuit.active&&!(g
 // Laid up: in bits at Ward Autos, or under the sheet at home.
 export const laidUp=(g,id)=>id==='rs3'&&!!g.story?.two?.stowed;
 export function canSummon(g,id){
- return !!g[id]&&g.garage.owned.includes(id)&&!laidUp(g,id)&&g.impounded!==id&&!(g.riding&&g.actor===g[id])&&!g.pursuitActive&&!g.interior&&!g.circuit.active&&!g.repair&&!g.destroyed&&!g.arrested&&!g.incident&&!g.custody.active&&!g.story?.active&&!g.story?.controlLocked;
+ return !!g[id]&&g.garage.owned.includes(id)&&!laidUp(g,id)&&g.impounded!==id&&!(g.riding&&g.actor===g[id])&&!g.pursuitActive&&!g.interior&&!g.circuit.active&&!g.repair&&!g.destroyed&&!g.arrested&&!g.incident&&!g.custody.active&&(!g.story?.active||g.story.two?.duty?.roaming)&&!g.story?.controlLocked;
 }
 // The car comes to him. He does not go anywhere.
 export function summon(g,id,signal){

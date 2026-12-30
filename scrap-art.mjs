@@ -1,7 +1,7 @@
 // The scrapyard: heaps, skips, containers, and a crane with a very big magnet.
-import {EAST_SIGNS} from './east-props.mjs?v=142';
+import {EAST_SIGNS} from './east-props.mjs?v=145';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
-import {SCRAP,TINS,SCRAP_OFFICE,CRANE,CRUSHER,HEAPS,SKIPS,CUBES,DIGGER,FORKLIFT,BUS,DOG,SCRAP_FLOODS,SCRAP_FENCES,RIG,cubeArt,craneAt} from './yards-plan.mjs?v=141';
+import {SCRAP,TINS,SCRAP_OFFICE,CRANE,CRUSHER,HEAPS,SKIPS,CUBES,DIGGER,FORKLIFT,BUS,DOG,SCRAP_FLOODS,SCRAP_FENCES,RIG,cubeArt,craneAt} from './yards-plan.mjs?v=145';
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,hatch,block,pane,flood,signBoard,car} from './east-kit.mjs?v=139';
 const TAU=Math.PI*2,rust='#8f5a3a',yellow='#e2a52b';
 const at=(c,x,y,a,f)=>{c.save();c.translate(x,y);c.rotate(a);f();c.restore();};
@@ -90,7 +90,7 @@ export function scrapShadow(c,l,a,time){
  if(!seen(SCRAP,a,200))return;const s=craneAt(time||0),h=CRANE.tip*.8,p=CRANE;c.save();c.strokeStyle='#163342';c.lineCap='round';c.globalAlpha=l.sun*(.2-.07*l.soft);c.lineWidth=16;c.beginPath();c.moveTo(p.x+l.x*26,p.y+l.y*26);c.lineTo(s.x+l.x*h,s.y+l.y*h);c.stroke();c.restore();
 }
 export function scrapLights(n,g,a,time){
- if(!seen(SCRAP,a,300))return;const ice='#ffe9c4';for(const p of SCRAP_FLOODS)if(g.scenery.lit(p)){n.point(p.x,p.y+34,235,ice,.76);n.glow(p.x,p.y-115,34,ice,.5);}
+ if(!seen(SCRAP,a,300))return;const ice='#ffe9c4';for(const p of SCRAP_FLOODS)if(g.scenery.lit(p)){n.point(p.x,p.y-108,235,ice,.76);n.glow(p.x,p.y-115,34,ice,.5);}
  const s=craneAt(time);n.point(s.x,s.y,110,'#fff0cf',.6);n.glow(CRANE.x+Math.cos(s.a)*14,CRANE.y-40,40,'#ffd49a',.4);n.glow(s.x,s.y-CRANE.tip,26,'#ff3b28',Math.sin(time*2)>0?.6:.15);n.point(SCRAP_OFFICE.x+92,SCRAP_OFFICE.y+116,120,'#ffc783',.85);for(const p of SCRAP_OFFICE.panes)n.glow(p.x+20,p.y+9,34,'#ffc783',.5);n.point(9700,4830,150,ice,.6);n.glow(9798,4588,90,'#ffd08a',.3,40);
  if(s.press>0&&s.press<1&&Math.sin(time*9)>0)n.glow(CRUSHER.x+14,CRUSHER.y+16,60,'#ff3b28',.7);
 }

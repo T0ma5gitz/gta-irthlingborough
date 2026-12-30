@@ -25,4 +25,4 @@ export const giantNoises=({make,loopOf,env,ring,metal})=>({
 });
 export const GIANT_LEVEL={giantStep:1.35,giantLand:1.7,giantCrouch:.9,giantLeap:1.05,giantCrack:1.05,giantHouse:1.2,giantFall:1.4,giantGlass:.8,giantBoom:1.25,giantSplash:1.05,giantTwig:.7,giantHonk:.55,giantSiren:.55,giantPing:.5,giantReady:.8,giantGo:1,hmm:.9,dreamy:1.05,heliLoop:.8};
 export const GIANT_NOISES=Object.keys(GIANT_LEVEL);
-export const TRACKS={giant:{src:'assets/isaaczilla.mp3?v=137',level:1.35}};
+export const TRACKS={giant:{src:'assets/isaaczilla.mp3?v=137',level:1.35},arrival:{src:'assets/irthlingborough-arrival.mp3?v=145',level:1.5}};

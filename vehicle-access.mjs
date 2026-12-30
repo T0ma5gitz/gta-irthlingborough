@@ -1,14 +1,14 @@
-import {bodyClear} from './npc-driving.mjs?v=144';
-import {bodyShape} from './impact-physics.mjs?v=144';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=144';
+import {bodyClear} from './npc-driving.mjs?v=145';
+import {bodyShape} from './impact-physics.mjs?v=145';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=145';
 import {footRoute,clearFootSegment} from './foot-route.mjs?v=96';
-import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=144';
+import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=145';
 import {streetKey,streetProfiles,trafficFinish} from './traffic-models.mjs?v=139';
-import {hopLift} from './pedestrian-hop.mjs?v=144';
-import {sayAmbient} from './speech.mjs?v=144';
+import {hopLift} from './pedestrian-hop.mjs?v=145';
+import {sayAmbient} from './speech.mjs?v=145';
 
 import {makeTrailer,tow} from './towing.mjs?v=139';
-import {EAST_PARKED} from './parked-east.mjs?v=142';
+import {EAST_PARKED} from './parked-east.mjs?v=145';
 
 const pose=p=>({x:p.x,y:p.y,a:p.a});
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -65,7 +65,7 @@ export class VehicleAccess {
   const t=v.tow&&makeTrailer(v,v.tow);if(t&&!bodyClear(g,t,t,others(g)))return false;
   (v.parked?this.cars:g.traffic).push(v);if(t)this.cars.push(t);this.homes.set(v,home);return true;
  }
- canTake(){const g=this.g;return !g.circuit.active&&!g.story?.active&&!g.interior&&!g.riding&&!g.arrested&&!g.custody.active&&!g.globo?.active&&!g.repair&&!g.destroyed;}
+ canTake(){const g=this.g;return !g.circuit.active&&(!g.story?.active||g.story.two?.duty?.roaming)&&!g.interior&&!g.riding&&!g.arrested&&!g.custody.active&&!g.globo?.active&&!g.repair&&!g.destroyed;}
  nearest(owned){
   const g=this.g;
   if(!this.canTake())return owned;

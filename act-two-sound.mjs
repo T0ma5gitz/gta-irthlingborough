@@ -1,5 +1,5 @@
 // The noises the opening of Act 2 needs, each built the first time it is heard.
-import {giantNoises,GIANT_LEVEL,TRACKS} from './giant-sound.mjs?v=137';
+import {giantNoises,GIANT_LEVEL,TRACKS} from './giant-sound.mjs?v=145';
 const RATE=24000,TAU=Math.PI*2;
 const env=(t,a,d)=>Math.min(1,t/a)*Math.exp(-Math.max(0,t-a)*d);
 let later=null;

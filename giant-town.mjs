@@ -2,11 +2,11 @@
 // his feet, everything they land on, and everybody running away from them.
 // Nothing in here touches the real one. It only says what happened; the picture
 // and the noise are somebody else's job.
-import {TARGETS,SPAN,WALK,LEAP,HIP,START,WORTH,CHAIN,MINUTE,JUMP_COOL,WORLD,multiplierFor,bridgePoint} from './giant-plan.mjs?v=144';
+import {TARGETS,SPAN,WALK,LEAP,HIP,START,WORTH,CHAIN,MINUTE,JUMP_COOL,WORLD,multiplierFor,bridgePoint} from './giant-plan.mjs?v=145';
 import {PANIC,JUMPED,FALLEN,SPLASHED,BRIDGE_DOWN,POLICE,PILOT,CALLS} from './giant-script.mjs?v=137';
-import {roads,isWater} from './terrain.mjs?v=144';
-import {isRiver} from './east-plan.mjs?v=144';
-import {poles} from './street-fixtures.mjs?v=144';
+import {roads,isWater} from './terrain.mjs?v=145';
+import {isRiver} from './east-plan.mjs?v=145';
+import {poles} from './street-fixtures.mjs?v=145';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 const wrap=a=>{while(a>PI)a-=TAU;while(a<-PI)a+=TAU;return a;};
 const CELL=512,MODELS=['standard','saloon','hatchback','suv','coupe','van'],PAINTS=['#868b90','#efece1','#356999','#ae3935','#e4ae35','#31353b','#4f8a6d','#c9793d'],COATS=['#c8553d','#3f7cac','#e0a030','#6a994e','#9b5de5','#ef6f9f','#2a9d8f','#f1ede2','#4a4e69'];

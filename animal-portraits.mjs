@@ -8,7 +8,7 @@ export const ANIMAL_PORTRAITS={
  swan:{src:'assets/portraits/animals/swan.svg',aliases:['swan']},
  muntjac:{src:'assets/portraits/animals/muntjac.svg',aliases:['muntjac','deer','muntjac deer']},
  horse:{src:'assets/portraits/animals/horse.svg',aliases:['horse','pony']},
- rabbit:{src:'assets/portraits/animals/rabbit.svg',aliases:['pookie','rabbit','bunny']},
+ rabbit:{src:'assets/portraits/animals/pookie.webp',aliases:['pookie','rabbit','bunny']},
  frog:{src:'assets/portraits/animals/frog.svg',aliases:['frog','toad']},
  globglogabgalab:{src:'assets/portraits/animals/globglogabgalab.svg',aliases:['globglogabgalab']}
 };

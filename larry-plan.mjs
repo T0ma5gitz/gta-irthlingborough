@@ -1,7 +1,7 @@
 // "You Alright, Larry?": where everything stands. Numbers only, so the art,
 // the rules and the checks all read the same yard.
-import {bridgePoint,BRIDGE} from './east-plan.mjs?v=144';
-import {OPTIONAL_INTERIORS} from './optional-interiors.mjs?v=144';
+import {bridgePoint,BRIDGE} from './east-plan.mjs?v=145';
+import {OPTIONAL_INTERIORS} from './optional-interiors.mjs?v=145';
 const PI=Math.PI;
 export const LARRY='You Alright, Larry?';
 // The gate, the way through it on foot, and just inside.

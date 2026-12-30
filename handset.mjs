@@ -1,17 +1,18 @@
+import {stored} from './garage-store.mjs?v=145';
 import {portraitOf} from './brother-look.mjs?v=131';
 import {SnakeApp} from './snake.mjs?v=98';
 import {cameras,setCamera} from './phone-preferences.mjs?v=98';
-import {inventoryPicture} from './inventory.mjs?v=144';
-import {animalPicture,ALL_SPECIES} from './compendium.mjs?v=141';
+import {inventoryPicture} from './inventory.mjs?v=145';
+import {animalPicture,ALL_SPECIES} from './compendium.mjs?v=145';
 import {MESSAGE_HISTORY,PHONE_REPLY} from './phone-message.mjs?v=107';
-import {LEWIS_MESSAGE} from './familiar-car.mjs?v=144';
-import {DAD_HISTORY} from './the-sting.mjs?v=144';
-import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=144';
-import {HOME,CHURCH_DOOR,REPAIR,POLICE_DOOR,MARKET_DOOR,CLUB_GATE,REC} from './borough-layout.mjs?v=144';
-import {VEHICLE_NOTES} from './home-garage.mjs?v=144';
-import {progressionPage,recordsPage,mapsPage,controlsPage,whereabouts,safe,row,para,back} from './phone-pages.mjs?v=144';
-import {openFresh} from './phone-fresh.mjs?v=144';
-import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=144';
+import {LEWIS_MESSAGE} from './familiar-car.mjs?v=145';
+import {DAD_HISTORY} from './the-sting.mjs?v=145';
+import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=145';
+import {HOME,CHURCH_DOOR,REPAIR,POLICE_DOOR,MARKET_DOOR,CLUB_GATE,REC} from './borough-layout.mjs?v=145';
+import {VEHICLE_NOTES} from './home-garage.mjs?v=145';
+import {progressionPage,recordsPage,mapsPage,controlsPage,whereabouts,safe,row,para,back} from './phone-pages.mjs?v=145';
+import {openFresh} from './phone-fresh.mjs?v=145';
+import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=145';
 function displayRows(timeOfDay,touch){
  const rows=[['foot','On-foot camera',cameras.foot],['vehicle','In-vehicle camera',cameras.vehicle],['time','Time of Day',timeOfDay],['touch','Touch controls',touch?'on':'off']];
  return '<section class="hs-group hs-cameras">'+rows.map(([mode,label,current])=>{
@@ -161,11 +162,10 @@ export class Handset{
   this.layer.querySelector('[data-go=close]').setAttribute('aria-label',app==='Home'?'Close phone':detail!==undefined?'Back to '+app:'Return to homescreen');
   this.api.seen(app);
   if(app==='Home'){
-   const guide=this.api.guide(),news=this.api.news(),now=this.api.now(),dock=['iMessage','Maps','iCar','Settings'];
-   const app=n=>'<button data-go="'+n+'" '+(guide===n?'data-guide':'')+'>'+glyph(n)+(news[n]?'<em aria-label="'+news[n]+' new">'+news[n]+'</em>':'')+'<span>'+n+'</span></button>';
+   const news=this.api.news(),now=this.api.now(),dock=['iMessage','Maps','iCar','Settings'];
+   const app=n=>'<button data-go="'+n+'">'+glyph(n)+(news[n]?'<em aria-label="'+news[n]+' new">'+news[n]+'</em>':'')+'<span>'+n+'</span></button>';
    s.innerHTML='<button class="hs-now" data-go="Progression"><small>'+safe(now.tag)+'</small><strong>'+safe(now.title)+'</strong></button><div class="hs-grid">'+
     ['Photos','Bag','Compendium','Records','Progression','Snake'].filter(n=>n!=='Photos'||photosUnlocked(g)).map(app).join('')+'</div><div class="hs-grid hs-dock">'+dock.map(app).join('')+'</div>';
-   if(guide)this.status.textContent=guide==='Photos'?'Find local landmarks in Photos':'See your discoveries in Compendium';
    return;
   }
   if(app==='Snake'){this.snake=new SnakeApp(s,this.api.sound);return;}
@@ -185,7 +185,7 @@ export class Handset{
   }else if(app==='iCar'){
    const current=g.rideId,ids=[...new Set([current,...g.garage.owned])];
    const down=id=>laidUp(g,id),can=!down(current)&&!g.pursuitActive&&!g.interior&&!g.impounded&&!g.repair;
-   const label=id=>down(id)?(g.story.two.sheeted?'Under the sheet':'At Ward Autos'):id===g.impounded?'Impounded':g[id].temporary?'Borrowed':current===id&&g.riding?'You’re in it':rideOutside(g,id)?whereabouts(g.mapActor,g[id]):'Away';
+   const label=id=>down(id)?(g.story.two.sheeted?'Under the sheet':'At Ward Autos'):id===g.impounded?'Impounded':g[id].temporary?'Borrowed':current===id&&g.riding?'You’re in it':rideOutside(g,id)?whereabouts(g.mapActor,g[id]):stored(g[id])?'In the garage':'Away';
    s.innerHTML+='<div class="hs-cars">'+ids.map(id=>'<article '+(down(id)?'class="hs-down" ':'')+'data-mark="'+safe(id)+'"><canvas width="320" height="158" aria-label="'+safe(rideName(g,id))+'"></canvas><small>'+safe(label(id))+'</small><h3>'+safe(rideName(g,id))+'</h3>'+(g[id].hp!=null?'<div class="hs-health"><i style="width:'+Math.round(g[id].hp)+'%"></i></div>':'')+para(down(id)?'Out of action. She can’t be found, recovered or brought round for now.':VEHICLE_NOTES[id]?.description||'A set of wheels for now.')+'<div class="hs-actions">'+(current===id&&g.riding?'':'<button data-go="summon/'+id+'" '+(canSummon(g,id)?'':'disabled')+'>Bring it here</button>')+'<button data-go="locate/'+id+'" '+(canLocate(g,id)&&!down(id)?'':'disabled')+'>Find it</button>'+(current===id&&!down(id)&&(g.riding||g.story.active)?'<button data-go="recover" '+(can?'':'disabled')+'>Recover</button>':'')+'</div></article>').join('')+'</div>';
    if(ids.length>1)s.insertAdjacentHTML('beforeend','<div class="hs-car-nav"><button data-go="prev" aria-label="Previous ride">‹</button><span>'+ids.length+' rides</span><button data-go="next" aria-label="Next ride">›</button></div>');
    s.querySelectorAll('canvas').forEach((c,i)=>this.api.picture(c,ids[i]));

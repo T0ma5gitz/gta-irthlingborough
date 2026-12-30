@@ -1,11 +1,11 @@
 // Four years of Steve's life, on a table: the whole borough, with working
 // lampposts. Later on, what is left of it.
-import {roads,W,H} from './terrain.mjs?v=144';
+import {roads,W,H} from './terrain.mjs?v=145';
 import {openSurvey} from './ground-survey.mjs?v=112';
-import {TARGETS} from './giant-plan.mjs?v=144';
+import {TARGETS} from './giant-plan.mjs?v=145';
 import {drawPrint} from './giant-legs.mjs?v=137';
 import {box,line,dot,hash,words,shade} from './east-kit.mjs?v=139';
-import {bridgePoint,GAP} from './bridge-state.mjs?v=144';
+import {bridgePoint,GAP} from './bridge-state.mjs?v=145';
 import {MODEL_TABLE} from './power-rooms.mjs?v=137';
 const TAU=Math.PI*2,PI=Math.PI,T=MODEL_TABLE,K=T.w/W,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),FINE=4;
 export const onModel=(x,y)=>({x:T.x+x*K,y:T.y+y*K});

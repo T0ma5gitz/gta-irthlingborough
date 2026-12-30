@@ -2,15 +2,15 @@
 // layer runs whichever is needed; each scene paints itself, and tells the layer
 // when it has finished.
 import {PodBoardScene} from './scene-pod-board.mjs?v=141';
-import {DigScene} from './scene-dig.mjs?v=129';
+import {DigScene} from './scene-dig.mjs?v=145';
 import {TitleScene} from './scene-title.mjs?v=114';
-import {WriteScene,PlanScene,TickScene,LookScene} from './scene-board.mjs?v=131';
-import {VisitScene} from './scene-visit.mjs?v=129';
+import {WriteScene,PlanScene,TickScene,LookScene} from './scene-board.mjs?v=145';
+import {VisitScene} from './scene-visit.mjs?v=145';
 import {KeypadScene,FaceScene} from './scene-keypad.mjs?v=123';
-import {PosterScene,PodCardScene,DragScene} from './scene-pod.mjs?v=144';
-import {DarkScene,DetonateScene,LeverScene} from './scene-finale.mjs?v=144';
-import {GiantScene} from './scene-giant.mjs?v=144';
-import {GiantWake,BoardScene} from './scene-giant-board.mjs?v=144';
+import {PosterScene,PodCardScene,DragScene} from './scene-pod.mjs?v=145';
+import {DarkScene,DetonateScene,LeverScene} from './scene-finale.mjs?v=145';
+import {GiantScene} from './scene-giant.mjs?v=145';
+import {GiantWake,BoardScene} from './scene-giant-board.mjs?v=145';
 import {portraitOf} from './brother-look.mjs?v=131';
 const KINDS={dig:DigScene,title:TitleScene,write1:WriteScene,write2:WriteScene,plan:PlanScene,visit:VisitScene,tick:TickScene,board:LookScene,keypad:KeypadScene,face:FaceScene,poster:PosterScene,podcard:PodCardScene,drag:DragScene,dark:DarkScene,detonate:DetonateScene,lever:LeverScene,giant:GiantScene,giantwake:GiantWake,giantboard:BoardScene,podboard:PodBoardScene};
 export const readingTime=text=>1.5+text.length*.055;

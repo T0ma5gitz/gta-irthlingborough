@@ -1,13 +1,13 @@
 // "You Alright, Larry?" Lewis goes in for a truck and some fireworks, and
 // accidentally gets a job. The act's story owns this and hands it every
 // question while it is running; when it is over it is thrown away.
-import {INTERIORS} from './interiors.mjs?v=144';
+import {INTERIORS} from './interiors.mjs?v=145';
 import {tow,makeTrailer} from './towing.mjs?v=139';
-import {startIncident} from './incident.mjs?v=144';
+import {startIncident} from './incident.mjs?v=145';
 import {Errand} from './errand.mjs?v=134';
-import {evade} from './pedestrian-hop.mjs?v=144';
-import {LARRY_LINES,LARRY_SAYS,GOSSIP,PRAISE} from './larry-script.mjs?v=120';
-import {LARRY,GATE,OUTSIDE,INSIDE,RUN_UP,BLOCKADE,GATE_GAP,inWorks,FOUNDRY,HOOK,WATCH,YARD_COVER,ROOM,ROOM_WATCH,ROOM_COVER,ROOM_VIEW,DOORWAY,LOOKING_ON,FOREMAN,DRIVER,YARD,FORK_AT,BESIDE,TRUCK_STOP,TRUCK_OUT,FOOT,DROP,SLOTS,CRATES,CLUTTER,WEST_WAY,ICE,CRANE,hookAt,STROLL,PULL_IN,LEWIS_AT,CONES,SET_OFF,SHUTTER,boxesTouch,boxNear,spots,FORK,forkShapes} from './larry-plan.mjs?v=144';
+import {evade} from './pedestrian-hop.mjs?v=145';
+import {LARRY_LINES,LARRY_SAYS,GOSSIP,PRAISE} from './larry-script.mjs?v=145';
+import {LARRY,GATE,OUTSIDE,INSIDE,RUN_UP,BLOCKADE,GATE_GAP,inWorks,FOUNDRY,HOOK,WATCH,YARD_COVER,ROOM,ROOM_WATCH,ROOM_COVER,ROOM_VIEW,DOORWAY,LOOKING_ON,FOREMAN,DRIVER,YARD,FORK_AT,BESIDE,TRUCK_STOP,TRUCK_OUT,FOOT,DROP,SLOTS,CRATES,CLUTTER,WEST_WAY,ICE,CRANE,hookAt,STROLL,PULL_IN,LEWIS_AT,CONES,SET_OFF,SHUTTER,boxesTouch,boxNear,spots,FORK,forkShapes} from './larry-plan.mjs?v=145';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const PHASES=['approach','failed','muse','sneak','caught','wear','dressed','larry','yard','reveal','crate','next','tea','keys','easy','cab','haul','park','cone','passed','tick'];
 const FREE=new Set(['approach','sneak','dressed','yard','crate','cab','haul']);
@@ -425,7 +425,7 @@ export class Larry extends Errand{
   if(m.out>=OUT.length){m.still??=e;r.speed=0;Object.assign(r,TRUCK_STOP);
    this.at('air',m.still+.1,()=>sound('airBrake'));this.at('ramp',m.still+.5,()=>sound('rampDown'));bed.ramp=ease((e-m.still-.5)/1.2);
    const d=this.actors.find(a=>a.driver);if(e>m.still+.7){if(!m.outside){m.outside=true;Object.assign(d,{visible:true,x:r.x-6,y:r.y+34,a:PI/2});}this.walk(d,DRIVER,60,dt,-.7);}
-   if(e>m.still+2.6){Object.assign(bed,{ramp:1});this.straighten();this.add(g,r);this.enter('crate',g);this.fresh=true;Object.assign(this.actors[0],BESIDE);}
+   if(e>m.still+2.6){Object.assign(bed,{ramp:1});this.straighten();this.add(g,r);this.enter('crate',g);this.fresh=true;Object.assign(this.actors[0],BESIDE);if(this.once('ramp'))this.me(LARRY_SAYS.ramp,2.6,.5);}
   }
  }
  straighten(){const r=this.rig,b=r.trailer,fresh=this.makeRig(TRUCK_STOP).trailer;for(const k of ['x','y','a','hx','hy'])b[k]=fresh[k];}

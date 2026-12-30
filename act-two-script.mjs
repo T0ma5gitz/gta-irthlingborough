@@ -17,8 +17,8 @@ export const A2_LINES={
  call:CALL,call2:CALL_AGAIN,
  after:[['Isaac','We’re going to break her out, aren’t we?'],['Lewis','Let me just finish this game.']],
  plan1:[['Lewis','Right. The plan.'],['Charlie','It’s blank.'],['Lewis','It’s early.'],['Isaac','Do we even know what this prison looks like?'],['Charlie','Big walls. No digging.']],
- plan2:[['Isaac','We need to see it for ourselves.'],['Charlie','Then we visit her. Three grandsons, visiting their gran. Nothing suspicious.'],['Lewis','And while we’re there, we look at everything.'],['Isaac','And if Dad asks?']],
- gate:[['Guard','Stop right there. What are you doing here?'],['Charlie','We’re here for visiting time.'],['Guard','All three of you?'],['Lewis','We come as a set.'],['Guard','…Right. OPEN THE GATES!']],
+ plan2:[['Isaac','We need to see it for ourselves.'],['Charlie','Then we visit her. Three grandsons, visiting their grandma. Nothing suspicious.'],['Lewis','And while we’re there, we look at everything.'],['Isaac','And if Dad asks?']],
+ gate:[['Charlie','We’re here for visiting time.'],['Intercom','All three of you?'],['Lewis','We come as a set.'],['Intercom','…Right. OPEN THE GATES!']],
  desk:[['Guard','Purpose of visit?'],['Charlie','Visiting our grandma.'],['Guard','And the notebook?'],['Isaac','Homework.'],['Guard','Through there. Booth three.']]
 };
 export const DIG_LINES={2:'Hehe. No one stops Grandma.',4:'Just a little further…',6:'Hmm, should be right around…',8:'Here!'};
@@ -35,9 +35,11 @@ export const SKETCH='Right, let’s sketch this out.';
 // Said on the move, one after another.
 export const BANTER={
  snow:[['Isaac','Look at all this snow!'],['Lewis','Mind the corners, Charlie.']],
- lights:[['Lewis','Have you seen everyone’s Christmas lights?'],['Isaac','Ours are still the best.']],
+ lights:[['Lewis','Have you seen everyone’s Christmas lights?'],['Isaac','So cool.']],
  bridge:[['Isaac','They’ve repaired the bridge again!'],['Lewis','Still looks a bit wobbly.']],
  parked:[['Charlie','Did you see the size of that gate? Gertrude would just bounce off it.']],
  leaving:[['Charlie','I think we have all we need.'],['Isaac','Let’s head back to base.']],
  back:[['Lewis','You know that bridge…'],['Isaac','Yeah?'],['Lewis','What if it broke again?']]
 };
+
+export const GATE_CALL='Stop right there. What are you doing here?';
