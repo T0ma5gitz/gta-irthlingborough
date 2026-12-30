@@ -8,7 +8,7 @@ import {FARMYARD,LODGE,TREE_BARN,COCOA,FIRE,NETTER,TRACTOR,FARM_CARS,LOGS,SALE,R
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,cleared,tarmac,block,pane,car,signBoard} from './east-kit.mjs?v=139';
 import {standing} from './power-art.mjs?v=148';
 import {festoon} from './pod-art.mjs?v=148';
-import {firTree} from './christmas.mjs?v=149';
+import {firTree} from './christmas.mjs?v=151';
 const TAU=Math.PI*2,F=FARMYARD,at=(c,x,y,a,f)=>{c.save();c.translate(x,y);c.rotate(a);f();c.restore();};
 export function drawTreeFarmGround(c,a){
  if(!seen(F,a,60))return;

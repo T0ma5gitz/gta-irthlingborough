@@ -1,14 +1,14 @@
 // Santa Pod again, whenever he likes, in whatever he likes. Everything the winter
 // showdown did, with somebody else's name on the timing board if he is not careful.
-import {Charlie} from './charlie.mjs?v=148';
-import {Derby} from './charlie-derby.mjs?v=148';
+import {Charlie} from './charlie.mjs?v=151';
+import {Derby} from './charlie-derby.mjs?v=151';
 import {POD_DAY,LANE,GRID,DRIFT_START,LANE_SHUT,DriftScore,RivalDriver} from './charlie-plan.mjs?v=148';
 import {BOWL,SHOW} from './pod-plan.mjs?v=148';
 import {Crowd} from './pod-crowd.mjs?v=148';
 import {boxNear} from './larry-plan.mjs?v=148';
-import {RINGS,RING,RIVALS_FOR,engineFor,rivalPlan,PITCH_OF,DERBY_SPECS,BEAST_SPEC,DRIFT_TIME,canEnter} from './pod-replay-plan.mjs?v=148';
-import {EVENT,TITLES,LINES,RIVALS,PEDALS} from './pod-replay-script.mjs?v=141';
-import {topOf,told} from './pod-scores.mjs?v=141';
+import {RINGS,RING,RIVALS_FOR,engineFor,rivalPlan,PITCH_OF,DERBY_SPECS,BEAST_SPEC,DRIFT_TIME,canEnter} from './pod-replay-plan.mjs?v=151';
+import {EVENT,TITLES,LINES,RIVALS,PEDALS} from './pod-replay-script.mjs?v=151';
+import {topOf,told} from './pod-scores.mjs?v=151';
 const PI=Math.PI,UP=-PI/2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),bikes=new Set(['bicycle','motocross']);
 const LOCKED=new Set(['in','drag','finish','board','choose','out','back']);
 // ---- The three rings ---------------------------------------------------------------------
@@ -31,6 +31,7 @@ export class PodRings{
  cancel(g){const q=this.two.quest;if(q?.id==='podplay'&&q.phase==='choose')q.leave(g);}
 }
 // ---- One go, and then another ---------------------------------------------------------------
+const POD='podmobile';
 export class PodPlay extends Charlie{
  id='podplay';who=null;oddJob=true;unsaved=true;
  constructor(event,car){super();this.event=event;this.car=car;this.state.phase='in';this.stash=null;this.result=null;this.crowd=new Crowd(Math.random,null);this.pitch=1;this.asked=0;this.gone=0;}
@@ -75,7 +76,7 @@ export class PodPlay extends Charlie{
  }
  unpack(g){
   const s=this.stash;if(!s)return;const b=s.body;g.impacts.clear(b);g.collisionFX.clear(b);for(const k of Object.keys(b))if(!(k in s.was))delete b[k];Object.assign(b,s.was,{speed:0});
-  Object.assign(g,{kartAtTrack:s.kartAtTrack,impounded:s.impounded});this.stash=null;return s;
+  Object.assign(g,{kartAtTrack:s.kartAtTrack,impounded:s.impounded});if(s.car===POD)g.podcar.set(null);this.stash=null;return s;
  }
  seatBack(g,s){g.access.sequence=null;Object.assign(g,{inCar:s.inCar,onBike:s.onBike,activeVehicle:s.activeVehicle,activeBike:s.activeBike});Object.assign(g.access,{lastOwned:s.lastOwned,onFootLoan:s.onFootLoan});Object.assign(g.player,s.player,{lift:0,walk:0});g.clearGhost();g.resetDrivingInputs?.(true);}
  // A save made half way round puts him back beside the ring, with everything where he left it.
@@ -99,7 +100,7 @@ export class PodPlay extends Charlie{
   if(p==='back')return;
   if(!this.stash)this.pack_up(g);
   this.hold(g,true);this.calls=[];this.result=null;this.as=this.kind(g);this.crowd=new Crowd(Math.random,LINES[this.as]);this.pitch=PITCH_OF[this.as]??1;this.mid=5;
-  this.pack(g);if(p!=='derby'&&this.car==='rs3'&&this.wasBeast!=null&&g.story.two.state.beast!==this.wasBeast)g.story.two.state.beast=this.wasBeast;
+  if(this.car===POD)g.podcar.set(p==='derby');this.pack(g);if(p!=='derby'&&this.car==='rs3'&&this.wasBeast!=null&&g.story.two.state.beast!==this.wasBeast)g.story.two.state.beast=this.wasBeast;
   SHOW.wrecks=p!=='derby';this.flash=null;this.his=null;this.drift=null;this.actors=[];
   if(p==='drag'){this.taught=this.car!=='bicycle'||told();this.drag=null;this.toGrid(g);}
   if(p==='drift'){this.toPad(g);this.driven=0;}

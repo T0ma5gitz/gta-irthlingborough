@@ -1,19 +1,38 @@
-import {completionProgress} from './expansion-view.mjs?v=149';
-import {DAD_HISTORY} from './the-sting.mjs?v=149';
+import {completionProgress} from './expansion-view.mjs?v=151';
+import {actTwoProgress} from './act-two.mjs?v=151';
+import {DAD_HISTORY} from './the-sting.mjs?v=151';
 import {messageState} from './phone-message.mjs?v=107';
 export const COMPLETION_TURNS=[['100% completion?? Wow. Well done son! I’m very proud of you.','Thanks Dad, love you'],['Love you too. Hope you had fun. 👍🏻',null]];
+// The second time round there is some dispute about the arithmetic.
+export const COMPLETION_TWO=[['Wow, 100% completion, again, well done son!','So, that’s 200% completion, nice!'],['Well, technically it’s still 100%','But, I already did 100% of Act 1, now 100% of Act 2, so that’s 200%...'],['Yea but... ok fine, 200%. Well done son. I’m proud of you.','Thanks Dad, love you'],['Love you too',null]];
 
-export const celebrationData=g=>g.adventure.data.completionCelebration;
-export function queueCompletion(g,safe){const s=celebrationData(g);if(s.phase!=='idle'||!safe||!g.story.sting.complete||!g.free)return false;const p=completionProgress(g);if(!p.ready||p.done!==p.total)return false;s.phase='pending';s.history=[...DAD_HISTORY.map(p=>({...p})),{sender:'Dad',text:'Hi son, I’m almost home. Everything ok?'},{sender:'Charlie',text:'YES, EVERYTHING IS FINE!'}];g.emit('phoneAlert',{ring:true});g.emit('save');return true;}
-export function completionAlerting(g){const p=completionProgress(g);return p.ready&&p.done===p.total&&['pending','phone'].includes(celebrationData(g).phase);}
+export const celebrationData=g=>g.adventure.data.completionCelebration,celebrationTwo=g=>g.adventure.data.completionCelebrationTwo;
+const whole=p=>p.done===p.total,ringing=s=>['pending','phone'].includes(s?.phase),ONE=()=>[...DAD_HISTORY.map(p=>({...p})),{sender:'Dad',text:'Hi son, I’m almost home. Everything ok?'},{sender:'Charlie',text:'YES, EVERYTHING IS FINE!'}];
+const actOneWhole=g=>{const p=completionProgress(g);return p.ready&&whole(p);};
+// Which of the two Dad is on about, if either.
+function current(g){return ringing(celebrationData(g))?{s:celebrationData(g),turns:COMPLETION_TURNS,act:1}:ringing(celebrationTwo(g))?{s:celebrationTwo(g),turns:COMPLETION_TWO,act:2}:null;}
+export function queueCompletion(g,safe){
+ const s=celebrationData(g),two=celebrationTwo(g);if(!safe||!g.free||!g.story.sting.complete)return false;
+ if(s.phase==='idle'){if(!actOneWhole(g))return false;s.phase='pending';s.history=ONE();}
+ // Act 2, and nothing at all left of either of them.
+ else{
+  const t=g.story.two;if(two.phase!=='idle'||ringing(s)||!t?.done||t.quest||t.phase!=='free'||g.phone.photoTour!=='done'||g.time-(g.countedAt??-9)<.5)return false;
+  g.countedAt=g.time;if(!whole(actTwoProgress(g))||!actOneWhole(g))return false;
+  two.phase='pending';two.history=s.history?.length?s.history.map(p=>({...p})):[...ONE(),...COMPLETION_TURNS.flatMap(([a,b])=>[{sender:'Dad',text:a},...(b?[{sender:'Charlie',text:b}]:[])])];
+ }
+ g.emit('phoneAlert',{ring:true});g.emit('save');return true;
+}
+export const completionAlerting=g=>!!current(g)&&actOneWhole(g);
 export function completionNotification(g,camera,w,h,visible){return visible&&completionAlerting(g)?{x:(g.actor.x-camera.x)*camera.zoom+w/2+48,y:(g.actor.y-camera.y)*camera.zoom+h/2-8}:null;}
 export class CompletionPhone {
  constructor(phone,save){this.phone=phone;this.save=save;}
- open(g){if(!completionAlerting(g))return false;celebrationData(g).phase='phone';this.show(g);this.save();return true;}
- show(g){const s=celebrationData(g),[text,reply]=COMPLETION_TURNS[s.turn];s.message=messageState(s.message,reply||'');this.phone.show({id:'completion-dad',sender:'Dad',text,reply:reply||'',incomingOnly:reply===null,history:s.history||DAD_HISTORY},s.message);this.mask(g);}
- mask(g){const s=celebrationData(g);if(s.turn!==1)return;const el=this.phone.element;if(s.message.stage==='ready'){s.message.stage='sent';this.phone.render('ready');this.save();}this.phone.keyboard.disabled=true;this.phone.sendButton.disabled=true;el.querySelector('#phoneOutgoing').hidden=true;el.querySelector('#phoneDelivered').hidden=true;el.querySelector('#phoneHint').textContent=s.message.stage==='sent'?'Put the phone away when you’re ready':'Message arriving…';}
- step(g){const s=celebrationData(g);if(this.phone.id!=='completion-dad'||s.phase!=='phone')return;this.mask(g);if(s.turn===0&&s.message.stage==='sent'){s.history.push({sender:'Dad',text:COMPLETION_TURNS[0][0]},{sender:'Charlie',text:COMPLETION_TURNS[0][1]});s.turn=1;s.message=null;this.show(g);this.save();}}
- dismiss(g){const s=celebrationData(g);if(s.phase!=='phone'||s.turn!==1||s.message?.stage!=='sent')return false;s.history.push({sender:'Dad',text:COMPLETION_TURNS[1][0]});s.message=null;s.phase='complete';g.emit('save');return true;}
+ open(g){if(!completionAlerting(g))return false;current(g).s.phase='phone';this.show(g);this.save();return true;}
+ show(g){const {s,turns}=current(g),[text,reply]=turns[s.turn];s.message=messageState(s.message,reply||'');this.phone.show({id:'completion-dad',sender:'Dad',text,reply:reply||'',incomingOnly:reply===null,history:s.history||DAD_HISTORY},s.message);this.mask(g);}
+ // The last word is his, so there is nothing to type back.
+ mask(g){const {s,turns}=current(g);if(turns[s.turn][1]!==null)return;const el=this.phone.element;if(s.message.stage==='ready'){s.message.stage='sent';this.phone.render('ready');this.save();}this.phone.keyboard.disabled=true;this.phone.sendButton.disabled=true;el.querySelector('#phoneOutgoing').hidden=true;el.querySelector('#phoneDelivered').hidden=true;el.querySelector('#phoneHint').textContent=s.message.stage==='sent'?'Put the phone away when you’re ready':'Message arriving…';}
+ step(g){const now=current(g);if(this.phone.id!=='completion-dad'||now?.s.phase!=='phone')return;const {s,turns}=now,[text,reply]=turns[s.turn];this.mask(g);if(reply!==null&&s.message.stage==='sent'){s.history.push({sender:'Dad',text},{sender:'Charlie',text:reply});s.turn++;s.message=null;this.show(g);this.save();}}
+ // Says which act it was, so that the right thing can come after the fireworks.
+ dismiss(g){const now=current(g);if(!now)return 0;const {s,turns,act}=now;if(s.phase!=='phone'||s.turn!==turns.length-1||s.message?.stage!=='sent')return 0;s.history.push({sender:'Dad',text:turns[s.turn][0]});s.message=null;s.phase='complete';g.emit('save');return act;}
 }
 const COLORS=['#ffd17d','#f59cb8','#8fe9d6','#aebaff','#f5e9be'];
 export class CompletionFireworks {

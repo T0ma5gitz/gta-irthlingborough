@@ -1,6 +1,6 @@
 // The destruction derby: eight of them, one caravan, one bowl. It has its own simple physics so
 // that a hit is a hit; the game's own bodywork, dents and debris do the rest.
-import {bodyContact,bodyShape} from './impact-physics.mjs?v=148';
+import {bodyContact,bodyShape} from './impact-physics.mjs?v=151';
 import {BOWL} from './pod-plan.mjs?v=148';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 // Model, colour, number, then how quick, how strong off the line, how it steers
@@ -22,7 +22,8 @@ export class Derby{
   const mk=(i,model,color,more)=>({...ring(i,RING),key:'street-'+model,type:'traffic',model,color,mission:true,temporary:true,speed:0,kx:0,ky:0,spin:0,hp:100,steer:0,stun:0,tough:1,...more});
   this.flee=0;this.van=own?Object.assign(own.body,{...ring(0,RING),me:true,speed:0,kx:0,ky:0,spin:0,hp:100,steer:0,stun:0,...own.spec}):mk(0,'icecream','#d8382e',{me:true,top:226,pull:250,lock:2.55});
   this.rivals=FIELD.map(([m,c,no,more],i)=>mk(i+1+(i>2?1:0),m,c,{no,mode:'charge',t:0,nerve:rng(),...more}));
-  this.him=mk(4,'muscle','#17191e',{podfather:true,top:232,pull:216,lock:2.45,tough:2.1,mode:'charge',t:0,nerve:.5});this.rivals.push(this.him);
+  // The black one went in the crusher. This is what he brings these days.
+  this.him=mk(4,own?'podillac':'muscle',own?'#6d1426':'#17191e',{podfather:true,top:232,pull:216,lock:2.45,tough:2.1,mode:'charge',t:0,nerve:.5});this.rivals.push(this.him);
   this.cars=[this.van,...this.rivals];
   // Somebody has turned up with the caravan still on.
   const c=this.rivals.find(c=>c.towing);c.tow=mk(0,'caravan','#efe9da',{trailer:true,on:true,hp:60,kx:0});this.follow(c,1);this.cars.push(c.tow);
@@ -127,10 +128,12 @@ export class Derby{
   for(const [c,m,s] of [[a,ma,-1],[b,mb,1]]){const ix=n.x*j/m*s,iy=n.y*j/m*s,f={x:Math.cos(c.a),y:Math.sin(c.a)},p=ix*f.x+iy*f.y,was=c.speed;c.speed=clamp(c.speed+p,-150,c.top||240);const kept=c.speed-was;c.kx+=ix-f.x*kept;c.ky+=iy-f.y*kept;const r={x:hit.point.x-c.x,y:hit.point.y-c.y};c.spin=clamp(c.spin+(r.x*iy-r.y*ix)/950,-3.4,3.4);}
   const key=this.cars.indexOf(a)*20+this.cars.indexOf(b),last=this.pairs.get(key)??-9;if(closing<34||this.time-last<.42)return;this.pairs.set(key,this.time);
   const power=(Math.min(closing,360)/100)**1.35,za=this.where(a,hit.point),zb=this.where(b,hit.point),pain={front:.42,side:1.15,rear:1.75};
-  for(const [c,o,z,oz] of [[a,b,za,zb],[b,a,zb,za]]){if(c.hp<=0)continue;let n=power*8.6*(c.podfather&&z==='front'?.2:pain[z])*(bodyShape(o).mass>1.8?1.35:1)/(c.tough||1);
+  for(const [c,o,z,oz] of [[a,b,za,zb],[b,a,zb,za]]){if(c.hp<=0)continue;let n=power*8.6*((c.podfather||c.plough)&&z==='front'?.2:pain[z])*(bodyShape(o).mass>1.8?1.35:1)/(c.tough||1);
    // The van was built for ice cream, not for this, but it was built properly.
    if(c.me)n*=(this.sitting?.7:.12)*(z==='front'?.6:1)*(o.podfather?1.05:1);else if(!o.me)n*=this.flee?0:.2;else n*=.96*(o.punch||1);if(o.hp<=0)n*=.35;this.hurt(c,n);if(o.me)this.events.push({type:'mine',car:c,zone:z,force:closing});}
   a.dry=b.dry=0;
+  // Nose first with a plough on: up it goes, and off to one side.
+  for(const [c,o,z] of [[a,b,za],[b,a,zb]])if(c.plough&&z==='front'&&!o.trailer&&closing>70&&bodyShape(o).mass<4){const s=Math.sign(-(o.x-c.x)*Math.sin(c.a)+(o.y-c.y)*Math.cos(c.a))||1,f=closing*.62;o.kx-=Math.sin(c.a)*s*f;o.ky+=Math.cos(c.a)*s*f;o.spin=clamp(o.spin+s*1.7,-3.4,3.4);this.events.push({type:'scoop',car:o,side:s,force:closing});}
   for(const c of [a,b])if(!c.me&&!c.trailer&&c.hp>0){c.stun=Math.max(c.stun,(.12+closing/900)*(c.podfather?.55:1));if(c.mode==='charge')this.reverse(c,c.podfather?.2:.4);}
   this.events.push({type:'hit',a,b,force:closing,mine:a.me||b.me,contact:{...hit,closing,va,vb,ra:{x:hit.point.x-a.x,y:hit.point.y-a.y},rb:{x:hit.point.x-b.x,y:hit.point.y-b.y},slip:Math.abs((va.x-vb.x)*t.x+(va.y-vb.y)*t.y)}});
  }

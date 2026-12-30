@@ -1,7 +1,7 @@
 import {tone} from './season.mjs?v=112';
 import {lawn,roadTexture} from './season-art.mjs?v=112';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS,pookieBefriended} from './completion-discoveries.mjs?v=149';
-import {GARAGE_IDS} from './home-garage.mjs?v=149';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS,pookieBefriended} from './completion-discoveries.mjs?v=151';
+import {GARAGE_IDS} from './home-garage.mjs?v=151';
 import {chipsLost} from './chips-easter-egg.mjs?v=148';
 import {ODD_JOBS,oddJobsJournal} from './odd-jobs.mjs?v=118';
 import {polishPitBuildings} from './building-exteriors.mjs?v=1';
@@ -9,12 +9,12 @@ import {teaBagProgress,teaBagJournal,teaBagsReady} from './tea-bags.mjs?v=148';
 import {drawAmbientSpeech} from './speech.mjs?v=149';
 import {readableSize} from './text-legibility.mjs?v=71';
 import {drawKartGround,drawKartCanopy} from './secret-rides.mjs?v=148';
-import {VEHICLES,VEHICLE_IDS,PANDA_CANOPY} from './vehicles.mjs?v=148';
-import {ACTIVITIES,JOBS,DISCOVERIES,DISCOVERY_POINTS,SECRETS} from './adventure.mjs?v=149';
-import {CIRCUIT,CIRCUIT_GATE,CIRCUIT_CAMPUS,trackPoints,trackPoint,sectorGates,raceTime,replayPose,LAP_TARGETS,CIRCUIT_OVERVIEW,clubRecord,nearestTrack,TRACK_EDGE,SECTOR_HALF_WIDTH,TYRE_WALLS,TYRE_RADIUS,RACE_IDS,raceVehicleInfo} from './circuit.mjs?v=148';
+import {VEHICLES,VEHICLE_IDS,PANDA_CANOPY} from './vehicles.mjs?v=151';
+import {ACTIVITIES,JOBS,DISCOVERIES,DISCOVERY_POINTS,SECRETS} from './adventure.mjs?v=151';
+import {CIRCUIT,CIRCUIT_GATE,CIRCUIT_CAMPUS,trackPoints,trackPoint,sectorGates,raceTime,replayPose,LAP_TARGETS,CIRCUIT_OVERVIEW,clubRecord,nearestTrack,TRACK_EDGE,SECTOR_HALF_WIDTH,TYRE_WALLS,TYRE_RADIUS,RACE_IDS,raceVehicleInfo} from './circuit.mjs?v=151';
 import {mapView,applyMapView} from './map-view.mjs?v=71';
 import {SPECIES,wildlifeJournal} from './compendium.mjs?v=148';
-import {inventoryPicture} from './inventory.mjs?v=149';
+import {inventoryPicture} from './inventory.mjs?v=151';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const medal=r=>r?`<span class="medal ${r.medal}">${esc(r.medal==='none'?'finished':r.medal)}${r.count>1?' · '+r.count+' runs':''}</span>`:'<span class="medal fresh">FRESH PAGE</span>';
 export function completionProgress(g){
@@ -22,7 +22,7 @@ export function completionProgress(g){
  done=(g.story?.phase==='complete'?1:0)+(g.story?.phase==='complete'&&g.story.followup.phase==='complete'?1:0)+(g.story?.trail.phase==='complete'?1:0)+(g.story?.audi.phase==='complete'?1:0)+(g.story?.sting.complete?1:0)+d.discoveries.filter(id=>id!=='pookie').length+Number(pookieBefriended(g))+tasks.filter(id=>d.completed[id]).length+g.compendium.seen.length+g.woodenSigns.progress.destroyed+tea.collected+COMPLETION_INTERIORS.filter(id=>d.interiorsDiscovered?.includes(id)).length+COMPLETION_ITEMS.filter(id=>d.itemsDiscovered?.includes(id)).length+Number(d.cleanRaceVictory===true)+Number(chipsLost(g));
  return {done,total,ready,percent:Math.min(ready?100:99,Math.floor(done/total*100))};
 }
-function discoveryTrackers(g){const d=g.adventure.data;return `<article class="journal-current"><span>BOROUGH DISCOVERIES</span><p>Vehicles Unlocked: ${g.garage.owned.length} / ${GARAGE_IDS.length}</p><p>Interiors Discovered: ${COMPLETION_INTERIORS.filter(id=>d.interiorsDiscovered.includes(id)).length} / ${COMPLETION_INTERIORS.length}</p><p>Items Discovered: ${COMPLETION_ITEMS.filter(id=>d.itemsDiscovered.includes(id)).length} / ${COMPLETION_ITEMS.length}</p><p>Boxes of Chips Lost: ${chipsLost(g)?1:0}/1</p><p>Clean Race Victories: ${d.cleanRaceVictory?1:0}/1</p><p>Bunny Companions: ${pookieBefriended(g)?1:0}/1</p></article>`;}
+function discoveryTrackers(g){const d=g.adventure.data;return `<article class="journal-current"><span>BOROUGH DISCOVERIES</span><p>Vehicles Unlocked: ${g.garage.owned.filter(id=>GARAGE_IDS.includes(id)).length} / ${GARAGE_IDS.length}</p><p>Interiors Discovered: ${COMPLETION_INTERIORS.filter(id=>d.interiorsDiscovered.includes(id)).length} / ${COMPLETION_INTERIORS.length}</p><p>Items Discovered: ${COMPLETION_ITEMS.filter(id=>d.itemsDiscovered.includes(id)).length} / ${COMPLETION_ITEMS.length}</p><p>Boxes of Chips Lost: ${chipsLost(g)?1:0}/1</p><p>Clean Race Victories: ${d.cleanRaceVictory?1:0}/1</p><p>Bunny Companions: ${pookieBefriended(g)?1:0}/1</p></article>`;}
 
 export function journalHTML(g,tab='activities'){
  const a=g.adventure,d=a.data,club=clubRecord(d.records),current=a.objective(g),active=a.busy?`<div class="journal-current"><span>ON YOUR ROUTE</span><h3>${esc(current.title)}</h3><p>${esc(current.hint)}</p><button data-extra="cancel" class="text-btn">END OPTIONAL ACTIVITY</button></div>`:'';

@@ -6,6 +6,7 @@ const exchanges={
  motocross:['You should really keep that thing off the roads, kid!','Oops, you’re right…'],
  skyline:['Dude, we almost had you…','haha, good one'],
  kart:['Make sure you take this back to Whilton Mill, kid','um… yes of course sir… right away.'],
+ podmobile:['Didn’t this one get crushed?','Did it?'],
  f1:['I… I’m not even going to ask…','😁']
 };
 export function impoundDialogue(id,vehicle={}){

@@ -1,18 +1,18 @@
 // The pages that used to be spread over the journal, map, sound and pause
 // screens. Everything here only reads the game; Handset handles the taps.
-import {completionProgress} from './expansion-view.mjs?v=149';
-import {actTwoGroups,actTwoProgress} from './act-two.mjs?v=149';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS,pookieBefriended} from './completion-discoveries.mjs?v=149';
-import {INTERIORS} from './interiors.mjs?v=149';
-import {inventoryItem} from './inventory.mjs?v=149';
+import {completionProgress} from './expansion-view.mjs?v=151';
+import {actTwoGroups,actTwoProgress} from './act-two.mjs?v=151';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS,pookieBefriended} from './completion-discoveries.mjs?v=151';
+import {INTERIORS} from './interiors.mjs?v=151';
+import {inventoryItem} from './inventory.mjs?v=151';
 import {SPECIES} from './compendium.mjs?v=148';
 import {teaBagProgress} from './tea-bags.mjs?v=148';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
-import {DISCOVERIES,DISCOVERY_POINTS} from './adventure.mjs?v=149';
+import {DISCOVERIES,DISCOVERY_POINTS} from './adventure.mjs?v=151';
 import {chipsLost} from './chips-easter-egg.mjs?v=148';
-import {missionNames} from './story.mjs?v=150';
-import {RACE_IDS,LAP_TARGETS,clubRecord,raceTime,raceVehicleInfo} from './circuit.mjs?v=148';
-import {direction} from './vehicle-locator.mjs?v=148';
+import {missionNames} from './story.mjs?v=151';
+import {RACE_IDS,LAP_TARGETS,clubRecord,raceTime,raceVehicleInfo} from './circuit.mjs?v=151';
+import {direction} from './vehicle-locator.mjs?v=151';
 export const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const row=(action,title,sub='',extra='')=>'<button class="hs-row" data-go="'+safe(action)+'" '+extra+'><strong>'+safe(title)+'</strong><small>'+safe(sub)+'</small><b>›</b></button>';
 export const para=t=>'<p>'+safe(t)+'</p>';
@@ -80,7 +80,7 @@ export function progressionPage(g,detail,fresh=null){
 
 // ---- Records -------------------------------------------------------------
 export function recordsPage(g){
- const d=g.adventure.data,club=clubRecord(d.records),laps=RACE_IDS.filter(id=>!['rs3','bicycle'].includes(id)&&d.discoveries.includes(id));
+ const d=g.adventure.data,club=clubRecord(d.records),laps=RACE_IDS.filter(id=>!['rs3','bicycle'].includes(id)&&(d.discoveries.includes(id)||id==='podmobile'&&g.garage.owned.includes(id)));
  const old=RACE_IDS.filter(id=>!['rs3','bicycle'].includes(id)&&d.previousCircuitRecords?.[id]),bikes=['bicycle','motocross'].filter(id=>id==='bicycle'||d.discoveries.includes(id));
  const medal=id=>{const m=d.completed['circuit-'+id]?.medal;return ['gold','silver','bronze'].includes(m)?'<i class="hs-medal '+m+'" title="'+m+'"></i>':'';};
  return '<h2>Records</h2><div class="hs-club"><canvas width="320" height="158" data-ride="'+club.vehicle+'" aria-hidden="true"></canvas><span>Club lap record</span><strong>'+raceTime(club.seconds)+'</strong><p>'+safe(club.holder)+' · '+safe(club.car)+'</p><p>'+(club.holder==='Grandma'?'She says she was looking for a parking space.':'Fastest in the borough.')+'</p></div>'+

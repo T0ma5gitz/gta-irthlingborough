@@ -1,8 +1,12 @@
 // What people at Santa Pod have to say about whatever has just turned up.
 export const EVENT={drag:{name:'Drag race',enter:'ENTER THE DRAG RACE',ring:'DRAG RACE'},drift:{name:'Drift',enter:'ENTER THE DRIFT',ring:'DRIFT'},derby:{name:'Destruction derby',enter:'ENTER THE DERBY',ring:'DERBY'}};
-export const TITLES={rs3:'Gertrude',beast:'Gertrude 2.0',clio:'Grandma’s Clio',panda:'Bambi',skyline:'The Skyline',f1:'The McLaren',kart:'The Kart',motocross:'The Motocross',bicycle:'The Bicycle'};
+export const TITLES={rs3:'Gertrude',beast:'Gertrude 2.0',clio:'Grandma’s Clio',panda:'Bambi',skyline:'The Skyline',f1:'The McLaren',kart:'The Kart',motocross:'The Motocross',bicycle:'The Bicycle',podmobile:'The Podmobile'};
 // Keys: grid and the rest are the same moments as in the mission; mid is for in between.
 export const LINES={
+ podmobile:{
+  grid:['Hang on. Isn’t that HIS?','So what’s HE driving?','That got crushed. I SAW it get crushed.'],driftGo:['PODMOBILE!','It’s got his name on the back!'],derbyGo:['It’s got the PLOUGH on!','That was a white one a minute ago!','Not this again.'],
+  runWon:['Beaten by his own car!','PODMOBILE! PODMOBILE!'],runLost:['He knows how fast that thing goes.','Beaten by a violin case!'],mid:['I’d want it back.','Respect.','That thing is LOUD.'],
+  ouch:['Mind the paint!','He’ll feel that. They both will.'],low:['It’s smoking! The Podmobile’s smoking!','Plough’s still on!'],derbyWon:['PODMOBILE! PODMOBILE!','Somebody grit the car park!']},
  rs3:{
   grid:['Gertrude’s back!','It’s the family car again!','She sounds angrier than last time.'],driftGo:['Come on, Gertrude!','Mind the child seat!'],derbyGo:['Not Gertrude!','Does his dad know?','Somebody’s going to be in trouble.'],
   runWon:['In a family car! Again!','GERTRUDE! GERTRUDE!'],runLost:['Unlucky, Gertrude!','She’ll have him next time.'],mid:['Five cylinders. You can hear every one.','That did the school run this morning.','I’m buying an estate car.'],

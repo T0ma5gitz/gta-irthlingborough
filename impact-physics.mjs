@@ -1,9 +1,9 @@
-import {VEHICLES} from './vehicles.mjs?v=148';
+import {VEHICLES} from './vehicles.mjs?v=151';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dot=(a,b)=>a.x*b.x+a.y*b.y;
 // Impact detection must use the same boundary as continuous separation, or
 // small physics steps can push cars apart before a collision is reported.
 export const VEHICLE_CONTACT_MARGIN=6;
-export function bodyShape(body){if(body.type==='bike'||body.type==='moto')return {length:60,width:22,mass:.22};const v=VEHICLES[body.type==='traffic'&&body.model?'street-'+body.model:body.type];return v?{length:v.length,width:v.width,mass:v.mass}:{length:76,width:36,mass:body.police?1.6:1.3};}
+export function bodyShape(body){if(body.type==='bike'||body.type==='moto')return {length:60,width:22,mass:.22};const v=VEHICLES[body.type==='traffic'&&body.model?'street-'+body.model:body.form||body.type];return v?{length:v.length,width:v.width,mass:v.mass}:{length:76,width:36,mass:body.police?1.6:1.3};}
 function frame(body){const a=body.a||0;return {f:{x:Math.cos(a),y:Math.sin(a)},s:{x:-Math.sin(a),y:Math.cos(a)},...bodyShape(body)};}
 const radius=(b,n)=>Math.abs(dot(b.f,n))*b.length/2+Math.abs(dot(b.s,n))*b.width/2;
 export function bodyContact(a,b,margin=0){

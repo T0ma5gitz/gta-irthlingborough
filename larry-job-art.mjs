@@ -3,8 +3,8 @@
 import {box,dot,line,oval,words,hash,about,shade} from './east-kit.mjs?v=139';
 import {cover} from './season.mjs?v=112';
 import {STACKS} from './stacks-art.mjs?v=139';
-import {drawForklift} from './lorry-art.mjs?v=139';
-import {digger} from './larry-art.mjs?v=148';
+import {drawForklift} from './lorry-art.mjs?v=151';
+import {digger} from './larry-art.mjs?v=151';
 import {SAND,SIGN,GATES,BOSS_CAR,MARK,LARRY_SAT} from './larry-job-plan.mjs?v=148';
 import {drawJobRing,jobDone,jobWaiting} from './odd-jobs-two.mjs?v=145';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};

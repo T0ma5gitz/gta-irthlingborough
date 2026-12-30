@@ -1,4 +1,4 @@
-import {drawSadLarry} from './larry-job-art.mjs?v=148';
+import {drawSadLarry} from './larry-job-art.mjs?v=151';
 import {winter} from './season.mjs?v=112';
 import {STOP_ROOM} from './stop-rooms.mjs?v=145';
 import {star} from './stop-art.mjs?v=148';

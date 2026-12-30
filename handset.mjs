@@ -1,18 +1,18 @@
-import {stored} from './garage-store.mjs?v=145';
+import {stored} from './garage-store.mjs?v=151';
 import {portraitOf} from './brother-look.mjs?v=131';
 import {SnakeApp} from './snake.mjs?v=98';
 import {cameras,setCamera} from './phone-preferences.mjs?v=98';
-import {inventoryPicture} from './inventory.mjs?v=149';
+import {inventoryPicture} from './inventory.mjs?v=151';
 import {animalPicture,ALL_SPECIES} from './compendium.mjs?v=148';
 import {MESSAGE_HISTORY,PHONE_REPLY} from './phone-message.mjs?v=107';
-import {LEWIS_MESSAGE} from './familiar-car.mjs?v=149';
-import {DAD_HISTORY} from './the-sting.mjs?v=149';
-import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=149';
-import {VEHICLE_NOTES} from './home-garage.mjs?v=149';
+import {LEWIS_MESSAGE} from './familiar-car.mjs?v=151';
+import {DAD_HISTORY} from './the-sting.mjs?v=151';
+import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=151';
+import {VEHICLE_NOTES} from './home-garage.mjs?v=151';
 import {MEMORIES,LOCKED,photosOpen,recreated} from './memories.mjs?v=149';
-import {progressionPage,recordsPage,mapsPage,controlsPage,safe,row,para,back} from './phone-pages.mjs?v=150';
-import {openFresh} from './phone-fresh.mjs?v=150';
-import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=148';
+import {progressionPage,recordsPage,mapsPage,controlsPage,safe,row,para,back} from './phone-pages.mjs?v=151';
+import {openFresh} from './phone-fresh.mjs?v=151';
+import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=151';
 function displayRows(timeOfDay,touch){
  const rows=[['foot','On-foot camera',cameras.foot],['vehicle','In-vehicle camera',cameras.vehicle],['time','Time of Day',timeOfDay],['touch','Touch controls',touch?'on':'off']];
  return '<section class="hs-group hs-cameras">'+rows.map(([mode,label,current])=>{
@@ -44,7 +44,7 @@ function threads(g){
  const Lewis=[...MESSAGE_HISTORY],Dad=[...DAD_HISTORY];
  if(s.followup.phase==='complete')Lewis.push({sender:'Lewis',text:LEWIS_MESSAGE},{sender:'Charlie',text:PHONE_REPLY});
  if(s.sting.state.message?.stage==='sent'||s.sting.complete)Dad.push({sender:'Dad',text:'Hi son, I’m almost home. Everything ok?'},{sender:'Charlie',text:'YES, EVERYTHING IS FINE!'});
- const final=d.completionCelebration;
+ const second=d.completionCelebrationTwo,final=second?.phase==='complete'?second:d.completionCelebration;
  if(final?.phase==='complete'&&final.history?.length)Dad.splice(0,Dad.length,...final.history);
  const Grandma=d.sundayLunch?.history?.length?d.sundayLunch.history:LUNCH_HISTORY;
  return {Lewis,Dad,Grandma};

@@ -1,14 +1,14 @@
 import {ACT} from './act.mjs?v=112';
-import {ArmchairSeat} from './armchair.mjs?v=149';
-import {ActTwoStory} from './act-two-story.mjs?v=150';
-import {vehicleExitPose} from './vehicle-exit.mjs?v=148';
-import {TheSting} from './the-sting.mjs?v=149';
-import {GrandTheftAudi} from './grand-theft-audi.mjs?v=149';
-import {FollowingTrail} from './following-trail.mjs?v=149';
+import {ArmchairSeat} from './armchair.mjs?v=151';
+import {ActTwoStory} from './act-two-story.mjs?v=151';
+import {vehicleExitPose} from './vehicle-exit.mjs?v=151';
+import {TheSting} from './the-sting.mjs?v=151';
+import {GrandTheftAudi} from './grand-theft-audi.mjs?v=151';
+import {FollowingTrail} from './following-trail.mjs?v=151';
 import {SIZE,HOME} from './borough-layout.mjs?v=148';
-import {VEHICLE_NOTES} from './home-garage.mjs?v=149';
+import {VEHICLE_NOTES} from './home-garage.mjs?v=151';
 import {ARMCHAIR_POSE,HOME_STANDING_POSE,RISE_SECONDS,CONTROLLER_DROP_AT,risePose} from './home-scene.mjs?v=145';
-import {FamiliarCar,BROTHERS_POINT,WARD_MISSION_POINT,REPAIR_TRANSPORTER} from './familiar-car.mjs?v=149';
+import {FamiliarCar,BROTHERS_POINT,WARD_MISSION_POINT,REPAIR_TRANSPORTER} from './familiar-car.mjs?v=151';
 
 export const STORY_ID='phase2-the-ball';
 export const STORY_CONFIG={respect:10,pursuitSpeedRatio:.94,openingSpeed:155,boardingSeconds:2.8,pursuitDelay:3};
@@ -189,5 +189,5 @@ export class MainStory {
    if(this.state.elapsed>=STORY_CONFIG.pursuitDelay-1e-8)this.transition('chase',g);
   }else if(this.chasing&&!pursuitDriven){this.pursuit.grace=Math.max(0,this.pursuit.grace-dt);g.updatePolice(dt,this.pursuit);}
  }
- snapshot(){return {...copy(this.state),mission2:this.followup.snapshot(),mission3:this.trail.snapshot(),mission4:this.audi.snapshot(),mission5:this.sting.snapshot(),...(this.two?{two:this.two.snapshot()}:{}),...(this.seat?.seen?{seat:true}:{}),cars:this.cars.map(c=>({x:c.x,y:c.y,a:c.a})),pursuit:{bust:this.pursuit.bust,escape:this.pursuit.escape,grace:this.pursuit.grace,age:this.pursuit.age}};}
+ snapshot(){return {...copy(this.state),mission2:this.followup.snapshot(),mission3:this.trail.snapshot(),mission4:this.audi.snapshot(),mission5:this.sting.snapshot(),...(this.two?{two:this.two.snapshot()}:{}),...(this.seat?.snapshot()?{seat:this.seat.snapshot()}:{}),cars:this.cars.map(c=>({x:c.x,y:c.y,a:c.a})),pursuit:{bust:this.pursuit.bust,escape:this.pursuit.escape,grace:this.pursuit.grace,age:this.pursuit.age}};}
 }

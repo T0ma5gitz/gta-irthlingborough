@@ -1,5 +1,5 @@
-import {bodyShape} from './impact-physics.mjs?v=148';
-import {VEHICLES} from './vehicles.mjs?v=148';
+import {bodyShape} from './impact-physics.mjs?v=151';
+import {VEHICLES} from './vehicles.mjs?v=151';
 
 import {BUILDINGS} from './borough-plan.mjs?v=148';
 import {REPAIR_BAY} from './borough-layout.mjs?v=148';

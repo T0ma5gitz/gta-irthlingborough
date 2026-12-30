@@ -1,5 +1,5 @@
 import {PANDA_BOOST,SKYLINE_BOOST} from './panda-boost.mjs?v=71';
-import {VEHICLES,VEHICLE_IDS} from './vehicles.mjs?v=148';
+import {VEHICLES,VEHICLE_IDS} from './vehicles.mjs?v=151';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 import {MPH_PER_UNIT} from './speed-units.mjs?v=71';
@@ -29,8 +29,8 @@ export function accelerationAt(type,speed){
 export class EngineTone {
  constructor(){this.reset();}
  reset(type='rs3'){this.type=type;this.gear=1;this.shiftRemaining=0;this.upshifts=0;}
- step(dt,{type='rs3',speed=0,engaged=true,throttle=false,launchRev=null,launchBoost=false,topSpeed=null,baseTopSpeed=null,aldi=false}={}){
-  type=VEHICLE_IDS.includes(type)||type==='beast'?type:'rs3';if(type!==this.type)this.reset(type);
+ step(dt,{type='rs3',speed=0,engaged=true,throttle=false,launchRev=null,launchBoost=false,topSpeed=null,baseTopSpeed=null,aldi=false,flare=null}={}){
+  type=VEHICLE_IDS.includes(type)||type==='beast'||type==='podderby'?type:'rs3';if(type!==this.type)this.reset(type);
   const transformed=type==='clio'&&aldi,voice=transformed?CLIO_ALDI_VOICE:ENGINE_VOICES[type],maxSpeed=topSpeed||voice.topSpeed,extended=['rs3','panda','skyline','f1','clio'].includes(type),gearTop=transformed?maxSpeed:extended?(baseTopSpeed||Math.min(voice.topSpeed,maxSpeed)):maxSpeed,v=Math.abs(Number.isFinite(speed)?speed:0),reverse=speed<-.1;
   this.shiftRemaining=Math.max(0,this.shiftRemaining-Math.max(0,dt));
   const previous=this.gear;
@@ -47,12 +47,12 @@ export class EngineTone {
   const extendedMPH=type==='panda'?PANDA_BOOST.topMPH:type==='skyline'?SKYLINE_BOOST.topMPH:type==='clio'?(transformed?105:110):130;
   const pitchCeiling=extended&&this.gear===voice.ratios.length?Math.max(1,extendedMPH/(voice.topSpeed*MPH_PER_UNIT)):1;
   const roadRev=clamp(v/(reverse?voice.reverseSpeed:gearTop*voice.ratios[this.gear-1]),0,pitchCeiling);
-  const rev=engaged?(staging?clamp(launchRev,0,1):type==='rs3'&&launchBoost&&this.gear===1?Math.max(.59,roadRev):roadRev):0;
+  const rev=engaged?(staging?clamp(launchRev,0,1):type==='rs3'&&launchBoost&&this.gear===1?Math.max(.59,roadRev):flare?Math.max(flare,roadRev):roadRev):0;
   const shiftCut=this.shiftRemaining>0?.48+.52*(1-this.shiftRemaining/SHIFT_TIME):1;
   return {gear:this.gear,reverse,rpm:voice.idleRPM+(voice.redlineRPM-voice.idleRPM)*rev,
    frequency:voice.idleHz+(voice.redlineHz-voice.idleHz)*rev,
    waveform:voice.waveform|| (type==='clio'||type==='kart'?'square':type==='panda'?'triangle':'sawtooth'),filterHz:voice.filterHz||(type==='kart'?1250:type==='clio'?720:type==='panda'?430:type==='f1'?380*Math.max(1,rev):380),texture:voice.texture??(type==='kart'?.23:type==='panda'?.12:0),
-   gain:engaged?(staging?.11:.055+Math.min(v,voice.topSpeed)*.00024)*(throttle?1:.85)*shiftCut*(type==='kart'?.65:type==='beast'?1.3:1):0,
+   gain:engaged?(staging?.11:.055+Math.min(v,voice.topSpeed)*.00024)*(throttle?1:.85)*shiftCut*(type==='kart'?.65:type==='beast'?1.3:type==='podderby'?1.2:1):0,
    gearChanged:engaged&&!reverse&&this.gear!==previous,shifting:this.shiftRemaining>0,upshift,upshifts:this.upshifts,rev};
  }
 }

@@ -1,6 +1,6 @@
 import {CAMPUS,CLUB_GATE} from './borough-layout.mjs?v=148';
-import {VEHICLES,VEHICLE_IDS,tyrePoints} from './vehicles.mjs?v=148';
-import {BIKE,MOTO} from './bicycle.mjs?v=148';
+import {VEHICLES,VEHICLE_IDS,tyrePoints} from './vehicles.mjs?v=151';
+import {BIKE,MOTO} from './bicycle.mjs?v=151';
 export const RACE_IDS=[...VEHICLE_IDS,'bicycle','motocross'];
 export const raceVehicleInfo=id=>(VEHICLES[id]?.displayName?{...VEHICLES[id],model:VEHICLES[id].displayName}:VEHICLES[id])||(id==='motocross'?{model:MOTO.name,color:'#e6a354'}:{model:BIKE.name,color:'#d38ca8'});
 export const CIRCUIT_GATE=CLUB_GATE;
@@ -105,7 +105,7 @@ export const circuitSurface=(x,y)=>nearestTrack({x,y}).d<=CIRCUIT.roadWidth/2+8?
 export const circuitBlocked=(x,y,r=10)=>x<95+r||x>CIRCUIT.width-95-r||y<100+r||y>CIRCUIT.height-90-r||tyreWallBlocked(x,y,r);
 export const sectorGates=Array.from({length:6},(_,i)=>trackPoint(i/6));
 const gridPose=trackPoint(-100/TRACK_LENGTH);CIRCUIT.start={x:gridPose.x,y:gridPose.y,a:gridPose.a};
-export const LAP_TARGETS={skyline:{gold:40,silver:52,bronze:72},f1:{gold:34,silver:44,bronze:60},rs3:{gold:43,silver:56,bronze:75},clio:{gold:49,silver:62,bronze:82},panda:{gold:58,silver:73,bronze:95},kart:{gold:39,silver:51,bronze:70},bicycle:{gold:80,silver:105,bronze:140},motocross:{gold:60,silver:80,bronze:110}};
+export const LAP_TARGETS={skyline:{gold:40,silver:52,bronze:72},f1:{gold:34,silver:44,bronze:60},rs3:{gold:43,silver:56,bronze:75},clio:{gold:49,silver:62,bronze:82},panda:{gold:58,silver:73,bronze:95},kart:{gold:39,silver:51,bronze:70},bicycle:{gold:80,silver:105,bronze:140},motocross:{gold:60,silver:80,bronze:110},podmobile:{gold:36,silver:47,bronze:64}};
 export function raceTime(seconds){if(!Number.isFinite(seconds))return '—';const rounded=Math.round(Math.max(0,seconds)*1000),m=Math.floor(rounded/60000),s=((rounded%60000)/1000).toFixed(3).padStart(6,'0');return `${m}:${s}`;}
 export function crossedGate(before,after,gate){
  const tx=Math.cos(gate.a),ty=Math.sin(gate.a),a=(before.x-gate.x)*tx+(before.y-gate.y)*ty,b=(after.x-gate.x)*tx+(after.y-gate.y)*ty;

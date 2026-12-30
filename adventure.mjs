@@ -1,20 +1,20 @@
-import {cleanInteriorDiscoveries,cleanItemDiscoveries} from './completion-discoveries.mjs?v=149';
+import {cleanInteriorDiscoveries,cleanItemDiscoveries} from './completion-discoveries.mjs?v=151';
 import {cleanChips} from './chips-easter-egg.mjs?v=148';
-import {cleanThomas} from './thomas-drift.mjs?v=149';
-import {cleanCelebration} from './completion-state.mjs?v=36';
-import {cleanLunch} from './sunday-lunch.mjs?v=149';
+import {cleanThomas} from './thomas-drift.mjs?v=151';
+import {cleanCelebration} from './completion-state.mjs?v=151';
+import {cleanLunch} from './sunday-lunch.mjs?v=151';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {cleanTeaBagIds} from './tea-bags.mjs?v=148';
 import {sayAmbient,ageAmbient} from './speech.mjs?v=149';
 import {TRACK_ACCESS_VERSION,TRACK_RESPECT} from './track-access.mjs?v=148';
 import {HOME,GRANDMA_DOOR,SCHOOL_DOOR,SUB_DOOR,MARKET_DOOR,LEWIS,ISAAC,REPAIR,CROSS} from './borough-layout.mjs?v=148';
-import {INTERIORS,INTERACT_REACH,roomSpot} from './interiors.mjs?v=149';
-import {VEHICLE_IDS} from './vehicles.mjs?v=148';
-import {CIRCUIT_GATE,LAP_TARGETS,TRACK_LAYOUT,CIRCUIT,CIRCUIT_START_ID,retimeLapRecord,RACE_IDS} from './circuit.mjs?v=148';
+import {INTERIORS,INTERACT_REACH,roomSpot} from './interiors.mjs?v=151';
+import {VEHICLE_IDS} from './vehicles.mjs?v=151';
+import {CIRCUIT_GATE,LAP_TARGETS,TRACK_LAYOUT,CIRCUIT,CIRCUIT_START_ID,retimeLapRecord,RACE_IDS} from './circuit.mjs?v=151';
 import {roads,pointOnRoad} from './terrain.mjs?v=148';
-import {ambientPedestrians} from './ambient-dialogue.mjs?v=149';
+import {ambientPedestrians} from './ambient-dialogue.mjs?v=151';
 import {cleanSpecies} from './compendium.mjs?v=148';
-import {inventoryItem,pickupLine} from './inventory.mjs?v=149';
+import {inventoryItem,pickupLine} from './inventory.mjs?v=151';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),copy=v=>JSON.parse(JSON.stringify(v));
 export const MEDALS=['none','bronze','silver','gold'];
 export const LIVERIES={orange:{name:'Papaya original',body:'#ef8e32',light:'#f9b361'},mint:{name:'Nene mint',body:'#65cbb9',light:'#c1ffe4'},sunset:{name:'Sunset runner',body:'#dd78a9',light:'#ffd0ad'},ghost:{name:'Best lap replay',body:'#b1e9ef',light:'#e5ffff'}};
@@ -53,7 +53,7 @@ function cleanProfile(raw={}){
  if(data.kylianState==='home'){if(!data.oddJobsAccepted.includes('kylian'))data.oddJobsAccepted.push('kylian');if(!data.oddJobRewards.includes('kylian'))data.oddJobRewards.push('kylian');data.completed.kylian={medal:'none',value:0,count:1};}
  data.sundayLunch=cleanLunch(raw?.sundayLunch);
  data.thomasDrift=cleanThomas(raw?.thomasDrift);
- data.completionCelebration=cleanCelebration(raw?.completionCelebration);
+ data.completionCelebration=cleanCelebration(raw?.completionCelebration);data.completionCelebrationTwo=cleanCelebration(raw?.completionCelebrationTwo,4,24);data.podmobile={derby:raw?.podmobile?.derby===true};
  data.hiddenTeaBags=cleanTeaBagIds(raw?.hiddenTeaBags);
  data.interiorsDiscovered=cleanInteriorDiscoveries(raw?.interiorsDiscovered);
  data.itemsDiscovered=cleanItemDiscoveries(raw?.itemsDiscovered);

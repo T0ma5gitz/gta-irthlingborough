@@ -3,13 +3,13 @@
 // it. The family, the shop and the sleigh are part of the town and carry on by
 // themselves; the short scenes in between are the job.
 import {Errand} from './errand.mjs?v=134';
-import {hand} from './larry-site.mjs?v=148';
+import {hand} from './larry-site.mjs?v=151';
 import {jobWaiting} from './odd-jobs-two.mjs?v=145';
-import {INTERIORS} from './interiors.mjs?v=149';
+import {INTERIORS} from './interiors.mjs?v=151';
 import {footRoute} from './foot-route.mjs?v=96';
-import {withinVehicle} from './walk-clearance.mjs?v=148';
-import {bodyShape,bodyContact} from './impact-physics.mjs?v=148';
-import {freeDoor} from './vehicle-access.mjs?v=149';
+import {withinVehicle} from './walk-clearance.mjs?v=151';
+import {bodyShape,bodyContact} from './impact-physics.mjs?v=151';
+import {freeDoor} from './vehicle-access.mjs?v=151';
 import {SLEIGH_BAR} from './towing.mjs?v=139';
 import {sayAmbient} from './speech.mjs?v=149';
 import {WORTH_LIGHTS} from './worth-lights.mjs?v=139';

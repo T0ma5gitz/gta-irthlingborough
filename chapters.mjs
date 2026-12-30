@@ -1,15 +1,15 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
-import {putAway} from './garage-store.mjs?v=145';
-import {Game} from './world.mjs?v=150';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=149';
+import {putAway} from './garage-store.mjs?v=151';
+import {Game} from './world.mjs?v=151';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=151';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=148';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=149';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=151';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
 import {WAYFINDING} from './wayfinding.mjs?v=148';
 import {CHIP_FAN} from './chips-easter-egg.mjs?v=148';
-import {VEHICLE_IDS} from './vehicles.mjs?v=148';
+import {VEHICLE_IDS} from './vehicles.mjs?v=151';
 import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=148';
 import {HOME} from './borough-layout.mjs?v=148';
 import {SIDE_DOOR} from './base-room.mjs?v=125';
@@ -19,6 +19,10 @@ const FORECOURT={x:4180,y:2790,a:Math.PI};
 // Round the side of the garage, by the door.
 const SIDE={x:SIDE_DOOR.x-16,y:SIDE_DOOR.y+4,a:0},ALL=['You Alright, Larry?','Do Not Pull','A Day at the Pod'];
 import {MEMORIES} from './memories.mjs?v=149';
+import {EAST_PLACES} from './act-two.mjs?v=151';
+import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=151';
+import {ODD_JOBS_TWO} from './odd-jobs-two.mjs?v=145';
+const WAYS_IN=['power','maze','scrap','works','lakes','transformers'];
 export const CHAPTERS=[
  {id:'start',act:1,name:'Act 1 from the beginning'},
  {id:'m1',act:1,name:'Before mission 1 · The Ball'},
@@ -27,6 +31,7 @@ export const CHAPTERS=[
  {id:'m4',act:1,name:'Before mission 4 · Grand Theft Audi'},
  {id:'m5',act:1,name:'Before mission 5 · The Sting'},
  {id:'done',act:1,name:'Act 1 finished, everything else still to do'},
+ {id:'almost',act:1,name:'Act 1 just reaching 100% (Dad’s message, Act 2 unlocked)'},
  {id:'hundred',act:1,name:'Act 1 at 100%'},
  {id:'a2start',act:2,name:'Act 2 from the beginning',two:'dig'},
  {id:'a2cross',act:2,name:'Act 2 · Under the Cross',two:'cave'},
@@ -101,7 +106,10 @@ export const CHAPTERS=[
  {id:'podplay',act:2,name:'Santa Pod again · Before the finale',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:10855,y:5075,a:-Math.PI/2}},
  {id:'leap',act:2,name:'Tea bags · Lewis and the flattened cars',two:'free',as:'lewis',at:{x:11150,y:3484,a:0},done:[...ALL,'Grand Theft Grandma'],over:true,out:true},
  {id:'hole',act:2,name:'Tea bags · Isaac and the transformers',two:'free',as:'isaac',at:{x:9900,y:2508,a:-Math.PI/2},done:[...ALL,'Grand Theft Grandma'],over:true,out:true},
- {id:'podbeast',act:2,name:'Santa Pod again · With Gertrude 2.0',two:'free',as:'charlie',at:{x:11480,y:2850,a:-Math.PI/2},done:[...ALL,'Grand Theft Grandma'],over:true,out:true}
+ {id:'podbeast',act:2,name:'Santa Pod again · With Gertrude 2.0',two:'free',as:'charlie',at:{x:11480,y:2850,a:-Math.PI/2},done:[...ALL,'Grand Theft Grandma'],over:true,out:true},
+ {id:'twohundred',act:2,name:'Act 2 just reaching 100% (Dad’s message, the Podmobile)',two:'free',as:'charlie',at:{x:HOME.x,y:HOME.y+35,a:Math.PI/2},done:[...ALL,'Grand Theft Grandma'],over:true,out:true,album:true,all:true},
+ {id:'podmobile',act:2,name:'The Podmobile, on the road outside home',two:'free',as:'charlie',at:{x:HOME.x,y:HOME.y+35,a:Math.PI/2},done:[...ALL,'Grand Theft Grandma'],over:true,out:true,album:true,all:true,gift:true},
+ {id:'podpod',act:2,name:'Santa Pod again · With the Podmobile',two:'free',as:'charlie',at:{x:11480,y:2850,a:-Math.PI/2},done:[...ALL,'Grand Theft Grandma'],over:true,out:true,album:true,all:true,gift:true}
 ];
 const RESPECT=[0,10,15,35,50,75];
 function story(g,missions){
@@ -117,7 +125,7 @@ function story(g,missions){
 }
 function everything(g){
  const d=g.adventure.data,cells=g.exploration;
- Object.assign(d,{respect:RESPECT[5]+Object.keys(ODD_JOBS).length*5,wildlifeSeen:Object.keys(SPECIES),treasureStage:4,discoveries:Object.keys(DISCOVERIES),circuitUnlocked:true,circuitAccess:TRACK_ACCESS_VERSION,subCustomer:true,kylianState:'home',oddJobsAccepted:Object.keys(ODD_JOBS),oddJobRewards:Object.keys(ODD_JOBS),completed:{...d.completed,...Object.fromEntries([...Object.keys(ODD_JOBS),...Object.keys(JOBS)].map(id=>[id,{medal:'none',value:0,count:1}]))},hiddenTeaBags:TEA_BAG_REQUIREMENTS.map(t=>t.id),interiorsDiscovered:[...COMPLETION_INTERIORS],itemsDiscovered:[...COMPLETION_ITEMS],cleanRaceVictory:true,garageVehicles:[...VEHICLE_IDS,'bicycle','motocross'],garageUnlocked:true,garageIntroSeen:true,garageTutorialSeen:true,fountainStep:4,environmentEggs:['chips','fishing','lakes-loner','kylian-owner'],
+ Object.assign(d,{respect:RESPECT[5]+Object.keys(ODD_JOBS).length*5,wildlifeSeen:Object.keys(SPECIES),treasureStage:4,discoveries:Object.keys(DISCOVERIES),circuitUnlocked:true,circuitAccess:TRACK_ACCESS_VERSION,subCustomer:true,kylianState:'home',oddJobsAccepted:Object.keys(ODD_JOBS),oddJobRewards:Object.keys(ODD_JOBS),completed:{...d.completed,...Object.fromEntries([...Object.keys(ODD_JOBS),...Object.keys(JOBS)].map(id=>[id,{medal:'none',value:0,count:1}]))},hiddenTeaBags:TEA_BAG_REQUIREMENTS.map(t=>t.id),interiorsDiscovered:[...COMPLETION_INTERIORS],itemsDiscovered:[...COMPLETION_ITEMS],cleanRaceVictory:true,garageVehicles:[...VEHICLE_IDS.filter(id=>id!=='podmobile'),'bicycle','motocross'],garageUnlocked:true,garageIntroSeen:true,garageTutorialSeen:true,fountainStep:4,environmentEggs:['chips','fishing','lakes-loner','kylian-owner'],
   chipsLost:{done:true,box:{x:CHIP_FAN.x+20,y:CHIP_FAN.y+22,a:.6},chips:Array.from({length:9},(_,i)=>({x:CHIP_FAN.x+12+i*4,y:CHIP_FAN.y+16+i*7%19,a:i}))}});
  d.sundayLunch={...d.sundayLunch,phase:'complete',paid:true,items:['lunch-bacon','lunch-eggs','lunch-ribeye']};d.thomasDrift={phase:'complete'};d.completionCelebration={...d.completionCelebration,phase:'complete'};
  for(const s of g.woodenSigns.states.values())s.hit=s.fall=1;
@@ -130,9 +138,10 @@ export function chapterSave(id){
  if(id==='start')g=Game.newStory();
  else{
   g=new Game(null);const n={m1:0,m2:1,m3:2,m4:3,m5:4}[id]??5;story(g,n);
-  if(id==='hundred'||chapter.act>1){everything(g);const s=JSON.parse(JSON.stringify(g.snapshot()));s.woodenSigns=WAYFINDING.map(w=>w.id);g=new Game(s,s.extras.profile);}
+  if(['hundred','almost'].includes(id)||chapter.act>1){everything(g);const s=JSON.parse(JSON.stringify(g.snapshot()));s.woodenSigns=WAYFINDING.map(w=>w.id);g=new Game(s,s.extras.profile);}
  }
  const save=JSON.parse(JSON.stringify(g.snapshot()));delete save.family;
+ if(id==='almost')save.extras.profile.completionCelebration={phase:'idle'};
  // Six months later it is a bright morning at home.
  if(chapter.act>1)Object.assign(save,{act:2,worldMinutes:600,interior:null,inCar:false,onBike:false,player:{x:HOME.x,y:HOME.y+35,a:Math.PI/2,walk:0}});else delete save.act;
  if(chapter.act>1)putAway(save);
@@ -148,6 +157,13 @@ export function chapterSave(id){
   // Later chapters begin on the Sunday the call came.
   if(['quiet','drive','plan'].includes(chapter.two)){save.worldMinutes=790;save.weather={seed:141,day:2,fixed:3660};if(chapter.two==='quiet')Object.assign(save,{interior:'home',player:{x:262,y:300,a:Math.PI*.6,walk:0}});}
  if(chapter.album)save.phone={...save.phone,photoTour:'done',memories:MEMORIES.map(m=>m.id)};
+ // Every last thing over the river as well. Dad has not noticed yet.
+ if(chapter.all){
+  const p=save.extras.profile;Object.assign(save.family,{met:['charlie','lewis','isaac'],seen:[...EAST_PLACES.map(x=>x.id),...ACT_TWO_ROOMS],nooks:WAYS_IN});
+  Object.assign(p,{hiddenTeaBags:[...new Set([...p.hiddenTeaBags,21,22,23,24,25,26,27,28,29,30])],wildlifeSeen:[...new Set([...p.wildlifeSeen,'nennie','goose','cat','kite','wasp'])]});
+  save.story.two.jobs=Object.fromEntries(ODD_JOBS_TWO.map(j=>[j.id,{found:true,done:true,...(j.id==='worth'?{met:true,paid:true,lit:true}:{})}]));save.phone={...save.phone,tour:'done'};
+  if(chapter.gift){p.garageVehicles.push('podmobile');p.garagePageOrder=[...(p.garagePageOrder||[]),'podmobile'];p.completionCelebrationTwo={phase:'complete'};}
+ }
  }
  return save;
 }

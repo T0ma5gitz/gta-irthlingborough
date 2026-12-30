@@ -123,3 +123,6 @@
 
 #arrivalTitle{position:fixed;z-index:13;left:max(7%,env(safe-area-inset-left));bottom:max(15%,calc(env(safe-area-inset-bottom) + 70px));color:#fff5df;text-shadow:0 2px 7px #18121b,0 1px 2px #18121b;pointer-events:none}#arrivalTitle[hidden]{display:none}
 #arrivalTitle span{display:block;font:600 clamp(13px,2vw,19px) Georgia,serif;letter-spacing:.12em}#arrivalTitle strong{display:block;font:italic 700 clamp(38px,8vw,82px)/1.05 Georgia,serif}
+
+#beastButton.podly{background:#26282de8;color:#ffe08a;border-color:#e2b23f}#beastButton.podly[aria-pressed=true]{background:#f3f1eae0;color:#2a2314;box-shadow:0 0 16px #e2b23f88}
+.mission-item-picture .pod-picture{width:100%;max-width:440px;height:auto}

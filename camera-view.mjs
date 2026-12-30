@@ -1,6 +1,6 @@
 import {cameras} from './phone-preferences.mjs?v=98';
 import {arrivalPose} from './arrival.mjs?v=145';
-import {START_LIGHTS} from './three-lap-race.mjs?v=148';
+import {START_LIGHTS} from './three-lap-race.mjs?v=151';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Both vehicles use their own velocity and heading. A faster ride opens the
 // view and puts more space ahead of the rider, independent of the parked car.
@@ -8,6 +8,7 @@ export function cameraTarget(g,width,height,plain=false){
  const out=g.story?.two?.arriveT;if(out!=null&&!plain)return arrivalPose(g.player,cameraTarget(g,width,height,true),width,height,out);
  // In a little closer while she thinks about starting, and back out for the reaction.
  if(g.beast?.fold>0||g.beast?.boot&&g.beast.boot.t<5.4)return {x:g.rs3.x,y:g.rs3.y-12,zoom:Math.max(.5,Math.min(1.5,Math.min(width/360,height/350))),lead:0};
+ if(g.podcar?.changing&&g.podcar.driving)return {x:g.podmobile.x,y:g.podmobile.y-12,zoom:Math.max(.5,Math.min(1.7,Math.min(width/300,height/300))),lead:0};
  const garage=g.garageIntro?.camera(width,height);if(garage)return garage;const two=plain?null:g.story?.two?.cameraTarget(g,width,height);if(two)return two;
  const actor=g.actor,base=clamp(Math.min(width/980,height/690),.55,1.15),trail=g.story?.third?g.story.trail:null,smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
  const audi=g.story?.fourth?g.story.audi:null;
@@ -28,4 +29,4 @@ export function cameraTarget(g,width,height,plain=false){
  return {x:actor.x+Math.cos(actor.a)*lead,y:actor.y+Math.sin(actor.a)*lead,
   zoom:base*(cameras.vehicle==="close"?(bike?1.62:1.2):(bike?1.28:.88))*(1-ratio*(bike?.14:.09)),lead};
 }
-import {bikeStats} from './bicycle.mjs?v=148';
+import {bikeStats} from './bicycle.mjs?v=151';

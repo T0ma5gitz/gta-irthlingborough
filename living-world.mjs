@@ -1,12 +1,12 @@
-import {evade} from './pedestrian-hop.mjs?v=148';
+import {evade} from './pedestrian-hop.mjs?v=151';
 import {clearChipShot} from './chips-easter-egg.mjs?v=148';
 import {sayAmbient,ageAmbient} from './speech.mjs?v=149';
-import {SportsGames,SPORTS,HOOPS} from './sports.mjs?v=149';
+import {SportsGames,SPORTS,HOOPS} from './sports.mjs?v=151';
 export {SPORTS};
 import {REC_PITCH} from './borough-layout.mjs?v=148';
 import {COURT} from './outskirts-plan.mjs?v=142';
 import {isWater,onRoad,surfaceAt} from './terrain.mjs?v=148';
-import {trackPoint,nearestTrack,circuitBlocked,TRACK_EDGE} from './circuit.mjs?v=148';
+import {trackPoint,nearestTrack,circuitBlocked,TRACK_EDGE} from './circuit.mjs?v=151';
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export const PLAZA={x:3270,y:1910,w:290,h:340,fountain:{x:3415,y:2070,r:35},benches:[{x:3330,y:2130,a:0},{x:3500,y:2010,a:Math.PI/2}]};
 

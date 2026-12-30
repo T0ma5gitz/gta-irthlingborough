@@ -2,7 +2,7 @@
 // the device rather than in the story, and nobody is in them until somebody earns it.
 const KEY='ward-irth-pod-v1',KEEP=8;let held=null;
 export const EVENTS=['drag','drift','derby'];
-export const CARS=['bicycle','rs3','clio','panda','motocross','kart','f1','skyline','beast'];
+export const CARS=['bicycle','rs3','clio','panda','motocross','kart','f1','skyline','beast','podmobile'];
 const letters=n=>String(n||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,3);
 // Points go up. Seconds go down.
 const better=(event,a,b)=>event==='drift'?a>b:a<b;
