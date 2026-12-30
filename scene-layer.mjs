@@ -11,7 +11,7 @@ import {PosterScene,PodCardScene,DragScene} from './scene-pod.mjs?v=149';
 import {DarkScene,DetonateScene,LeverScene} from './scene-finale.mjs?v=148';
 import {GiantScene} from './scene-giant.mjs?v=153';
 import {GiantWake,BoardScene} from './scene-giant-board.mjs?v=153';
-import {PizzaScene} from './scene-pizza.mjs?v=148';
+import {PizzaScene} from './scene-pizza.mjs?v=154';
 import {portraitOf} from './brother-look.mjs?v=131';
 const KINDS={dig:DigScene,title:TitleScene,write1:WriteScene,write2:WriteScene,plan:PlanScene,visit:VisitScene,tick:TickScene,board:LookScene,keypad:KeypadScene,face:FaceScene,poster:PosterScene,podcard:PodCardScene,drag:DragScene,dark:DarkScene,detonate:DetonateScene,lever:LeverScene,giant:GiantScene,giantwake:GiantWake,giantboard:BoardScene,podboard:PodBoardScene,pizza:PizzaScene};
 export const readingTime=text=>1.5+text.length*.055;

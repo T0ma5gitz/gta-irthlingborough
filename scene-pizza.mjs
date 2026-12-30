@@ -11,7 +11,7 @@ export class PizzaScene{
  // Three heaves, each of them a bit more hopeful than the last.
  get up(){const e=this.t;if(e<LIFT)return e<GRIP+.2?0:.022*Math.abs(Math.sin((e-GRIP-.2)*8.2));const u=(e-LIFT)/(TOP-LIFT);return clamp(.022+.978*(.3*ease(u/.3)+.32*ease((u-.32)/.3)+.38*ease((u-.65)/.35)));}
  step(dt){
-  this.t+=dt;const s=this.l.sound;this.at('sizzle',.05,()=>s.play('sizzle'));this.at('grip',GRIP,()=>s.play('squelch'));this.at('tug',GRIP+.45,()=>s.play('cheeseStretch',{level:.4,rate:1.35}));
+  this.t+=dt;const s=this.l.sound;this.at('sizzle',.05,()=>s.play('panSizzle'));this.at('grip',GRIP,()=>s.play('squelch'));this.at('tug',GRIP+.45,()=>s.play('cheeseStretch',{level:.4,rate:1.35}));
   this.at('one',LIFT,()=>s.play('cheeseStretch',{level:.8}));this.at('two',LIFT+1.8,()=>s.play('cheeseStretch',{level:.9,rate:1.14}));this.at('three',LIFT+3.7,()=>s.play('cheeseStretch',{level:1,rate:1.3}));
   if(this.tip&&this.up>.1&&(this.drip=(this.drip||.3)-dt)<=0){this.drip=mix(.16,.42,Math.random());this.drops.push({x:this.tip.x+(Math.random()-.5)*this.R*.3,y:this.tip.y,v:20,r:mix(1.6,3.6,Math.random())});if(Math.random()<.4)s.play('oilDrip',{level:.35,rate:.85+Math.random()*.5});}
   for(const d of this.drops){d.v+=950*dt;d.y+=d.v*dt;}this.drops=this.drops.filter(d=>d.y<(this.floor||9e9));

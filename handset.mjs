@@ -10,7 +10,7 @@ import {DAD_HISTORY} from './the-sting.mjs?v=153';
 import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=151';
 import {VEHICLE_NOTES} from './home-garage.mjs?v=153';
 import {MEMORIES,LOCKED,photosOpen,recreated} from './memories.mjs?v=149';
-import {progressionPage,recordsPage,mapsPage,controlsPage,safe,row,para,back} from './phone-pages.mjs?v=153';
+import {whereabouts,progressionPage,recordsPage,mapsPage,controlsPage,safe,row,para,back} from './phone-pages.mjs?v=153';
 import {openFresh} from './phone-fresh.mjs?v=153';
 import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=151';
 function displayRows(timeOfDay,touch){
