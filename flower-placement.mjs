@@ -1,7 +1,7 @@
-import {PAVING,roadConflicts,segmentHitsRect,overlap,expand,bounds} from './borough-plan.mjs?v=141';
-import {nodes,inPoly} from './terrain.mjs?v=141';
+import {PAVING,roadConflicts,segmentHitsRect,overlap,expand,bounds} from './borough-plan.mjs?v=142';
+import {nodes,inPoly} from './terrain.mjs?v=142';
 import {makeJunctionPatches} from './road-joins.mjs?v=71';
-import {OUTSKIRT_PAVING} from './outskirts-plan.mjs?v=122';
+import {OUTSKIRT_PAVING} from './outskirts-plan.mjs?v=142';
 
 // Match the painted kerbs and dirt shoulders, including the curved junction mouths.
 const shoulders=[...makeJunctionPatches(nodes,17).filter(p=>p.surface==='road'),...makeJunctionPatches(nodes,6).filter(p=>p.surface==='dirt')];

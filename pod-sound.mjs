@@ -1,6 +1,6 @@
 // What Santa Pod sounds like from wherever you are standing: dragsters warming
 // their tyres and going, drift cars going round and round, and the crowd.
-import {BOWL,PAD,STRIP} from './pod-plan.mjs?v=125';
+import {BOWL,PAD,STRIP} from './pod-plan.mjs?v=142';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 // How loud something is from there, and how muffled.
 const near=(d,reach=1500)=>clamp(1-d/reach)**1.7;

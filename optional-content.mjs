@@ -1,7 +1,7 @@
-import {BLIND} from './thomas-drift.mjs?v=141';
-import {OPTIONAL_INTERIORS} from './optional-interiors.mjs?v=141';
-import {environmentSpeakerVisible,environmentAmbientBusy,offerEnvironmentLine,clearEnvironmentLine} from './environment-eggs.mjs?v=141';
-import {PARK_BENCHES,WORKS} from './outskirts-plan.mjs?v=122';
+import {BLIND} from './thomas-drift.mjs?v=142';
+import {OPTIONAL_INTERIORS} from './optional-interiors.mjs?v=142';
+import {environmentSpeakerVisible,environmentAmbientBusy,offerEnvironmentLine,clearEnvironmentLine} from './environment-eggs.mjs?v=142';
+import {PARK_BENCHES,WORKS} from './outskirts-plan.mjs?v=142';
 const sessions=new WeakMap(),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const bench=PARK_BENCHES.find(b=>b.id==='rec-west-fork');
 export const KYLIAN_OWNER={x:bench.x,y:bench.y,a:0,color:'#79858c',walk:0};

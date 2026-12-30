@@ -1,3 +1,4 @@
+import {FLAT} from './stunt-plan.mjs?v=142';
 // Santa Pod Raceway. West to east: grandstands, drag strip, grass bank, then
 // the derby bowl, the food village and the drift pad. Cars run south to north.
 export const POD={x:10560,y:1400,w:1330,h:4040,name:'Santa Pod Raceway'};
@@ -49,7 +50,7 @@ export const STRIP_WALLS=[seg(STRIP.wallW,1440,STRIP.wallW,4640),seg(STRIP.wallE
 export const BARRIERS=[seg(10975,1500,10975,4560),seg(11100,3560,11100,4640),seg(11226,4640,11870,4640)];
 export const BANNERS=[seg(11100,3556,11870,3556),seg(11872,3556,11872,4640)];
 const round=(p,l,w)=>Math.abs(Math.cos(p.a))>.7?rect(p.x-l/2,p.y-w/2,l,w):rect(p.x-w/2,p.y-l/2,w,l);
-export const POD_SOLIDS=[...STANDS,TOWER,TOWER_LEG,PITS,CHALET,PIZZA,ICECREAM,HATS,STONE,...TABLES,...MONSTERS.map(m=>rect(m.x-38,m.y-54,76,108,{id:'soft'})),...PAD_CARS.map(p=>round(p,70,32)),...CAMPERS.map(p=>round(p,88,40)),...RIGS.map(p=>round(p,96,38)),rect(BOARD.x,BOARD.y,BOARD.w,10)];
+export const POD_SOLIDS=[...STANDS,TOWER,TOWER_LEG,PITS,CHALET,PIZZA,ICECREAM,HATS,STONE,FLAT,...TABLES,...MONSTERS.map(m=>rect(m.x-38,m.y-54,76,108,{id:'soft'})),...PAD_CARS.map(p=>round(p,70,32)),...CAMPERS.map(p=>round(p,88,40)),...RIGS.map(p=>round(p,96,38)),rect(BOARD.x,BOARD.y,BOARD.w,10)];
 export const POD_ROUNDS=[...TYRES,...TIPIS.map(t=>({...t,r:t.r*.8})),...BINS.map(b=>({...b,r:9})),...FLAGPOLES.map(f=>({...f,r:6})),...FLOODS.map(f=>({...f,r:5})),{...TREE,r:7},...WRECKS.map(w=>({...w,r:30}))].map(o=>({x:o.x,y:o.y,rx:o.r,ry:o.r}));
 // The bowl is one thick ring with a gate at each end.
 export function podBlocked(x,y,r){const dx=x-BOWL.x,dy=y-BOWL.y;if(Math.abs(dx)>BOWL.ox+r||Math.abs(dy)>BOWL.oy+r)return false;if(Math.abs(dx)<BOWL.gate-r)return false;return (dx/(BOWL.ox+r))**2+(dy/(BOWL.oy+r))**2<1&&(dx/(BOWL.rx-r))**2+(dy/(BOWL.ry-r))**2>1;}

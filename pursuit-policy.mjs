@@ -1,5 +1,5 @@
-import {ENGINE_VOICES,MPH_PER_UNIT} from './engine.mjs?v=141';
-import {bodyShape} from './impact-physics.mjs?v=141';
+import {ENGINE_VOICES,MPH_PER_UNIT} from './engine.mjs?v=142';
+import {bodyShape} from './impact-physics.mjs?v=142';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
 export const PURSUIT_BALANCE={openingSeconds:30,escapeDistance:900,footEscapeDistance:650,maximumSpeedBoost:.12,maximumAccelerationBoost:.35,nearDistance:280,proximityFadeDistance:420};
 export function pursuitProximity(distance,playerType=null){

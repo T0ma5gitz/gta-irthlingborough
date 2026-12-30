@@ -1,8 +1,8 @@
-import {isWater} from './terrain.mjs?v=141';
-import {bodyShape} from './impact-physics.mjs?v=141';
+import {isWater} from './terrain.mjs?v=142';
+import {bodyShape} from './impact-physics.mjs?v=142';
 import {inArea} from './frame-space.mjs?v=90';
-import {BUILDINGS} from './borough-plan.mjs?v=141';
-import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';
+import {BUILDINGS} from './borough-plan.mjs?v=142';
+import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=142';
 const roofs=[...BUILDINGS,...OUTSKIRT_BUILDINGS];
 
 const clamp=n=>Math.max(0,Math.min(1,n));

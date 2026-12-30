@@ -1,4 +1,4 @@
-import {squeezed} from './nooks.mjs?v=122';
+import {squeezed} from './nooks.mjs?v=142';
 import {farmStaticBlocked,FARM_OFFICE_DOOR} from './farm-plan.mjs?v=71';
 import {SKYLINE_CONTAINER} from './treasure-plan.mjs?v=71';
 // District geometry and the approved farm-access reroute. Established buildings,

@@ -1,4 +1,4 @@
-import {bodyShape} from './impact-physics.mjs?v=141';
+import {bodyShape} from './impact-physics.mjs?v=142';
 export const vehicleHealthStyle=hp=>hp<=25?{state:'critical',color:'#ff4c60'}:hp<=50?{state:'warning',color:'#ffd56a'}:{state:'normal',color:'#77ded8'};
 export const healthScale=body=>body?.type!=='bike'&&(body?.hp??100)<=25?.5:1;
 export const damageable=body=>!!body&&body.type!=='bike';

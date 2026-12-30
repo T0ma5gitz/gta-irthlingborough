@@ -9,7 +9,8 @@ export const NOOKS=ACT<2?[]:[
  {id:'maze',name:'The hole in the maze hedge',x:11282,y:6448,up:true,hedge:true,line:'That’s not cheating. That’s gardening.'},
  {id:'scrap',name:'The back way into the scrapyard',x:8960,y:5286,line:'Who puts a gate at the front and a hole at the back?'},
  {id:'works',name:'The bent mesh at Nene Works',x:5500,y:4700,up:true,line:'Good thing I skipped second breakfast.'},
- {id:'lakes',name:'The loose board by the lakes',x:4600,y:5740,board:true,line:'Short cut!'}
+ {id:'lakes',name:'The loose board by the lakes',x:4600,y:5740,board:true,line:'Short cut!'},
+ {id:'transformers',name:'The hole by the transformers',x:9900,y:2470,line:'It says danger of death. It doesn’t say anything about me.',others:['No way I’m getting through that.','I’m not small enough for that.','I’m too big for that.','If only Isaac was here.','My head might fit. That’s about it.']}
 ];
 const reach=11;
 export function squeezed(x,y,r){

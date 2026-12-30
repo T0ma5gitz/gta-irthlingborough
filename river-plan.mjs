@@ -1,5 +1,5 @@
 // Everything a canoe needs to know about the River Nene.
-import {riverAt} from './east-plan.mjs?v=141';
+import {riverAt} from './east-plan.mjs?v=142';
 import {JETTY,NARROWBOATS} from './yards-plan.mjs?v=141';
 export const CANOE={l:86,w:25},PI=Math.PI;
 // Tied to the upstream side of the jetty, pointing at whatever is up there.
@@ -10,7 +10,9 @@ export const BOOMS=[{y:1232,text:'NO BOATS',sub:'BRIDGE WORKS. AGAIN.'},{y:7040,
 export const LAIR={edge:1530,x:8500,y:1452};
 export const midRiver=y=>{const r=riverAt(y);return (r.left+r.right)/2;};
 const boats=NARROWBOATS.map(b=>({x:b.x,y:b.y,c:Math.cos(b.a),s:Math.sin(b.a),l:b.l/2,w:17}));
-const decks=[JETTY.deck,JETTY.head];
+// Moored a very long way downstream, for no reason anybody has written down.
+export const RAFT={x:Math.round(midRiver(6690)),y:6690,w:54,h:42};
+const decks=[JETTY.deck,JETTY.head,{x:RAFT.x-RAFT.w/2,y:RAFT.y-RAFT.h/2,w:RAFT.w,h:RAFT.h}];
 // Push a round thing back out of whatever it is touching. {x,y} of the shove, or null.
 export function shore(x,y,r=11){
  let dx=0,dy=0;const b=riverAt(y);if(x-r<b.left+5)dx+=b.left+5-(x-r);else if(x+r>b.right-5)dx-=x+r-(b.right-5);

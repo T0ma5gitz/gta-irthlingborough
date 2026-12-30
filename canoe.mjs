@@ -2,9 +2,9 @@
 // buoys in either direction, get out wherever there is something to stand on.
 // And if anybody goes all the way north: her.
 import {Errand} from './errand.mjs?v=134';
-import {isRiver} from './east-plan.mjs?v=141';
+import {isRiver} from './east-plan.mjs?v=142';
 import {cameras} from './phone-preferences.mjs?v=98';
-import {CANOE,MOORING,LAIR,shore,midRiver} from './river-plan.mjs?v=141';
+import {CANOE,MOORING,LAIR,shore,midRiver} from './river-plan.mjs?v=142';
 const PI=Math.PI,TAU=PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),ease=u=>{u=clamp(u);return u*u*(3-2*u);};
 export const LAIR_SAYS={what:'Er... what’s going on?',whoa:'Whoa, whoa, WHOA!',after:'What the...'};
 export const HOP_IN='HOP IN THE CANOE',HOP_OUT='HOP OUT';

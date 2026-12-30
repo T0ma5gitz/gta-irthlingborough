@@ -1,16 +1,16 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
-import {Game} from './world.mjs?v=141';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=141';
+import {Game} from './world.mjs?v=142';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=142';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=141';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=141';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=142';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
-import {WAYFINDING} from './wayfinding.mjs?v=141';
-import {CHIP_FAN} from './chips-easter-egg.mjs?v=141';
-import {VEHICLE_IDS} from './vehicles.mjs?v=141';
-import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=141';
-import {HOME} from './borough-layout.mjs?v=141';
+import {WAYFINDING} from './wayfinding.mjs?v=142';
+import {CHIP_FAN} from './chips-easter-egg.mjs?v=142';
+import {VEHICLE_IDS} from './vehicles.mjs?v=142';
+import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=142';
+import {HOME} from './borough-layout.mjs?v=142';
 import {SIDE_DOOR} from './base-room.mjs?v=125';
 const POWER_ROAD={x:10262,y:1880,a:Math.PI*.7};
 // On the road by Ward Autos, a few yards short of the marker.

@@ -1,17 +1,17 @@
 import {portraitOf} from './brother-look.mjs?v=131';
 import {SnakeApp} from './snake.mjs?v=98';
 import {cameras,setCamera} from './phone-preferences.mjs?v=98';
-import {inventoryPicture} from './inventory.mjs?v=141';
+import {inventoryPicture} from './inventory.mjs?v=142';
 import {animalPicture,ALL_SPECIES} from './compendium.mjs?v=141';
 import {MESSAGE_HISTORY,PHONE_REPLY} from './phone-message.mjs?v=107';
-import {LEWIS_MESSAGE} from './familiar-car.mjs?v=141';
-import {DAD_HISTORY} from './the-sting.mjs?v=141';
-import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=141';
-import {HOME,CHURCH_DOOR,REPAIR,POLICE_DOOR,MARKET_DOOR,CLUB_GATE,REC} from './borough-layout.mjs?v=141';
-import {VEHICLE_NOTES} from './home-garage.mjs?v=141';
-import {progressionPage,recordsPage,mapsPage,controlsPage,whereabouts,safe,row,para,back} from './phone-pages.mjs?v=141';
-import {openFresh} from './phone-fresh.mjs?v=141';
-import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=141';
+import {LEWIS_MESSAGE} from './familiar-car.mjs?v=142';
+import {DAD_HISTORY} from './the-sting.mjs?v=142';
+import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=142';
+import {HOME,CHURCH_DOOR,REPAIR,POLICE_DOOR,MARKET_DOOR,CLUB_GATE,REC} from './borough-layout.mjs?v=142';
+import {VEHICLE_NOTES} from './home-garage.mjs?v=142';
+import {progressionPage,recordsPage,mapsPage,controlsPage,whereabouts,safe,row,para,back} from './phone-pages.mjs?v=142';
+import {openFresh} from './phone-fresh.mjs?v=142';
+import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=142';
 function displayRows(timeOfDay,touch){
  const rows=[['foot','On-foot camera',cameras.foot],['vehicle','In-vehicle camera',cameras.vehicle],['time','Time of Day',timeOfDay],['touch','Touch controls',touch?'on':'off']];
  return '<section class="hs-group hs-cameras">'+rows.map(([mode,label,current])=>{

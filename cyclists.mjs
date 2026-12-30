@@ -3,11 +3,11 @@ import {winter} from './season.mjs?v=112';
 // roads in town. They are scenery with manners. They keep left, slow down for
 // anyone in front, give Charlie a ring of the bell and hop out of the way like
 // everybody else. Missions, police, traffic and saves never see them.
-import {nodes,links,connection,pointOnRoad} from './terrain.mjs?v=141';
-import {withinVehicle} from './walk-clearance.mjs?v=141';
-import {ROADWORKS,heldAtLorry} from './traffic.mjs?v=141';
-import {onBridge} from './east-plan.mjs?v=141';
-import {hopLift,hopSeconds} from './pedestrian-hop.mjs?v=141';
+import {nodes,links,connection,pointOnRoad} from './terrain.mjs?v=142';
+import {withinVehicle} from './walk-clearance.mjs?v=142';
+import {ROADWORKS,heldAtLorry} from './traffic.mjs?v=142';
+import {onBridge} from './east-plan.mjs?v=142';
+import {hopLift,hopSeconds} from './pedestrian-hop.mjs?v=142';
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const skip=/^(cross-ring|works-|farm-|home-drive|grandma-drive|club-drive|paddock-trail|lakes-bridge)/;
 const rideable=road=>!road.private&&!skip.test(road.id);

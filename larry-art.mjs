@@ -2,7 +2,7 @@
 // workers can see, the loading yard, and the transporter left at the bridge.
 import {box,dot,line,oval,words,hash,about} from './east-kit.mjs?v=139';
 import {drawTraffic} from './traffic-art.mjs?v=139';
-import {VIEW,COVER,BLOCKADE,BLOCKADE_CONES,GATE,ROOM,ICE,CRANE,hookAt,CRATES,SHUTTER,FOOT,PARKED,CONES,HOOK,sightLine} from './larry-plan.mjs?v=141';
+import {VIEW,COVER,BLOCKADE,BLOCKADE_CONES,GATE,ROOM,ICE,CRANE,hookAt,CRATES,SHUTTER,FOOT,PARKED,CONES,HOOK,sightLine} from './larry-plan.mjs?v=142';
 import {cover} from './season.mjs?v=112';
 import {STACKS} from './stacks-art.mjs?v=139';
 const TAU=Math.PI*2,PI=Math.PI;

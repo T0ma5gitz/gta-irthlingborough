@@ -3,6 +3,7 @@ export const TEA_BAG_SIZE=14,TEA_BAG_RADIUS=7,TEA_BAG_TURN_SECONDS=6;
 export const TEA_BAG_IMAGE_CROP=Object.freeze({x:0,y:0,size:32});
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
 export let TEA_BAG_LOCATIONS=Object.freeze([]);
+import {EAST_TEA,reached} from './tea-bags-east.mjs?v=142';
 let ready=false;
 export const teaBagsReady=()=>ready;
 
@@ -44,7 +45,12 @@ export class TeaBagHunt{
   this.positions=positions;this.note=note;this.notify=notify;this.save=save;this.hideNotice=hideNotice;this.canNotify=canNotify;
   this.pending=new WeakMap();this.game=null;this.image=null;
  }
- get locations(){return this.positions||TEA_BAG_LOCATIONS;}
+ get locations(){
+  if(this.positions||!EAST_TEA.length)return this.positions||TEA_BAG_LOCATIONS;
+  // The first twenty arrive a moment after the game does.
+  if(this.from!==TEA_BAG_LOCATIONS){this.from=TEA_BAG_LOCATIONS;this.all=[...TEA_BAG_LOCATIONS,...EAST_TEA];}
+  return this.all;
+ }
  async load(){
   const image=new Image();this.image=image;
   const decoded=new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error('Tea bag sprite unavailable'));});
@@ -58,9 +64,9 @@ export class TeaBagHunt{
   if(active&&!g.inCar&&!g.onBike&&!g.riding&&!g.circuit.active&&!g.story.controlLocked&&!g.garageIntro.active&&!g.arrested&&!g.destroyed&&!g.repair&&!g.custody.active&&!g.treasure.revealing&&!g.globo?.active){
    const ids=new Set(cleanTeaBagIds(g.adventure.data.hiddenTeaBags)),scene=g.interior||'world';
    for(const p of this.locations){
-    if(p.scene!==scene||ids.has(p.id)||Math.hypot(g.player.x-p.x,g.player.y-p.y)>11+TEA_BAG_RADIUS)continue;
+    if(p.scene!==scene||ids.has(p.id)||!(p.by?reached(p,g):Math.hypot(g.player.x-p.x,g.player.y-p.y)<=11+TEA_BAG_RADIUS))continue;
     ids.add(p.id);g.adventure.data.hiddenTeaBags=[...ids];
-    const progress=teaBagProgress(g,this.locations);
+    const progress=teaBagProgress(g,this.locations.filter(q=>!!q.east===!!p.east));
     pending.push(`TEA BAG COLLECTED — ${progress.collected}/${progress.total}`);
     this.note();this.save();
    }
@@ -73,6 +79,8 @@ export class TeaBagHunt{
   const ids=new Set(cleanTeaBagIds(g.adventure.data.hiddenTeaBags)),scene=g.interior||'world',animation=teaBagAnimation(time),crop=TEA_BAG_IMAGE_CROP;
   for(const p of this.locations){
    if(p.scene!==scene||ids.has(p.id))continue;
+   // Paper on snow: over the river each has a bit of shade under it.
+   if(p.east){const r=9.5-animation.y*.35;c.save();c.fillStyle='#26304a30';c.beginPath();c.ellipse(p.x,p.y+3,r*1.15,r*.9,0,0,Math.PI*2);c.fill();c.fillStyle='#26304a4a';c.beginPath();c.ellipse(p.x,p.y+3.5,r*.8,r*.62,0,0,Math.PI*2);c.fill();c.restore();}
    c.save();c.translate(p.x,p.y+animation.y);c.scale(animation.scaleX,1);
    c.drawImage(this.image,crop.x,crop.y,crop.size,crop.size,-TEA_BAG_SIZE/2,-TEA_BAG_SIZE/2,TEA_BAG_SIZE,TEA_BAG_SIZE);c.restore();
   }

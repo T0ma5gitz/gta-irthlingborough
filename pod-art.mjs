@@ -1,8 +1,9 @@
-import {EAST_SIGNS,BROKEN,paintProp} from './east-props.mjs?v=141';
+import {EAST_SIGNS,BROKEN,paintProp} from './east-props.mjs?v=142';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {winter,tone} from './season.mjs?v=112';
-import {SHOW,POD,STRIP,STANDS,BANK,PATH,TOWER,TOWER_LEG,GALLERY,TREE,PADDOCK,PITS,GANTRY,BOARD,TURBINE,BOWL,WRECKS,VILLAGE,CHALET,PIZZA,ICECREAM,MONSTERS,TABLES,BINS,HATS,TIPIS,FLAGPOLES,PAD,TYRES,PAD_CARS,CARPARK,DRIFT_LANE,PARKED,CAMPERS,RIGS,STONE,FLOODS,POD_FENCES,STRIP_WALLS,BARRIERS,BANNERS,SITTERS,RUGS,LINERS,TERRACE,GATEWAY} from './pod-plan.mjs?v=125';
+import {STUNT,FLAT,FLAT_CARS,KICKERS} from './stunt-plan.mjs?v=142';
+import {SHOW,POD,STRIP,STANDS,BANK,PATH,TOWER,TOWER_LEG,GALLERY,TREE,PADDOCK,PITS,GANTRY,BOARD,TURBINE,BOWL,WRECKS,VILLAGE,CHALET,PIZZA,ICECREAM,MONSTERS,TABLES,BINS,HATS,TIPIS,FLAGPOLES,PAD,TYRES,PAD_CARS,CARPARK,DRIFT_LANE,PARKED,CAMPERS,RIGS,STONE,FLOODS,POD_FENCES,STRIP_WALLS,BARRIERS,BANNERS,SITTERS,RUGS,LINERS,TERRACE,GATEWAY} from './pod-plan.mjs?v=142';
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,tarmac,block,bricks,pane,shutter,fence,car,flood,signBoard,flag,unionFlag,chequers,hatch} from './east-kit.mjs?v=139';
 const TAU=Math.PI*2,ink='#191c22',cream='#f6f1e3';
 const coats=['#c14a3f','#3f6c9c','#5a8f63','#d99a3a','#6d5a8c','#38424c','#b9b3a4','#d8693f','#4f8f96','#8f4766','#2f3b57','#c7ad63'];
@@ -103,7 +104,7 @@ function tower(c){
 }
 export function drawPodGround(c,a){
  if(!seen(POD,a,60))return;
- strip(c,a);tarmac(c,{...PADDOCK,r:12},a,'#686e76');bank(c,a);bowl(c,a);village(c,a);drift(c,a);for(const [i,s] of STANDS.entries())stand(c,s,i,a);for(const s of STRIP_WALLS)wallRun(c,s,a);
+ strip(c,a);tarmac(c,{...PADDOCK,r:12},a,'#686e76');bank(c,a);bowl(c,a);village(c,a);drift(c,a);stunt(c,a);for(const [i,s] of STANDS.entries())stand(c,s,i,a);for(const s of STRIP_WALLS)wallRun(c,s,a);
  if(!seen({x:10560,y:4400,w:560,h:1040},a,40))return;
  tower(c);const l=TOWER_LEG;box(c,l.x+5,l.y+7,l.w,l.h,'#1b242a38',1);box(c,l.x,l.y,l.w,l.h,'#4a545d',1);box(c,l.x,l.y+l.h-46,l.w,46,'#8f999f',0);for(let u=l.x+3;u<l.x+l.w;u+=6)line(c,u,l.y+l.h-44,u,l.y+l.h,'#7b858c',1.8);
  block(c,PITS);for(let i=0;i<6;i++){const x=PITS.x+12+i*59;if(i%3===1){box(c,x-2,5172,54,58,'#1b1f24',1);box(c,x+4,5196,42,30,'#30363d',2);dot(c,x+14,5219,6,'#17191d');dot(c,x+36,5219,6,'#17191d');box(c,x+8,5203,34,11,['#d63a2e','#2f6fb5','#e0b133'][i%3],3);line(c,x+2,5178,x+46,5178,'#fff3c9',2);}else shutter(c,x,5178,50,52,i%2?'#b8322b':'#3a66a3');words(c,String(i+1),x+25,5170,10,'#2a3138');}
@@ -111,6 +112,23 @@ export function drawPodGround(c,a){
  for(const q of RIGS){c.save();c.translate(q.x,q.y);c.rotate(q.a);box(c,-46,-16,98,36,'#1b242a38',4);box(c,-48,-19,96,38,shade(q.color,-.3),4);box(c,-46,-17,92,34,q.color,3);box(c,-42,-4,84,8,'#fff',0);words(c,'RACE TEAM',0,0,8,ink);c.restore();}
  const s=STONE;box(c,s.x+3,s.y+4,s.w,s.h,'#0000002c',2);box(c,s.x,s.y-20,s.w,s.h+20,'#8d8f8b',4);box(c,s.x+2,s.y-18,s.w-4,s.h+15,'#b4b6b0',3);for(let k=0;k<4;k++)line(c,s.x+6,s.y-13+k*5,s.x+s.w-6,s.y-13+k*5,'#7d807b',1.2);for(let k=0;k<4;k++)dot(c,s.x+4+k*6,s.y+16,2.6,'#c8322a');
  for(const [x,y] of [[10590,5060],[11050,4920],[10960,5080]])for(let k=0;k<3;k++){dot(c,x,y-k*2,9,'#23272c');dot(c,x,y-k*2,4,'#5b636a');}
+}
+// What is left after a monster truck has been over them, and a ramp each side.
+function stunt(c,a){
+ if(!seen({x:STUNT.x-150,y:STUNT.y-60,w:300,h:120},a,20))return;
+ for(const k of KICKERS){
+  const L=Math.min(k.foot,k.lip),w=Math.abs(k.lip-k.foot),t=k.y-k.half,h=k.half*2;shape(c,[[k.foot,t+6],[k.lip,t+8],[k.lip,t+h+14],[k.foot,t+h+3]],'#1b242a3a');
+  shape(c,[[k.foot,t],[k.lip,t-4],[k.lip,t+h-4],[k.foot,t+h]],'#8a633f');for(let i=0;i<9;i++){const u=L+i*w/9,m=u+w/18,v=Math.abs(m-k.foot)/w*4;box(c,u+.8,t-v+1,w/9-1.4,h-2,i%2?'#b88a5a':'#c79a67',1);for(const s of [5,h-7])dot(c,m,t-v+s,1,'#5c3f28');}
+  // The high end, and the side of it.
+  shape(c,[[k.foot,t+h],[k.lip,t+h-4],[k.lip,t+h+9],[k.foot,t+h+1]],'#6d4a2f');const e=k.lip-k.way*3;for(let i=0;i<5;i++)box(c,e-2.5,t-3+i*h/5,5,h/5,i%2?'#f1ede2':'#c8322a',0);
+  c.save();c.globalAlpha=.7;for(const n of [0,1]){const x=(k.foot+k.lip)/2+k.way*(n*15-11);line(c,x,k.y-11,x+k.way*9,k.y-2,'#f7f1e1',3);line(c,x+k.way*9,k.y-2,x,k.y+7,'#f7f1e1',3);}c.restore();
+ }
+ for(const [i,q] of FLAT_CARS.entries()){
+  car(c,q.x,q.y,q.a,q.color);c.save();c.translate(q.x,q.y);c.rotate(q.a);
+  // Roof down to the door handles, and two big tyres' worth of dents.
+  box(c,-17,-12,30,24,shade(q.color,-.22),4);box(c,-14,-9.5,24,19,shade(q.color,-.08),4);for(const [u,v,z,m] of [[-12,-7,-2,1],[-4,-2,8,-8],[-9,7,3,3],[4,9,8,4]])line(c,u,v,z,m,shade(q.color,-.42),1.6);for(const s of [-20,16])for(let n=0;n<4;n++)line(c,s+n*2.2-3,-13,s+n*2.2-6,13,'#1b1e2338',1.5);
+  for(let n=0;n<7;n++){const z=hash(i*9+n,41);dot(c,(z%40)-20,((z>>>6)%2?1:-1)*(15+(z>>>8)%5),1,'#cfe3ea');}c.restore();
+ }
 }
 // ---- Actors: cars, crowd, smoke -----------------------------------------------------------
 export function dragster(c,q,time){
@@ -223,6 +241,7 @@ export function podBare(c,a){
  c.save();c.lineWidth=20;c.beginPath();c.ellipse(b.x,b.y,b.rx+8,b.ry+9,0,0,TAU);c.stroke();c.globalAlpha=.8;c.beginPath();c.ellipse(b.x,b.y,b.rx-4,b.ry-4,0,0,TAU);c.fill();c.globalAlpha=.55;c.fillRect(b.x-50,1462,100,278);c.fillRect(b.x-50,b.y+b.ry-10,100,130);c.globalAlpha=.42;c.beginPath();c.ellipse(b.x,b.y,b.ox-6,b.oy-6,0,0,TAU);c.fill();c.globalAlpha=1;
  if(SHOW.wrecks)for(const w of WRECKS){c.beginPath();c.arc(w.x,w.y,38,0,TAU);c.fill();}
  for(const m of MONSTERS){c.save();c.translate(m.x,m.y);c.rotate(m.a);c.fillRect(-49,-38,98,76);c.restore();}
+ c.fillRect(FLAT.x-2,FLAT.y-4,FLAT.w+4,FLAT.h+8);for(const k of KICKERS)c.fillRect(Math.min(k.foot,k.lip),k.y-k.half-4,Math.abs(k.lip-k.foot),k.half*2+14);
  for(const t of TIPIS)shape(c,[[t.x,t.y-t.r*1.6],[t.x+t.r+2,t.y+t.r*.34],[t.x+t.r*.5,t.y+t.r*.66],[t.x-t.r*.5,t.y+t.r*.66],[t.x-t.r-2,t.y+t.r*.34]],'#000');
  for(const t of BINS)if(!BROKEN.has(t))c.fillRect(t.x-10,t.y-17,20,24);c.fillRect(HATS.x-2,HATS.y-2,HATS.w+4,HATS.h+4);c.globalAlpha=.5;c.fillRect(VILLAGE.x+20,3000,VILLAGE.w-40,230);c.fillRect(11640,3006,230,24);c.restore();
 }

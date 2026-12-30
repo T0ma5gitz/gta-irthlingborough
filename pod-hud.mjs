@@ -1,5 +1,5 @@
 // What he needs to know while he is sideways, and while he is being hit.
-import {DRIFT_TARGET,LAPS,GATES,TRACK} from './charlie-plan.mjs?v=141';
+import {DRIFT_TARGET,LAPS,GATES,TRACK} from './charlie-plan.mjs?v=142';
 let el=null,shown='',was='';
 const n=v=>Math.floor(v).toLocaleString('en-GB');
 export function paintPodHud(root,g,playing){
@@ -25,7 +25,7 @@ export const TUNE=[[0,2],[0,1],[2,2],[2,1],[4,1],[7,1],[4,1],[0,2],[-5,1],[0,2],
 export class VanChimes{
  constructor(sound){this.sound=sound;this.i=0;this.left=.4;}
  step(dt,q,on){
-  if(!on||!q?.van||q.phase==='brief'){this.i=0;this.left=.5;return;}
+  if(!on||!q?.van||q.id==='podplay'||q.phase==='brief'){this.i=0;this.left=.5;return;}
   const dead=q.phase==='beaten',k=dead?1:q.derby?.damage??0;if(dead&&q.state.elapsed>3.4)return;
   if((this.left-=dt)>0)return;const [s,len]=TUNE[this.i];this.i=(this.i+1)%TUNE.length;const tired=k**1.4;this.left+=len*(.165+tired*.2+(dead?q.state.elapsed*.07:0))*(1+(Math.random()-.5)*tired*.7);if(this.left<0)this.left=.05;
   if(s==null)return;const off=-tired*3.2-(dead?q.state.elapsed*1.6:0)+(Math.random()-.5)*tired*2.6;this.sound.play('chime',{rate:2**((s+off)/12),level:.8});

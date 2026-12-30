@@ -3,17 +3,18 @@
 // top-level fields always describe whoever is being played, so nothing else
 // needs to know there are three of them.
 import {ACT} from './act.mjs?v=112';
-import {CAR_SPAWNS,HOME} from './borough-layout.mjs?v=141';
-import {VEHICLE_IDS} from './vehicles.mjs?v=141';
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=141';
-import {withinVehicle} from './walk-clearance.mjs?v=141';
-import {freeDoor} from './vehicle-access.mjs?v=141';
+import {CAR_SPAWNS,HOME} from './borough-layout.mjs?v=142';
+import {VEHICLE_IDS} from './vehicles.mjs?v=142';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=142';
+import {withinVehicle} from './walk-clearance.mjs?v=142';
+import {freeDoor} from './vehicle-access.mjs?v=142';
 import {MAZE} from './yards-plan.mjs?v=141';
+import {StuntJump,another} from './stunt-jump.mjs?v=142';
 import {Heelys} from './heelys.mjs?v=112';
-import {SQUEEZE,cleanNooks,nookAt,NOOKS} from './nooks.mjs?v=122';
+import {SQUEEZE,cleanNooks,nookAt,NOOKS} from './nooks.mjs?v=142';
 
 import {afterTalk,AFTER_HOME,AFTER_GARAGE} from './endgame-dialogue.mjs?v=133';
-import {cleanSeen,lookAround} from './act-two.mjs?v=141';
+import {cleanSeen,lookAround} from './act-two.mjs?v=142';
 
 export const BROTHER_IDS=['charlie','lewis','isaac'];
 export const BROTHERS={
@@ -63,7 +64,7 @@ export class Family{
   this.records=Object.fromEntries(BROTHER_IDS.map(id=>[id,clean(id,saved?.records?.[id])]));
   this.met=new Set((Array.isArray(saved?.met)?saved.met:[]).filter(id=>BROTHER_IDS.includes(id)));this.met.add(this.active);
   this.told=!!saved?.told;this.heelysSeen=!!saved?.heelysSeen;this.drove=!!saved?.drove;this.chats={...(saved?.chats||{})};this.nooks=cleanNooks(saved?.nooks);this.seen=cleanSeen(saved?.seen);
-  this.heelys=new Heelys();this.clock=0;
+  this.heelys=new Heelys();this.stunt=new StuntJump();this.clock=0;
   // Set by the story: who he appears to be, whether it is minding the other
   // two, and whether he is out of sight altogether.
   this.guise=null;this.held=false;this.hidden=false;this.sync();
@@ -154,7 +155,15 @@ export class Family{
    if(r.routine&&!r.interior&&d<2200)this[id](g,r,dt);
   }
   if((this.looked=(this.looked||0)-dt)<=0){this.looked=.4;const found=lookAround(this,g);if(found){g.emit('actTwoPlace',found);g.emit('save');}}
+  this.tooBig(g,dt);
   if(this.active==='isaac'&&!g.interior&&!g.riding){const n=nookAt(g.player);if(n&&!this.nooks.has(n.id)){this.nooks.add(n.id);g.emit('nook',n);g.emit('save');}}
+ }
+ // Walking into a hole that was made for somebody else. ('Charlie' is whoever is being played.)
+ tooBig(g,dt){
+  this.hush=Math.max(0,(this.hush||0)-dt);if(this.active==='isaac'||g.interior||g.riding||g.story?.controlLocked)return;const p=g.player,n=NOOKS.find(q=>q.others&&dist(q,p)<27);
+  if(!n){this.leaning=0;return;}
+  const facing=Math.cos(p.a-Math.atan2(n.y-p.y,n.x-p.x))>.55,pushing=g.pushing;this.leaning=facing&&pushing?(this.leaning||0)+dt:0;
+  if(this.leaning>.12&&!this.hush){this.hush=5;this.refused=another(n.others,this.refused);g.speech.enqueue({speaker:'Charlie',text:this.refused});}
  }
  stepOut(g,r,v){const p=freeDoor(g,v,BIKES.includes(r.ride)?37:58)||freeDoor(g,v,41);if(!p)return;Object.assign(r,p,{a:v.a,ride:null});g.emit('door',{kind:'vehicle',entering:false});}
  sendBack(g,id){

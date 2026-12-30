@@ -1,7 +1,7 @@
 // The canoe, the water it moves through, and what lives under it.
 import {line,dot,oval,box,words} from './east-kit.mjs?v=139';
-import {CANOE,BOOMS} from './river-plan.mjs?v=141';
-import {riverAt} from './east-plan.mjs?v=141';
+import {CANOE,BOOMS,RAFT} from './river-plan.mjs?v=142';
+import {riverAt} from './east-plan.mjs?v=142';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),near=(p,a,m)=>p.x>a.left-m&&p.x<a.right+m&&p.y>a.top-m&&p.y<a.bottom+m;
 const HULL='#b8322b',RIM='#e9cf9a',WOOD='#b98a58',DARK='#6d4a2f',HIDE='#2f625e',LIT='#4f8f84',SHADE='#1d4244',PALE='#a9d3bd';
 const shell=(c,l,w)=>{c.beginPath();c.moveTo(-l/2,0);c.bezierCurveTo(-l*.36,-w*.52,-l*.2,-w/2,0,-w/2);c.bezierCurveTo(l*.2,-w/2,l*.36,-w*.52,l/2,0);c.bezierCurveTo(l*.36,w*.52,l*.2,w/2,0,w/2);c.bezierCurveTo(-l*.2,w/2,-l*.36,w*.52,-l/2,0);c.closePath();};
@@ -15,8 +15,17 @@ function boom(c,b,t,area){
  const m=P(n/2),y=m.y+Math.sin(t*.9)*1.6;c.globalAlpha=.3;box(c,m.x-60,y+2,124,17,'#0f2730',5);c.globalAlpha=1;box(c,m.x-60,y-6,120,16,DARK,3);for(let k=0;k<8;k++)box(c,m.x-58+k*14.6,y-5,13.4,12,k%2?'#8f6a45':'#a07a52',1);
  for(const s of [-38,38])box(c,m.x+s-2.5,y-20,5,20,'#6d4f35',1);box(c,m.x-54,y-50,108,34,'#8f2a24',3);box(c,m.x-52,y-48,104,30,'#fff6e8',2);words(c,b.text,m.x,y-34.5,13.5,'#b52b24',96);words(c,b.sub,m.x,y-24,6.6,'#4b5560',98);
 }
+// A bathing raft: four barrels, some planks, and room for one teabag.
+function raft(c,t,area){
+ const {x,y,w,h}=RAFT;if(!near(RAFT,area,80))return;const b=Math.sin(t*1.05)*1.1;
+ c.save();c.strokeStyle='#dff2f7';c.lineWidth=1.5;for(const k of [0,.5]){const u=(t*.22+k)%1;c.globalAlpha=(1-u)*.42;c.beginPath();c.ellipse(x,y+3,w*.56+u*17,h*.56+u*13,0,0,TAU);c.stroke();}c.globalAlpha=.32;box(c,x-w/2-1,y-h/2+7,w+6,h+3,'#0f2730',6);c.globalAlpha=1;
+ c.translate(x,y+b);line(c,w/2-4,-h/2+3,w/2+26,-h/2-25,'#d9c79a',1.6);dot(c,w/2+26,-h/2-25,4.4,'#a8431d');dot(c,w/2+25.4,-h/2-26,3.6,'#f0762c');
+ for(const v of [-h/2+8,h/2-8])for(const s of [-1,1]){box(c,s*(w/2)-6,v-7,12,14,'#23506b',4);box(c,s*(w/2)-6,v-1.4,12,2.4,'#5f93ad',0);}
+ box(c,-w/2,-h/2,w,h,DARK,2);for(let i=0;i<6;i++)box(c,-w/2+1,-h/2+1+i*6.7,w-2,5.8,i%2?'#a57a50':'#b98a58',1);for(const s of [-1,1])for(let i=0;i<6;i++)dot(c,s*(w/2-6),-h/2+4+i*6.7,.8,'#5b3d27');
+ for(const s of [-1,1])box(c,s*(w/2-9)-1.5,h/2-3,3,8,'#cdd6da',1);line(c,w/2-10.5,h/2+3,w/2-7.5,h/2+3,'#cdd6da',1.4);c.restore();
+}
 export function drawCanoeWater(c,g,area,time){
- const b=g.story?.two?.canoe;if(!b||g.interior)return;const t=c.still?0:time;for(const q of BOOMS)boom(c,q,t,area);if(!near(b,area,420))return;const trip=b.trip;
+ const b=g.story?.two?.canoe;if(!b||g.interior)return;const t=c.still?0:time;for(const q of BOOMS)boom(c,q,t,area);raft(c,t,area);if(!near(b,area,420))return;const trip=b.trip;
  c.save();c.lineCap='round';
  if(trip?.phase==='lair')deep(c,trip,b,t);
  // The wake: two lines easing apart, and a bit of foam down the middle.

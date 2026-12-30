@@ -1,6 +1,6 @@
 // Which vehicles can do what at Santa Pod, and where you go to ask.
-import {DragCar,LENGTH} from './charlie-plan.mjs?v=141';
-import {ENTRY} from './charlie-plan.mjs?v=141';
+import {DragCar,LENGTH} from './charlie-plan.mjs?v=142';
+import {ENTRY} from './charlie-plan.mjs?v=142';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 export const RINGS=[{id:'drag',x:10855,y:5014},{id:'drift',x:11167,y:4800},{id:'derby',x:ENTRY.x,y:ENTRY.y+12}];
 export const RING=48;

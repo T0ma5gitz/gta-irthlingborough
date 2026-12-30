@@ -1,6 +1,6 @@
 // The gaps only Isaac fits through, drawn over the fence or hedge they are in,
 // with a little trodden path so sharp eyes can find them. Act 2 only.
-import {NOOKS} from './nooks.mjs?v=122';
+import {NOOKS} from './nooks.mjs?v=142';
 import {cover} from './season.mjs?v=112';
 const TAU=Math.PI*2;
 function path(c,n){

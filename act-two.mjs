@@ -1,11 +1,12 @@
 // Act 2's own tally, kept apart from Act 1's. Act 1's 100% is never touched.
 import {ACT} from './act.mjs?v=112';
 import {ALL_SPECIES} from './compendium.mjs?v=141';
-import {NOOKS} from './nooks.mjs?v=122';
-import {PLACES} from './east-places.mjs?v=141';
+import {EAST_TEA} from './tea-bags-east.mjs?v=142';
+import {NOOKS} from './nooks.mjs?v=142';
+import {PLACES} from './east-places.mjs?v=142';
 import {jobGroup} from './odd-jobs-two.mjs?v=141';
-import {INTERIORS} from './interiors.mjs?v=141';
-import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=141';
+import {INTERIORS} from './interiors.mjs?v=142';
+import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=142';
 const TITLES={power:'Nene Power',prison:'HMP Nene View'};
 export const EAST_PLACES=PLACES.filter(p=>p.name).map(p=>({...p.area,id:p.id,name:TITLES[p.id]||p.name.toLowerCase().replace(/(^|[ -])[a-z]/g,s=>s.toUpperCase())}));
 export const ACT_TWO_MISSIONS=['Visiting Time','You Alright, Larry?','Do Not Pull','A Day at the Pod','Grand Theft Grandma'];
@@ -20,7 +21,7 @@ export function lookAround(family,g){
  return null;
 }
 export function actTwoGroups(g){
- const f=g.family,passed=g.story?.two?.state.passed||[],places=EAST_PLACES.filter(p=>f.seen.has(p.id)),rooms=ACT_TWO_ROOMS.filter(id=>f.seen.has(id)),met=Object.keys(ACT_TWO_NAMES).filter(id=>f.met.has(id)),ways=NOOKS.filter(n=>f.nooks.has(n.id));
+ const f=g.family,passed=g.story?.two?.state.passed||[],places=EAST_PLACES.filter(p=>f.seen.has(p.id)),rooms=ACT_TWO_ROOMS.filter(id=>f.seen.has(id)),met=Object.keys(ACT_TWO_NAMES).filter(id=>f.met.has(id)),ways=NOOKS.filter(n=>f.nooks.has(n.id)),tea=EAST_TEA.filter(p=>(g.adventure.data.hiddenTeaBags||[]).includes(p.id));
  return [
   {id:'act2-story',icon:'🎯',title:'Story',n:passed.length,total:ACT_TWO_MISSIONS.length,list:ACT_TWO_MISSIONS.map(m=>passed.includes(m)?[m,'','Passed','done']:['???','','Still to come','unknown'])},
   jobGroup(g),
@@ -28,6 +29,7 @@ export function actTwoGroups(g){
   {id:'act2-places',icon:'🌉',title:'Over the river',n:places.length,total:EAST_PLACES.length,list:places.map(p=>[p.name,'','Found','done']),rest:'place'},
   {id:'act2-rooms',icon:'🚪',title:'New interiors',n:rooms.length,total:ACT_TWO_ROOMS.length,list:rooms.map(id=>[INTERIORS[id].name,'','Visited','done']),rest:'door'},
   {id:'act2-ways',icon:'🕳️',title:'Isaac’s ways in',n:ways.length,total:NOOKS.length,list:ways.map(n=>[n.name,'','Found','done']),rest:'way in',many:'ways in'},
+  {id:'act2-tea',icon:'🫖',title:'Hidden tea bags',n:tea.length,total:EAST_TEA.length,list:tea.map(p=>[p.name,'','Found','done']),rest:'tea bag'},
   {id:'act2-wildlife',icon:'🐾',title:'Wildlife',n:g.compendium.has('nennie')?1:0,total:1,list:g.compendium.has('nennie')?[[ALL_SPECIES.nennie.name,ALL_SPECIES.nennie.text,'Met','done']]:[],rest:'creature'}
  ];
 }

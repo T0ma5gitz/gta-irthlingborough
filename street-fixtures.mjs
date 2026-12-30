@@ -1,7 +1,7 @@
-import {roads,isWater,onRoad} from './terrain.mjs?v=141';
-import {eastBlocked} from './east-plan.mjs?v=141';
-import {BUILDINGS} from './borough-plan.mjs?v=141';
-import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=122';
+import {roads,isWater,onRoad} from './terrain.mjs?v=142';
+import {eastBlocked} from './east-plan.mjs?v=142';
+import {BUILDINGS} from './borough-plan.mjs?v=142';
+import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=142';
 const px0=(x,dy,d,side)=>x-side*dy*29/d,py0=(y,dx,d,side)=>y+side*dx*29/d;
 const buildings=[...BUILDINGS,...OUTSKIRT_BUILDINGS];
 function makeFixtures(){
