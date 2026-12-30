@@ -27,7 +27,7 @@ export function completionNotification(g,camera,w,h,visible){return visible&&com
 export class CompletionPhone {
  constructor(phone,save){this.phone=phone;this.save=save;}
  open(g){if(!completionAlerting(g))return false;current(g).s.phase='phone';this.show(g);this.save();return true;}
- show(g){const {s,turns}=current(g),[text,reply]=turns[s.turn];s.message=messageState(s.message,reply||'');this.phone.show({id:'completion-dad',sender:'Dad',text,reply:reply||'',incomingOnly:reply===null,history:s.history||DAD_HISTORY},s.message);this.mask(g);}
+ show(g){const {s,turns}=current(g),[text,reply]=turns[s.turn];s.message=messageState(s.message,reply||'');this.phone.show({id:'completion-dad',sender:'Dad',text,reply:reply||'',incomingOnly:reply===null,keepKeyboard:true,history:s.history||DAD_HISTORY},s.message);this.mask(g);}
  // The last word is his, so there is nothing to type back.
  mask(g){const {s,turns}=current(g);if(turns[s.turn][1]!==null)return;const el=this.phone.element;if(s.message.stage==='ready'){s.message.stage='sent';this.phone.render('ready');this.save();}this.phone.keyboard.disabled=true;this.phone.sendButton.disabled=true;el.querySelector('#phoneOutgoing').hidden=true;el.querySelector('#phoneDelivered').hidden=true;el.querySelector('#phoneHint').textContent=s.message.stage==='sent'?'Put the phone away when you’re ready':'Message arriving…';}
  step(g){const now=current(g);if(this.phone.id!=='completion-dad'||now?.s.phase!=='phone')return;const {s,turns}=now,[text,reply]=turns[s.turn];this.mask(g);if(reply!==null&&s.message.stage==='sent'){s.history.push({sender:'Dad',text},{sender:'Charlie',text:reply});s.turn++;s.message=null;this.show(g);this.save();}}
