@@ -133,6 +133,8 @@ export class Company{
  walk(g,dt){
   const p=g.player,rs=this.ids.map(id=>this.people(g)[id]),last=this.trail.at(-1);
   if(!last||dist(last,p)>7){this.trail.push({x:p.x,y:p.y});if(last)this.a=turn(this.a,Math.atan2(p.y-last.y,p.x-last.x),.3);if(this.trail.length>90)this.trail.shift();}
+  // They stay where the scene left them until he sets off.
+  if(this.wait){if(dist(this.wait,p)<38){for(const r of rs)r.a=turn(r.a||0,Math.atan2(p.y-r.y,p.x-r.x),Math.min(1,dt*4));return;}this.wait=null;}
   if(rs.some(r=>dist(r,p)>470)){if((this.lost=(this.lost||0)+dt)>1.2){this.lost=0;this.gather(g);return;}}else this.lost=0;
   const back=steps=>this.trail[Math.max(0,this.trail.length-1-Math.round(steps/7))]||p;
   // Whoever is nearer takes the closer place in the file.

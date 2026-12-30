@@ -13,7 +13,7 @@ import {ARMCHAIR_POSE,risePose} from './home-scene.mjs?v=145';
 import {Weather} from './weather.mjs?v=112';
 import {footRoute} from './foot-route.mjs?v=96';
 import {A2_LINES,BANTER,OVERHEARD,SKETCH,GATE_CALL} from './act-two-script.mjs?v=145';
-import {Company,MATES} from './company.mjs?v=145';
+import {Company,MATES} from './company.mjs?v=146';
 import {SIDE_DOOR,BOARD_SPOT,BOARD_START,BASE_ROOM,SHEET} from './base-room.mjs?v=125';
 import {BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=131';
 import {PRISON_DOOR,PRISON,VISITOR_BAYS,PULL_UP,PRISON_INTERCOM} from './prison-plan.mjs?v=118';
@@ -31,12 +31,12 @@ import {CHARLIE_HOME} from './charlie-script.mjs?v=145';
 import {SHOW} from './pod-plan.mjs?v=142';
 import {VENT_END} from './power-rooms.mjs?v=137';
 import {ROADWORKS} from './traffic.mjs?v=145';
-import {Finale,LUNCH} from './finale.mjs?v=145';
+import {Finale,LUNCH} from './finale.mjs?v=146';
 import {PIECES,FIN_SAYS} from './finale-script.mjs?v=130';
 import {BRIDGE_STATE} from './bridge-state.mjs?v=145';
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {cleanJobs,ODD_JOBS_TWO} from './odd-jobs-two.mjs?v=145';
-import {LarryJob,SadLarry,HappyLarry} from './larry-job.mjs?v=145';
+import {LarryJob,SadLarry,HappyLarry} from './larry-job.mjs?v=146';
 import {CraneJob,Scrapman} from './crane-job.mjs?v=145';
 import {Yard,Stall,yardOpen} from './crane-yard.mjs?v=145';
 import {RIG} from './yards-plan.mjs?v=145';
@@ -76,6 +76,9 @@ const PLACES={desk:{x:1236,y:1112},guard:{x:1236,y:1040}};
 // Spread out, so there is somebody to change to and somewhere to be.
 export const TRIANGLE={charlie:{x:272,y:306,a:-PI/2},lewis:{x:158,y:204,a:PI*.3},isaac:{x:378,y:204,a:PI*.7}};
 const PAN={hold:1.7,end:3.3},BEFORE_DARK=new Set(['call','gotit','sheetoff','push','enter','start','topower','buzz','intercom','stroll','lever']);
+// Up off the furniture: Charlie on open carpet with the way out clear in front
+// of him, the other two over by the telly, and Pookie round behind his chair.
+export const UP={charlie:{x:180,y:288},lewis:{x:128,y:272},isaac:{x:134,y:314},pookie:[{x:196,y:376},{x:196,y:330},{x:204,y:268},{x:236,y:264}]};
 const PAD={at:.45,from:{x:124,y:330},to:{x:130,y:356}};
 const spots={charlie:{x:262,y:238},isaac:{x:326,y:250},lewis:{x:222,y:176}};
 // Each brother's own mission: whose it is, when it begins, and what is said
@@ -240,7 +243,7 @@ export class ActTwoStory{
   if(p==='minecraft')this.chorus='Minecraft.';
   if(p==='quiet'&&!loading&&g.interior==='home'){
    for(const id of MATES)Object.assign(g.family.records[id],{lying:false,controller:false,routine:false});
-   this.company.room='home';this.company.trail=[];
+   this.company.room='home';this.company.trail=[];this.company.wait={x:g.player.x,y:g.player.y};
   }
   if(p==='bulb'){this.inside(g,'base',{...BASE_ROOM.entry,a:0});this.company.gather(g);this.boardAt={...BOARD_START};Object.assign(g.family.records.lewis,{x:64,y:226,a:0});Object.assign(g.family.records.isaac,{x:64,y:280,a:0});}
   if(p==='wheel')this.boardAt={...BOARD_START};
@@ -378,14 +381,21 @@ export class ActTwoStory{
   Object.assign(g.family.records.lewis,base,{x:140,y:330,a:PI,lying:false,controller:true});Object.assign(g.family.records.isaac,base,{x:150,y:402,a:PI+.35,lying:true,controller:false});
  }
 
+ // Whoever has the controls is never left standing in the furniture, not even
+ // by an old save: he steps out to the nearest bit of floor.
+ freeUp(g,dt){
+  const q=g.player;if(!g.interior||g.riding||this.locked||g.story.controlLocked||!FREE.has(this.phase)||!g.isBlocked(q.x,q.y,11)){this.wedged=0;return;}
+  if((this.wedged=(this.wedged||0)+dt)<.3)return;
+  for(let r=4;r<150;r+=4)for(let k=0;k<24;k++){const x=q.x+Math.cos(k*PI/12)*r,y=q.y+Math.sin(k*PI/12)*r;if(!g.isBlocked(x,y,13)){this.walkTo(g,q,{x,y},140,dt);return;}}
+ }
  // Everybody up. Lewis lets go of the controller wherever he happens to be.
  rise(dt,g){
   const e=this.state.elapsed,{lewis:l,isaac:i}=g.family.records,k=g.pookie;if(!l.interior||!i.interior){this.enter('quiet',g);return;}
   if(e<.55)Object.assign(g.player,risePose(e));
   this.at('drop',PAD.at,()=>{l.controller=false;this.state.said.pad=true;g.emit('controllerDrop');});
-  const a=e>.55&&this.walkTo(g,g.player,{x:226,y:306},74,dt,PI*.6),b=e>.95&&this.walkTo(g,l,{x:168,y:290},78,dt,.4);
-  if(e>.75&&i.lying){i.lying=false;i.a=PI;}i.lift=e>.75&&e<1.05?Math.sin((e-.75)/.3*PI)*5:0;const c=e>1.2&&this.walkTo(g,i,{x:172,y:376},70,dt,-.3);
-  if(e>1.1){const to={x:262,y:352},d=dist(k,to);if(d>2){const n=Math.min(d,64*dt);k.a=Math.atan2(to.y-k.y,to.x-k.x);k.x+=Math.cos(k.a)*n;k.y+=Math.sin(k.a)*n;k.hopPhase+=n/8;k.z=Math.abs(Math.sin(k.hopPhase))*4.5;}else k.z=0;}
+  const a=e>.55&&this.walkTo(g,g.player,UP.charlie,74,dt,PI*.6),b=e>.95&&this.walkTo(g,l,UP.lewis,78,dt,.1);
+  if(e>.75&&i.lying){i.lying=false;i.a=PI;}i.lift=e>.75&&e<1.05?Math.sin((e-.75)/.3*PI)*5:0;const c=e>1.2&&this.walkTo(g,i,UP.isaac,84,dt,-.4);
+  if(e>1.1){const way=this.marks.hop??=UP.pookie.map(q=>({...q}));if(way.length>1&&dist(k,way[0])<=2)way.shift();const to=way[0],d=dist(k,to);if(d>2){const n=Math.min(d,64*dt);k.a=Math.atan2(to.y-k.y,to.x-k.x);k.x+=Math.cos(k.a)*n;k.y+=Math.sin(k.a)*n;k.hopPhase+=n/8;k.z=Math.abs(Math.sin(k.hopPhase))*4.5;}else k.z=0;}
   if(a&&b&&c&&e>2.2||e>4)this.enter('quiet',g);
  }
  get floorPad(){
@@ -583,6 +593,7 @@ export class ActTwoStory{
    if(this.cleared&&!s.said.parked&&Math.abs(g.rs3.speed)<14&&this.inBay(g.rs3)&&this.once('parked')){sound('found');this.say(g,BANTER.parked,3.6);g.emit('save');}
   }
   if(p==='back'&&g.interior==='prison'&&g.playerMoving&&e>.5&&this.once('hmm'))this.say(g,[['Charlie','Hmm, interesting.']],2.6);
+  this.freeUp(g,dt);
   if(this.company&&!this.scene&&FREE.has(p)){this.company.step(g,dt);this.banter(g,dt);}
  }
  // A few quick steps, then on one heel all the way round to the end of the board.

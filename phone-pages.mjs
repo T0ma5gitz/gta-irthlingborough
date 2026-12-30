@@ -10,7 +10,7 @@ import {teaBagProgress} from './tea-bags.mjs?v=145';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {DISCOVERIES,DISCOVERY_POINTS} from './adventure.mjs?v=145';
 import {chipsLost} from './chips-easter-egg.mjs?v=145';
-import {missionNames} from './story.mjs?v=145';
+import {missionNames} from './story.mjs?v=146';
 import {RACE_IDS,LAP_TARGETS,clubRecord,raceTime,raceVehicleInfo} from './circuit.mjs?v=145';
 import {direction} from './vehicle-locator.mjs?v=145';
 export const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

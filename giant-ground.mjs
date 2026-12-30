@@ -1,6 +1,6 @@
 // The ground the giant walks on: the borough's own streets, painted onto sheets
 // that can be trodden into, knocked about and left that way until the dream ends.
-import {BoroughPainter,drawBoroughForeground,drawBoroughDetails,tree,SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=145';
+import {BoroughPainter,drawBoroughForeground,drawBoroughDetails,tree,SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=146';
 import {drawYards,drawOverhead} from './christmas.mjs?v=145';
 import {sceneActors} from './east-scenes.mjs?v=145';
 import {openSurvey} from './ground-survey.mjs?v=112';
