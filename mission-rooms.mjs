@@ -6,10 +6,16 @@ export const POLICE_ROOM={name:'Borough Police',door:POLICE_DOOR,width:700,heigh
 const box=(c,x,y,w,h,color,r=1)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const dot=(c,x,y,r,color)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();};
 function photo(c,x,y,w=15,h=13){box(c,x,y,w,h,'#78645e');box(c,x+2,y+2,w-4,h-4,'#abc4c2');for(const [dx,dy,col] of [[5,6,'#bd927b'],[10,7,'#e3c0a3']]){dot(c,x+dx,y+dy,2.2,col);box(c,x+dx-2,y+dy+2,4,3,'#9e839e');}}
+// A biscuit tin in the shape of a London bus, on the worktop by the hob.
+function londonBus(c,x,y){
+ box(c,x+2,y+3,29,17,'#3b2a3344',2);box(c,x,y,29,18,'#8d1420',2);box(c,x+.8,y+.6,27.4,6,'#e8404a',2);box(c,x+3,y+2,18,1.6,'#ff8c8c',1);
+ box(c,x+.8,y+6.4,27.4,10.4,'#cf2029',1);for(let i=0;i<5;i++)box(c,x+2.4+i*5.1,y+7.4,3.8,2.6,'#cfe3ee',.5);box(c,x+.8,y+10.6,27.4,1.3,'#f4c531',0);
+ for(let i=0;i<4;i++)box(c,x+2.4+i*5.1,y+12.6,3.8,2.4,'#cfe3ee',.5);box(c,x+23,y+12.6,3.4,4.2,'#6e0f18',.5);for(const d of[6.5,20]){dot(c,x+d,y+17.4,2.3,'#17181c');dot(c,x+d,y+17.4,.9,'#a9adb3');}
+}
 export function drawGrandmaDetails(c){
  // Small family possessions stay on existing surfaces; no new collision,
  // prompt, highlight or marker accompanies the radio before story completion.
- photo(c,148,380,17,14);photo(c,170,382,13,12);photo(c,506,333,17,14);
+ londonBus(c,424,57);photo(c,148,380,17,14);photo(c,170,382,13,12);photo(c,506,333,17,14);
  box(c,531,344,9,10,'#96afac',3);for(const [dx,dy,color] of [[-4,-6,'#dfa0b8'],[3,-9,'#d8b6cc'],[7,-4,'#ead2bd']]){c.strokeStyle='#7d927b';c.lineWidth=1;c.beginPath();c.moveTo(535,347);c.lineTo(535+dx,340+dy);c.stroke();dot(c,535+dx,340+dy,3,color);}
  for(const [x,y] of [[552,340],[544,357]]){dot(c,x+2,y+5,4,'#9c8a83');box(c,x,y,4,8,'#ead8bc');dot(c,x+2,y,1.3,'#edc88e');}
  box(c,190,381,17,15,'#e7d5c7');c.fillStyle='#956f91';c.font='700 3.6px Arial';c.textAlign='center';c.fillText('HAPPY',198,386);c.fillText('RETIREMENT',198,391);drawRadio(c,213,381);

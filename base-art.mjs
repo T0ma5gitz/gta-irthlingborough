@@ -1,5 +1,5 @@
 import {drawSheet} from './pod-cars.mjs?v=129';
-import {drawFinaleRoom} from './finale-art.mjs?v=148';
+import {drawFinaleRoom} from './finale-art.mjs?v=149';
 import {BASE_ROOM,BOARD_SPOT,BOARD_START,BULB,SIDE_DOOR} from './base-room.mjs?v=125';
 import {drawBoard,BLANK} from './plan-board.mjs?v=131';
 const TAU=Math.PI*2,W=BASE_ROOM.width,H=BASE_ROOM.height,X=28,Y=28;

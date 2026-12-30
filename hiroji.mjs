@@ -1,11 +1,12 @@
-import {environmentAmbientBusy} from './environment-eggs.mjs?v=148';
-import {sayAmbient,ageAmbient} from './speech.mjs?v=148';
+import {environmentAmbientBusy} from './environment-eggs.mjs?v=149';
+import {sayAmbient,ageAmbient} from './speech.mjs?v=149';
+import {SOFA,drawSofa} from './heroji-sofa.mjs?v=149';
 import {BUILDINGS} from './borough-plan.mjs?v=148';
 const building=BUILDINGS.find(b=>b.id==='pub');
 export const HIROJI_DOOR={x:building.x+building.w/2,y:building.y+building.h+24};
 const furniture=(kind,x,y,w,h)=>({kind,x,y,w,h});
-export const HIROJI_ROOM={name:'Heroji',door:HIROJI_DOOR,width:640,height:520,entry:{x:320,y:422},exit:{x:320,y:477},walls:[],furniture:[furniture('sideboard',70,45,500,40),furniture('bar',100,125,440,48),...[[76,245],[438,245],[76,380],[438,380]].map(([x,y])=>furniture('bistro',x,y,126,90))],spots:[{x:320,y:205,id:'hiroji',label:'TALK TO RAVI'}],rugs:[{x:244,y:234,w:152,h:220,color:'#b0777b'}],tiles:{x:28,y:28,w:584,h:163}};
-const colours=['#849cac','#c593a4','#95ab91','#b09fc0'];
+export const HIROJI_ROOM={name:'Heroji',door:HIROJI_DOOR,width:640,height:520,entry:{x:320,y:422},exit:{x:320,y:477},walls:[],furniture:[furniture('sideboard',70,45,500,40),furniture('bar',100,125,440,48),{...SOFA},...[[438,245],[438,380]].map(([x,y])=>furniture('bistro',x,y,126,90))],spots:[{x:320,y:205,id:'hiroji',label:'TALK TO RAVI'}],rugs:[{x:244,y:234,w:152,h:220,color:'#b0777b'}],tiles:{x:28,y:28,w:584,h:163}};
+const colours=['#c593a4','#b09fc0'];
 export class Hiroji {
  constructor(){this.staff={id:'ravi',name:'Ravi',x:320,y:104,a:Math.PI/2,color:'#c89472',bark:'',barkTime:0};this.diners=HIROJI_ROOM.furniture.filter(f=>f.kind==='bistro').flatMap((f,i)=>[-1,1].map(side=>({id:'diner-'+i+'-'+side,x:f.x+f.w/2,y:side<0?f.y+9:f.y+f.h-9,a:side<0?Math.PI/2:-Math.PI/2,color:colours[i],bark:'',barkTime:0})));this.clock=9;this.index=0;this.chatIndex=0;}
  get actors(){return [this.staff,...this.diners];}
@@ -17,7 +18,7 @@ const dot=(c,x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2)
 export function drawHiroji(c,g,time,person){
  const room=HIROJI_ROOM;c.save();
  c.textAlign='center';c.textBaseline='middle';c.font='bold 20px Arial';c.fillStyle='#f3d8b3';c.fillText('HEROJI',320,23);c.font='bold 11px Arial';c.fillStyle='#73505d';c.fillText('INDIAN KITCHEN · ALWAYS A FAMILIAR FACE',320,190);
- for(const x of [45,595]){box(c,x-5,210,10,110,'#a47b83');box(c,x-3,214,6,102,'#91b8b8');dot(c,x,355,14,'#638d7d');dot(c,x-5,349,8,'#94b49a');box(c,x-7,365,14,12,'#a56f73');}
+ drawSofa(c,time);for(const x of [595]){box(c,x-5,210,10,110,'#a47b83');box(c,x-3,214,6,102,'#91b8b8');dot(c,x,355,14,'#638d7d');dot(c,x-5,349,8,'#94b49a');box(c,x-7,365,14,12,'#a56f73');}
  const bar=room.furniture.find(f=>f.kind==='bar');box(c,bar.x+4,bar.y+5,bar.w,bar.h,'#44334238',4);box(c,bar.x,bar.y,bar.w,bar.h,'#6f4e5c',5);box(c,bar.x+5,bar.y+5,bar.w-10,bar.h-12,'#bd8c6c',4);box(c,bar.x+8,bar.y+7,bar.w-16,7,'#e7c79c',2);
  for(const x of [128,155,182,445,472,499]){dot(c,x,149,7,'#eee0c4');dot(c,x,149,4,'#a77853');}box(c,350,140,45,22,'#465965',3);box(c,356,144,31,11,'#a5c9ba',1);
  person(c,g.hiroji.staff,g.hiroji.staff.color,1);box(c,312,107,16,10,'#ede1c9',2);

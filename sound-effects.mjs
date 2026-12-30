@@ -13,6 +13,7 @@ specs.switchThud={seconds:.2,level:.65};
 specs.switchInhale={seconds:.28,level:.38};
 specs.switchExhale={seconds:.28,level:.38};
 specs.heelysRoll={seconds:1.7,level:.3};
+specs.cameraShutter={seconds:.15,level:.56};
 specs.shutter={seconds:.44,level:.46};
 specs.wheelGun={seconds:.30,level:.5};
 specs.panelTap={seconds:.27,level:.44};
@@ -100,6 +101,8 @@ export function effectSamples(kind,sampleRate=48000,surface='road'){
    low+=(n-low)*.27;high+=(low-high)*.08;
    const f=kind==='leafRush'?31:66;
    v=(low-high)*Math.sin(Math.PI*t/spec.seconds)*(.51+.27*Math.sin(f*t)+.21*Math.sin(f*2.35*t));
+  }else if(kind==='cameraShutter'){
+   v=(n*.7+Math.sin(t*5100)*.3)*(Math.exp(-t*150)+(t>.065?.65*Math.exp(-(t-.065)*180):0));
   }else if(kind==='shutter'){
    low+=(n-low)*.12;
    const click=Math.exp(-85*(t%.048));

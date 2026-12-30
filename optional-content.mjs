@@ -1,6 +1,6 @@
-import {BLIND} from './thomas-drift.mjs?v=148';
+import {BLIND} from './thomas-drift.mjs?v=149';
 import {OPTIONAL_INTERIORS} from './optional-interiors.mjs?v=148';
-import {environmentSpeakerVisible,environmentAmbientBusy,offerEnvironmentLine,clearEnvironmentLine} from './environment-eggs.mjs?v=148';
+import {environmentSpeakerVisible,environmentAmbientBusy,offerEnvironmentLine,clearEnvironmentLine} from './environment-eggs.mjs?v=149';
 import {PARK_BENCHES,WORKS} from './outskirts-plan.mjs?v=142';
 const sessions=new WeakMap(),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const bench=PARK_BENCHES.find(b=>b.id==='rec-west-fork');

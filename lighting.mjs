@@ -10,14 +10,14 @@ import {NATURE} from './borough-layout.mjs?v=148';
 import {BUILDINGS} from './borough-plan.mjs?v=148';
 import {OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=142';
 import {EAST_BUILDINGS} from './east-places.mjs?v=148';
-import {finaleLights} from './finale-art.mjs?v=148';
+import {finaleLights} from './finale-art.mjs?v=149';
 import {charlieLights} from './charlie-art.mjs?v=148';
 import {craneLights} from './crane-art.mjs?v=148';
-import {sceneLights,sceneShadows} from './east-scenes.mjs?v=148';
+import {sceneLights,sceneShadows} from './east-scenes.mjs?v=149';
 import {houseParts} from './house-art.mjs?v=112';
-import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=148';
+import {HIGH_STREET_BEACONS} from './living-world-art.mjs?v=149';
 import {STING_TREES} from './sting-plan.mjs?v=71';
-import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=148';
+import {SCENERY_TREES,PADDOCK_TREES,gardenTrees} from './borough-view.mjs?v=149';
 import {winter} from './season.mjs?v=112';
 import {bare} from './winter.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';
@@ -326,6 +326,7 @@ class Lighting{
   for(const wall of room.walls??[])this.block(wall.x+wall.w/2,wall.y+wall.h/2,wall.w,wall.h,0,90,wall);
   for(const f of room.furniture??[])if(['lamp','tv','fireplace','piano','counter'].includes(f.kind))
    this.glow(f.x+f.w/2,f.y+f.h/2,73,f.kind==='tv'?ice:amber,.14);
+  for(const f of room.furniture??[])if(f.kind==='throne')this.glow(f.x+26,f.y+f.h/2,150,red,.2);
  }
  finish(c){
   const v=this.view,x=v.x+v.w/2,y=v.y+v.h/2;

@@ -1,11 +1,11 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
 import {putAway} from './garage-store.mjs?v=145';
-import {Game} from './world.mjs?v=148';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=148';
+import {Game} from './world.mjs?v=149';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=149';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=148';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=148';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=149';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
 import {WAYFINDING} from './wayfinding.mjs?v=148';
 import {CHIP_FAN} from './chips-easter-egg.mjs?v=148';
@@ -18,6 +18,7 @@ const POWER_ROAD={x:10262,y:1880,a:Math.PI*.7};
 const FORECOURT={x:4180,y:2790,a:Math.PI};
 // Round the side of the garage, by the door.
 const SIDE={x:SIDE_DOOR.x-16,y:SIDE_DOOR.y+4,a:0},ALL=['You Alright, Larry?','Do Not Pull','A Day at the Pod'];
+import {MEMORIES} from './memories.mjs?v=149';
 export const CHAPTERS=[
  {id:'start',act:1,name:'Act 1 from the beginning'},
  {id:'m1',act:1,name:'Before mission 1 · The Ball'},
@@ -92,6 +93,7 @@ export const CHAPTERS=[
  {id:'finlunch',act:2,name:'Finale · Sunday lunch',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'lunch'}},
  {id:'fincredits',act:2,name:'Finale · Act 2 credits',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'credits'}},
  {id:'afterwards',act:2,name:'Act 2 finished, back at home',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],over:true},
+ {id:'album',act:2,name:'Photos · All ten memories',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],over:true,album:true},
  {id:'pizza',act:2,name:'Wildlife · The pizzeria at Santa Pod',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:11376,y:3022,a:-Math.PI/2}},
  {id:'geese',act:2,name:'Wildlife · The geese',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:8640,y:3790,a:Math.PI}},
  {id:'cat',act:2,name:'Wildlife · The cat',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:11200,y:5980,a:-Math.PI/2}},
@@ -145,6 +147,7 @@ export function chapterSave(id){
   if(chapter.room)save.interior=chapter.room;
   // Later chapters begin on the Sunday the call came.
   if(['quiet','drive','plan'].includes(chapter.two)){save.worldMinutes=790;save.weather={seed:141,day:2,fixed:3660};if(chapter.two==='quiet')Object.assign(save,{interior:'home',player:{x:262,y:300,a:Math.PI*.6,walk:0}});}
+ if(chapter.album)save.phone={...save.phone,photoTour:'done',memories:MEMORIES.map(m=>m.id)};
  }
  return save;
 }

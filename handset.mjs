@@ -2,16 +2,16 @@ import {stored} from './garage-store.mjs?v=145';
 import {portraitOf} from './brother-look.mjs?v=131';
 import {SnakeApp} from './snake.mjs?v=98';
 import {cameras,setCamera} from './phone-preferences.mjs?v=98';
-import {inventoryPicture} from './inventory.mjs?v=148';
+import {inventoryPicture} from './inventory.mjs?v=149';
 import {animalPicture,ALL_SPECIES} from './compendium.mjs?v=148';
 import {MESSAGE_HISTORY,PHONE_REPLY} from './phone-message.mjs?v=107';
-import {LEWIS_MESSAGE} from './familiar-car.mjs?v=148';
-import {DAD_HISTORY} from './the-sting.mjs?v=148';
-import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=148';
-import {HOME,CHURCH_DOOR,REPAIR,POLICE_DOOR,MARKET_DOOR,CLUB_GATE,REC} from './borough-layout.mjs?v=148';
-import {VEHICLE_NOTES} from './home-garage.mjs?v=148';
-import {progressionPage,recordsPage,mapsPage,controlsPage,whereabouts,safe,row,para,back} from './phone-pages.mjs?v=148';
-import {openFresh} from './phone-fresh.mjs?v=148';
+import {LEWIS_MESSAGE} from './familiar-car.mjs?v=149';
+import {DAD_HISTORY} from './the-sting.mjs?v=149';
+import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=149';
+import {VEHICLE_NOTES} from './home-garage.mjs?v=149';
+import {MEMORIES,LOCKED,photosOpen,recreated} from './memories.mjs?v=149';
+import {progressionPage,recordsPage,mapsPage,controlsPage,safe,row,para,back} from './phone-pages.mjs?v=149';
+import {openFresh} from './phone-fresh.mjs?v=149';
 import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=148';
 function displayRows(timeOfDay,touch){
  const rows=[['foot','On-foot camera',cameras.foot],['vehicle','In-vehicle camera',cameras.vehicle],['time','Time of Day',timeOfDay],['touch','Touch controls',touch?'on':'off']];
@@ -38,11 +38,7 @@ export const appIcon=name=>glyph(name);
 const glyph=(name)=>'<i class="hs-icon" style="--swatch:'+icons[name][0]+'"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+icons[name][1]+'</svg></i>';
 const heading=name=>'<h2>'+safe(name)+'</h2>';
 
-// The first four indexes are saved photo slots from 2.0.9; new landmarks only append.
-export const PHOTO_SPOTS=[['Home',HOME],['St Peter’s Church',CHURCH_DOOR],['Ward Autos',REPAIR],['Borough Police',POLICE_DOOR],['Aldi',MARKET_DOOR],['Whilton Mill',CLUB_GATE],['The Lakes',{x:3300,y:6530}],['The Rec',REC]];
-const spots=PHOTO_SPOTS;
 const portraits={Lewis:portraitOf('lewis'),Dad:portraitOf('dad'),get Grandma(){return portraitOf('grandma');}};
-const photosUnlocked=g=>g.story.sting.complete&&g.free;
 function threads(g){
  const s=g.story,d=g.adventure.data;
  const Lewis=[...MESSAGE_HISTORY],Dad=[...DAD_HISTORY];
@@ -60,10 +56,6 @@ function collection(g,app,detail){
  if(item&&!item.unknown)return back(app)+'<article class="hs-detail">'+art(item)+'<h3>'+safe(item.name)+'</h3>'+para(item.text)+'</article>';
  const description=bag?(list.length?list.length+(list.length===1?' item':' items')+' in your bag':'Your bag is empty. Pick up items around town to see them here.'):g.compendium.known.length+' / '+list.length+' animals discovered';
  return para(description)+'<div class="hs-collection">'+list.map((i,j)=>'<button '+(i.unknown?'disabled aria-label="Undiscovered animal"':'data-go="'+app+'/'+j+'" data-mark="'+safe(i.id)+'"')+'>'+art(i)+'<strong>'+safe(i.unknown?'?':i.name)+'</strong></button>').join('')+'</div>';
-}
-export function photoSpot(g){
- if(!photosUnlocked(g)||g.circuit.active||g.interior||g.pursuitActive)return -1;
- return spots.findIndex(([,p],i)=>!g.phone.photos[i]&&Math.hypot(g.actor.x-p.x,g.actor.y-p.y)<175);
 }
 export class Handset{
  constructor(panel,api){
@@ -122,15 +114,6 @@ export class Handset{
   if(key.startsWith('pin/')){if(this.api.pin(key.slice(4)))this.close();return;}
   if(key==='unpin'){g.adventure.pin=null;this.view('Maps');return;}
   if(key==='replay'){g.adventure.data.replay=!g.adventure.data.replay;this.api.save();const top=this.screen.scrollTop;this.view('Records');this.screen.scrollTop=top;return;}
-  if(key==='snap'){
-   const index=photoSpot(g);if(index<0)return;
-   try{
-    const url=this.api.capture();g.phone.photos[index]=url;
-    if(!this.api.save()){delete g.phone.photos[index];throw Error();}
-    this.api.sound('shutter');this.view('Photos/'+index);
-   }catch{this.status.textContent='Photo could not be saved.';}
-   return;
-  }
   this.view(key);
  }
  // A map you can push around, opening on Charlie.
@@ -168,7 +151,7 @@ export class Handset{
    const news=this.api.news(),now=this.api.now(),dock=['iMessage','Maps','iCar','Settings'];
    const lead=this.api.guide(),app=n=>'<button data-go="'+n+'"'+(lead?n===lead?' data-guide':' class="hs-later"':'')+'>'+glyph(n)+(news[n]?'<em aria-label="'+news[n]+' new">'+news[n]+'</em>':'')+'<span>'+n+'</span></button>';
    s.innerHTML='<button class="hs-now" data-go="Progression"><small>'+safe(now.tag)+'</small><strong>'+safe(now.title)+'</strong></button><div class="hs-grid">'+
-    ['Photos','Bag','Compendium','Records','Progression','Snake'].filter(n=>n!=='Photos'||photosUnlocked(g)).map(app).join('')+'</div><div class="hs-grid hs-dock">'+dock.map(app).join('')+'</div>';
+    ['Photos','Bag','Compendium','Records','Progression','Snake'].map(app).join('')+'</div><div class="hs-grid hs-dock">'+dock.map(app).join('')+'</div>';
    return;
   }
   if(app==='Snake'){this.snake=new SnakeApp(s,this.api.sound);return;}
@@ -195,12 +178,12 @@ export class Handset{
    s.insertAdjacentHTML('beforeend',para(g.impounded?'Collect your keys at Borough Police.':g.story.active?'Mid-mission, Recover can take you back to the last checkpoint.':can||down(current)&&!g.interior?'Bring it here parks it on the nearest road to you. Find it chirps the locks and shows the way.'+(g.riding?' Recover puts the one you’re in back on the road.':''):'Not from in here. Try again outside.'));
   }else if(app==='Bag'||app==='Compendium'){
    s.innerHTML+=collection(g,app,detail);if(app==='Compendium')this.api.guided(app);
-  }else if(app==='Photos'&&photosUnlocked(g)){
+  }else if(app==='Photos'){
+   if(!photosOpen(g)){s.innerHTML+='<div class="memory-locked">'+glyph('Photos')+para(LOCKED)+'</div>';return;}
    this.api.guided(app);
-   const album=g.phone.photos,near=photoSpot(g);
-   if(album[detail]){s.innerHTML=back('Photos')+'<figure class="memory-view"><img alt="" src="'+album[detail]+'"><figcaption>'+safe(spots[detail][0])+'</figcaption></figure>';return;}
-   const taken=spots.filter((_,i)=>album[i]).length;
-   s.innerHTML+=para(taken===spots.length?'Album complete · all '+spots.length+' landmarks photographed. Irthlingborough, captured.':taken+' / '+spots.length+' landmarks. Visit each spot and open Photos to take a picture.')+(near>=0?'<div class="hs-list">'+row('snap','Take photo',spots[near][0])+'</div>':'')+'<div class="memory-grid">'+spots.map(([name,p],i)=>album[i]?'<button data-go="Photos/'+i+'"><img alt="'+safe(name)+'" src="'+album[i]+'"></button>':'<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l2-2.5h6l2 2.5h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>'+safe(name)+'<small>'+(g.circuit.active?'':whereabouts(g.mapActor,p))+'</small></span>').join('')+'</div>';
+   const taken=recreated(g),one=taken.find(m=>m.id===detail);
+   if(one){s.innerHTML=back('Photos')+'<figure class="memory-view"><img alt="" src="'+one.src+'"><figcaption>'+safe(one.clue)+'</figcaption></figure>';return;}
+   s.innerHTML+=para(taken.length+'/'+MEMORIES.length+' memories recreated')+'<div class="memory-grid">'+MEMORIES.map(m=>taken.includes(m)?'<button data-go="Photos/'+m.id+'" aria-label="'+safe(m.clue)+'"><img loading="lazy" alt="" src="'+m.src+'"'+(m.focus?' style="object-position:50% '+m.focus+'%"':'')+'></button>':'<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l2-2.5h6l2 2.5h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>'+'<b'+(/\w/.test(m.clue)?'':' class="memory-emoji"')+'>'+safe(m.clue)+'</b></span>').join('')+'</div>';
   }
  }
 }

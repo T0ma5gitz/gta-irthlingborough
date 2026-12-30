@@ -1,17 +1,17 @@
-#incomingPhone.incoming-phone {
+:is(#incomingPhone,#photoPrompt) {
  display: flex; align-items: center; gap: 11px; isolation: isolate; padding: 8px 16px 8px 9px;
  min-height: 66px; border: 1px solid #ffe2aeaa; border-radius: 19px;
  background: linear-gradient(145deg,#71374d,#391b32 70%); color: #ffe8c8;
  box-shadow: 0 8px 24px #25132b80, inset 0 1px #fff4ca4a;
  text-align: left; text-transform: none; letter-spacing: 0; touch-action: manipulation;
 }
-#incomingPhone.incoming-phone[hidden] { display: none; }
+:is(#incomingPhone,#photoPrompt)[hidden] { display: none; }
 .incoming-phone-device { display: block; flex: 0 0 37px; height: 48px; transform-origin: 50% 75%; animation: phone-alert-vibrate 1.05s ease-in-out infinite; }
 .incoming-phone-device svg { width: 37px; height: 48px; overflow: visible; }
 .incoming-phone-label { display: grid; gap: 3px; white-space: nowrap; }
-#incomingPhone .incoming-phone-label small { font-weight: 700; color: #efbfad; font-size: 11px; }
-#incomingPhone .incoming-phone-label b { color: #fff2d7; font-size: 14px; }
-#incomingPhone:focus-visible { outline: 3px solid #f9d68d; outline-offset: 3px; }
+:is(#incomingPhone,#photoPrompt) .incoming-phone-label small { font-weight: 700; color: #efbfad; font-size: 11px; }
+:is(#incomingPhone,#photoPrompt) .incoming-phone-label b { color: #fff2d7; font-size: 14px; }
+.incoming-phone:focus-visible { outline: 3px solid #f9d68d; outline-offset: 3px; }
 @keyframes phone-alert-vibrate {
  0%, 38%, 100% { transform: none; }
  7%, 20% { transform: translateX(-1px) rotate(-8deg); }
@@ -19,5 +19,15 @@
 }
 @media (prefers-reduced-motion: reduce) { .incoming-phone-device { animation: none; } }
 
-#incomingPhone.incoming-phone{position:absolute;z-index:24;transform:translate(-50%,-50%);letter-spacing:0;max-width:calc(100vw - 16px)}
+:is(#incomingPhone,#photoPrompt){position:absolute;z-index:24;transform:translate(-50%,-50%);letter-spacing:0;max-width:calc(100vw - 16px)}
 .phone-alert-open #touchControls{visibility:hidden!important}
+
+button#photoPrompt{left:50%;top:clamp(150px,27%,300px)}
+#photoPrompt .incoming-phone-device{animation-iteration-count:2}
+#photoPrompt kbd{font:700 12px/1 system-ui;color:#ffe8c8;border:1px solid #ffe2ae88;border-radius:6px;padding:5px 7px}
+.touch-mode #photoPrompt kbd{display:none}
+#photoFlash{position:absolute;inset:0;z-index:28;pointer-events:none;background:#fff;opacity:0}
+#memoryAdded{position:absolute;top:clamp(150px,27%,300px);left:50%;transform:translate(-50%,-50%);z-index:27;pointer-events:none;background:#321c30ee;border:1px solid #ffdfaa77;color:#fff4de;font-weight:700;padding:12px 18px;border-radius:18px;text-align:center;width:max-content;max-width:90%}
+.character-transition :is(#photoPrompt,#memoryAdded){visibility:hidden}
+@media(orientation:landscape) and (max-height:520px){button#photoPrompt,#memoryAdded{top:74px}}
+@media(orientation:portrait){button#photoPrompt,#memoryAdded{top:clamp(180px,33%,330px)}}

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" data-build="2.0.57">
+<html lang="en" data-build="2.0.58">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#20192e"><meta name="description" content="Explore Irthlingborough with the Ward brothers. Five story missions, side activities and free roam.">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=39"><meta name="apple-mobile-web-app-title" content="GTA:I"><link rel="manifest" href="manifest.webmanifest">
-<title>Grand Theft Auto: Irthlingborough</title><meta name="claude:search" content="A top-down open-world browser game set in a small English town. Walk, cycle and drive around the map, complete five story missions, race, and collect vehicles. Canvas-drawn world with character portraits and dialogue."><link rel="icon" href="assets/wardstar.png" type="image/png"><link rel="stylesheet" href="style.css?v=127"><link rel="stylesheet" href="patch34.css?v=127"><link rel="stylesheet" href="phone.css?v=98"><link rel="stylesheet" href="phone-alert.css?v=98"><link rel="stylesheet" href="handset.css?v=148"><link rel="stylesheet" href="phone-lift.css?v=107"><link rel="preload" as="image" href="assets/gertrude-miami.png" fetchpriority="low"><link rel="stylesheet" href="laptop.css?v=71"><link rel="stylesheet" href="sting.css?v=71"><link rel="stylesheet" href="cinematic.css?v=2"><link rel="stylesheet" href="recovery.css?v=97">
+<title>Grand Theft Auto: Irthlingborough</title><meta name="claude:search" content="A top-down open-world browser game set in a small English town. Walk, cycle and drive around the map, complete five story missions, race, and collect vehicles. Canvas-drawn world with character portraits and dialogue."><link rel="icon" href="assets/wardstar.png" type="image/png"><link rel="stylesheet" href="style.css?v=127"><link rel="stylesheet" href="patch34.css?v=127"><link rel="stylesheet" href="phone.css?v=98"><link rel="stylesheet" href="phone-alert.css?v=149"><link rel="stylesheet" href="handset.css?v=149"><link rel="stylesheet" href="phone-lift.css?v=107"><link rel="preload" as="image" href="assets/gertrude-miami.png" fetchpriority="low"><link rel="stylesheet" href="laptop.css?v=71"><link rel="stylesheet" href="sting.css?v=71"><link rel="stylesheet" href="cinematic.css?v=2"><link rel="stylesheet" href="recovery.css?v=97">
 <link rel="stylesheet" href="presentation.css?v=101">
 <link rel="stylesheet" href="phone-hud.css?v=125">
 <link rel="stylesheet" href="brothers.css?v=112">
@@ -18,7 +18,7 @@
 <section id="introScreen" class="screen intro-screen" aria-label="Opening titles">
  <div id="studioIntro" class="intro-stage" hidden><img src="assets/wardstar.png" alt="Wardstar logo" width="112" height="105"><p>Wardstar games presents</p></div>
  <div id="gameIntro" class="intro-stage" hidden><img class="intro-game-logo" src="assets/game-logo.png" alt="Grand Theft Auto: Irthlingborough"></div>
- <small id="gameVersion" class="intro-version">Version 2.0.57</small><button id="beginIntro" class="intro-begin">TAP TO BEGIN</button>
+ <small id="gameVersion" class="intro-version">Version 2.0.58</small><button id="beginIntro" class="intro-begin">TAP TO BEGIN</button>
 </section>
 <section id="titleScreen" class="screen title-screen" hidden>
  <picture class="title-art" aria-hidden="true"><source media="(orientation: portrait)" srcset="assets/menu-portrait.jpg"><img src="assets/menu-landscape.jpg" alt="" width="1536" height="1024" fetchpriority="high"></picture><div class="title-wash" aria-hidden="true"></div>
@@ -82,7 +82,7 @@
 <section id="vehicleUnlockScreen" class="screen shade unlock-screen" hidden><article class="unlock-modal"><div id="unlockGraphic"><p class="eyebrow">A NEW SET OF KEYS</p><h2 id="unlockName"></h2><canvas id="unlockPicture" width="640" height="360" aria-label="Unlocked vehicle"></canvas><strong class="added-garage">ADDED TO GARAGE</strong><p id="unlockQuote"></p></div><div id="garageTutorial" hidden><p class="eyebrow">HOME / THE GARAGE IS OPEN</p><h2>Find it. Keep it.</h2><p>Every vehicle you discover joins your permanent collection.</p><p>Walk up to your garage door at home and tap <b>OPEN</b>. Swipe to browse your rides, then choose one to bring it to the driveway.</p><p>Your bicycle and Gertrude are already waiting. Repairs and a fresh boost charge are available at Ward Autos.</p></div><button id="unlockNext" class="primary">NEXT →</button></article></section>
 <section id="raceResultsScreen" class="screen shade results-screen" hidden><article class="results-modal"><p class="eyebrow">WHILTON MILL / THREE LAPS</p><h2>The chequered flag.</h2><div id="racePodium"></div><div class="race-table-wrap"><table><thead><tr><th>DRIVER</th><th>LAPS</th><th>RACE</th><th>PENALTY</th><th>TOTAL</th></tr></thead><tbody id="raceResultsRows"></tbody></table></div><div class="results-actions"><button id="raceAgain" class="primary">RACE AGAIN →</button><button id="racePits" class="secondary">BACK TO PITS</button><button id="raceTown" class="secondary">RETURN TO TOWN</button></div></article></section>
 <div id="wastedOverlay" hidden><div><strong>WASTED</strong><span>That’ll buff out. Eventually.</span></div></div>
-<button id="incomingPhone" class="incoming-phone" type="button" aria-label="Read Lewis’s message" hidden><span class="incoming-phone-device" aria-hidden="true"><svg viewBox="0 0 37 48" fill="none">
+<button id="photoPrompt" class="incoming-phone" type="button" aria-label="Take a photo" hidden><span class="incoming-phone-device" aria-hidden="true"><svg viewBox="0 0 40 48"><path fill="#f8daa4" d="M3 14h8l4-5h10l4 5h8v24H3Z"/><circle cx="20" cy="26" r="9" fill="#452138"/><circle cx="20" cy="26" r="6" fill="#91bac7"/><circle cx="18" cy="24" r="2" fill="white"/></svg></span><span class="incoming-phone-label"><small>Photos</small><b>Take a photo</b></span><kbd>J</kbd></button><div id="photoFlash" aria-hidden="true"></div><div id="memoryAdded" role="status" hidden>New photo added to the Photos app</div><button id="incomingPhone" class="incoming-phone" type="button" aria-label="Read Lewis’s message" hidden><span class="incoming-phone-device" aria-hidden="true"><svg viewBox="0 0 37 48" fill="none">
 <rect x="5" y="1" width="27" height="46" rx="7" fill="#25192d" stroke="#e1b68b" stroke-width="2"/>
 <rect x="8" y="4" width="21" height="40" rx="5" fill="#6c8fac"/><path d="M8 30 29 12v27a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5Z" fill="#8bb0b6"/>
 <rect x="15" y="6" width="7" height="2.5" rx="1.25" fill="#291d32"/>
@@ -95,5 +95,5 @@
 // Retain an early tap while the ES-module graph is loading. Pointer release
 // tolerates ordinary finger movement inside the button; keyboard clicks work too.
 (function(){const intro=document.getElementById('introScreen');function intent(event){const target=event.target.closest?.('#beginIntro');if(!target||intro.hidden||event.button>0)return;const p=event.changedTouches?.[0]||event,r=target.getBoundingClientRect();if(event.type!=='click'&&!(p.clientX>=r.left&&p.clientX<=r.right&&p.clientY>=r.top&&p.clientY<=r.bottom))return;intro.dataset.launchIntent='begin';intro.dispatchEvent(new CustomEvent('launch-intent'));}for(const type of ['pointerup','touchend','click'])intro.addEventListener(type,intent,{capture:true,passive:true});})();
-</script><script type="module" src="game.mjs?v=148"></script>
+</script><script type="module" src="game.mjs?v=149"></script>
 </body></html>

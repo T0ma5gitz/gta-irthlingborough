@@ -198,3 +198,12 @@ body[data-tour] #touchAction{opacity:.3}
 @media(orientation:landscape) and (max-height:510px){#phoneScreen .message-phone[data-hub][data-app=Home]{background:linear-gradient(#07112566,#14163126 46%,#06132800 70%,#07133366),url(assets/phone-home.webp) 50% 0/cover #3d3759}}
 #hsContent .hs-cars .hs-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;width:100%}#hsContent .hs-cars .hs-actions button{margin-top:0;flex:1 1 auto}
 .hs-cars .hs-down canvas{filter:grayscale(1) brightness(.75);opacity:.6}.hs-cars .hs-down small{color:#ffb38a}
+
+/* Photos: ten blank spaces, each with a clue, filled one memory at a time. */
+.memory-locked{display:grid;justify-items:center;align-content:center;gap:18px;min-height:60%;text-align:center}
+.memory-locked .hs-icon{width:84px;opacity:.55;filter:grayscale(.7)}
+.memory-grid img{object-fit:cover;object-position:50% 38%}
+.memory-grid span b{font-weight:600}
+.memory-grid .memory-emoji{font-size:22px;letter-spacing:3px}
+#hsContent .memory-view{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0}
+#hsContent .memory-view img{width:auto;height:auto;max-width:100%;max-height:calc(100% - 42px);object-fit:contain}
