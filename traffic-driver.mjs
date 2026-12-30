@@ -25,7 +25,22 @@ import {stepScriptedCar} from './scripted-driving.mjs?v=151';
 const states=new WeakMap(),progress=['from','to','t','junction','turnDistance','roadPose'];
 export function trafficDrivingState(c){const s=states.get(c),p=s?.detour?.body;return {blocked:s?.blocked,detour:!!p,reversing:!!s?.reverse,still:s?.still||0,driver:p?{x:p.x,y:p.y,a:p.a,speed:p.speed,path:p.path,scriptPath:p.scriptPath?.length,index:p.scriptIndex,retry:p.scriptRetry}:null};}
 // A car brought round to another road starts with a clean slate.
-export const resetTrafficDriver=c=>states.delete(c);
+export const resetTrafficDriver=c=>{c.thrown=null;states.delete(c);};
+// Knocked clean off the road. It is no longer held to its lane: wherever it
+// comes to rest is where it is, and from there it has to be driven back.
+export function throwTraffic(g,c){
+ const s=states.get(c),q=g.impacts.state(c);if(s)Object.assign(s,{detour:null,reverse:0,blocked:0,still:0});
+ c.a=Math.atan2(Math.sin(c.a),Math.cos(c.a));Object.assign(q,{follow:false,ox:0,oy:0,heading:0});c.thrown={rest:0,shock:.7+Math.random()*.9,tries:0};
+}
+function recover(g,c,s,dt,others,cruise){
+ const w=c.thrown,q=g.impacts.state(c);c.roadSpeed=0;Object.assign(q,{follow:false,ox:0,oy:0,heading:0});g.impacts.stepFree(c,dt,(body,x,y)=>g.move(body,x,y,19));
+ if(c.loft||Math.hypot(q.vx,q.vy)>10||Math.abs(q.omega)>.2){w.rest=0;return;}
+ // A moment to work out what just happened, and then a way back to the road.
+ w.rest+=dt;if(w.rest<w.shock)return;w.rest=0;w.shock=.6;w.tries++;
+ if(replan(g,c,s,others,cruise)){g.impacts.clear(c);c.pause=0;c.thrown=null;}
+ // Properly stuck, and nobody about to see: back on the lane it came from.
+ else if(w.tries>12&&distance(c,g.mapActor)>1500){g.impacts.clear(c);c.thrown=null;}
+}
 const snapshot=car=>Object.fromEntries(progress.map(k=>[k,car[k]]));
 function othersFor(g,c){const bodies=[...g.vehicles,...g.bikes,...g.traffic,...g.cops,...g.missionVehicles,...(g.deckRiders||[])],t=g.story?.transporter;if(t)bodies.push({...t,a:t.angle||0,navLength:g.story.third?154:t.w,navWidth:g.story.third?54:t.h,speed:g.story.third?g.story.trail.state.truckSpeed:0});return bodies.filter(o=>o!==c&&o.visible!==false&&o.alpha!==0);}
 // Two cars nose to nose at a junction used to wait for ever. The later arrival
@@ -66,6 +81,7 @@ function replan(g,c,s,others,cruise){
 }
 export function driveTraffic(g,c,dt){
  let s=states.get(c);if(!s){s={blocked:0,detour:null,still:0,reverse:0,rest:0,order:arrivals++};states.set(c,s);}const others=othersFor(g,c),cruise=c.speed;
+ if(c.thrown){recover(g,c,s,dt,others,cruise);return;}
  const held=heldAtLorry(c,g.deckRiders?.length?[...g.traffic,...g.deckRiders]:g.traffic,g.riding?g.actor:null);if(held)c.pause=Math.max(c.pause||0,.25);
  const walkLimit=pedestrianLimit(g,c,dt,cruise);
  if(walkLimit<cruise)s.blocked=0;

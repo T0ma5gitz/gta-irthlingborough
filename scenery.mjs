@@ -1,4 +1,4 @@
-import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=151';
+import {SCENERY_TREES,SCENERY_BUSHES,gardenTrees,PADDOCK_TREES} from './borough-view.mjs?v=153';
 import {DECOR} from './christmas.mjs?v=151';
 import {EAST_PROPS,setBroken,mendAll,propPaint} from './east-props.mjs?v=148';
 import {BRIDGE_LAMPS} from './east-plan.mjs?v=148';
@@ -6,8 +6,8 @@ import {OUTSKIRT_SIGNS} from './outskirts-plan.mjs?v=142';
 import {REC_SIGN} from './world-signs.mjs?v=148';
 import {poles} from './street-fixtures.mjs?v=148';
 import {GLOBO_TREES} from './globo.mjs?v=151';
-import {HIGH_STREET_BEDS,HIGH_STREET_BEACONS,plazaBeds} from './living-world-art.mjs?v=151';
-import {PLAZA} from './living-world.mjs?v=151';
+import {HIGH_STREET_BEDS,HIGH_STREET_BEACONS,plazaBeds} from './living-world-art.mjs?v=153';
+import {PLAZA} from './living-world.mjs?v=153';
 import {PARK_BENCHES} from './outskirts-plan.mjs?v=142';
 import {StaticGrid} from './frame-space.mjs?v=90';
 import {lampLevel} from './world-clock.mjs?v=127';

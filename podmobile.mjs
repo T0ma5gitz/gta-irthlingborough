@@ -2,7 +2,8 @@
 // until somebody presses DERBY, and then it is the other one. Officially, both of
 // them were crushed. Nobody has asked.
 import {bodyContact} from './impact-physics.mjs?v=151';
-import {heavy} from './beast-mode.mjs?v=151';
+import {heavy} from './beast-mode.mjs?v=153';
+import {throwTraffic} from './traffic-driver.mjs?v=153';
 import {POD_PARTS} from './pod-cars.mjs?v=151';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),PI=Math.PI;
 export const POD='podmobile',POD_TIME={on:3.5,off:2.9};
@@ -77,9 +78,9 @@ export class Podmobile{
   const g=this.g,c=this.body,v=c.speed;if(!(v>PUSH))return false;
   const ca=Math.cos(c.a),sa=Math.sin(c.a),dx=b.x-c.x,dy=b.y-c.y,along=dx*ca+dy*sa,across=-dx*sa+dy*ca;if(along<34)return false;
   if(!bodyContact({type:'podblade',x:c.x+ca*50,y:c.y+sa*50,a:c.a},b,9))return false;
-  const side=Math.abs(across)<4?(this.last=-this.last):Math.sign(across),s=g.impacts.state(b),lane=s.follow?1.75:1,on=30+v*.42,out=(130+v*.55)*lane;
-  s.vx=ca*on-sa*side*out;s.vy=sa*on+ca*side*out;s.omega=side*(1.5+Math.random()*1.6)*(s.follow?1.5:1.9);s.age=0;s.strength=Math.max(s.strength,.55);
-  if(b.roadPose||b.roadSpeed!=null){b.roadSpeed=(b.roadSpeed||0)*.15;b.pause=Math.max(b.pause||0,1.9);}else b.speed=(b.speed||0)*.2;
+  const side=Math.abs(across)<4?(this.last=-this.last):Math.sign(across),s=g.impacts.state(b),on=30+v*.42,out=130+v*.55;
+  s.vx=ca*on-sa*side*out;s.vy=sa*on+ca*side*out;s.omega=side*(1.5+Math.random()*1.6)*1.9;s.age=0;s.strength=Math.max(s.strength,.55);
+  if(b.roadPose||b.roadSpeed!=null){b.roadSpeed=0;throwTraffic(g,b);}else b.speed=(b.speed||0)*.2;
   b.loft={age:0,span:.46+Math.min(.34,v/1300),h:10+v*.05,side};this.lofted.push(b);this.scooped++;g.vehicleContacts.delete(b);
   c.speed*=.97;this.jolt=Math.max(this.jolt,.7);const at={...c,x:c.x+ca*96,y:c.y+sa*96};g.beast.sparks(at,12+Math.round(v/40),c);this.dust({x:c.x+ca*58,y:c.y+sa*58},6);
   g.emit('a2Sound',{kind:'podScoop',rate:.92+Math.random()*.2,level:clamp(.45+v/420)});g.emit('quake',{power:2+v/130});return true;

@@ -4,7 +4,7 @@
 // police, races and drift runs, so those play exactly as they always have.
 import {nodes,adjacent} from './terrain.mjs?v=148';
 import {trafficRoad,lanePose,ROADWORKS} from './traffic.mjs?v=148';
-import {resetTrafficDriver,trafficDrivingState} from './traffic-driver.mjs?v=151';
+import {resetTrafficDriver,trafficDrivingState} from './traffic-driver.mjs?v=153';
 export const FLOW={near:1350,far:1700,town:7,home:5,seconds:.8,margin:190,separation:210};
 let legs=null;
 const roadLegs=()=>legs??=nodes.flatMap(from=>adjacent(from,true).map(to=>trafficRoad(from,to))).filter(leg=>leg.edge&&leg.length>220&&!leg.edge.road.id.startsWith('cross-ring'));
@@ -42,7 +42,7 @@ export class TrafficFlow{
    if(d>FLOW.near||inside(view,p.x,p.y,FLOW.margin)||Math.hypot(p.x-ahead.x,p.y-ahead.y)<520)continue;
    if(g.worldBlocked(p.x,p.y,24)||bodies.some(b=>Math.hypot(b.x-p.x,b.y-p.y)<FLOW.separation))continue;
    const towards=((me.x-p.x)*Math.cos(p.a)+(me.y-p.y)*Math.sin(p.a))/(d||1),value=towards-d/2600+this.rng()*.5;
-   if(value>score){score=value;best={...p,from:leg.from,to:leg.to,t,junction:null,turnDistance:null,roadPose:p,roadSpeed:car.speed,pause:0,region:p.y<3500?'town':'home'};}
+   if(value>score){score=value;best={...p,from:leg.from,to:leg.to,t,junction:null,turnDistance:null,roadPose:p,thrown:null,roadSpeed:car.speed,pause:0,region:p.y<3500?'town':'home'};}
   }
   return best;
  }

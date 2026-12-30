@@ -1,6 +1,6 @@
 // The menu behind the three-second hold on the WardStar logo. Everything it
 // changes is a saved game: the save that was there first is always kept aside.
-import {CHAPTERS,chapterSave} from './chapters.mjs?v=151';
+import {CHAPTERS,chapterSave} from './chapters.mjs?v=153';
 import {heaviest} from './weather.mjs?v=112';
 import {ACT,SAVE_KEY} from './act.mjs?v=112';
 const PROFILE_KEY='ward-collection-v1',KEPT='ward-dev-saves-v1',MADE='ward-dev-made-v1',CLOCK='ward-irth-v2-time-mode',LAUNCH='ward-launch';

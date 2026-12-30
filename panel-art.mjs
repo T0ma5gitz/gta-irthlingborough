@@ -109,14 +109,16 @@ function compress(src,dst,panels,X,Y,fade,vertical){
  }
 }
 
+// Half way through changing, the Podmobile is neither one size nor the other.
+const podShape=k=>({length:84+20*k,width:40+6*k}),NOSE=41.8;
 export function drawDented(c,v,time,draw){
  const panels=v.panels,fade=1-(v.repairFade||0);
  if(!panels?.length||fade<=0||typeof OffscreenCanvas==='undefined'&&typeof document==='undefined')return false;
- const shape=bodyShape(v),X=v.criminal?41:shape.length/2,Y=v.criminal?18.5:shape.width/2;
- const w=Math.ceil(X+6)*2*scale,h=Math.ceil(Y+6)*2*scale;
+ const pod=v.type==='podmobile',morph=v.morph||0,shape=pod?podShape(morph):bodyShape(v),spare=pod?9:6,X=v.criminal?41:shape.length/2,Y=v.criminal?18.5:shape.width/2;
+ const w=Math.ceil(X+spare)*2*scale,h=Math.ceil(Y+spare)*2*scale;
  // Gang cars share the police chassis and pursuit, but never the blue light.
  const police=!v.criminal&&(v.police||v.type==='police')&&bluesOn(v),flash=police&&Math.sin(time*12)>0;
- const key=[panels.reduce((n,p)=>n*1.17+p.dent+p.wear*.3+p.x*2+p.y*3,0),panels.length,v.brokenLights,v.windowSide,v.model,Math.round(fade*120),v.passenger,v.tint,v.livery,v.rider,v.drsActive,v.pookie,v.aldiMorph,flash,v.plate,v.color,v.wheelieLift,v.type].join('/');
+ const key=[panels.reduce((n,p)=>n*1.17+p.dent+p.wear*.3+p.x*2+p.y*3,0),panels.length,v.brokenLights,v.windowSide,v.model,Math.round(fade*120),v.passenger,v.tint,v.livery,v.rider,v.drsActive,v.pookie,v.aldiMorph,morph,flash,v.plate,v.color,v.wheelieLift,v.type].join('/');
  let image=cache.get(panels);
  if(!image||image.canvas.width!==w||image.canvas.height!==h){image=canvas(w,h);cache.set(panels,image);}
  if(image.key!==key){
@@ -128,7 +130,7 @@ export function drawDented(c,v,time,draw){
   for(const side of [-1,1]){
    const bit=side<0?1:2,y=v.type==='moto'?0:side*Y*.6;
    image.fillStyle='#323944';image.globalCompositeOperation='source-atop';
-   if(!(head&bit))image.fillRect(X-6.5,y-4.7,7,9.4);
+   if(!(head&bit))image.fillRect((pod?Math.min(X,NOSE):X)-6.5,y-4.7,7,9.4);
    if(!(tail&bit))image.fillRect(-X-1,y-4.7,6,9.4);
   }
   for(const p of panels)panel(image,v,p,X,Y,fade);
