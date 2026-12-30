@@ -2,12 +2,12 @@
 // buoys in either direction, get out wherever there is something to stand on.
 // And if anybody goes all the way north: her.
 import {Errand} from './errand.mjs?v=134';
-import {isRiver} from './east-plan.mjs?v=142';
+import {isRiver} from './east-plan.mjs?v=144';
 import {cameras} from './phone-preferences.mjs?v=98';
-import {CANOE,MOORING,LAIR,RAFT,shore,midRiver} from './river-plan.mjs?v=143';
+import {CANOE,MOORING,LAIR,RAFT,shore,midRiver} from './river-plan.mjs?v=144';
 const PI=Math.PI,TAU=PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),ease=u=>{u=clamp(u);return u*u*(3-2*u);};
 export const LAIR_SAYS={what:'Er... what’s going on?',whoa:'Whoa, whoa, WHOA!',after:'What the...'};
-export const HOP_IN='HOP IN THE CANOE',HOP_OUT='HOP OUT',MOOR='MOOR UP';
+export const HOP_IN='HOP IN THE CANOE',HOP_OUT='HOP OUT';
 // Where there is to stand on the raft, and the nearest bit of it to anywhere.
 const onRaft=(x,y,inset=0)=>({x:clamp(x,RAFT.x-RAFT.w/2+inset,RAFT.x+RAFT.w/2-inset),y:clamp(y,RAFT.y-RAFT.h/2+inset,RAFT.y+RAFT.h/2-inset)});
 // ---- The boat itself, whoever is or is not in it -------------------------------------------------
@@ -96,7 +96,7 @@ export class CanoeTrip extends Errand{
    const x=p.x+Math.cos(i*PI/8)*r,y=p.y+Math.sin(i*PI/8)*r;if(isRiver(x,y))continue;const n=Math.hypot(x-b.x,y-b.y);if(n<far&&!g.isBlocked(x,y,13)&&[0,1,2,3].every(q=>!isRiver(x+Math.cos(q*PI/2)*9,y+Math.sin(q*PI/2)*9))){far=n;best={x,y};}}}
   return best;
  }
- actionLabel(){return this.phase==='raft'?HOP_IN:this.phase==='paddle'&&this.spot&&this.boat.speed<95?this.spot.raft?MOOR:HOP_OUT:'';}
+ actionLabel(){return this.phase==='raft'?HOP_IN:this.phase==='paddle'&&this.spot&&this.boat.speed<95?HOP_OUT:'';}
  act(g){if(!this.actionLabel())return true;if(this.phase==='raft'){this.from={x:g.player.x,y:g.player.y};this.slip('in',g);g.emit('lockInput');return true;}this.to=this.spot;this.from={x:g.player.x,y:g.player.y};this.slip('out',g);g.emit('lockInput');return true;}
  cameraTarget(g,w,h){
   if(this.phase!=='lair'){const b=this.boat,p=this.quick||this.phase==='raft'?g.player:b,z=clamp(Math.min(w/980,h/690),.55,1.15)*(cameras.foot==='far'?.95:1.28);return {x:p.x+b.vx*.55,y:p.y+b.vy*.55,zoom:z,lead:0};}

@@ -2,9 +2,9 @@
 // A car left far behind is quietly brought round to a road just out of sight.
 // Nothing is created or removed, and everything pauses for story missions,
 // police, races and drift runs, so those play exactly as they always have.
-import {nodes,adjacent} from './terrain.mjs?v=142';
-import {trafficRoad,lanePose,ROADWORKS} from './traffic.mjs?v=142';
-import {resetTrafficDriver,trafficDrivingState} from './traffic-driver.mjs?v=142';
+import {nodes,adjacent} from './terrain.mjs?v=144';
+import {trafficRoad,lanePose,ROADWORKS} from './traffic.mjs?v=144';
+import {resetTrafficDriver,trafficDrivingState} from './traffic-driver.mjs?v=144';
 export const FLOW={near:1350,far:1700,town:7,home:5,seconds:.8,margin:190,separation:210};
 let legs=null;
 const roadLegs=()=>legs??=nodes.flatMap(from=>adjacent(from,true).map(to=>trafficRoad(from,to))).filter(leg=>leg.edge&&leg.length>220&&!leg.edge.road.id.startsWith('cross-ring'));

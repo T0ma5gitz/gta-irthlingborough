@@ -1,6 +1,6 @@
 // The destruction derby: eight of them, one caravan, one bowl. It has its own simple physics so
 // that a hit is a hit; the game's own bodywork, dents and debris do the rest.
-import {bodyContact,bodyShape} from './impact-physics.mjs?v=142';
+import {bodyContact,bodyShape} from './impact-physics.mjs?v=144';
 import {BOWL} from './pod-plan.mjs?v=142';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 // Model, colour, number, then how quick, how strong off the line, how it steers
@@ -81,6 +81,8 @@ export class Derby{
   for(const o of this.cars)if(o!==c&&o!==c.tow&&(o.hp<=0||o.trailer)&&dist(ahead,o)<66){const side=turn(Math.atan2(o.y-c.y,o.x-c.x)-c.a);want=c.a+(side>0?-1:1)*1.1;}
   if(((ahead.x-BOWL.x)/(BOWL.rx-26))**2+((ahead.y-BOWL.y)/(BOWL.ry-26))**2>1&&!(c.target&&dist(c,c.target)<110)){const home=Math.atan2(BOWL.y-c.y,BOWL.x-c.x);if(Math.abs(turn(home-c.a))>.5)want=home;}
   const off=turn(want-c.a);c.stuck=Math.abs(c.speed)<16?(c.stuck||0)+dt:0;if(c.stuck>.55||Math.abs(off)>2.5&&this.rng()<dt*2.5)this.reverse(c);
+  // Leaning on somebody and getting nowhere: back off and take another run at it.
+  c.lean=Math.abs(c.speed)<34&&this.cars.some(o=>o!==c&&o!==c.tow&&o.hp>0&&dist(c,o)<98)?(c.lean||0)+dt:0;if(c.lean>2){c.lean=0;this.reverse(c,1.1);}
   return {gas:Math.abs(off)>1.4?.45:1,steer:clamp(off*2.6,-1,1)};
  }
  reverse(c,t=.65){c.mode='back';c.t=t+this.rng()*.5;c.swing=this.rng()<.5?-1:1;c.stuck=0;}
@@ -88,6 +90,8 @@ export class Derby{
   this.events=[];if(this.wait>0){this.wait-=dt;if(this.wait<=0)this.events.push({type:'go'});return;}
   this.time+=dt;const n=Math.max(1,Math.ceil(dt*90)),h=dt/n;
   for(let i=0;i<n;i++)this.advance(h,input);
+  // Both out in the same crash, with nobody else left: his is the one still ticking over.
+  if(this.van.hp<=0&&!this.left){this.van.hp=1;delete this.van.deadAt;this.over='won';this.events=this.events.filter(e=>!(e.type==='out'&&e.car.me));}
  }
  advance(dt,input){
   this.steerVan(dt,input);

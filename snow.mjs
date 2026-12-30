@@ -1,19 +1,19 @@
 // Lying snow. Painted once per ground tile, then thinned by a patchy melt
 // pattern and cut by real tyres and feet, so whatever is underneath shows
 // through. Nothing here is read by the simulation: grip still follows light.wet.
-import {roads,junctionPatches,waters,isWater,surfaceAt} from './terrain.mjs?v=142';
-import {NATURE,CROSS,SCHOOL_FIELD} from './borough-layout.mjs?v=142';
-import {RIVER,RIVERSIDE} from './east-plan.mjs?v=142';
-import {eastBare,eastSnow} from './east-art.mjs?v=142';
+import {roads,junctionPatches,waters,isWater,surfaceAt} from './terrain.mjs?v=144';
+import {NATURE,CROSS,SCHOOL_FIELD} from './borough-layout.mjs?v=144';
+import {RIVER,RIVERSIDE} from './east-plan.mjs?v=144';
+import {eastBare,eastSnow} from './east-art.mjs?v=144';
 import {EAST_LANES} from './east-places.mjs?v=142';
 import {CONTAINERS,TYRE_ISLANDS} from './outskirts-plan.mjs?v=142';
-import {INTERIORS} from './interiors.mjs?v=142';
-import {trackPoints,CIRCUIT} from './circuit.mjs?v=142';
-import {bodyShape} from './impact-physics.mjs?v=142';
+import {INTERIORS} from './interiors.mjs?v=144';
+import {trackPoints,CIRCUIT,CIRCUIT_OVERVIEW} from './circuit.mjs?v=144';
+import {bodyShape} from './impact-physics.mjs?v=144';
 import {random,seed} from './summer.mjs?v=103';
-import {ripple} from './rain-art.mjs?v=142';
+import {ripple} from './rain-art.mjs?v=144';
 import {snowyShrub} from './winter.mjs?v=112';
-import {buildings} from './lighting.mjs?v=143';
+import {buildings} from './lighting.mjs?v=144';
 import {WORLD_WEST} from './world-bounds.mjs?v=71';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;
 const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
@@ -379,6 +379,19 @@ if(scene!==kind){resetSnow();scene=kind;}
  if(depth<.97)thin(l,depth,v,kind);
  snowStats.tiles=caches[kind].size;
  c.save();c.globalAlpha=.95;c.drawImage(layer,v.left,v.top,lw/k,lh/k);c.restore();
+}
+// Whilton Mill as seen from the lane is a small picture of the whole circuit. It
+// gets the same white fields and swept road as the real one, melting in step.
+let mill,millNow,millDepth=-1;
+export function drawMillSnow(c,g){
+ const depth=g.clock.light.wet;if(depth<.02)return;const {x,y,scale}=CIRCUIT_OVERVIEW,w=Math.ceil(CIRCUIT.width*scale),h=Math.ceil(CIRCUIT.height*scale);
+ if(!mill){mill=canvasOf(w,h);const m=mill.getContext('2d');m.scale(scale,scale);paintTrack(m,{left:0,top:0,right:CIRCUIT.width,bottom:CIRCUIT.height});}
+ let art=mill;
+ if(depth<.97){
+  millNow??=canvasOf(w,h);art=millNow;const now=Math.round(depth*50)/50;
+  if(now!==millDepth){millDepth=now;const m=millNow.getContext('2d');m.setTransform(1,0,0,1,0,0);m.globalCompositeOperation='copy';m.drawImage(mill,0,0);m.globalCompositeOperation='destination-in';m.setTransform(1,0,0,1,-x,-y);const p=m.createPattern(meltPattern(now),'repeat');p.setTransform(new DOMMatrix().scale(CELL));m.fillStyle=p;m.fillRect(x,y,w,h);}
+ }
+ c.save();c.globalAlpha=.95;c.drawImage(art,x,y);c.restore();
 }
 // The faint trace that never quite goes. Baked into each ground tile with the
 // same melt pattern, so the last thaw settles onto it without a visible step.

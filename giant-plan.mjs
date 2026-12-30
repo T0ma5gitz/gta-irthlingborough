@@ -1,11 +1,11 @@
 // Isaaczilla: how big he is, what everything is worth, and what there is to tread on.
-import {BUILDINGS} from './borough-plan.mjs?v=142';
+import {BUILDINGS} from './borough-plan.mjs?v=144';
 import {OUTSKIRT_BUILDINGS,CONTAINERS,PADDOCK} from './outskirts-plan.mjs?v=142';
 import {EAST_BUILDINGS} from './east-places.mjs?v=142';
 import {COOLING,CHIMNEY} from './power-plan.mjs?v=122';
 import {STANDS,TOWER,TURBINE} from './pod-plan.mjs?v=142';
-import {BRIDGE,bridgePoint} from './east-plan.mjs?v=142';
-import {W,H} from './terrain.mjs?v=142';
+import {BRIDGE,bridgePoint} from './east-plan.mjs?v=144';
+import {W,H} from './terrain.mjs?v=144';
 export const MINUTE=60,JUMP_COOL=10,WORLD={w:W,h:H};
 // Slow and deliberate. One pace is a good deal longer than a house.
 export const WALK={swing:.6,rest:.14,pace:238,short:120,ahead:105,wide:84,lift:176,turn:1.15,steer:.42};

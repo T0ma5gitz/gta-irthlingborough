@@ -1,11 +1,11 @@
 // The existing visible world geometry, indexed for rare NPC contact recovery.
 // This is a navigation view of the colliders, never a second physics solver.
-import {BUILDINGS} from './borough-plan.mjs?v=142';
+import {BUILDINGS} from './borough-plan.mjs?v=144';
 import {houseParts} from './house-art.mjs?v=112';
 import {OUTSKIRT_BUILDINGS,CONTAINERS,WORKS_FENCES,COURT_FENCES,PADDOCK_FENCES,TYRE_ISLANDS} from './outskirts-plan.mjs?v=142';
 import {FARM_FENCES,FARM_CLUTTER,VAULT_CRATE,FARM_GATE} from './farm-plan.mjs?v=71';
-import {SIZE,POLICE_YARD,CAMPUS,NATURE,CROSS} from './borough-layout.mjs?v=142';
-import {TRACK_KIOSK,TRACK_BARRIER} from './track-access.mjs?v=142';
+import {SIZE,POLICE_YARD,CAMPUS,NATURE,CROSS} from './borough-layout.mjs?v=144';
+import {TRACK_KIOSK,TRACK_BARRIER} from './track-access.mjs?v=144';
 import {WORLD_WEST} from './world-bounds.mjs?v=71';
 import {STING_TREES} from './sting-plan.mjs?v=71';
 import {EAST_SOLIDS,EAST_FENCES} from './east-places.mjs?v=142';

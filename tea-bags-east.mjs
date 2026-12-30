@@ -1,7 +1,7 @@
 // Ten more of Dad's teabags, over the river. Act 2's own hunt, with its own
 // count, so nobody's finished set from Act 1 is suddenly unfinished.
 import {ACT} from './act.mjs?v=112';
-import {RAFT} from './river-plan.mjs?v=143';
+import {RAFT} from './river-plan.mjs?v=144';
 import {ON_ROOF} from './stunt-plan.mjs?v=142';
 const at=(id,x,y,name,more={})=>Object.freeze({id,x,y,z:0,scene:'world',name,east:true,...more});
 export const EAST_TEA=Object.freeze(ACT<2?[]:[

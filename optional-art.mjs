@@ -1,8 +1,8 @@
-import {drawPegs,drawCrew} from './larry-art.mjs?v=142';
-import {crowdOffset} from './crowd-hop.mjs?v=142';
+import {drawPegs,drawCrew} from './larry-art.mjs?v=144';
+import {crowdOffset} from './crowd-hop.mjs?v=144';
 import {drawObjectiveRing} from './objective-rings.mjs?v=135';
-import {OPTIONAL_INTERIORS} from './optional-interiors.mjs?v=142';
-import {contentActors,optionalWorldActors} from './optional-content.mjs?v=142';
+import {OPTIONAL_INTERIORS} from './optional-interiors.mjs?v=144';
+import {contentActors,optionalWorldActors} from './optional-content.mjs?v=144';
 const box=(c,x,y,w,h,col,r=2)=>{c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const disk=(c,x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();};
 const line=(c,pts,col,w=2)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();};

@@ -1,7 +1,7 @@
 // Dub-dub. Every wheel that rolls off one board of the patched bridge and on
 // to the next makes a noise about it: front axle, back axle, and the sleigh's.
-import {BRIDGE_STATE,PLANKS,SLATS,DECK_AREA,onBridge} from './bridge-state.mjs?v=142';
-import {bodyShape} from './impact-physics.mjs?v=142';
+import {BRIDGE_STATE,PLANKS,SLATS,DECK_AREA,onBridge} from './bridge-state.mjs?v=144';
+import {bodyShape} from './impact-physics.mjs?v=144';
 const last=new WeakMap(),HEAR=900;
 // Which board this is, or -1 for the road at either end.
 export function slatAt(along){

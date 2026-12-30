@@ -3,7 +3,7 @@ export const TEA_BAG_SIZE=14,TEA_BAG_RADIUS=7,TEA_BAG_TURN_SECONDS=6;
 export const TEA_BAG_IMAGE_CROP=Object.freeze({x:0,y:0,size:32});
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
 export let TEA_BAG_LOCATIONS=Object.freeze([]);
-import {EAST_TEA,reached,picked} from './tea-bags-east.mjs?v=143';
+import {EAST_TEA,reached,picked} from './tea-bags-east.mjs?v=144';
 let ready=false;
 export const teaBagsReady=()=>ready;
 

@@ -1,52 +1,52 @@
 import {tone,winter,cover} from './season.mjs?v=112';
-import {drawFinaleRoom} from './finale-art.mjs?v=142';
-import {TOWN_TREES,townTree,indoorTree,motif} from './christmas.mjs?v=142';
-import {poles,drawPole} from './street-fixtures.mjs?v=142';
+import {drawFinaleRoom} from './finale-art.mjs?v=144';
+import {TOWN_TREES,townTree,indoorTree,motif} from './christmas.mjs?v=144';
+import {poles,drawPole} from './street-fixtures.mjs?v=144';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
-import {PLAZA} from './living-world.mjs?v=142';
+import {PLAZA} from './living-world.mjs?v=144';
 import {PARK_BENCHES} from './outskirts-plan.mjs?v=142';
-import {drawParkBench} from './outskirts-art.mjs?v=142';
-import {drawBeacon,drawBed,drawBench,plazaBeds,HIGH_STREET_BEDS,HIGH_STREET_BEACONS} from './living-world-art.mjs?v=142';
+import {drawParkBench} from './outskirts-art.mjs?v=144';
+import {drawBeacon,drawBed,drawBench,plazaBeds,HIGH_STREET_BEDS,HIGH_STREET_BEACONS} from './living-world-art.mjs?v=144';
 import {blendColour} from './world-clock.mjs?v=127';
 import {canopy,bed,buildingShade,verge,roadTexture,turf,shoreline,lakeBed,sparkle} from './season-art.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';
 import {TerrainCache} from './terrain-cache.mjs?v=112';
-import {drawOptionalInterior,drawOptionalDoors} from './optional-art.mjs?v=142';
+import {drawOptionalInterior,drawOptionalDoors} from './optional-art.mjs?v=144';
 import {polishBuilding} from './building-exteriors.mjs?v=1';
-import {drawBaseInterior} from './base-art.mjs?v=142';
-import {drawCaveScene,drawCaveDust,drawArmchairCharlie} from './act-two-art.mjs?v=143';
-import {drawStingActors,drawStingHomePlayer} from './sting-art.mjs?v=143';
+import {drawBaseInterior} from './base-art.mjs?v=144';
+import {drawCaveScene,drawCaveDust,drawArmchairCharlie} from './act-two-art.mjs?v=144';
+import {drawStingActors,drawStingHomePlayer} from './sting-art.mjs?v=144';
 import {drawAudiRoomProps,drawAudiPlayer} from './audi-art.mjs?v=114';
 import {WORLD_WEST,shadeWorldPerimeter} from './world-bounds.mjs?v=71';
-import {drawFarmOffice,drawFarmActors} from './farm-art.mjs?v=142';
+import {drawFarmOffice,drawFarmActors} from './farm-art.mjs?v=144';
 import {drawArmchair,drawHomeTV,drawFloorController,drawHomePlayer} from './home-scene.mjs?v=130';
-import {drawGrandmaDetails,drawPoliceDetails} from './mission-rooms.mjs?v=142';
-import {drawStoryInterior} from './story-art.mjs?v=143';
-import {GLOBO_TREES,globoSceneryClear} from './globo.mjs?v=142';
-import {drawHiroji,drawHerojiEntrance} from './hiroji.mjs?v=142';
-import {drawFlourishGround,flourishSceneryClear} from './living-world-art.mjs?v=142';
-import {flowerClearOfRoutes} from './flower-placement.mjs?v=142';
+import {drawGrandmaDetails,drawPoliceDetails} from './mission-rooms.mjs?v=144';
+import {drawStoryInterior} from './story-art.mjs?v=144';
+import {GLOBO_TREES,globoSceneryClear} from './globo.mjs?v=144';
+import {drawHiroji,drawHerojiEntrance} from './hiroji.mjs?v=144';
+import {drawFlourishGround,flourishSceneryClear} from './living-world-art.mjs?v=144';
+import {flowerClearOfRoutes} from './flower-placement.mjs?v=144';
 import {drawTreasureInterior} from './treasure-art.mjs?v=71';
-import {WAYFINDING,signBounds} from './wayfinding.mjs?v=142';
+import {WAYFINDING,signBounds} from './wayfinding.mjs?v=144';
 import {signText,readableSize} from './text-legibility.mjs?v=71';
-import {REC_SIGN,drawBuildingSign,drawRoadNames,drawParkSigns,drawClubSign,drawImpoundKiosk} from './world-signs.mjs?v=142';
+import {REC_SIGN,drawBuildingSign,drawRoadNames,drawParkSigns,drawClubSign,drawImpoundKiosk} from './world-signs.mjs?v=144';
 import {ESTABLISHED_TREES} from './established-scenery.mjs?v=71';
 import {sceneryClear,segmentDistance,REC_EXTENSION,FARM,WORKS,PADDOCK} from './outskirts-plan.mjs?v=142';
-import {drawOutskirtsGround,drawOutskirtsStructures,drawOutskirtsForeground,drawOutskirtsMap,drawHorse} from './outskirts-art.mjs?v=142';
+import {drawOutskirtsGround,drawOutskirtsStructures,drawOutskirtsForeground,drawOutskirtsMap,drawHorse} from './outskirts-art.mjs?v=144';
 import {drawFamilyHouse,houseParts} from './house-art.mjs?v=112';
-import {HOME,GRANDMA_DOOR,SCHOOL_DOOR,WILDWARD_DOOR,CROSS,REC,REC_PITCH,SCHOOL_FIELD,NATURE,WOODS,CAMPUS,CLUB_GATE,REPAIR_BAY,POLICE_YARD,CANOPY,CAR_SPAWNS,FLOWER_POINT,REWILD_PLOTS,POLICE_DOOR,isLakes} from './borough-layout.mjs?v=142';
-import {BUILDINGS,PAVING,bounds} from './borough-plan.mjs?v=142';
-import {W,H,MAP_W,roads,waters,nodes,junctionPatches,surfaceAt,inPoly,isWater} from './terrain.mjs?v=142';
-import {drawEastGround,drawEastWater,drawEastRoadDetail,drawEastForeground,drawEastMap,drawRiverLight,drawClosure} from './east-art.mjs?v=142';
-import {EAST_WOODS,PYLONS,RIVERSIDE} from './east-plan.mjs?v=142';
+import {HOME,GRANDMA_DOOR,SCHOOL_DOOR,WILDWARD_DOOR,CROSS,REC,REC_PITCH,SCHOOL_FIELD,NATURE,WOODS,CAMPUS,CLUB_GATE,REPAIR_BAY,POLICE_YARD,CANOPY,CAR_SPAWNS,FLOWER_POINT,REWILD_PLOTS,POLICE_DOOR,isLakes} from './borough-layout.mjs?v=144';
+import {BUILDINGS,PAVING,bounds} from './borough-plan.mjs?v=144';
+import {W,H,MAP_W,roads,waters,nodes,junctionPatches,surfaceAt,inPoly,isWater} from './terrain.mjs?v=144';
+import {drawEastGround,drawEastWater,drawEastRoadDetail,drawEastForeground,drawEastMap,drawRiverLight,drawClosure} from './east-art.mjs?v=144';
+import {EAST_WOODS,PYLONS,RIVERSIDE} from './east-plan.mjs?v=144';
 import {inPlace} from './east-places.mjs?v=142';
-import {drawPowerInterior} from './power-interior-art.mjs?v=142';
-import {drawFarmShop} from './farm-shop-art.mjs?v=142';
-import {drawStopInterior} from './stop-interior-art.mjs?v=142';
-import {drawPrisonInterior} from './prison-interior-art.mjs?v=142';
+import {drawPowerInterior} from './power-interior-art.mjs?v=144';
+import {drawFarmShop} from './farm-shop-art.mjs?v=144';
+import {drawStopInterior} from './stop-interior-art.mjs?v=144';
+import {drawPrisonInterior} from './prison-interior-art.mjs?v=144';
 import {makeJunctionPatches} from './road-joins.mjs?v=71';
-import {INTERIORS,HOME_TREE} from './interiors.mjs?v=142';
-import {drawCircuitOverview} from './expansion-view.mjs?v=143';
+import {INTERIORS,HOME_TREE} from './interiors.mjs?v=144';
+import {drawCircuitOverview} from './expansion-view.mjs?v=144';
 const TAU=Math.PI*2;
 const box=(c,x,y,w,h,fill,r=3,stroke=null)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke();}};
 const dot=(c,x,y,r,color)=>{c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=color;c.fill();};
@@ -285,7 +285,7 @@ function snowCap(c,p,paint){
  else if(paint===drawBed)for(let i=0;i<7;i++){const dx=Math.cos(i*2.4)*Math.sqrt(i)*8,dy=Math.sin(i*2.4)*Math.sqrt(i)*5;dot(c,p.x+dx,p.y+dy-1.5,4.4,'#f3f8fb');}
  c.globalAlpha=old;
 }
-export function drawBoroughDetails(c,g,time,area){
+export function drawBoroughDetails(c,g,time,area,overMill){
  for(const [p,paint] of furniture){
   if(g.felled&&paint===drawPole)continue;
   if(area&&(p.x<area.left-85||p.x>area.right+85||p.y<area.top-85||p.y>area.bottom+85))continue;
@@ -295,7 +295,7 @@ export function drawBoroughDetails(c,g,time,area){
  c.save();
  const b=CAMPUS;
  if(!area||area.left<=b.x+b.w&&area.right>=b.x&&area.top<=b.y+b.h&&area.bottom>=b.y){
- drawCircuitOverview(c);line(c,[{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h},{x:b.x,y:b.y}],'#d6b9c7',7);
+ drawCircuitOverview(c);overMill?.(c,g);line(c,[{x:b.x,y:b.y},{x:b.x+b.w,y:b.y},{x:b.x+b.w,y:b.y+b.h},{x:b.x,y:b.y+b.h},{x:b.x,y:b.y}],'#d6b9c7',7);
  }
  const {x,y,w,h}=REPAIR_BAY;line(c,[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h},{x,y}],'#b0e7d4',4);
 

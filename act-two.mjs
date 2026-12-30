@@ -1,12 +1,12 @@
 // Act 2's own tally, kept apart from Act 1's. Act 1's 100% is never touched.
 import {ACT} from './act.mjs?v=112';
 import {ALL_SPECIES} from './compendium.mjs?v=141';
-import {EAST_TEA} from './tea-bags-east.mjs?v=143';
+import {EAST_TEA} from './tea-bags-east.mjs?v=144';
 import {NOOKS} from './nooks.mjs?v=142';
 import {PLACES} from './east-places.mjs?v=142';
 import {jobGroup} from './odd-jobs-two.mjs?v=141';
-import {INTERIORS} from './interiors.mjs?v=142';
-import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=142';
+import {INTERIORS} from './interiors.mjs?v=144';
+import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=144';
 const TITLES={power:'Nene Power',prison:'HMP Nene View'};
 export const EAST_PLACES=PLACES.filter(p=>p.name).map(p=>({...p.area,id:p.id,name:TITLES[p.id]||p.name.toLowerCase().replace(/(^|[ -])[a-z]/g,s=>s.toUpperCase())}));
 export const ACT_TWO_MISSIONS=['Visiting Time','You Alright, Larry?','Do Not Pull','A Day at the Pod','Grand Theft Grandma'];

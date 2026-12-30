@@ -1,6 +1,6 @@
 // What Isaac's visit to the power station needs drawing: him in a vent, what
 // the vents do to him, the mess in the control room, and the van home.
-import {drawTableRing,drawModelTools} from './model-town.mjs?v=142';
+import {drawTableRing,drawModelTools} from './model-town.mjs?v=144';
 import {box,dot,line,oval,words,hash,about} from './east-kit.mjs?v=139';
 import {drawPowerVan} from './power-art.mjs?v=142';
 import {VENT_END,VENT_FAN,WEAK_VENTS,LEVER} from './power-rooms.mjs?v=137';

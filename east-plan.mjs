@@ -93,6 +93,6 @@ export const eastSide=(x,y)=>x>RIVERSIDE&&x>riverAt(y).right;
 export function eastDistrict(p){
  if(p.x<RIVERSIDE)return null;
  if(p.y>800&&p.y<1100){const b=onBridge(p.x,p.y);if(Math.abs(b.across)<BRIDGE.half&&b.along>-20&&b.along<BRIDGE.length+20)return 'NENE BRIDGE';}
- if(isRiver(p.x,p.y))return 'RIVER NENE';
+ if(isRiver(p.x,p.y))return 'RIVER NENE';if(eastOpen&&onJetty(p.x,p.y))return 'BOATYARD';
  return eastSide(p.x,p.y)?placeName(p)||'NENE VALLEY':null;
 }
