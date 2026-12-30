@@ -1,4 +1,4 @@
-import {cleanInteriorDiscoveries,cleanItemDiscoveries} from './completion-discoveries.mjs?v=145';
+import {cleanInteriorDiscoveries,cleanItemDiscoveries} from './completion-discoveries.mjs?v=147';
 import {cleanChips} from './chips-easter-egg.mjs?v=145';
 import {cleanThomas} from './thomas-drift.mjs?v=145';
 import {cleanCelebration} from './completion-state.mjs?v=36';

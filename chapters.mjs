@@ -1,11 +1,11 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
 import {putAway} from './garage-store.mjs?v=145';
-import {Game} from './world.mjs?v=146';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=145';
+import {Game} from './world.mjs?v=147';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=147';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=145';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=145';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=147';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
 import {WAYFINDING} from './wayfinding.mjs?v=145';
 import {CHIP_FAN} from './chips-easter-egg.mjs?v=145';

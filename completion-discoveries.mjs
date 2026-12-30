@@ -37,3 +37,7 @@ export function recordCleanRaceVictory(g){
  if(!d||d.cleanRaceVictory||race.phase!=='results'||!p?.finished||p.laps.length!==3||race.entrants.length<2||!race.entrants.every(e=>e.finished)||race.standings[0]!==p||p.penalty!==0||p.penalties.length||p.jumped||!Number.isFinite(p.raw)||p.raw<=0||p.total!==p.raw)return false;
  d.cleanRaceVictory=true;return true;
 }
+
+// On the road with Charlie in Act 1, or living in the front room in Act 2: she
+// is one of the family either way, and never drops off the list again.
+export const pookieBefriended=g=>!!(g.pookie?.following||g.pookie?.den);

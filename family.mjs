@@ -14,7 +14,7 @@ import {Heelys} from './heelys.mjs?v=112';
 import {SQUEEZE,cleanNooks,nookAt,NOOKS} from './nooks.mjs?v=142';
 
 import {afterTalk,AFTER_HOME,AFTER_GARAGE} from './endgame-dialogue.mjs?v=133';
-import {cleanSeen,lookAround} from './act-two.mjs?v=145';
+import {cleanSeen,lookAround} from './act-two.mjs?v=147';
 
 export const BROTHER_IDS=['charlie','lewis','isaac'];
 export const BROTHERS={

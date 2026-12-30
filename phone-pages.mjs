@@ -1,14 +1,14 @@
 // The pages that used to be spread over the journal, map, sound and pause
 // screens. Everything here only reads the game; Handset handles the taps.
-import {completionProgress} from './expansion-view.mjs?v=145';
-import {actTwoGroups,actTwoProgress} from './act-two.mjs?v=145';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=145';
+import {completionProgress} from './expansion-view.mjs?v=147';
+import {actTwoGroups,actTwoProgress} from './act-two.mjs?v=147';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS,pookieBefriended} from './completion-discoveries.mjs?v=147';
 import {INTERIORS} from './interiors.mjs?v=145';
 import {inventoryItem} from './inventory.mjs?v=145';
 import {SPECIES} from './compendium.mjs?v=145';
 import {teaBagProgress} from './tea-bags.mjs?v=145';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
-import {DISCOVERIES,DISCOVERY_POINTS} from './adventure.mjs?v=145';
+import {DISCOVERIES,DISCOVERY_POINTS} from './adventure.mjs?v=147';
 import {chipsLost} from './chips-easter-egg.mjs?v=145';
 import {missionNames} from './story.mjs?v=146';
 import {RACE_IDS,LAP_TARGETS,clubRecord,raceTime,raceVehicleInfo} from './circuit.mjs?v=145';
@@ -35,8 +35,8 @@ export function progressGroups(g){
   {id:'jobs',icon:'📋',title:'Odd jobs',n:Object.keys(ODD_JOBS).filter(k=>d.completed[k]).length,total:Object.keys(ODD_JOBS).length,
    page:()=>[...Object.entries(ODD_JOBS).filter(([k])=>d.oddJobsAccepted.includes(k)||d.completed[k]).map(([k,j])=>note(j.title,j.description,d.completed[k]?'Completed':'Active',d.completed[k]?'done':'')+(k==='sunday-lunch'&&d.sundayLunch?.phase==='failed'&&!d.completed[k]?row('lunch-retry','Try again','Grandma is waiting'):'')),
     ...(Object.keys(ODD_JOBS).every(k=>d.completed[k])?[]:[para('Explore the borough to discover Odd Jobs.')])]},
-  {id:'discoveries',icon:'🔎',title:'Discoveries',n:known.filter(k=>k!=='pookie').length+Number(!!g.pookie.following),total:Object.keys(DISCOVERIES).length,
-   page:()=>[...known.map(k=>{const crew=k==='pookie'&&g.pookie.following;return note(DISCOVERIES[k].title,crew?'Fed, befriended and officially part of the crew. Always happy to chat.':DISCOVERIES[k].text,k==='pookie'?(crew?'Crew':'Hungry'):'',crew||k!=='pookie'?'done':'');}),...more(known.length,Object.keys(DISCOVERIES).length,'surprise')]},
+  {id:'discoveries',icon:'🔎',title:'Discoveries',n:known.filter(k=>k!=='pookie').length+Number(pookieBefriended(g)),total:Object.keys(DISCOVERIES).length,
+   page:()=>[...known.map(k=>{const crew=k==='pookie'&&pookieBefriended(g);return note(DISCOVERIES[k].title,crew?'Fed, befriended and officially part of the crew. Always happy to chat.':DISCOVERIES[k].text,k==='pookie'?(crew?'Crew':'Hungry'):'',crew||k!=='pookie'?'done':'');}),...more(known.length,Object.keys(DISCOVERIES).length,'surprise')]},
   {id:'wildlife',icon:'🐾',title:'Wildlife',n:g.compendium.seen.length,total:Object.keys(SPECIES).length,
    page:()=>[...g.compendium.seen.map(k=>note(SPECIES[k].name,SPECIES[k].text,'Met','done')),para('Get close on foot and say hello.'),row('Compendium','Open Compendium')]},
   {id:'signs',icon:'🪧',title:'Sign of the Times',n:w.destroyed,total:w.total,
