@@ -216,14 +216,17 @@ Object.assign(RECIPES,giantNoises({make,loopOf,env,ring,metal}));Object.assign(L
 export const NIGHT=['starter','exhaustBang','beastStart','shutterLong','crunch','alarm','leverNotch','leverClunk','powerDown','gridThud','redLamp','cellsSlide','riotMurmur','splat','riotRoar','spotted','busted','gateSmash','skidLong','rampHit','slowmo','heartbeat','detonate','bridgeBoom','bridgeFall','firework','bigLand'];
 export const CREDITS='assets/act-2-credits.mp3?v=127';
 export const JINGLE='assets/act-2-jingle.mp3?v=114';
+export function fade(live,seconds){for(const {s,v,c} of live||[])try{const t=c.currentTime;v.gain.cancelScheduledValues(t);v.gain.setTargetAtTime(0,t,seconds/3);s.stop(t+seconds*1.5);}catch{}}
 export class ActTwoSound{
  constructor(audio){this.audio=audio;this.data={};this.buffers=new WeakMap();this.counts={};this.jingle=null;}
  play(kind,{level=1,rate=1}={}){
   this.counts[kind]=(this.counts[kind]||0)+1;const a=this.audio,c=a.ctx;if(!c||!a.sfx||c.state==='closed'||!RECIPES[kind])return null;
   let mine=this.buffers.get(c);if(!mine)this.buffers.set(c,mine={});
   if(!mine[kind]){const d=this.data[kind]??=RECIPES[kind]();mine[kind]=c.createBuffer(1,d.length,RATE);mine[kind].getChannelData(0).set(d);}
-  const s=c.createBufferSource(),v=c.createGain();s.buffer=mine[kind];s.playbackRate.value=rate;v.gain.value=(LEVEL[kind]||1)*level;s.connect(v);v.connect(a.sfx);s.start();s.onended=()=>{s.disconnect();v.disconnect();};this.last=v;return s;
+  const s=c.createBufferSource(),v=c.createGain();s.buffer=mine[kind];s.playbackRate.value=rate;v.gain.value=(LEVEL[kind]||1)*level;s.connect(v);v.connect(a.sfx);s.start();const live=this.live??=new Set(),m={s,v,c};live.add(m);s.onended=()=>{live.delete(m);s.disconnect();v.disconnect();};this.last=v;return s;
  }
+ // Somebody has just gone a long way off: whatever is still sounding stays behind.
+ hush(seconds=.3){fade(this.live,seconds);this.loops={};}
  // A noise that lasts as long as whatever is making it, and stops when that does.
  loop(kind,on,{level=1,rate=1}={}){
   const c=this.audio.ctx,L=this.loops??={},m=L[kind];if(on&&m?.c===c)return;const now=c?.currentTime;

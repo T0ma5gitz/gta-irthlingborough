@@ -159,11 +159,11 @@ export function effectSamples(kind,sampleRate=48000,surface='road'){
 }
 
 export class GameEffects {
- constructor(ctx,destination){this.ctx=ctx;this.destination=destination;this.buffers=new Map();this.counts=Object.fromEntries(Object.keys(specs).map(k=>[k,0]));}
+ constructor(ctx,destination){this.ctx=ctx;this.destination=destination;this.buffers=new Map();this.live=new Set();this.counts=Object.fromEntries(Object.keys(specs).map(k=>[k,0]));}
  play(kind,{surface='road',level=1,rate=1,maxDuration=Infinity}={}){
   const key=kind+':'+surface;let buffer=this.buffers.get(key);
   if(!buffer){const data=effectSamples(kind,this.ctx.sampleRate,surface);buffer=this.ctx.createBuffer(1,data.length,this.ctx.sampleRate);buffer.copyToChannel(data,0);this.buffers.set(key,buffer);}
-  const src=this.ctx.createBufferSource(),gain=this.ctx.createGain();src.buffer=buffer;gain.gain.value=specs[kind].level*level;src.connect(gain);gain.connect(this.destination);src.onended=()=>{src.disconnect();gain.disconnect();};if(kind==='footstep')src.playbackRate.value=this.counts.footstep%2?.97:1.03;if(rate!==1)src.playbackRate.value=rate;src.start();if(Number.isFinite(maxDuration))src.stop(this.ctx.currentTime+maxDuration);this.counts[kind]++;
+  const src=this.ctx.createBufferSource(),gain=this.ctx.createGain();src.buffer=buffer;gain.gain.value=specs[kind].level*level;src.connect(gain);gain.connect(this.destination);const m={s:src,v:gain,c:this.ctx,kind};this.live.add(m);src.onended=()=>{this.live.delete(m);src.disconnect();gain.disconnect();};if(kind==='footstep')src.playbackRate.value=this.counts.footstep%2?.97:1.03;if(rate!==1)src.playbackRate.value=rate;src.start();if(Number.isFinite(maxDuration))src.stop(this.ctx.currentTime+maxDuration);this.counts[kind]++;
  }
 }
 

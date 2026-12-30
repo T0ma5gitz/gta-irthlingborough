@@ -34,7 +34,8 @@ export class EastWildlife{
  }
  // ---- Every frame -------------------------------------------------------------
  update(dt,g,input){
-  if(!(dt>0)||g.circuit.active)return;this.t+=dt;this.fly(dt,g);if(g.interior)return;const at=g.actor;
+  // Out of earshot until buzz() says otherwise: he does not follow anybody across the map.
+  if(!(dt>0))return;this.wasp.level=0;if(g.circuit.active)return;this.t+=dt;this.fly(dt,g);if(g.interior)return;const at=g.actor;
   if(dist(at,GRAZING)<1500)this.graze(dt,g,input);if(dist(at,this.cat)<1500)this.prowl(dt,g);if(this.wasped(g)&&dist(at,LEFTOVERS)<1400)this.buzz(dt,g);
  }
  // Something with wheels, or somebody in a hurry.

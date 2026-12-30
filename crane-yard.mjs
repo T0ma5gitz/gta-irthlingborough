@@ -116,7 +116,7 @@ export class Yard{
   for(const q of this.cubes){if(q.t>9)continue;const was=q.t;q.t+=dt;if(q.from){const f=clamp(q.t/.55);q.x=q.from.x+(q.to.x-q.from.x)*f;q.y=q.from.y+(q.to.y-q.from.y)*f;q.z=Math.sin(f*PI)*(q.big?46:58);q.spin=f*TAU;if(f>=1){q.from=null;q.spin=0;q.z=0;this.sound(g,q,q.big?'bigLand':'clank',{level:q.big?.8:.9,rate:q.big?1.2:.62});this.quake(g,q.big?14:4);this.puff(q,q.big?16:7,'#8d7c68',q.big?1.8:1);const same=this.cubes.filter(o=>o!==q&&!o.big&&!o.from&&Math.abs(o.x-q.x)<1&&Math.abs(o.y-q.y)<1);if(same.length)this.cubes=this.cubes.filter(o=>!same.includes(o));}}void was;}
   for(const b of this.bits){b.age+=dt;if(b.still)continue;b.vz-=430*dt;b.z+=b.vz*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.spin*dt;if(b.z<=0){b.z=0;if(b.vz<-70){b.vz*=-.32;b.vx*=.5;b.vy*=.5;b.spin*=.5;}else b.still=true;}}
   this.bits=this.bits.filter(b=>b.age<b.life);for(const q of this.dust){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=1-dt*2.4;q.vy*=1-dt*2.4;q.r+=dt*13;}this.dust=this.dust.filter(q=>q.t<q.life);
-  if(this.shout&&(this.shout.left-=dt)<=0)this.shout=null;if(this.singing)this.tune.step(dt,g,this.singing,this.singing.k,this.singing.level??1);else if(this.tune.notes.length)this.tune.step(dt,g,REST,0,0);
+  if(this.shout&&(this.shout.left-=dt)<=0)this.shout=null;if(this.singing)this.tune.step(dt,g,this.singing,this.singing.k,on?this.singing.level??1:clamp(1.15-dist(g.actor,this.singing)/620));else if(this.tune.notes.length)this.tune.step(dt,g,REST,0,0);
   this.people(dt,g);this.carting(dt);this.okay=this.rig.held&&on?this.room(g,this.rig.held,this.rig.held.x,this.rig.held.y):true;if(on||this.empty)return;
   // Between customers.
   const idle=!duty,near=dist(g.actor,this.boss);

@@ -62,7 +62,8 @@ export class BeastMode{
    .sort((a,b)=>dist(a,c)-dist(b,c)).map((b,i)=>{const wait=.12+Math.min(.9,i*.13);return {v:b,t:-wait,end:BOOT.alarms-wait-.05-(i%3)*.35,every:.46+(i%4)*.035,rate:.9+(i*7%5)*.07,loud:i<5};});
  }
  ring(dt){
-  const c=this.g.rs3;for(const a of this.ringing){a.t+=dt;if(a.t<0)continue;const over=a.t>=a.end||a.v.crushed||a.v.visible===false,on=!over&&a.t%a.every<a.every/2;if(on&&!a.on&&a.loud)this.g.emit('a2Sound',{kind:'alarm',rate:a.rate,level:clamp(1-dist(a.v,c)/1000,.12,.75)});a.on=on;if(on)a.v.alarmLit=true;else delete a.v.alarmLit;a.over=over;}
+  // Heard from wherever the player is, which need not be anywhere near her.
+  const me=this.g.actor,shut=!!this.g.interior;for(const a of this.ringing){a.t+=dt;if(a.t<0)continue;const over=a.t>=a.end||a.v.crushed||a.v.visible===false,on=!over&&a.t%a.every<a.every/2;const far=dist(a.v,me);if(on&&!a.on&&a.loud&&!shut&&far<1400)this.g.emit('a2Sound',{kind:'alarm',rate:a.rate,level:clamp(1-far/1000,far<1000?.12:.04,.75)});a.on=on;if(on)a.v.alarmLit=true;else delete a.v.alarmLit;a.over=over;}
   if(this.ringing.length)this.ringing=this.ringing.filter(a=>!a.over);
  }
  hush(){for(const a of this.ringing)delete a.v.alarmLit;this.ringing=[];}

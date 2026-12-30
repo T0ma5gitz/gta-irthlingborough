@@ -1,7 +1,7 @@
 import {paintArrivalTitle} from './arrival.mjs?v=145';
 import {tone,winter,cover} from './season.mjs?v=112';
-import {rememberPhone} from './phone-fresh.mjs?v=149';
-import {Handset,appIcon} from './handset.mjs?v=149';
+import {rememberPhone} from './phone-fresh.mjs?v=150';
+import {Handset,appIcon} from './handset.mjs?v=150';
 import {MEMORIES,PhotoOffer,photosDue} from './memories.mjs?v=149';
 import {RecoveryView} from './recovery-view.mjs?v=128';
 import {drawPoliceCar} from './police-art.mjs?v=139';
@@ -15,10 +15,10 @@ import {repairCamera,repairPose,drawRepairs,mechanicSpeech} from './repair.mjs?v
 import {drawRain,spray,umbrella} from './rain-art.mjs?v=148';
 import {drawWetGround} from './wet-ground.mjs?v=148';
 import {updateShower} from './rain-audio.mjs?v=118';
-import {beginLighting,finishLighting} from './lighting.mjs?v=149';
+import {beginLighting,finishLighting} from './lighting.mjs?v=150';
 import {SHOW,SHOWN} from './pod-plan.mjs?v=148';
 import {stale} from './east-props.mjs?v=148';
-import {forgetSnow,drawSnow,drawMillSnow,dustGround,drawFlurry,drawPowder,tread,runners,snowStats} from './snow.mjs?v=149';
+import {forgetSnow,drawSnow,drawMillSnow,dustGround,drawFlurry,drawPowder,tread,runners,snowStats} from './snow.mjs?v=150';
 import {beginChristmas,drawYards,drawOverhead,drawSnowmen,stepSnowmen,drawPaperChains,drawChristmasGlow} from './christmas.mjs?v=149';
 import {ACT} from './act.mjs?v=112';
 import {winterCast,LOOKS,clothes,carrying,dressRider,portraitOf,HER_CLOTHES} from './brother-look.mjs?v=131';
@@ -26,8 +26,8 @@ import {BROTHERS,BROTHER_IDS} from './family.mjs?v=149';
 import {SwitchGesture,SwitchCamera,SwitchWind} from './brother-switch.mjs?v=149';
 import {openSurvey} from './ground-survey.mjs?v=112';
 import {HEELYS_PICTURE,switchDemo} from './brother-splash.mjs?v=131';
-import {openDeveloperMenu,takeLaunch,launch,DEV_PLACES} from './developer-menu.mjs?v=149';
-import {chapterSave} from './chapters.mjs?v=149';
+import {openDeveloperMenu,takeLaunch,launch,DEV_PLACES} from './developer-menu.mjs?v=150';
+import {chapterSave} from './chapters.mjs?v=150';
 import {BOARD as PLAN_BOARD,paintBoard} from './plan-board.mjs?v=131';
 import {drawCanoeOver} from './canoe-art.mjs?v=148';
 import {drawPizzaOver} from './pizza-art.mjs?v=148';
@@ -36,7 +36,7 @@ import {EAST_PLACES} from './act-two.mjs?v=149';
 import {freeDoor} from './vehicle-access.mjs?v=149';
 import {drawNooks} from './nook-art.mjs?v=142';
 import {linesAsPlayed} from './speech.mjs?v=149';
-import {wearOf,scarf,hat,breath,roofSnow,treeOnRoof,exhaust} from './winter-wear.mjs?v=149';
+import {wearOf,scarf,hat,breath,roofSnow,treeOnRoof,exhaust} from './winter-wear.mjs?v=150';
 import {SnowballFights} from './snowball-fight.mjs?v=149';
 import {seasonAir} from './season-art.mjs?v=112';
 import {DynamicStick} from './dynamic-stick.mjs?v=93';
@@ -54,7 +54,7 @@ import {drawOptionalWorld} from './optional-art.mjs?v=149';
 import {BUILDINGS} from './borough-plan.mjs?v=148';
 import {drawEnvironmentEggs,paintEnvironmentAmbient,environmentInteriorActors} from './environment-eggs.mjs?v=149';
 import {TeaBagHunt} from './tea-bags.mjs?v=148';
-import {installDeveloperMode} from './developer-mode.mjs?v=149';
+import {installDeveloperMode} from './developer-mode.mjs?v=150';
 import {createAldiTransformVoice} from './aldi-transform-audio.mjs?v=72';
 import {clioGeometry,drawClioKit,blendCarColour} from './clio-art.mjs?v=71';
 import {createClioVoice} from './clio-audio.mjs?v=118';
@@ -70,7 +70,7 @@ import {drawStingBossBlip} from './sting-map.mjs?v=71';
 import {dialoguePageCounter} from './dialogue-pages.mjs?v=71';
 import {StingUI} from './sting-ui.mjs?v=71';
 import {glide,tidy,VoiceDoor} from './audio-glide.mjs?v=118';
-import {drawStingGround,drawStingActors,drawStingForeground} from './sting-art.mjs?v=149';
+import {drawStingGround,drawStingActors,drawStingForeground} from './sting-art.mjs?v=150';
 import {createIntroSequence} from './irthlingborough-intro.js?v=1';
 import {actionVerb} from './action-verb.mjs?v=144';
 import {drawGrandmaHair} from './character-hair.mjs?v=71';
@@ -88,7 +88,7 @@ import {drawFarmGround,drawFarmCrops,drawFarmActors} from './farm-art.mjs?v=149'
 import {PhoneMessage,canOpenPhone} from './phone-message.mjs?v=107';
 import {ambientBlocked} from './speech.mjs?v=149';
 import {drawTrackAccess} from './track-access.mjs?v=148';
-import {isGameSave} from './story.mjs?v=149';
+import {isGameSave} from './story.mjs?v=150';
 import {MissionPassedFeedback} from './mission-feedback.mjs?v=114';
 import {idlePose} from './idle-life.mjs?v=101';
 import {crowdPose,stepCrowd} from './crowd-hop.mjs?v=149';
@@ -99,9 +99,9 @@ import {TrafficFlow} from './traffic-flow.mjs?v=148';
 import {stepPlanks} from './bridge-planks.mjs?v=148';
 import {Cyclists} from './cyclists.mjs?v=148';
 import {ChurchBells} from './church-bells.mjs?v=148';
-import {canPin} from './phone-pages.mjs?v=149';
+import {canPin} from './phone-pages.mjs?v=150';
 import {locate,summon,canSummon,stepPin,drawLocator} from './vehicle-locator.mjs?v=148';
-import {drawStoryProps,drawStoryActors} from './story-art.mjs?v=149';
+import {drawStoryProps,drawStoryActors} from './story-art.mjs?v=150';
 import {createKartVoice} from './kart-audio.mjs?v=148';
 import {drawGloboEncounter,drawGloboGlimpse} from './globo.mjs?v=149';
 import {animalPicture} from './compendium.mjs?v=148';
@@ -128,18 +128,18 @@ import {BIKE,MOTO,bikeStats,drawBicycle} from './bicycle.mjs?v=148';
 import {createBicycleVoice,bicycleAudioSurface} from './bicycle-audio.mjs?v=148';
 import {AudioRecovery} from './audio-recovery.mjs?v=118';
 import {objectiveRing,drawObjectiveRing} from './objective-rings.mjs?v=135';
-import {SCENERY_BUSHES,SCENERY_TREES,PADDOCK_TREES,BoroughPainter,drawBoroughMap,drawBoroughDetails,drawWildlife,drawInterior,drawTreeCanopies,drawBoroughForeground} from './borough-view.mjs?v=149';
+import {SCENERY_BUSHES,SCENERY_TREES,PADDOCK_TREES,BoroughPainter,drawBoroughMap,drawBoroughDetails,drawWildlife,drawInterior,drawTreeCanopies,drawBoroughForeground} from './borough-view.mjs?v=150';
 import {HOME,districtName,isLakes} from './borough-layout.mjs?v=148';
 import {INTERIORS} from './interiors.mjs?v=149';
 import {VEHICLES,VEHICLE_IDS,VehicleCaption} from './vehicles.mjs?v=148';
 import {TouchGuard,scrollContainer} from './touch-guard.mjs?v=90';
-import {GameEffects,createOverrunVoice} from './sound-effects.mjs?v=149';
+import {GameEffects,createOverrunVoice} from './sound-effects.mjs?v=150';
 import {EngineTone,ExhaustCues,ENGINE_VOICES,MPH_PER_UNIT} from './engine.mjs?v=148';
 import {PedalGesture,HeldButton} from './controls.mjs?v=93';
 import {drawFarMist} from './east-art.mjs?v=149';
 import {workwear} from './east-kit.mjs?v=139';
 import {sceneActors} from './east-scenes.mjs?v=149';
-import {Game,W,H,XS,YS,ROAD,buildings,lake,lake2,SHOP,GRANDMA,POLICE,POOKIE_HOME,DANDELIONS,CAST,places,conversations,dist,clamp,random,onRoad,roadPoint,route} from './world.mjs?v=149';
+import {Game,W,H,XS,YS,ROAD,buildings,lake,lake2,SHOP,GRANDMA,POLICE,POOKIE_HOME,DANDELIONS,CAST,places,conversations,dist,clamp,random,onRoad,roadPoint,route} from './world.mjs?v=150';
 import {MAP_W,roads,waters,bigLake,LAKES,surfaceAt,SURFACES,terrainPose,isWater} from './terrain.mjs?v=148';
 import {ghostOpacity,launchKickPose,boostKickPose,drawBoostFlame} from './vehicle-effects.mjs?v=103';
 import {createVersionSlam} from './version-slam.mjs?v=1';
@@ -149,8 +149,8 @@ import {DISCOVERY_POINTS,DISCOVERIES,LIVERIES,JOBS} from './adventure.mjs?v=149'
 import {circuitBackground,drawCircuitMap,drawCircuitDetails,drawAdventureWorld,drawSecrets,drawBarks,drawWorldForeground,drawCircuitOverview,drawCircuitRecordBoard} from './expansion-view.mjs?v=149';
 import {cameraTarget} from './camera-view.mjs?v=148';
 import {drawGamingBrother} from './home-scene.mjs?v=145';
-import {SceneLayer} from './scene-layer.mjs?v=149';
-import {ActTwoSound,NIGHT} from './act-two-sound.mjs?v=148';
+import {SceneLayer} from './scene-layer.mjs?v=150';
+import {ActTwoSound,NIGHT,fade} from './act-two-sound.mjs?v=150';
 import {drawWrecks,drawBeastFolk,drawBeastFlames,drawFinaleOver} from './finale-art.mjs?v=149';
 import {FinaleUI} from './finale-ui.mjs?v=131';
 import {DECK_AREA,BRIDGE_STATE} from './bridge-state.mjs?v=148';
@@ -165,7 +165,7 @@ import {drawLarryOver,drawLarryTorches} from './larry-art.mjs?v=148';
 import {drawJobOver} from './larry-job-art.mjs?v=148';
 import {drawCraneOver} from './crane-art.mjs?v=148';
 import {jobDots} from './odd-jobs-two.mjs?v=145';
-import {drawActTwoGround,drawActTwoActors} from './act-two-art.mjs?v=149';
+import {drawActTwoGround,drawActTwoActors} from './act-two-art.mjs?v=150';
 import {mapView,lookaheadWidth} from './map-view.mjs?v=71';
 import {ObjectiveNotice,objectiveIdentity} from './objective-notice.mjs?v=119';
 import {pursuitFrame,drawPursuit} from './pursuit.mjs?v=148';
@@ -894,11 +894,13 @@ function switchKeys(e){
  const p=switchAnchor();audio.init();if(switchGesture.begin('keyboard',p.x,p.y,0)&&switchGesture.active)switchGesture.pick(0);e.preventDefault();return true;
 }
 function finishSwitch(){switchGesture.cancel(true);if(switching())switchCamera.finish();}
+// Everything still ringing where he was, apart from the switch's own noises.
+function leaveSounds(){a2Sound.hush();fade([...audio.effects?.live||[]].filter(m=>!m.kind.startsWith('switch')),.3);}
 function beginSwitch(id){
  if(!switchAllowed()||g.family.refusal(g))return;
  if(g.interior&&!switchCamera?.running)keepRoom(camera);audio.init();
  switchCamera=new SwitchCamera({camera,size:()=>({width:viewW,height:viewH}),aim:cameraTarget,
-  take(target,alive){g.family.switchTo(g,target,alive);dressRider(target);for(let i=0;i<9;i++){trafficFlow.clock=0;trafficFlow.step(g,.05,visibleArea(camera,viewW,viewH,0));}processEvents();updateHUD();
+  take(target,alive){if(!switchCamera.short)leaveSounds();g.family.switchTo(g,target,alive);dressRider(target);for(let i=0;i<9;i++){trafficFlow.clock=0;trafficFlow.step(g,.05,visibleArea(camera,viewW,viewH,0));}processEvents();updateHUD();
    if(g.interior&&!switchCamera.short){const old={...camera},view=visibleArea(camera,viewW,viewH,130);for(let i=0;i<2;i++){g.living.update(.02,g);g.east.step(g,.02);townLife.step(g,.02,view);stepCrowd(g,.02);}interiorRender(10);switchCamera.inside={x:camera.x,y:camera.y,zoom:camera.zoom};keepRoom(camera);Object.assign(camera,old);}},
   settle:()=>{g.family.landed();},
   onBeat(phase){audio.effects?.play('switchThud',{level:phase==='pan'?.65:1});if(phase==='short')audio.effects?.play('whoosh');},
