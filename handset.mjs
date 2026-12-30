@@ -2,17 +2,17 @@ import {stored} from './garage-store.mjs?v=145';
 import {portraitOf} from './brother-look.mjs?v=131';
 import {SnakeApp} from './snake.mjs?v=98';
 import {cameras,setCamera} from './phone-preferences.mjs?v=98';
-import {inventoryPicture} from './inventory.mjs?v=145';
-import {animalPicture,ALL_SPECIES} from './compendium.mjs?v=145';
+import {inventoryPicture} from './inventory.mjs?v=148';
+import {animalPicture,ALL_SPECIES} from './compendium.mjs?v=148';
 import {MESSAGE_HISTORY,PHONE_REPLY} from './phone-message.mjs?v=107';
-import {LEWIS_MESSAGE} from './familiar-car.mjs?v=145';
-import {DAD_HISTORY} from './the-sting.mjs?v=145';
-import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=145';
-import {HOME,CHURCH_DOOR,REPAIR,POLICE_DOOR,MARKET_DOOR,CLUB_GATE,REC} from './borough-layout.mjs?v=145';
-import {VEHICLE_NOTES} from './home-garage.mjs?v=145';
-import {progressionPage,recordsPage,mapsPage,controlsPage,whereabouts,safe,row,para,back} from './phone-pages.mjs?v=147';
-import {openFresh} from './phone-fresh.mjs?v=147';
-import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=145';
+import {LEWIS_MESSAGE} from './familiar-car.mjs?v=148';
+import {DAD_HISTORY} from './the-sting.mjs?v=148';
+import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=148';
+import {HOME,CHURCH_DOOR,REPAIR,POLICE_DOOR,MARKET_DOOR,CLUB_GATE,REC} from './borough-layout.mjs?v=148';
+import {VEHICLE_NOTES} from './home-garage.mjs?v=148';
+import {progressionPage,recordsPage,mapsPage,controlsPage,whereabouts,safe,row,para,back} from './phone-pages.mjs?v=148';
+import {openFresh} from './phone-fresh.mjs?v=148';
+import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=148';
 function displayRows(timeOfDay,touch){
  const rows=[['foot','On-foot camera',cameras.foot],['vehicle','In-vehicle camera',cameras.vehicle],['time','Time of Day',timeOfDay],['touch','Touch controls',touch?'on':'off']];
  return '<section class="hs-group hs-cameras">'+rows.map(([mode,label,current])=>{
@@ -34,6 +34,7 @@ const icons={
  Records:['#c98a3c','<path fill="currentColor" stroke="none" d="M9 5h14v8a7 7 0 0 1-14 0zM14.5 19h3v5h-3zM10 24h12v3H10z"/><path d="M9 8H4c0 5 2 7 6 7m13-7h5c0 5-2 7-6 7"/>'],
  Progression:['#5661a3','<path d="M5 25h22M8 21v-6m8 6V9m8 12V5" stroke-width="4"/>']
 };
+export const appIcon=name=>glyph(name);
 const glyph=(name)=>'<i class="hs-icon" style="--swatch:'+icons[name][0]+'"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+icons[name][1]+'</svg></i>';
 const heading=name=>'<h2>'+safe(name)+'</h2>';
 
@@ -96,12 +97,14 @@ export class Handset{
   delete this.panel.dataset.hub;delete this.panel.dataset.app;this.screen.replaceChildren();this.status.textContent='';
  }
  close(destination='game'){
-  if(!this.active||this.api.busy())return;
+  if(!this.active||this.api.busy()||destination==='game'&&this.api.guide())return;
   this.api.animate(true,()=>{this.leave();this.api.close(destination);});
  }
  select(key){
   if(this.api.busy())return;
-  const g=this.api.game();
+  const g=this.api.game(),lead=this.api.guide();
+  // Shown round once: one app to press, and nothing else does anything yet.
+  if(lead&&key!==lead)return;
   if(key==='close'){
    if(this.panel.dataset.app==='Home')this.close();
    else this.view(this.back);return;
@@ -163,7 +166,7 @@ export class Handset{
   this.api.seen(app);
   if(app==='Home'){
    const news=this.api.news(),now=this.api.now(),dock=['iMessage','Maps','iCar','Settings'];
-   const app=n=>'<button data-go="'+n+'">'+glyph(n)+(news[n]?'<em aria-label="'+news[n]+' new">'+news[n]+'</em>':'')+'<span>'+n+'</span></button>';
+   const lead=this.api.guide(),app=n=>'<button data-go="'+n+'"'+(lead?n===lead?' data-guide':' class="hs-later"':'')+'>'+glyph(n)+(news[n]?'<em aria-label="'+news[n]+' new">'+news[n]+'</em>':'')+'<span>'+n+'</span></button>';
    s.innerHTML='<button class="hs-now" data-go="Progression"><small>'+safe(now.tag)+'</small><strong>'+safe(now.title)+'</strong></button><div class="hs-grid">'+
     ['Photos','Bag','Compendium','Records','Progression','Snake'].filter(n=>n!=='Photos'||photosUnlocked(g)).map(app).join('')+'</div><div class="hs-grid hs-dock">'+dock.map(app).join('')+'</div>';
    return;

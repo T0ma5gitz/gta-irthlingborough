@@ -1,6 +1,6 @@
-import {environmentAmbientBusy} from './environment-eggs.mjs?v=145';
-import {sayAmbient,ageAmbient} from './speech.mjs?v=145';
-import {BUILDINGS} from './borough-plan.mjs?v=145';
+import {environmentAmbientBusy} from './environment-eggs.mjs?v=148';
+import {sayAmbient,ageAmbient} from './speech.mjs?v=148';
+import {BUILDINGS} from './borough-plan.mjs?v=148';
 const building=BUILDINGS.find(b=>b.id==='pub');
 export const HIROJI_DOOR={x:building.x+building.w/2,y:building.y+building.h+24};
 const furniture=(kind,x,y,w,h)=>({kind,x,y,w,h});

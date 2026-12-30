@@ -1,7 +1,7 @@
 // What moves by itself over the river: gates that open and shut.
 import {eastOpen} from './act.mjs?v=112';
-import {GATES,PLACES} from './east-places.mjs?v=145';
-import {PodLife} from './pod-life.mjs?v=145';
+import {GATES,PLACES} from './east-places.mjs?v=148';
+import {PodLife} from './pod-life.mjs?v=148';
 import {INTERCOM,POWER} from './power-plan.mjs?v=122';
 import {PRISON_INTERCOM,PRISON} from './prison-plan.mjs?v=118';
 const BUZZERS=[{id:'power',at:INTERCOM,gate:POWER.gate,out:p=>p.x>POWER.gate.x},{id:'prison',at:PRISON_INTERCOM,gate:PRISON.gate,out:p=>p.y<PRISON.gate.y}];

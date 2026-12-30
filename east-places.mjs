@@ -4,9 +4,9 @@ import {eastOpen} from './act.mjs?v=112';
 import {StaticGrid} from './frame-space.mjs?v=90';
 import {squeezed} from './nooks.mjs?v=142';
 import {POWER,POWER_BUILDINGS,POWER_SOLIDS,POWER_ROUNDS,POWER_FENCES,YARD_FENCES,POWER_NPCS,POWER_GAP,POWER_LANES} from './power-plan.mjs?v=122';
-import {POD,PITS,POD_SOLIDS,POD_ROUNDS,POD_FENCES,STRIP_WALLS,BARRIERS,BANNERS,POD_LANES,POD_SWEPT,POD_NPCS,TURBINE,podBlocked,podSurface,podRacing} from './pod-plan.mjs?v=142';
+import {POD,PITS,POD_SOLIDS,POD_ROUNDS,POD_FENCES,STRIP_WALLS,BARRIERS,BANNERS,POD_LANES,POD_SWEPT,POD_NPCS,TURBINE,podBlocked,podSurface,podRacing} from './pod-plan.mjs?v=148';
 import {PRISON,PRISON_BUILDINGS,PRISON_SOLIDS,PRISON_ROUNDS,PRISON_WALLS,CAGE_FENCES,PRISON_NPCS,PRISON_LANES,PRISON_SWEPT} from './prison-plan.mjs?v=118';
-import {BROKEN,propRound,propBox} from './east-props.mjs?v=145';
+import {BROKEN,propRound,propBox} from './east-props.mjs?v=148';
 import * as Y from './yards-plan.mjs?v=145';
 export const PLACES=[
  {id:'power',name:'NENE POWER',area:POWER,pad:40,buildings:POWER_BUILDINGS,solids:POWER_SOLIDS,rounds:POWER_ROUNDS,fences:[...POWER_FENCES,...YARD_FENCES],gate:POWER.gate,npcs:POWER_NPCS,lanes:POWER_LANES},

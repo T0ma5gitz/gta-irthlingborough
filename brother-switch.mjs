@@ -1,6 +1,6 @@
 // Changing brother: hold on whoever is being played, slide to a face, let go.
 // The camera steps up above the borough, crosses it, and steps down again.
-import {INTERIORS} from './interiors.mjs?v=145';
+import {INTERIORS} from './interiors.mjs?v=148';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=v=>{v=clamp(v,0,1);return v*v*(3-2*v);};
 export const SWITCH_TIMING=Object.freeze({hold:500,beat:.44,pause:.2,pan:1,out:1.92,inside:2.92,total:4.84});
 const cycle=SWITCH_TIMING.beat+SWITCH_TIMING.pause;

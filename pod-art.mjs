@@ -1,9 +1,9 @@
-import {EAST_SIGNS,BROKEN,paintProp} from './east-props.mjs?v=145';
+import {EAST_SIGNS,BROKEN,paintProp} from './east-props.mjs?v=148';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {winter,tone} from './season.mjs?v=112';
 import {STUNT,FLAT,FLAT_CARS,KICKERS} from './stunt-plan.mjs?v=142';
-import {SHOW,POD,STRIP,STANDS,BANK,PATH,TOWER,TOWER_LEG,GALLERY,TREE,PADDOCK,PITS,GANTRY,BOARD,TURBINE,BOWL,WRECKS,VILLAGE,CHALET,PIZZA,ICECREAM,MONSTERS,TABLES,BINS,HATS,TIPIS,FLAGPOLES,PAD,TYRES,PAD_CARS,CARPARK,DRIFT_LANE,PARKED,CAMPERS,RIGS,STONE,FLOODS,POD_FENCES,STRIP_WALLS,BARRIERS,BANNERS,SITTERS,RUGS,LINERS,TERRACE,GATEWAY} from './pod-plan.mjs?v=142';
+import {SHOW,POD,STRIP,STANDS,BANK,PATH,TOWER,TOWER_LEG,GALLERY,TREE,PADDOCK,PITS,GANTRY,BOARD,TURBINE,BOWL,WRECKS,VILLAGE,CHALET,PIZZA,ICECREAM,MONSTERS,TABLES,BINS,HATS,TIPIS,FLAGPOLES,PAD,TYRES,PAD_CARS,CARPARK,DRIFT_LANE,PARKED,CAMPERS,RIGS,STONE,FLOODS,POD_FENCES,STRIP_WALLS,BARRIERS,BANNERS,SITTERS,RUGS,LINERS,TERRACE,GATEWAY} from './pod-plan.mjs?v=148';
 import {box,line,dot,oval,shape,hash,seen,about,words,shade,tarmac,block,bricks,pane,shutter,fence,car,flood,signBoard,flag,unionFlag,chequers,hatch} from './east-kit.mjs?v=139';
 const TAU=Math.PI*2,ink='#191c22',cream='#f6f1e3';
 const coats=['#c14a3f','#3f6c9c','#5a8f63','#d99a3a','#6d5a8c','#38424c','#b9b3a4','#d8693f','#4f8f96','#8f4766','#2f3b57','#c7ad63'];
@@ -66,7 +66,7 @@ function chalet(c){const r=CHALET,{x,y,w,h}=r,f=y+62;box(c,x+6,y+8,w,h,'#1b242a3
  shape(c,[[x-9,f+5],[x-1,y],[x+w+1,y],[x+w+9,f+5]],'#5b3a24');c.save();c.beginPath();c.rect(x-9,y,w+18,67);c.clip();for(let v=y+7,k=0;v<f+3;v+=8,k++)for(let u=x-9+(k%2)*6;u<x+w+9;u+=12)box(c,u,v-5,11,7,k%2?'#7a4f30':'#6c452a',2);c.restore();line(c,x-8,f+5,x+w+8,f+5,'#d9b98a',3);
  pane(c,x+12,f+11,26,20,2,'#ffd98a','#4d2f1a');box(c,x+54,f+10,70,20,'#2c211a',1);box(c,x+50,f+29,78,6,'#c99a5f',1);for(let i=0;i<4;i++)box(c,x+59+i*16,f+24,11,4,'#a3512e',2);line(c,x+60,f+15,x+116,f+15,'#ffb347',1.4);
  box(c,x+20,y+8,118,24,'#2a2422',2);words(c,'CHALET GRILL',x+79,y+20,14,'#ffd98a',108);dot(c,x+142,f-2,15,'#4d2f1a');dot(c,x+142,f-2,12.5,'#e9c98f');words(c,'HOT',x+142,f-6,7,'#4d2f1a');words(c,'FOOD',x+142,f+3,7,'#a3382c');}
-function pizza(c){const {x,y,w,h}=PIZZA;box(c,x+6,y+8,w,h,'#1b242a38',3);box(c,x,y+16,w,h-16,'#5e1f26',3);box(c,x+3,y+19,w-6,34,'#7c2c34',2);box(c,x+16,y+56,96,24,'#241a1c',1);box(c,x+12,y+78,104,6,'#d9b98a',1);for(let i=0;i<4;i++){dot(c,x+30+i*22,y+74,6,'#e0a457');dot(c,x+30+i*22,y+74,4.6,'#f3cf6d');dot(c,x+28+i*22,y+73,1.3,'#b8342b');dot(c,x+33+i*22,y+75,1.3,'#b8342b');}
+export function pizza(c){const {x,y,w,h}=PIZZA;box(c,x+6,y+8,w,h,'#1b242a38',3);box(c,x,y+16,w,h-16,'#5e1f26',3);box(c,x+3,y+19,w-6,34,'#7c2c34',2);box(c,x+16,y+56,96,24,'#241a1c',1);box(c,x+12,y+78,104,6,'#d9b98a',1);for(let i=0;i<4;i++){dot(c,x+30+i*22,y+74,6,'#e0a457');dot(c,x+30+i*22,y+74,4.6,'#f3cf6d');dot(c,x+28+i*22,y+73,1.3,'#b8342b');dot(c,x+33+i*22,y+75,1.3,'#b8342b');}
  box(c,x+122,y+58,16,24,'#3e1419',1);box(c,x+146,y+54,22,30,cream,1);for(let i=0;i<5;i++)line(c,x+149,y+59+i*5,x+165,y+59+i*5,'#9a6a5a',1.2);for(const u of [24,150]){dot(c,x+u,y+h,8,'#23272c');dot(c,x+u,y+h,3.6,'#8b979f');}for(let u=x+16;u<x+112;u+=12)box(c,u,y+52,12,7,(u-x-16)/12%2?'#fff':'#c8322a',1);}
 function icecream(c){const {x,y,w,h}=ICECREAM;c.save();c.translate(x+w/2,y+h/2);box(c,-w/2+5,-h/2+7,w,h,'#1b242a40',8);for(const u of [-28,30])for(const s of [-1,1])box(c,u-9,s*h/2-4,18,8,'#23272c',2);box(c,-w/2,-h/2,w,h,'#a72720',9);box(c,-w/2+2,-h/2+2,w-4,h-6,'#d8382e',8);box(c,w/2-26,-h/2+6,12,h-14,'#2f3e4a',3);box(c,-w/2+10,-h/2+6,54,h-14,'#f4efe2',4);words(c,'ICES',-5,1,14,'#d8382e',34);shape(c,[[-36,2],[-28,2],[-32,14]],'#d9a05a');dot(c,-32,-1,5.2,'#fff7ea');dot(c,-30,-5,3,'#f6a9c0');box(c,-w/2+12,h/2-8,48,5,'#ffd98a',1);c.restore();}
 export function monster(c,m){c.save();c.translate(m.x,m.y);c.rotate(m.a);const dark=m.kind==='black';box(c,-46,-34,100,76,'#1b242a40',10);
@@ -76,7 +76,7 @@ export function monster(c,m){c.save();c.translate(m.x,m.y);c.rotate(m.a);const d
  const roof=dark?18:4;for(let k=0;k<6;k++){dot(c,roof,-13+k*5.2,2.9,dark?'#1e3f77':'#2c3038');dot(c,roof+.6,-13+k*5.2,2,dark?'#6fb1ff':'#ffe9a8');}for(const s of [-1,1])box(c,44,s*12-3,4,6,'#fff3c9',1);c.restore();}
 function village(c,a){
  if(!seen(VILLAGE,a,40))return;tarmac(c,{...VILLAGE,r:14},a,'#70757d');
- chalet(c);pizza(c);if(SHOW.van)icecream(c);for(const m of MONSTERS)monster(c,m);
+ chalet(c);if(SHOW.pizza)pizza(c);if(SHOW.van)icecream(c);for(const m of MONSTERS)monster(c,m);
  box(c,11640,3022,226,5,'#c9302a',1);for(let u=11640;u<=11868;u+=57)box(c,u-3,3012,6,17,'#5b676e',1);
  for(const t of TABLES)if(!BROKEN.has(t))table(c,t);
  for(const b of BINS)if(!BROKEN.has(b))bin(c,b);
@@ -181,6 +181,7 @@ function bannerPole(c,f,time){
  const at=t=>({x:f.x+f.s*f.h*.52*t**2.3,y:f.y-f.h*(t-.13*t**3)});oval(c,f.x+3,f.y+2,9,4,'#1b242a44');for(let k=0;k<8;k++){const p=at(.24+k*.1);flag(c,p.x-(42-k*2),p.y-2,42-k*2,24-k,time+k*.7,designs[(k*3+Math.round(f.x))%8]);}
  c.strokeStyle='#d9dde0';c.lineCap='round';for(let k=0;k<14;k++){const p=at(k/14),q=at((k+1)/14);c.lineWidth=4.6-k*.25;c.beginPath();c.moveTo(p.x,p.y);c.lineTo(q.x,q.y);c.stroke();}
 }
+export function pizzaSign(c){const p=PIZZA;box(c,p.x+8,p.y-34,p.w-16,38,'#d9b98a',2);box(c,p.x+11,p.y-31,p.w-22,32,'#5e1f26',1);words(c,'PIZZERIA',p.x+p.w/2,p.y-15,25,'#f4dfb8',p.w-34);}
 export function festoon(c,ax,ay,bx,by,sag,time,lit){c.strokeStyle='#2a2f35';c.lineWidth=1.4;c.beginPath();c.moveTo(ax,ay);c.quadraticCurveTo((ax+bx)/2,(ay+by)/2+sag*2,bx,by);c.stroke();const n=Math.round(Math.hypot(bx-ax,by-ay)/17);for(let i=1;i<n;i++){const t=i/n,x=(1-t)**2*ax+2*t*(1-t)*(ax+bx)/2+t*t*bx,y=(1-t)**2*ay+2*t*(1-t)*((ay+by)/2+sag*2)+t*t*by;dot(c,x,y+3,2.5,lit?'#ffe7a6':'#f3e3b4');if(lit){c.globalAlpha=.25;dot(c,x,y+3,6,'#ffcf72');c.globalAlpha=1;}}}
 const LINES=[[11286,2900,11424,3190,14],[11424,3190,11640,3010,16],[11126,3246,11286,3000,12],[11536,3190,11640,3010,8]];
 // The turbine: white tower, slow blades, the same angles for the shadow.
@@ -216,7 +217,7 @@ export function drawPodForeground(c,g,a,time){
  const b=BOARD;if(seen(b,a,60)){for(const u of [18,b.w-26])box(c,b.x+u,b.y-46,8,64,'#4a545d',1);box(c,b.x-4,b.y-84,b.w+8,80,'#2a3138',3);box(c,b.x,b.y-80,b.w,72,'#f8f6ef',2);logo(c,b.x+b.w/2,b.y-48,1.18);chequers(c,b.x,b.y-14,b.w,8,40,2);}
  if(seen({x:10600,y:1780,w:560,h:240},a,20))gantry(c,pod);
  if(seen({x:10560,y:4560,w:560,h:360},a,20))gallery(c,pod);
- if(seen(VILLAGE,a,260)){const p=PIZZA;box(c,p.x+8,p.y-34,p.w-16,38,'#d9b98a',2);box(c,p.x+11,p.y-31,p.w-22,32,'#5e1f26',1);words(c,'PIZZERIA',p.x+p.w/2,p.y-15,25,'#f4dfb8',p.w-34);for(const l of LINES)festoon(c,...l,t,lit);for(const f of FLAGPOLES)sceneryLayer(c,g.scenery,f,c=>bannerPole(c,f,t));}
+ if(seen(VILLAGE,a,260)){if(SHOW.pizza)pizzaSign(c);for(const l of LINES)festoon(c,...l,t,lit);for(const f of FLAGPOLES)sceneryLayer(c,g.scenery,f,c=>bannerPole(c,f,t));}
  if(seen({x:10300,y:5000,w:380,h:440},a,60)){gateway(c);sceneryLayer(c,g.scenery,EAST_SIGNS.pod,c=>signBoard(c,10316,5030,214,'SANTA POD RACEWAY','HOME OF BRITISH DRAG RACING',{face:'#1f3f8f',trim:'#e8e4d8',h:62,size:18}));}
  for(const f of FLOODS)if(about(f,a,60,150,60,20))sceneryLayer(c,g.scenery,f,c=>{flood(c,f);if(f.flag)flag(c,f.x+3,f.y-f.h-40,34,20,t,unionFlag),line(c,f.x,f.y-f.h,f.x,f.y-f.h-42,'#a8b4ba',2.4);});
  for(const p of pod.smoke){const k=Math.min(1,p.life*1.4)*.34;c.globalAlpha=k;dot(c,p.x,p.y,p.size*.62,'#eef1f2');c.globalAlpha=k*.6;dot(c,p.x+p.size*.2,p.y-p.size*.16,p.size,'#e4e8ea');}c.globalAlpha=1;

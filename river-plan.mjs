@@ -1,5 +1,5 @@
 // Everything a canoe needs to know about the River Nene.
-import {riverAt} from './east-plan.mjs?v=145';
+import {riverAt} from './east-plan.mjs?v=148';
 import {JETTY,NARROWBOATS} from './yards-plan.mjs?v=145';
 export const CANOE={l:86,w:25},PI=Math.PI;
 // Tied to the upstream side of the jetty, pointing at whatever is up there.

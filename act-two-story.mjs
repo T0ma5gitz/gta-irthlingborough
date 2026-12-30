@@ -2,49 +2,50 @@
 // first visit to HMP Nene View. It runs alongside Act 1's finished story, which
 // stays exactly as it was left; nothing in here changes an Act 1 mission.
 import {ARRIVAL} from './arrival.mjs?v=145';
-import {Canoe,HOP_IN} from './canoe.mjs?v=145';
-import {PodRings} from './pod-replay.mjs?v=145';
-import {stepCrew,crewVoices as bridgeVoices} from './bridge-crew.mjs?v=145';
-import {stepFans,fanVoices} from './jump-fans.mjs?v=145';
+import {Pizzeria,ORDER} from './pizza-job.mjs?v=148';
+import {Canoe,HOP_IN} from './canoe.mjs?v=148';
+import {PodRings} from './pod-replay.mjs?v=148';
+import {stepCrew,crewVoices as bridgeVoices} from './bridge-crew.mjs?v=148';
+import {stepFans,fanVoices} from './jump-fans.mjs?v=148';
 const crewVoices=()=>[...bridgeVoices(),...fanVoices()];
-import {CROSS,HOME} from './borough-layout.mjs?v=145';
-import {INTERIORS} from './interiors.mjs?v=145';
+import {CROSS,HOME} from './borough-layout.mjs?v=148';
+import {INTERIORS} from './interiors.mjs?v=148';
 import {ARMCHAIR_POSE,risePose} from './home-scene.mjs?v=145';
 import {Weather} from './weather.mjs?v=112';
 import {footRoute} from './foot-route.mjs?v=96';
 import {A2_LINES,BANTER,OVERHEARD,SKETCH,GATE_CALL} from './act-two-script.mjs?v=145';
-import {Company,MATES} from './company.mjs?v=146';
+import {Company,MATES} from './company.mjs?v=148';
 import {SIDE_DOOR,BOARD_SPOT,BOARD_START,BASE_ROOM,SHEET} from './base-room.mjs?v=125';
 import {BLANK,WRITTEN,TITLED,PLANNED} from './plan-board.mjs?v=131';
 import {PRISON_DOOR,PRISON,VISITOR_BAYS,PULL_UP,PRISON_INTERCOM} from './prison-plan.mjs?v=118';
 import {BOOTH,barCorridor} from './prison-rooms.mjs?v=145';
-import {onBridge,BRIDGE,bridgePoint} from './east-plan.mjs?v=145';
+import {onBridge,BRIDGE,bridgePoint} from './east-plan.mjs?v=148';
 import {LARRY_HOME} from './larry-script.mjs?v=145';
-import {Larry,LARRY,LARRY_GATE,larryReady} from './larry.mjs?v=145';
-import {COVER,PARKED,BLOCKADE,GATE_GAP,ROOM,boxNear} from './larry-plan.mjs?v=145';
-import {Isaac,isaacReady} from './isaac.mjs?v=145';
+import {Larry,LARRY,LARRY_GATE,larryReady} from './larry.mjs?v=148';
+import {COVER,PARKED,BLOCKADE,GATE_GAP,ROOM,boxNear} from './larry-plan.mjs?v=148';
+import {Isaac,isaacReady} from './isaac.mjs?v=148';
 import {ISAAC_HOME} from './isaac-script.mjs?v=123';
 import {DO_NOT_PULL,AT_GATE as POWER_GATE,LANDED} from './isaac-plan.mjs?v=122';
-import {Charlie,POD_DAY,POD_QUOTE,charlieReady} from './charlie.mjs?v=145';
-import {PRIZE,FEE} from './charlie-plan.mjs?v=145';
+import {Charlie,POD_DAY,POD_QUOTE,charlieReady} from './charlie.mjs?v=148';
+import {PRIZE,FEE} from './charlie-plan.mjs?v=148';
 import {CHARLIE_HOME} from './charlie-script.mjs?v=145';
-import {SHOW} from './pod-plan.mjs?v=142';
+import {SHOW} from './pod-plan.mjs?v=148';
 import {VENT_END} from './power-rooms.mjs?v=137';
-import {ROADWORKS} from './traffic.mjs?v=145';
-import {Finale,LUNCH} from './finale.mjs?v=146';
+import {ROADWORKS} from './traffic.mjs?v=148';
+import {Finale,LUNCH} from './finale.mjs?v=148';
 import {PIECES,FIN_SAYS} from './finale-script.mjs?v=130';
-import {BRIDGE_STATE} from './bridge-state.mjs?v=145';
+import {BRIDGE_STATE} from './bridge-state.mjs?v=148';
 import {BLACKOUT} from './blackout.mjs?v=127';
 import {cleanJobs,ODD_JOBS_TWO} from './odd-jobs-two.mjs?v=145';
-import {LarryJob,SadLarry,HappyLarry} from './larry-job.mjs?v=146';
-import {CraneJob,Scrapman} from './crane-job.mjs?v=145';
-import {Yard,Stall,yardOpen} from './crane-yard.mjs?v=145';
+import {LarryJob,SadLarry,HappyLarry} from './larry-job.mjs?v=148';
+import {CraneJob,Scrapman} from './crane-job.mjs?v=148';
+import {Yard,Stall,yardOpen} from './crane-yard.mjs?v=148';
 import {RIG} from './yards-plan.mjs?v=145';
 import {GiantJob,ModelTown} from './giant-job.mjs?v=145';
-import {Worth,WorthJob} from './worth-job.mjs?v=145';
+import {Worth,WorthJob} from './worth-job.mjs?v=148';
 import {CAB} from './crane-plan.mjs?v=145';
-import {ICECREAM} from './pod-plan.mjs?v=142';
-import {GATE as WORKS_GATE} from './larry-plan.mjs?v=145';
+import {ICECREAM} from './pod-plan.mjs?v=148';
+import {GATE as WORKS_GATE} from './larry-plan.mjs?v=148';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);},dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const LOOK='LOOK AT THE PLAN';
 export const VISITING_TIME='Visiting Time';
@@ -97,7 +98,7 @@ export class ActTwoStory{
   // A brother's own mission, while there is one. It answers for itself.
   const own=phase==='free'&&OWN[raw?.quest?.id];this.quest=own?new own.make(raw.quest):phase==='free'&&raw?.quest?.id==='finale'?new Finale(raw.quest):phase==='free'&&raw?.quest?.id==='larryjob'?new LarryJob(raw.quest):phase==='free'&&raw?.quest?.id==='cranejob'?new CraneJob(raw.quest):phase==='free'&&raw?.quest?.id==='giantjob'?new GiantJob():null;
   // Nene Works, for as long as anybody can still see the state of it.
-  this.site=null;this.sad=new SadLarry();this.happy=new HappyLarry();this.yard=null;this.scrap=new Scrapman();this.model=new ModelTown();this.worth=new Worth(this);this.canoe=new Canoe(this);this.pod=new PodRings(this);this.stall=null;this.selling=null;
+  this.site=null;this.sad=new SadLarry();this.happy=new HappyLarry();this.yard=null;this.scrap=new Scrapman();this.model=new ModelTown();this.worth=new Worth(this);this.canoe=new Canoe(this);this.pizzeria=new Pizzeria(this);this.pod=new PodRings(this);this.stall=null;this.selling=null;
   this.company=null;this.vehicles=[];this.actors=[];this.heli=null;this.hush=false;this.chorus=null;this.dust=[];this.gone=null;this.boardAt=null;this.line=null;this.booth=null;this.walkOff=null;this.glance=330;this.queued=false;this.marks={};this.arriveT=null;this.panT=null;
  }
  snapshot(){const s=this.state;return {phase:s.phase,said:{...s.said},passed:[...s.passed],...(s.oops?{oops:true}:{}),...(s.done?{done:true,beast:s.beast}:{}),...(ODD_JOBS_TWO.some(j=>s.jobs[j.id].found)?{jobs:cleanJobs(s.jobs)}:{}),...(this.quest&&!this.quest.unsaved?{quest:this.quest.snapshot()}:{})};}
@@ -155,7 +156,7 @@ export class ActTwoStory{
  enter(phase,g){
   this.state.phase=phase;this.state.elapsed=0;this.queued=false;this.chorus=null;this.line=null;this.marks={};this.begin(g);g.resetDrivingInputs?.(true);g.emit('save');g.emit('lockInput');
  }
- attach(g){Object.assign(SHOW,{wrecks:true,van:true});RIG.pose=RIG.load=RIG.pitArt=null;for(const v of [...g.vehicles,g.car])if(v)delete v.hoisted;this.scrapyard(g);delete g.player.kit;BLACKOUT.on=false;BLACKOUT.room=BLACKOUT.base=null;BRIDGE_STATE.phase=this.done?'patched':'whole';if(this.done)g.story.sting.state.grandmaArrested=false;this.begin(g,true);this.quest?.attach(g);this.sheet(g);this.roadworks(g);this.seal(g);}
+ attach(g){Object.assign(SHOW,{wrecks:true,van:true,pizza:true});RIG.pose=RIG.load=RIG.pitArt=null;for(const v of [...g.vehicles,g.car])if(v)delete v.hoisted;this.scrapyard(g);delete g.player.kit;BLACKOUT.on=false;BLACKOUT.room=BLACKOUT.base=null;BRIDGE_STATE.phase=this.done?'patched':'whole';if(this.done)g.story.sting.state.grandmaArrested=false;this.begin(g,true);this.quest?.attach(g);this.sheet(g);this.roadworks(g);this.seal(g);}
  // Nene Metals, from the morning after the derby onwards; and the pitch at
  // Santa Pod where the van used to be.
  scrapyard(g){
@@ -450,7 +451,7 @@ export class ActTwoStory{
   if(this.locked)return '';
   if((this.sad.near(g)||this.scrap.near(g)||this.worth.near(g))&&!g.family.arriving)return 'TALK';
   if(this.scrap.canUse(g))return 'USE THE CRANE';
-  if(this.canoe.near(g))return HOP_IN;{const l=this.pod.label(g);if(l)return l;}
+  if(this.pizzeria.near(g))return ORDER;if(this.canoe.near(g))return HOP_IN;{const l=this.pod.label(g);if(l)return l;}
   {const l=this.model.label(g);if(l)return l;}
   if(this.phase==='cave')return dist(g.player,LADDER)<88?'CLIMB THE LADDER':'';
   if(this.nearGarage(g))return 'GO INTO THE GARAGE';
@@ -465,7 +466,7 @@ export class ActTwoStory{
   const label=this.actionLabel(g);if(!label)return false;if(label==='TALK'&&this.worth.near(g))return this.worth.talk(g);if(label==='TALK'){const at=this.scrap.near(g)?this.scrap:this.sad;if(g.family.active===(at===this.sad?'lewis':'charlie')&&this.quest)this.dropQuest(g);return at.talk(g);}
   if(this.model.label(g)===label&&g.interior==='power-station')return this.model.act(g);
   if(label==='USE THE CRANE')return this.scrap.use(g);
-  if(label===HOP_IN)return this.canoe.board(g);if(this.pod.label(g)===label)return this.pod.act(g);
+  if(label===ORDER)return this.pizzeria.order(g);if(label===HOP_IN)return this.canoe.board(g);if(this.pod.label(g)===label)return this.pod.act(g);
   if(label==='CLIMB THE LADDER'){this.enter('climb',g);g.emit('a2Sound',{kind:'ladder'});return true;}
   if(label==='DROP DOWN'){this.inside(g,'power-station',{...LANDED,a:PI/2});g.emit('a2Sound',{kind:'landed'});g.emit('scene');g.emit('save');return true;}
   if(label===LOOK){this.looking=true;g.resetDrivingInputs?.(true);g.emit('a2Sound',{kind:'click',level:.5});return true;}
@@ -527,7 +528,7 @@ export class ActTwoStory{
  huddle(g,dt,lewis=spots.lewis){const r=g.family.records;this.walkTo(g,g.player,spots.charlie,120,dt,-PI/2);this.walkTo(g,r.isaac,spots.isaac,112,dt,-PI/2-.2);return this.walkTo(g,r.lewis,lewis,130,dt,PI/2+.2);}
  // Larry, wherever he has got to, and whatever is left of the yard.
  around(dt,g){
-  this.scrapyard(g);this.model.step(dt,g);this.worth.step(dt,g);this.canoe.step(dt,g);this.yard?.step(dt,g);this.stall?.step(dt,g);
+  this.scrapyard(g);this.model.step(dt,g);this.worth.step(dt,g);this.canoe.step(dt,g);this.pizzeria.step(dt);this.yard?.step(dt,g);this.stall?.step(dt,g);
   if(this.site){this.site.step(dt,g);if(this.site.over&&Math.hypot(g.mapActor.x-WORKS_GATE.x,g.mapActor.y-WORKS_GATE.y)>1700){this.site.leave(g);this.site=null;}}
   if(this.state.jobs.larry.done&&this.quest?.id!=='larryjob')this.happy.step(dt,g,this.site);else if(!this.duty)this.sad.step(dt,g);
  }

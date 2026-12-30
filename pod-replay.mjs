@@ -1,12 +1,12 @@
 // Santa Pod again, whenever he likes, in whatever he likes. Everything the winter
 // showdown did, with somebody else's name on the timing board if he is not careful.
-import {Charlie} from './charlie.mjs?v=145';
-import {Derby} from './charlie-derby.mjs?v=145';
-import {POD_DAY,LANE,GRID,DRIFT_START,LANE_SHUT,DriftScore,RivalDriver} from './charlie-plan.mjs?v=145';
-import {BOWL,SHOW} from './pod-plan.mjs?v=142';
-import {Crowd} from './pod-crowd.mjs?v=142';
-import {boxNear} from './larry-plan.mjs?v=145';
-import {RINGS,RING,RIVALS_FOR,engineFor,rivalPlan,PITCH_OF,DERBY_SPECS,BEAST_SPEC,DRIFT_TIME,canEnter} from './pod-replay-plan.mjs?v=145';
+import {Charlie} from './charlie.mjs?v=148';
+import {Derby} from './charlie-derby.mjs?v=148';
+import {POD_DAY,LANE,GRID,DRIFT_START,LANE_SHUT,DriftScore,RivalDriver} from './charlie-plan.mjs?v=148';
+import {BOWL,SHOW} from './pod-plan.mjs?v=148';
+import {Crowd} from './pod-crowd.mjs?v=148';
+import {boxNear} from './larry-plan.mjs?v=148';
+import {RINGS,RING,RIVALS_FOR,engineFor,rivalPlan,PITCH_OF,DERBY_SPECS,BEAST_SPEC,DRIFT_TIME,canEnter} from './pod-replay-plan.mjs?v=148';
 import {EVENT,TITLES,LINES,RIVALS,PEDALS} from './pod-replay-script.mjs?v=141';
 import {topOf,told} from './pod-scores.mjs?v=141';
 const PI=Math.PI,UP=-PI/2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),bikes=new Set(['bicycle','motocross']);

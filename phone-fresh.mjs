@@ -1,13 +1,13 @@
 // What is new in each phone app since Charlie last looked. The phone keeps a
 // short list of what he has already seen; opening an app compares the two.
-import {actTwoProgress} from './act-two.mjs?v=147';
-import {progressGroups,secondGroups} from './phone-pages.mjs?v=147';
-import {completionProgress} from './expansion-view.mjs?v=147';
-import {RACE_IDS} from './circuit.mjs?v=145';
+import {actTwoProgress} from './act-two.mjs?v=148';
+import {progressGroups,secondGroups} from './phone-pages.mjs?v=148';
+import {completionProgress} from './expansion-view.mjs?v=148';
+import {RACE_IDS} from './circuit.mjs?v=148';
 const unescape=s=>s.replace(/&(amp|lt|gt|quot|#39);/g,(_,k)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"}[k]));
 const lists={
  Progression:g=>[...secondGroups(g),...progressGroups(g)].flatMap(x=>x.page().map(h=>/data-mark="([^"]*)"/.exec(h)?.[1]).filter(Boolean).map(k=>x.id+':'+unescape(k))),
- Compendium:g=>[...g.compendium.seen],
+ Compendium:g=>[...g.compendium.known],
  Bag:g=>g.inventory.map(i=>i.id),
  iCar:g=>[...g.garage.owned],
  Records:g=>{const d=g.adventure.data;return [...RACE_IDS.filter(id=>d.records[id]).map(id=>id+'|'+d.records[id].seconds),...Object.entries(d.wheelieRecords||{}).filter(([,n])=>n>0).map(([id,n])=>'wheelie-'+id+'|'+n)];}

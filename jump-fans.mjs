@@ -2,7 +2,7 @@
 // since for somebody to be daft enough.
 import {box,dot,line} from './east-kit.mjs?v=139';
 import {STUNT} from './stunt-plan.mjs?v=142';
-import {crowdPose} from './crowd-hop.mjs?v=145';
+import {crowdPose} from './crowd-hop.mjs?v=148';
 const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const at=(id,u,v,color,more)=>({id,x:STUNT.x+u,y:STUNT.y+v,a:Math.PI/2,home:Math.PI/2+(u<0?-.45:.45),color,walk:0,lift:0,role:'fan',...more});
 export const FANS=[at('fan-phone',-92,-68,'#7a4fa3',{phone:true}),at('fan-chips',92,-68,'#c7913a',{chips:true})];

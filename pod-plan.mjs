@@ -31,7 +31,7 @@ export const FLAGPOLES=[[11606,3420,196,1],[11680,3424,236,1],[11760,3420,206,1]
 export const PAD=rect(11100,3560,770,1080);
 export const TYRES=[{x:11310,y:3900,r:44},{x:11660,y:3900,r:44},{x:11480,y:4270,r:34}];
 // What is in the bowl and the village while nobody has borrowed it.
-export const SHOW={wrecks:true,van:true},SHOWN={left:11240,top:1960,right:11730,bottom:2990};
+export const SHOW={wrecks:true,van:true,pizza:true},SHOWN={left:11240,top:1960,right:11730,bottom:2990};
 export const PAD_CARS=[0,1,2,3].map(i=>({x:11690+i*44,y:4430,a:-Math.PI/2+.05*(i%2),color:['#e9e7e1','#dcdcdc','#f2f0ea','#c9ccd0','#ecebe6'][i]}));
 export const CARPARK=rect(11100,4720,776,560);
 export const DRIFT_LANE=rect(11112,4600,110,740);

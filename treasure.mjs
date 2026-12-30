@@ -1,5 +1,5 @@
 import {SHOVEL,FRESH_RUBBLE,SKYLINE_CONTAINER,SKYLINE_SPAWN,REVEAL_SECONDS,questInventory,revealPose} from './treasure-plan.mjs?v=71';
-import {bodyContact} from './impact-physics.mjs?v=145';
+import {bodyContact} from './impact-physics.mjs?v=148';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 export class TreasureQuest {
  constructor(profile){this.profile=profile;this.stage=Number.isInteger(profile.treasureStage)?Math.max(0,Math.min(4,profile.treasureStage)):0;this.revealAge=this.stage===4?REVEAL_SECONDS:0;this.chainSound=false;this.panelSound=false;const p=profile.skylineRelease;this.releasePose=p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x-SKYLINE_SPAWN.x)<=56&&p.y>=5350&&p.y<=5490?{x:p.x,y:p.y,a:Math.PI/2}:{...SKYLINE_SPAWN};}

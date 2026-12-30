@@ -2,7 +2,7 @@
 // the lampposts and floodlights, the signs, and whatever people have left about.
 // People still walk round them. Cars do not.
 import {POWER_FLOODS} from './power-plan.mjs?v=122';
-import {FLOODS,FLAGPOLES,BINS,TABLES} from './pod-plan.mjs?v=142';
+import {FLOODS,FLAGPOLES,BINS,TABLES} from './pod-plan.mjs?v=148';
 import {PRISON_FLOODS,CRATES,CARTS,BENCHES,VISITOR_BAYS} from './prison-plan.mjs?v=118';
 import {STOP_FLOODS,SCRAP_FLOODS,BOAT_FLOODS,SCRAP} from './yards-plan.mjs?v=145';
 export const FARM_POLES=[[11160,5930],[11396,5922],[11640,5936],[11826,6012],[11738,6158],[11528,6162]].map(([x,y])=>({x,y}));

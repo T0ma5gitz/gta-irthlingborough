@@ -1,17 +1,17 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
 import {putAway} from './garage-store.mjs?v=145';
-import {Game} from './world.mjs?v=147';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=147';
+import {Game} from './world.mjs?v=148';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=148';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
-import {SPECIES} from './compendium.mjs?v=145';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=147';
+import {SPECIES} from './compendium.mjs?v=148';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=148';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
-import {WAYFINDING} from './wayfinding.mjs?v=145';
-import {CHIP_FAN} from './chips-easter-egg.mjs?v=145';
-import {VEHICLE_IDS} from './vehicles.mjs?v=145';
-import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=145';
-import {HOME} from './borough-layout.mjs?v=145';
+import {WAYFINDING} from './wayfinding.mjs?v=148';
+import {CHIP_FAN} from './chips-easter-egg.mjs?v=148';
+import {VEHICLE_IDS} from './vehicles.mjs?v=148';
+import {TRACK_ACCESS_VERSION} from './track-access.mjs?v=148';
+import {HOME} from './borough-layout.mjs?v=148';
 import {SIDE_DOOR} from './base-room.mjs?v=125';
 const POWER_ROAD={x:10262,y:1880,a:Math.PI*.7};
 // On the road by Ward Autos, a few yards short of the marker.
@@ -92,6 +92,9 @@ export const CHAPTERS=[
  {id:'finlunch',act:2,name:'Finale · Sunday lunch',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'lunch'}},
  {id:'fincredits',act:2,name:'Finale · Act 2 credits',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],quest:{id:'finale',phase:'credits'}},
  {id:'afterwards',act:2,name:'Act 2 finished, back at home',two:'free',as:'charlie',at:SIDE,done:[...ALL,'Grand Theft Grandma'],over:true},
+ {id:'pizza',act:2,name:'Wildlife · The pizzeria at Santa Pod',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:11376,y:3022,a:-Math.PI/2}},
+ {id:'geese',act:2,name:'Wildlife · The geese',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:8640,y:3790,a:Math.PI}},
+ {id:'cat',act:2,name:'Wildlife · The cat',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:11200,y:5980,a:-Math.PI/2}},
  {id:'canoe',act:2,name:'Easter egg · The canoe',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:8358,y:3985,a:-Math.PI/2}},
  {id:'podplay',act:2,name:'Santa Pod again · Before the finale',two:'free',as:'charlie',done:['A Day at the Pod'],at:{x:10855,y:5075,a:-Math.PI/2}},
  {id:'leap',act:2,name:'Tea bags · Lewis and the flattened cars',two:'free',as:'lewis',at:{x:11150,y:3484,a:0},done:[...ALL,'Grand Theft Grandma'],over:true,out:true},

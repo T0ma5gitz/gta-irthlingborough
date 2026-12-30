@@ -2,11 +2,11 @@
 // is room, in single file through a doorway, and in the car when he drives.
 // They live in the family's own records, so everything that draws them, hops
 // them or lets them speak carries on working.
-import {interiorBlocked,INTERIORS} from './interiors.mjs?v=145';
-import {withinVehicle} from './walk-clearance.mjs?v=145';
-import {freeDoor} from './vehicle-access.mjs?v=145';
+import {interiorBlocked,INTERIORS} from './interiors.mjs?v=148';
+import {withinVehicle} from './walk-clearance.mjs?v=148';
+import {freeDoor} from './vehicle-access.mjs?v=148';
 import {footRoute} from './foot-route.mjs?v=96';
-import {bodyShape} from './impact-physics.mjs?v=145';
+import {bodyShape} from './impact-physics.mjs?v=148';
 const PI=Math.PI,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),R=11;
 export const MATES=['lewis','isaac'];
 const SEATED=new Set(['rs3','clio','panda','traffic']);

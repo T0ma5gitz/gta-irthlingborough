@@ -1,7 +1,7 @@
 // Mission 5 only. Keep cinematic boss momentum separate from precise parking
 // and from the ordinary police/criminal pursuit controller.
-import {bodyClear,sweepClear,chooseRecovery,stepRecovery,headingError,clamp,distance} from './npc-driving.mjs?v=145';
-import {bodyContact} from './impact-physics.mjs?v=145';
+import {bodyClear,sweepClear,chooseRecovery,stepRecovery,headingError,clamp,distance} from './npc-driving.mjs?v=148';
+import {bodyContact} from './impact-physics.mjs?v=148';
 const bosses=new WeakMap();
 function nearest(loop,c){let best={score:Infinity,index:0};for(let i=0;i<loop.length;i++){const p=loop[i],next=loop[(i+1)%loop.length],a=Math.atan2(next.y-p.y,next.x-p.x),score=distance(c,p)+Math.abs(headingError(a,c.a))*45;if(score<best.score)best={score,index:i};}return best.index;}
 export function driveStingBoss(g,c,dt,loop,speed){

@@ -1,8 +1,8 @@
 // The two pictures the big night is remembered for: every light in
 // Irthlingborough going out, and one very large button.
-import {roads} from './terrain.mjs?v=145';
-import {BUILDINGS} from './borough-layout.mjs?v=145';
-import {PLACES} from './east-places.mjs?v=145';
+import {roads} from './terrain.mjs?v=148';
+import {BUILDINGS} from './borough-layout.mjs?v=148';
+import {PLACES} from './east-places.mjs?v=148';
 const TAU=Math.PI*2,W=12000,H=7200,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
 const rnd=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s);};
 const inside=(x,y,b,p=60)=>x>b.x-p&&x<b.x+b.w+p&&y>b.y-p&&y<b.y+b.h+p;

@@ -1,5 +1,5 @@
 // The Nene Bridge: whole, not there, or there again more or less.
-import {BRIDGE,bridgePoint,onBridge} from './east-plan.mjs?v=145';
+import {BRIDGE,bridgePoint,onBridge} from './east-plan.mjs?v=148';
 export const BRIDGE_STATE={phase:'whole'};
 // Between these the deck is gone. What was mended is one lane of planks.
 export const GAP={from:168,to:896},PLANKS={from:330,to:716,left:-63,right:13};
