@@ -1,6 +1,6 @@
 // Five other people's thumbs. One goes for the ball, one waits for the pass and
 // one stays at home, and they swap as the play moves on.
-import {FIELD,BALL_R,TOP,clamp,lerp,dot,len,sub,scale,add,unit,right,idle} from './sprocket-physics.mjs?v=158';
+import {FIELD,BALL_R,TOP,clamp,lerp,dot,len,sub,scale,add,unit,right,idle} from './sprocket-physics.mjs?v=159';
 export const LEVELS={
  rookie:{name:'Rookie',pace:1350,boost:0,aim:420,think:.34,leap:.25,high:210,flip:.2},
  pro:{name:'Pro',pace:1900,boost:.6,aim:210,think:.18,leap:.7,high:330,flip:.65},

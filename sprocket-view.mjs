@@ -1,6 +1,6 @@
 // Sprocket League: the picture. Plain WebGL, no libraries.
-import {FIELD,BALL_R,CAR,clamp,lerp,dot,len,unit,cross,sub,add,scale,right,nearest} from './sprocket-physics.mjs?v=158';
-import {TEAM,WHEELS,carShape,wheelShape,ballShape,orbShape,arenaShapes,frameShape} from './sprocket-meshes.mjs?v=158';
+import {FIELD,BALL_R,CAR,clamp,lerp,dot,len,unit,cross,sub,add,scale,right,nearest} from './sprocket-physics.mjs?v=159';
+import {TEAM,WHEELS,carShape,wheelShape,ballShape,orbShape,arenaShapes,frameShape} from './sprocket-meshes.mjs?v=159';
 const U=.01,HEAD='#version 300 es\nprecision highp float;\n';
 const LIGHT=`vec3 lit(vec3 c,vec3 n,vec3 p,vec3 eye,float shine){vec3 v=normalize(eye-p);float a=max(dot(n,normalize(vec3(.35,.25,.9))),0.),b=max(dot(n,normalize(vec3(-.5,-.4,.75))),0.);vec3 h=normalize(v+normalize(vec3(.35,.25,.9)));
  float s=pow(max(dot(n,h),0.),42.)*shine,r=pow(1.-max(dot(n,v),0.),3.);return c*(.34+.62*a+.3*b+.12*n.z)+vec3(1.,.97,.9)*s+vec3(.35,.5,.8)*r*shine*.55;}
@@ -31,7 +31,7 @@ const SHADERS={
   else if(kind==5){c=side(p.y)*.35+vec3(.02);float w=step(.5,fract(u/14.));c=mix(c,side(p.y)*(1.1+.3*sin(u_t*2.+u)),w*step(.25,fract(p.z*.3)));}
   else{vec2 q=vec2(u*1.5,p.z*1.9),id=floor(q);float h=hash(id),bob=.22*abs(sin(u_t*(3.+h*4.)*(1.+u_cheer)+h*40.))*(.25+u_cheer);vec2 f=fract(q)-vec2(.5,.42+bob);float body=1.-smoothstep(.26,.34,length(f*vec2(1.,.8)));vec3 t=hash(id+7.)>.35?side(p.y):vec3(hash(id+1.),hash(id+2.),hash(id+3.));c=mix(vec3(.02,.025,.05),t*(.2+.45*h),body*step(.12,h));float fl=step(.9985-.004*u_cheer,hash(id+floor(u_t*5.)));c+=fl*vec3(.9);c*=exp(-max(0.,far-60.)*.006);}
   c+=u_fc*u_flash*exp(-far*.01)*.6;if(kind<2)c=haze(c,far);o=vec4(c,alpha);}`],
- spark:[`in vec3 a_p;in vec4 a_c;in float a_s;uniform mat4 u_vp;uniform float u_h;out vec4 c;void main(){c=a_c;gl_Position=u_vp*vec4(a_p,1.);gl_PointSize=clamp(a_s*u_h/gl_Position.w,1.,320.);}`,
+ spark:[`in vec3 a_p;in vec4 a_c;in float a_s;uniform mat4 u_vp;uniform float u_h;out vec4 c;void main(){c=a_c;gl_Position=u_vp*vec4(a_p,1.);float w=max(gl_Position.w-a_s*.6,.2);if(gl_Position.w>.2)gl_Position.z=(1.000924-.240111/w)*gl_Position.w;gl_PointSize=clamp(a_s*u_h/gl_Position.w,1.,320.);}`,
   `in vec4 c;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-d);o=vec4(c.rgb*a*a*c.a,a*a*c.a*.35);}`],
  mark:[`in vec3 a_p;in vec2 a_q;in vec4 a_c;uniform mat4 u_vp;out vec2 q;out vec4 c;void main(){q=a_q;c=a_c;gl_Position=u_vp*vec4(a_p,1.);}`,
   `in vec2 q;in vec4 c;out vec4 o;void main(){float d=length(q),a=c.a<0.?smoothstep(.78,.84,d)*(1.-smoothstep(.93,1.,d))*-c.a:(1.-smoothstep(.35,1.,d))*c.a;o=vec4(c.rgb,a);}`]

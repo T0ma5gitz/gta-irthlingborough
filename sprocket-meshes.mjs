@@ -1,6 +1,6 @@
 // Sprocket League: every solid shape, built from a few numbers when the app
 // opens. A vertex is place, facing, colour and glow.
-import {FIELD,clamp,lerp,unit,cross,sub} from './sprocket-physics.mjs?v=158';
+import {FIELD,clamp,lerp,unit,cross,sub} from './sprocket-physics.mjs?v=159';
 const PI=Math.PI,G=FIELD.goal,R=FIELD.ramp;
 export const TEAM=[[.1,.42,1],[1,.46,.06]];
 class Shape{
