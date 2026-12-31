@@ -1,6 +1,7 @@
 import {stored} from './garage-store.mjs?v=151';
 import {portraitOf} from './brother-look.mjs?v=131';
 import {SnakeApp} from './snake.mjs?v=98';
+import {SprocketApp} from './sprocket-app.mjs?v=157';
 import {cameras,setCamera} from './phone-preferences.mjs?v=98';
 import {inventoryPicture} from './inventory.mjs?v=151';
 import {animalPicture,ALL_SPECIES} from './compendium.mjs?v=148';
@@ -30,6 +31,7 @@ const icons={
  Compendium:['#578558','<g fill="currentColor" stroke="none"><ellipse cx="6" cy="13" rx="3" ry="4"/><ellipse cx="12" cy="8" rx="3" ry="4"/><ellipse cx="20" cy="8" rx="3" ry="4"/><ellipse cx="26" cy="13" rx="3" ry="4"/><path d="M8 22q8-16 16 0 2 6-6 4l-3-1-4 1q-6 1-3-4Z"/></g>'],
  Photos:['#fff',['#fa445d','#ff9026','#ffce24','#7dc740','#00bca8','#2589fa','#895bea','#df5abc'].map((colour,i)=>
   '<ellipse cx="16" cy="8.3" rx="4" ry="7" transform="rotate('+i*45+' 16 16)" fill="'+colour+'" fill-opacity=".83" stroke="none"/>').join('')],
+ 'Sprocket League':['#1a63ff','<g stroke="none"><path fill="#0b1228" d="M26.3 13.4 29.2 13.9 29.2 18.1 26.3 18.6 25.1 21.5 26.8 23.9 23.9 26.8 21.5 25.1 18.6 26.3 18.1 29.2 13.9 29.2 13.4 26.3 10.5 25.1 8.1 26.8 5.2 23.9 6.9 21.5 5.7 18.6 2.8 18.1 2.8 13.9 5.7 13.4 6.9 10.5 5.2 8.1 8.1 5.2 10.5 6.9 13.4 5.7 13.9 2.8 18.1 2.8 18.6 5.7 21.5 6.9 23.9 5.2 26.8 8.1 25.1 10.5z"/><circle cx="16" cy="16" r="8.7" fill="#eef3ff"/><path fill="#0b1228" d="M16 11.9l3.9 2.8-1.5 4.6h-4.8l-1.5-4.6zM16 7.3l2.4.4L16 9.3l-2.4-1.6zM23.4 11.8l1.1 2.3-1.9 1.1-.6-2.7zM8.6 11.8L10 12.5l-.6 2.7-1.9-1.1zM20.6 23.3l-2.4 1-.2-2.2 2.6-.9zM11.4 23.3l2.4 1 .2-2.2-2.6-.9z"/></g>'],
  Snake:['#acc578','<g fill="#223421" stroke="none" shape-rendering="crispEdges"><path d="M2 23h18v-5H6V5h14v5H11v3h14v15H2z"/><path d="M18 4h8v7h-8zM27 6h4v2h-4zM2 18h3v3H2z"/><path fill="#cee590" d="M23 5h2v2h-2zM11 5h1v5h-1zM6 10h5v1H6zM13 13h1v5h-1zM19 13h1v5h-1zM20 20h5v1h-5zM14 23h1v5h-1zM8 23h1v5H8z"/></g>'],
  Records:['#c98a3c','<path fill="currentColor" stroke="none" d="M9 5h14v8a7 7 0 0 1-14 0zM14.5 19h3v5h-3zM10 24h12v3H10z"/><path d="M9 8H4c0 5 2 7 6 7m13-7h5c0 5-2 7-6 7"/>'],
  Progression:['#5661a3','<path d="M5 25h22M8 21v-6m8 6V9m8 12V5" stroke-width="4"/>']
@@ -97,6 +99,7 @@ export class Handset{
   const g=this.api.game(),lead=this.api.guide();
   // Shown round once: one app to press, and nothing else does anything yet.
   if(lead&&key!==lead)return;
+  if((key==='close'||key==='Home')&&this.snake?.leave?.())return;
   if(key==='close'){
    if(this.panel.dataset.app==='Home')this.close();
    else this.view(this.back);return;
@@ -151,9 +154,10 @@ export class Handset{
    const news=this.api.news(),now=this.api.now(),dock=['iMessage','Maps','iCar','Settings'];
    const lead=this.api.guide(),app=n=>'<button data-go="'+n+'"'+(lead?n===lead?' data-guide':' class="hs-later"':'')+'>'+glyph(n)+(news[n]?'<em aria-label="'+news[n]+' new">'+news[n]+'</em>':'')+'<span>'+n+'</span></button>';
    s.innerHTML='<button class="hs-now" data-go="Progression"><small>'+safe(now.tag)+'</small><strong>'+safe(now.title)+'</strong></button><div class="hs-grid">'+
-    ['Photos','Bag','Compendium','Records','Progression','Snake'].map(app).join('')+'</div><div class="hs-grid hs-dock">'+dock.map(app).join('')+'</div>';
+    ['Photos','Bag','Compendium','Records','Progression','Snake','Sprocket League'].map(app).join('')+'</div><div class="hs-grid hs-dock">'+dock.map(app).join('')+'</div>';
    return;
   }
+  if(app==='Sprocket League'){this.snake=new SprocketApp(s,this.api.football());return;}
   if(app==='Snake'){this.snake=new SnakeApp(s,this.api.sound);return;}
   if(app==='Progression'){s.innerHTML=progressionPage(g,detail,this.fresh);return;}
   if(app==='Records'){s.innerHTML=recordsPage(g);const c=s.querySelector('canvas');this.api.picture(c,c.dataset.ride);return;}
