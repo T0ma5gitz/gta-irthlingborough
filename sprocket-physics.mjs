@@ -108,7 +108,7 @@ function drive(c,q,dt,press,emit){
  const n=c.n,r=right(c);let vf=dot(c.v,c.f),vs=dot(c.v,r);
  const gas=c.lit?1:q.gas,speed=Math.abs(vf);
  if(gas){if(vf*gas<-1)vf+=Math.sign(gas)*Math.min(3500*dt,speed+1);else if(!c.lit||speed<1410)vf+=gas*pull(speed)*dt;}
- else vf-=Math.sign(vf)*Math.min(525*dt,speed);
+ else vf-=Math.sign(vf)*Math.min((q.lift||525)*dt,speed);
  const slide=q.slide&&speed>120;vs*=Math.exp(-(slide?1.5:13)*dt);
  const want=q.x*(slide?Math.sign(vf)*Math.min(4.1,1.4+speed*.0021):bend(speed)*vf);
  c.yaw+=(want-c.yaw)*Math.min(1,dt*(slide?7:18));
@@ -145,9 +145,9 @@ function fly(c,q,dt,press,emit){
   const w=add(scale(r,f.axis[0]*9.4),c.f,f.axis[1]*9.4);
   if(f.t>=.668){c.flip=null;c.w=[0,0,0];}else c.w=w;
  }else{
-  const x=q.slide?0:q.x,roll=q.slide?q.x:0,y=-q.y;
+  const x=q.slide?0:q.yaw??q.x,roll=q.slide?q.x:q.roll??0,y=-q.y;
   let wp=dot(c.w,r),wy=-dot(c.w,c.u),wr=dot(c.w,c.f);
-  wp+=(12.5*y-2.8*(1-Math.abs(y))*wp)*dt;wy+=(9.1*x-1.9*(1-Math.abs(x))*wy)*dt;wr+=(38*roll-4.5*wr)*dt;
+  wp+=(12.5*y-(q.steady?8:2.8)*(1-Math.abs(y))*wp)*dt;wy+=(9.1*x-(q.steady?7:1.9)*(1-Math.abs(x))*wy)*dt;wr+=(38*roll-4.5*wr)*dt;
   c.w=add(add(scale(r,wp),c.u,-wy),c.f,wr);const l=len(c.w);if(l>5.5)c.w=scale(c.w,5.5/l);
   // Hands off on the way down: it comes round to land on its wheels.
   if(!q.x&&!q.y&&!c.lit&&c.v[2]<120&&c.air>.25){const g=nearest(c.p);if(g.d<900){const a=cross(c.u,g.n);if(dot(c.u,g.n)<-.95)add(a,c.f,.4);c.w=scale(c.w,Math.exp(-3*dt));add(c.w,a,14*dt);}}

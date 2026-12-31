@@ -1,6 +1,6 @@
 // Sprocket League: the picture. Plain WebGL, no libraries.
-import {FIELD,BALL_R,CAR,clamp,lerp,dot,len,unit,cross,sub,add,scale,right,nearest} from './sprocket-physics.mjs?v=157';
-import {TEAM,WHEELS,carShape,wheelShape,ballShape,orbShape,arenaShapes,frameShape} from './sprocket-meshes.mjs?v=157';
+import {FIELD,BALL_R,CAR,clamp,lerp,dot,len,unit,cross,sub,add,scale,right,nearest} from './sprocket-physics.mjs?v=158';
+import {TEAM,WHEELS,carShape,wheelShape,ballShape,orbShape,arenaShapes,frameShape} from './sprocket-meshes.mjs?v=158';
 const U=.01,HEAD='#version 300 es\nprecision highp float;\n';
 const LIGHT=`vec3 lit(vec3 c,vec3 n,vec3 p,vec3 eye,float shine){vec3 v=normalize(eye-p);float a=max(dot(n,normalize(vec3(.35,.25,.9))),0.),b=max(dot(n,normalize(vec3(-.5,-.4,.75))),0.);vec3 h=normalize(v+normalize(vec3(.35,.25,.9)));
  float s=pow(max(dot(n,h),0.),42.)*shine,r=pow(1.-max(dot(n,v),0.),3.);return c*(.34+.62*a+.3*b+.12*n.z)+vec3(1.,.97,.9)*s+vec3(.35,.5,.8)*r*shine*.55;}

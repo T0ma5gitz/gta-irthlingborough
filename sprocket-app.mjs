@@ -1,9 +1,9 @@
 // Sprocket League: the app itself. Menus, thumbs, scoreboard and the frame loop.
-import {clamp,idle} from './sprocket-physics.mjs?v=157';
-import {Match} from './sprocket-match.mjs?v=157';
-import {LEVELS} from './sprocket-bots.mjs?v=157';
-import {View} from './sprocket-view.mjs?v=157';
-import {Noise} from './sprocket-sound.mjs?v=157';
+import {clamp,idle,len} from './sprocket-physics.mjs?v=158';
+import {Match} from './sprocket-match.mjs?v=158';
+import {LEVELS} from './sprocket-bots.mjs?v=158';
+import {View} from './sprocket-view.mjs?v=158';
+import {Noise} from './sprocket-sound.mjs?v=158';
 const KEY='ward-irth-sprocket-v1';
 const read=()=>{try{return {level:'rookie',minutes:5,won:0,lost:0,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch{return {level:'rookie',minutes:5,won:0,lost:0};}};
 const time=s=>{const n=Math.max(0,Math.ceil(s));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};
@@ -12,13 +12,13 @@ const KEYS={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',Arro
 const pick=(name,list,on)=>'<div class="sl-pick" role="group" aria-label="'+name+'">'+list.map(([v,t])=>'<button type="button" data-'+name+'="'+v+'" aria-pressed="'+(String(v)===String(on))+'">'+t+'</button>').join('')+'</div>';
 export class SprocketApp{
  constructor(host,{sound,names,touch,mixer}){
-  this.host=host;this.tap=sound;this.names=names;this.touch=touch;this.mixer=mixer;this.data=read();this.keys=new Set();this.stick=null;this.held={};this.slow=0;this.labels=[];
+  this.host=host;this.tap=sound;this.names=names;this.touch=touch;this.mixer=mixer;this.data=read();this.keys=new Set();this.stick=null;this.fingers=new Map();this.slow=0;this.labels=[];
   host.innerHTML='<div class="sl"><canvas class="sl-view" role="img" aria-label="Sprocket League"></canvas><div class="sl-tags" aria-hidden="true"></div>'+
    '<div class="sl-score" hidden><b class="sl-blue">0</b><time>5:00</time><b class="sl-orange">0</b></div><div class="sl-chat" aria-live="polite"></div><div class="sl-award" aria-live="polite"></div><div class="sl-shout" aria-live="assertive"></div>'+
-   '<div class="sl-pads" hidden><div class="sl-zone"><div class="sl-stick"><i></i></div></div><div class="sl-key sl-slide" data-hold="slide"><span>DRIFT</span></div><div class="sl-key sl-jump" data-hold="jump"><span>JUMP</span></div>'+
-   '<div class="sl-key sl-boost" data-hold="boost"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><circle class="sl-tank" cx="50" cy="50" r="45" pathLength="100"/></svg><strong>34</strong><span>BOOST</span></div></div><div class="sl-menu"></div></div>';
+   '<div class="sl-pads" hidden><div class="sl-zone"><div class="sl-stick"><i></i></div></div><div class="sl-key sl-jump" data-hold="jump"><span>JUMP</span></div>'+
+   '<div class="sl-key sl-go-key" data-hold="go"><span>GO</span></div><div class="sl-key sl-boost" data-hold="boost"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45"/><circle class="sl-tank" cx="50" cy="50" r="45" pathLength="100"/></svg><strong>34</strong><span>BOOST</span></div></div><div class="sl-menu"></div></div>';
   const q=s=>host.querySelector(s);this.root=q('.sl');this.root.app=this;this.canvas=q('canvas');this.menu=q('.sl-menu');this.board=q('.sl-score');this.pads=q('.sl-pads');this.shout=q('.sl-shout');this.chat=q('.sl-chat');this.awards=q('.sl-award');this.tags=q('.sl-tags');
-  this.parts={blue:q('.sl-blue'),orange:q('.sl-orange'),clock:q('.sl-score time'),tank:q('.sl-tank'),left:q('.sl-boost strong'),slide:q('.sl-slide span'),knob:q('.sl-stick i'),base:q('.sl-stick'),zone:q('.sl-zone')};
+  this.parts={blue:q('.sl-blue'),orange:q('.sl-orange'),clock:q('.sl-score time'),tank:q('.sl-tank'),left:q('.sl-boost strong'),knob:q('.sl-stick i'),base:q('.sl-stick'),zone:q('.sl-zone')};
   this.input();this.canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(this.match&&this.mode==='play')this.pause();});this.canvas.addEventListener('webglcontextrestored',()=>this.make());
   this.hide=()=>{if(document.hidden)this.pause();};document.addEventListener('visibilitychange',this.hide);this.blur=()=>{this.letGo();this.pause();};window.addEventListener('blur',this.blur);
   if(this.make()){this.noise=new Noise(()=>this.mixer?.());this.title();}
@@ -37,8 +37,8 @@ export class SprocketApp{
  help(){
   const t=this.touch(),k=(a,b)=>'<li><b>'+a+'</b> '+b+'</li>';
   this.menu.innerHTML='<div class="sl-card sl-help"><h2>How to play</h2><ul>'+(t?
-   k('Stick','Steer and drive. Pull down to brake or reverse.')+k('BOOST','Rocket power, while the tank lasts. Collect orange orbs to refill it.')+k('JUMP','Tap to jump. Tap again with the stick held over to flip that way.')+k('In the air','The stick points the car. Hold ROLL to barrel roll. Boost to fly.')+k('DRIFT','Hold on the ground for tight turns.')+k('Tip','Turn your phone sideways for a wider view.'):
-   k('WASD / arrows','Drive on the ground, point the car in the air.')+k('Shift','Boost, while the tank lasts. Collect orange orbs to refill it.')+k('Space','Jump. Press again with a direction to flip that way.')+k('Q or E','Drift on the ground, roll in the air.')+k('Esc','Pause.'))+
+   k('GO','Hold it to drive. Let go to slow down.')+k('Stick','Steers left and right on the ground. In the air it tilts the car any way you push it.')+k('JUMP','Tap to jump. Tap again with the stick pushed over to flip that way.')+k('BOOST','Rocket power, while the tank lasts. Collect orange orbs to refill it.')+k('Flying','Jump, pull the stick back to lift the nose, then boost.')+k('Tip','Turn your phone sideways for a wider view.'):
+   k('WASD / arrows','Drive on the ground, tilt the car in the air.')+k('Shift','Boost, while the tank lasts. Collect orange orbs to refill it.')+k('Space','Jump. Press again with a direction to flip that way.')+k('Q or E','Drift.')+k('Esc','Pause.'))+
    '</ul><button type="button" class="sl-go" data-act="back">GOT IT</button></div>';
  }
  play(){
@@ -71,9 +71,12 @@ export class SprocketApp{
   const p=this.parts,zone=p.zone;
   zone.addEventListener('pointerdown',e=>{e.preventDefault();if(this.stick)return;const r=zone.getBoundingClientRect(),R=this.reach();this.stick={id:e.pointerId,x:clamp(e.clientX-r.left,R,Math.max(R,r.width-R*.6)),y:clamp(e.clientY-r.top,R*.6,Math.max(R,r.height-R*.9)),dx:0,dy:0};this.grab(zone,e);this.move(e);});
   zone.addEventListener('pointermove',e=>this.move(e));for(const k of ['pointerup','pointercancel','lostpointercapture'])zone.addEventListener(k,e=>{if(this.stick?.id===e.pointerId){this.stick=null;this.paintStick();}});
-  for(const b of this.pads.querySelectorAll('[data-hold]')){
-   const k=b.dataset.hold;b.addEventListener('pointerdown',e=>{e.preventDefault();this.held[k]=e.pointerId;if(k==='jump')this.hop();b.classList.add('sl-on');this.grab(b,e);});
-   for(const x of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(x,e=>{if(this.held[k]===e.pointerId){this.held[k]=null;b.classList.remove('sl-on');}});
+  // One thumb can slide from GO to BOOST or JUMP and back without lifting off.
+  const keys=[...this.pads.querySelectorAll('[data-hold]')],put=(id,b)=>{const k=b.dataset.hold;if(this.fingers.get(id)===k)return;this.fingers.set(id,k);if(k==='jump')this.hop();light();},light=()=>{const on=[...this.fingers.values()];for(const b of keys)b.classList.toggle('sl-on',on.includes(b.dataset.hold));};
+  for(const b of keys){
+   b.addEventListener('pointerdown',e=>{e.preventDefault();this.grab(b,e);put(e.pointerId,b);});
+   b.addEventListener('pointermove',e=>{if(!this.fingers.has(e.pointerId))return;for(const n of keys){const r=n.getBoundingClientRect();if(Math.hypot(e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)<r.width/2){put(e.pointerId,n);break;}}});
+   for(const x of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(x,e=>{if(this.fingers.delete(e.pointerId))light();});
   }
   this.canvas.addEventListener('pointerdown',()=>this.match?.skip());this.pads.addEventListener('pointerdown',()=>{if(this.match?.phase==='replay')this.match.skip();});
  }
@@ -83,7 +86,7 @@ export class SprocketApp{
   const s=this.stick;if(!s||s.id!==e.pointerId)return;const r=this.parts.zone.getBoundingClientRect(),R=this.reach()*.82;let x=e.clientX-r.left-s.x,y=e.clientY-r.top-s.y;const l=Math.hypot(x,y);if(l>R){x*=R/l;y*=R/l;}s.dx=x/R;s.dy=-y/R;this.paintStick();
  }
  paintStick(){const s=this.stick,{base,knob}=this.parts,R=this.reach()*.82;base.classList.toggle('sl-on',!!s);base.style.left=s?s.x+'px':'';base.style.top=s?s.y+'px':'';knob.style.transform=s?'translate('+s.dx*R+'px,'+-s.dy*R+'px)':'';}
- letGo(){this.keys.clear();this.stick=null;this.held={};this.paintStick();for(const b of this.pads.querySelectorAll('.sl-on'))b.classList.remove('sl-on');}
+ letGo(){this.keys.clear();this.stick=null;this.fingers.clear();this.backing=this.pinned=0;this.paintStick();for(const b of this.pads.querySelectorAll('.sl-on'))b.classList.remove('sl-on');}
  key(e){
   if(e.metaKey||e.ctrlKey&&e.code!=='ControlLeft'||e.altKey)return false;
   if(e.code==='Escape'||e.code==='KeyI'){if(this.leave()){e.preventDefault();return true;}return false;}
@@ -95,13 +98,18 @@ export class SprocketApp{
  hop(){this.latch=true;if(this.match)this.match.me.down=false;}
  release(e){this.keys.delete(e.code);}
  read(){
-  const q=idle(),on=k=>[...this.keys].some(c=>KEYS[c]===k),s=this.stick,c=this.match.me;
-  if(s){
-   const l=Math.hypot(s.dx,s.dy),ease=v=>Math.sign(v)*Math.pow(clamp((Math.abs(v)-.1)/.9),1.25);q.x=ease(s.dx);q.y=ease(s.dy);
-   // Pull back for the brakes; any other way is the throttle.
-   q.gas=l<.22?0:s.dy<-.55?-clamp(l*1.2):clamp(l*1.35);if(!c.ground){q.x=clamp(q.x*1.1,-1,1);}
-  }else{q.x=Number(on('right'))-Number(on('left'));q.y=Number(on('up'))-Number(on('down'));q.gas=q.y;}
-  q.jump=!!this.latch||this.held.jump!=null||on('jump');q.boost=this.held.boost!=null||on('boost');q.slide=this.held.slide!=null||on('slide');return q;
+  const q=idle(),on=k=>[...this.keys].some(c=>KEYS[c]===k),s=this.stick,c=this.match.me,held=k=>[...this.fingers.values()].includes(k),ease=(v,dead)=>Math.sign(v)*Math.pow(clamp((Math.abs(v)-dead)/(1-dead)),1.25);
+  q.jump=!!this.latch||held('jump')||on('jump');q.boost=held('boost')||on('boost');q.slide=c.ground&&on('slide');
+  q.x=s?ease(s.dx,.1):Number(on('right'))-Number(on('left'));const y=s?ease(s.dy,.2):Number(on('up'))-Number(on('down'));
+  if(!c.ground){// In the air the stick tilts the car: forwards, back, or over to either side.
+   q.y=y;q.roll=q.x*.5;q.yaw=q.x*.45;q.steady=true;this.pinned=0;return q;
+  }
+  // On the ground it only steers. GO drives; let go of it and the car slows.
+  const go=held('go')||q.boost;q.gas=go?1:s||this.touch()?0:y;q.lift=1200;
+  // Nose against something with GO held down: it backs itself out.
+  if(this.backing>0){this.backing-=1/60;q.gas=-1;q.boost=false;return q;}
+  this.pinned=go&&this.match.phase==='play'&&len(c.v)<60?(this.pinned||0)+1/60:0;if(this.pinned>.7){this.pinned=0;this.backing=.6;}
+  return q;
  }
  // ---- What the match says ------------------------------------------------
  scenery(kind,d){if(kind==='goal')this.view.explode(d.at,d.team);}
@@ -150,7 +158,7 @@ export class SprocketApp{
  paint(m,w,seen){
   this.root.dataset.phase=m.phase;
   const p=this.parts,set=(n,t)=>{if(n.textContent!==t)n.textContent=t;};set(p.blue,String(m.score[0]));set(p.orange,String(m.score[1]));set(p.clock,m.overtime?'+'+time(m.extra):time(m.clock));p.clock.classList.toggle('sl-late',m.overtime||m.clock<=30);
-  const b=Math.round(m.me.boost);set(p.left,String(b));p.tank.style.strokeDashoffset=String(100-m.me.boost);set(p.slide,m.me.ground?'DRIFT':'ROLL');
+  const b=Math.round(m.me.boost);set(p.left,String(b));p.tank.style.strokeDashoffset=String(100-m.me.boost);
   if(this.clock>this.until&&this.shout.firstChild)this.shout.replaceChildren();
   this.say=this.say.filter(s=>{if(s.at>this.clock)return true;const n=document.createElement('p');n.className=s.car.team?'sl-o':'sl-b';n.innerHTML='<b>'+esc(s.car.name)+'</b> '+esc(s.text);this.chat.append(n);while(this.chat.children.length>3)this.chat.firstChild.remove();this.gone.push({n,at:this.clock+3.4});return false;});
   this.gone=this.gone.filter(g=>g.at>this.clock||(g.n.remove(),false));

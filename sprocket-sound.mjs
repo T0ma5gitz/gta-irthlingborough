@@ -1,5 +1,5 @@
 // Sprocket League: everything you can hear, made on the game's own mixer.
-import {clamp,len} from './sprocket-physics.mjs?v=157';
+import {clamp,len} from './sprocket-physics.mjs?v=158';
 export class Noise{
  constructor(source){
   this.source=source;const a=source?.();if(!a?.ctx||!a.sfx)return;this.ctx=a.ctx;this.out=this.ctx.createGain();this.out.gain.value=.75;this.out.connect(a.sfx);

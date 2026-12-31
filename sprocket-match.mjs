@@ -1,6 +1,6 @@
 // Sprocket League: the rules. Kick-offs, the clock, goals, replays, sudden death.
-import * as P from './sprocket-physics.mjs?v=157';
-import {Bots} from './sprocket-bots.mjs?v=157';
+import * as P from './sprocket-physics.mjs?v=158';
+import {Bots} from './sprocket-bots.mjs?v=158';
 const {add,sub,len,unit,scale,dot,clamp,STEP}=P;
 const SPOTS=[[-2048,-2560,Math.PI/4],[2048,-2560,Math.PI*3/4],[-256,-3840,Math.PI/2],[256,-3840,Math.PI/2],[0,-4608,Math.PI/2]];
 const BACK=[[-2304,-4608],[-2688,-4608],[2304,-4608],[2688,-4608]];
