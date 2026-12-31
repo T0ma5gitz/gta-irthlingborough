@@ -4,7 +4,7 @@ import {Match,RIVALS} from './sprocket-match.mjs?v=159';
 import {LEVELS} from './sprocket-bots.mjs?v=159';
 import {View} from './sprocket-view.mjs?v=159';
 import {Noise} from './sprocket-sound.mjs?v=159';
-import {Music,ANTHEMS} from './sprocket-music.mjs?v=159';
+import {Music} from './sprocket-music.mjs?v=159';
 const KEY='ward-irth-sprocket-v1';
 const read=()=>{try{return {level:'rookie',minutes:5,won:0,lost:0,...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch{return {level:'rookie',minutes:5,won:0,lost:0};}};
 const time=s=>{const n=Math.max(0,Math.ceil(s));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');};
@@ -54,7 +54,7 @@ export class SprocketApp{
  finish(){
   const m=this.match,[a,b]=m.score,won=a>b,row=c=>'<tr class="'+(c.human?'sl-me':'')+'"><th>'+esc(c.name)+(c===m.mvp?' <em>MVP</em>':'')+'</th><td>'+c.points+'</td><td>'+c.goals+'</td><td>'+c.assists+'</td><td>'+c.saves+'</td><td>'+c.shots+'</td></tr>',side=t=>'<tbody class="'+(t?'sl-o':'sl-b')+'">'+m.cars.filter(c=>c.team===t).sort((x,y)=>y.points-x.points).map(row).join('')+'</tbody>';
   this.data[won?'won':'lost']++;this.save();this.clear();this.set('end');
-  this.menu.innerHTML='<div class="sl-card sl-end"><h2 class="'+(won?'sl-b':'sl-o')+'">'+(won?'BLUE WIN!':'ORANGE WIN!')+'</h2><p class="sl-final"><b class="sl-b">'+a+'</b> – <b class="sl-o">'+b+'</b></p>'+this.song(m.mvp.name)+'<table><thead><tr><th></th><th>Points</th><th>Goals</th><th>Assists</th><th>Saves</th><th>Shots</th></tr></thead>'+side(won?0:1)+side(won?1:0)+'</table><button type="button" class="sl-go" data-act="play">PLAY AGAIN</button><button type="button" class="sl-plain" data-act="title">Main menu</button></div>';
+  this.menu.innerHTML='<div class="sl-card sl-end"><h2 class="'+(won?'sl-b':'sl-o')+'">'+(won?'BLUE WIN!':'ORANGE WIN!')+'</h2><p class="sl-final"><b class="sl-b">'+a+'</b> – <b class="sl-o">'+b+'</b></p><table><thead><tr><th></th><th>Points</th><th>Goals</th><th>Assists</th><th>Saves</th><th>Shots</th></tr></thead>'+side(won?0:1)+side(won?1:0)+'</table><button type="button" class="sl-go" data-act="play">PLAY AGAIN</button><button type="button" class="sl-plain" data-act="title">Main menu</button></div>';
  }
  // The phone's own cross: out of a match first, then out of the app.
  leave(){
@@ -126,7 +126,7 @@ export class SprocketApp{
   if(kind==='back'&&d.car===m.me)v.cut();
   if(kind==='award'&&d.car===m.me)this.award(d.text,d.n);
   if(kind==='goal'){n.play('goal');this.music?.anthem(d.by.name);v.explode(d.at,d.team);this.big(d.own?'OWN GOAL!':esc(d.by.name).toUpperCase()+' SCORED!',Math.round(d.speed*.621)+' mph'+(d.help?' · assist '+esc(d.help.name):''),2.3,d.team);}
-  if(kind==='replay'){v.cut();v.sparks=[];this.shout.innerHTML='<small class="sl-replay">REPLAY<i>'+(this.touch()?'Tap':'Space')+' to skip</i></small>'+this.song(m.goal.by.name);this.shout.className='sl-shout sl-low';this.until=1e9;}
+  if(kind==='replay'){v.cut();v.sparks=[];this.shout.innerHTML='<small class="sl-replay">REPLAY<i>'+(this.touch()?'Tap':'Space')+' to skip</i></small>';this.shout.className='sl-shout sl-low';this.until=1e9;}
   if(kind==='time'){if(d.n>10)this.big(d.n===60?'1 MINUTE LEFT':'30 SECONDS LEFT','',1.4);else{n.play('tick');this.big(d.n?String(d.n):'','',.7);}}
   if(kind==='overtime')this.sudden=true;
   if(kind==='chat')this.say.push({...d,at:this.clock+d.delay});
@@ -134,7 +134,6 @@ export class SprocketApp{
  }
  big(text,small,hold,team){this.shout.className='sl-shout'+(team===0?' sl-b':team===1?' sl-o':'');this.shout.innerHTML=text?'<strong>'+text+'</strong>'+(small?'<small>'+small+'</small>':''):'';this.until=this.clock+hold;}
  award(text,n){const s=document.createElement('p');s.innerHTML='<b>'+esc(text)+'</b> +'+n;this.awards.append(s);this.noise.play('award');this.gone.push({n:s,at:this.clock+2.2});}
- song(name){const a=ANTHEMS[name];return a?'<p class="sl-song">♪ '+a[1]+' <span>'+esc(name)+'’s anthem</span></p>':'';}
  clear(){this.clock=0;this.until=0;this.say=[];this.gone=[];this.sudden=false;this.labels=[];for(const n of [this.shout,this.chat,this.awards,this.tags])n.replaceChildren();}
  // ---- Every frame --------------------------------------------------------
  step(dt){
