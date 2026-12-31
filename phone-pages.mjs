@@ -1,18 +1,19 @@
 // The pages that used to be spread over the journal, map, sound and pause
 // screens. Everything here only reads the game; Handset handles the taps.
-import {completionProgress} from './expansion-view.mjs?v=153';
-import {actTwoGroups,actTwoProgress} from './act-two.mjs?v=156';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS,pookieBefriended} from './completion-discoveries.mjs?v=151';
-import {INTERIORS} from './interiors.mjs?v=151';
-import {inventoryItem} from './inventory.mjs?v=151';
+import {completionProgress} from './expansion-view.mjs?v=161';
+import {actTwoGroups,actTwoProgress} from './act-two.mjs?v=161';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS,pookieBefriended} from './completion-discoveries.mjs?v=161';
+import {INTERIORS} from './interiors.mjs?v=161';
+import {inventoryItem} from './inventory.mjs?v=161';
 import {SPECIES} from './compendium.mjs?v=148';
 import {teaBagProgress} from './tea-bags.mjs?v=148';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
-import {DISCOVERIES,DISCOVERY_POINTS} from './adventure.mjs?v=153';
+import {DISCOVERIES} from './adventure.mjs?v=161';
 import {chipsLost} from './chips-easter-egg.mjs?v=148';
-import {missionNames} from './story.mjs?v=153';
-import {RACE_IDS,LAP_TARGETS,clubRecord,raceTime,raceVehicleInfo} from './circuit.mjs?v=153';
-import {direction} from './vehicle-locator.mjs?v=151';
+import {missionNames} from './story.mjs?v=161';
+import {RACE_IDS,LAP_TARGETS,clubRecord,raceTime,raceVehicleInfo} from './circuit.mjs?v=161';
+import {routeMetres} from './map-places.mjs?v=161';
+import {direction} from './vehicle-locator.mjs?v=161';
 export const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const row=(action,title,sub='',extra='')=>'<button class="hs-row" data-go="'+safe(action)+'" '+extra+'><strong>'+safe(title)+'</strong><small>'+safe(sub)+'</small><b>›</b></button>';
 export const para=t=>'<p>'+safe(t)+'</p>';
@@ -93,13 +94,17 @@ export function recordsPage(g){
 
 // ---- Maps ----------------------------------------------------------------
 export const canPin=g=>!g.circuit.active&&!g.story.active&&!g.adventure.busy&&(!g.navigationObjective?.extra||!!g.adventure.pin);
+// The line under the title: what the map does, or what it is doing now.
+export function mapHint(g){
+ if(g.circuit.active)return 'You’re on track. The full map is back when you leave.';
+ if(!canPin(g))return 'Your current objective has the route for now.';
+ const pin=g.adventure.pin;if(!pin)return 'Tap a place to set a waypoint and get a route.';
+ const name=pin.title.replace(/^(Visit|Find|Go) |\.$/g,'');
+ return name[0].toUpperCase()+name.slice(1)+' · '+routeMetres(g.mapActor,pin).toLocaleString('en-GB')+' m. Tap again to clear.';
+}
 export function mapsPage(g){
- const me=g.mapActor,pin=g.adventure.pin,go=canPin(g);
- const places=g.circuit.active?[]:g.adventure.data.discoveries.filter(k=>DISCOVERY_POINTS[k]&&DISCOVERIES[k]).map(k=>({k,...DISCOVERY_POINTS[k]})).sort((a,b)=>metres(me,a)-metres(me,b));
- return '<h2>Maps</h2><div class="hs-map'+(g.circuit.active?' racing':'')+'"><canvas aria-label="'+(g.circuit.active?'Circuit map':'Town map')+'"></canvas></div><div class="hs-key">'+(g.circuit.active?[['#ffb8d5','Your vehicle'],['#8de7d8','Next sector']]:[['#ff96b7','Objective'],['#8cebe0',g.family?.name||'Charlie'],...(g.family?.enabled?[['#ea7429','Charlie'],['#3b6fc0','Lewis'],['#3f8f56','Isaac']].filter(([,n])=>n!==g.family.name):[]),['#fff0e5','Gertrude'],['#8fb8ff','Rides']]).map(([c,t])=>'<span><i style="background:'+c+'"></i>'+t+'</span>').join('')+'</div>'+
-  (pin?'<div class="hs-list">'+row('unpin','Clear route',pin.title.replace(/^(Visit|Find) |\.$/g,''))+'</div>':'')+
-  (places.length?'<h3>Places you know</h3>'+(go?'':para('Your current objective has the route for now.'))+'<div class="hs-list">'+places.map(p=>row('pin/'+p.k,DISCOVERIES[p.k].title,whereabouts(me,p),go?'':'disabled')).join('')+'</div>':
-   g.circuit.active?'':para('Places appear here once you have found them.'));
+ const key=g.circuit.active?[['#ffb8d5','Your vehicle'],['#8de7d8','Next sector']]:[['#ff96b7','Objective'],['#8cebe0',g.family?.name||'Charlie'],...(g.family?.enabled?[['#ea7429','Charlie'],['#3b6fc0','Lewis'],['#3f8f56','Isaac']].filter(([,n])=>n!==g.family.name):[]),['#fff0e5','Gertrude'],['#8fb8ff','Rides']];
+ return '<h2>Maps</h2><p class="hs-map-hint" role="status">'+safe(mapHint(g))+'</p><div class="hs-map'+(g.circuit.active?' racing':'')+'" data-pan><div><canvas aria-label="'+(g.circuit.active?'Circuit map':'Town map')+'"></canvas><div class="hs-map-names"></div></div></div><div class="hs-key">'+key.map(([c,t])=>'<span><i style="background:'+c+'"></i>'+t+'</span>').join('')+'</div>';
 }
 
 // ---- Settings: controls and tips -----------------------------------------
@@ -108,7 +113,7 @@ export function controlsPage(){
   ['On foot','Move with your left thumb, or WASD / the arrow keys. ACTION / E lets you talk, collect, enter and leave.'],
   ['At the wheel','Steer with your left thumb and use GAS, BRAKE and DRIFT. To reverse, stop, release BRAKE, then press it again. Keyboard: arrows to drive, Space to drift, H for the horn.'],
   ['On two wheels','Hold WHEELIE / F while moving, and lift off to land.'],
-  ['Finding your way','The minimap shows your route. Tap it, or press M, for the whole town.'],
+  ['Finding your way','The minimap shows your route. Tap it, or press M, to open the whole map, then tap a place to set a waypoint.'],
   ['In a tight spot','Recover vehicle in iCar, or R, puts your ride back on the nearest road. Ward Autos repairs it.'],
   ['Your phone','Everything else lives here. Press I to open it and Escape to put it away.']
  ].map(([a,b])=>note(a,b)).join('')+'</div>';

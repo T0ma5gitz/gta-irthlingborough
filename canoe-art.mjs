@@ -1,5 +1,5 @@
 // The canoe, the water it moves through, and what lives under it.
-import {line,dot,oval,box,words} from './east-kit.mjs?v=139';
+import {line,dot,oval,box,words} from './east-kit.mjs?v=161';
 import {CANOE,BOOMS,RAFT} from './river-plan.mjs?v=148';
 import {riverAt} from './east-plan.mjs?v=148';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),near=(p,a,m)=>p.x>a.left-m&&p.x<a.right+m&&p.y>a.top-m&&p.y<a.bottom+m;

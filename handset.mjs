@@ -3,17 +3,17 @@ import {portraitOf} from './brother-look.mjs?v=131';
 import {SnakeApp} from './snake.mjs?v=98';
 import {SprocketApp} from './sprocket-app.mjs?v=160';
 import {cameras,setCamera} from './phone-preferences.mjs?v=98';
-import {inventoryPicture} from './inventory.mjs?v=151';
+import {inventoryPicture} from './inventory.mjs?v=161';
 import {animalPicture,ALL_SPECIES} from './compendium.mjs?v=148';
 import {MESSAGE_HISTORY,PHONE_REPLY} from './phone-message.mjs?v=107';
-import {LEWIS_MESSAGE} from './familiar-car.mjs?v=151';
-import {DAD_HISTORY} from './the-sting.mjs?v=153';
-import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=151';
-import {VEHICLE_NOTES} from './home-garage.mjs?v=153';
+import {LEWIS_MESSAGE} from './familiar-car.mjs?v=161';
+import {DAD_HISTORY} from './the-sting.mjs?v=161';
+import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=161';
+import {VEHICLE_NOTES} from './home-garage.mjs?v=161';
 import {MEMORIES,LOCKED,photosOpen,recreated} from './memories.mjs?v=149';
-import {whereabouts,progressionPage,recordsPage,mapsPage,controlsPage,safe,row,para,back} from './phone-pages.mjs?v=156';
-import {openFresh} from './phone-fresh.mjs?v=156';
-import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=151';
+import {whereabouts,progressionPage,recordsPage,mapsPage,mapHint,controlsPage,safe,row,para,back} from './phone-pages.mjs?v=161';
+import {openFresh} from './phone-fresh.mjs?v=161';
+import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=161';
 function displayRows(timeOfDay,touch){
  const rows=[['foot','On-foot camera',cameras.foot],['vehicle','In-vehicle camera',cameras.vehicle],['time','Time of Day',timeOfDay],['touch','Touch controls',touch?'on':'off']];
  return '<section class="hs-group hs-cameras">'+rows.map(([mode,label,current])=>{
@@ -81,25 +81,27 @@ export class Handset{
   const value=this.api.game().clock.text;
   if(this.lastTime!==value){this.lastTime=value;this.layer.querySelector('time').textContent=value;}
  }
- open(app='Home'){
-  this.panel.dataset.hub='true';this.clock();this.view(app);
+ // Summoned for one app (the map, from the minimap), the phone goes away with it.
+ open(app='Home',solo=false){
+  this.solo=solo;this.panel.dataset.hub='true';this.clock();this.view(app);
   this.api.animate(false,()=>this.panel.parentElement.focus({preventScroll:true}));
  }
  leave(){
-  this.snake?.destroy();this.snake=null;this.fresh=this.freshApp=null;
+  this.snake?.destroy();this.snake=null;this.fresh=this.freshApp=null;this.solo=false;
   const el=this.panel.parentElement;el.removeAttribute('aria-label');el.setAttribute('aria-labelledby','phoneName');
   delete this.panel.dataset.hub;delete this.panel.dataset.app;this.screen.replaceChildren();this.status.textContent='';
  }
  close(destination='game'){
-  if(!this.active||this.api.busy()||destination==='game'&&this.api.guide())return;
+  if(!this.active||this.api.busy()||destination==='game'&&!this.solo&&this.api.guide())return;
   this.api.animate(true,()=>{this.leave();this.api.close(destination);});
  }
  select(key){
   if(this.api.busy())return;
-  const g=this.api.game(),lead=this.api.guide();
+  const g=this.api.game(),lead=this.solo?null:this.api.guide();
   // Shown round once: one app to press, and nothing else does anything yet.
   if(lead&&key!==lead)return;
   if((key==='close'||key==='Home')&&this.snake?.leave?.())return;
+  if(this.solo&&(key==='close'||key==='Home')){this.close();return;}
   if(key==='close'){
    if(this.panel.dataset.app==='Home')this.close();
    else this.view(this.back);return;
@@ -114,20 +116,37 @@ export class Handset{
    return;
   }
   if(['recover','lunch-retry','restart-track','leave-track'].includes(key)||/^(locate|summon)\//.test(key)){this.close(key);return;}
-  if(key.startsWith('pin/')){if(this.api.pin(key.slice(4)))this.close();return;}
-  if(key==='unpin'){g.adventure.pin=null;this.view('Maps');return;}
+  if(key.startsWith('pin/')){this.api.pin(key.slice(4),text=>this.say(text));return;}
   if(key==='replay'){g.adventure.data.replay=!g.adventure.data.replay;this.api.save();const top=this.screen.scrollTop;this.view('Records');this.screen.scrollTop=top;return;}
   this.view(key);
  }
- // A map you can push around, opening on Charlie.
+ // The line under the Maps title. A passing remark gives way to the usual words.
+ say(text){
+  const box=this.screen.querySelector('.hs-map'),hint=this.screen.querySelector('.hs-map-hint');if(!box)return;
+  this.names(box);clearTimeout(this.remark);hint.textContent=text||mapHint(this.api.game());
+  hint.classList.toggle('hs-remark',!!text);
+  if(text)this.remark=setTimeout(()=>{if(hint.isConnected){hint.textContent=mapHint(this.api.game());hint.classList.remove('hs-remark');}},2600);
+ }
+ // The map and the names on it: every name is a button that sets the way there.
+ names(box){
+  const canvas=box.querySelector('canvas'),layer=box.querySelector('.hs-map-names'),from=document.activeElement?.dataset?.go,at=this.api.map(canvas,box.clientWidth||360,box.clientHeight||300);
+  layer.innerHTML=(at.names||[]).map(n=>'<button data-go="pin/'+safe(n.id)+'" aria-pressed="'+!!n.on+'" style="left:'+n.x.toFixed(1)+'px;top:'+n.y.toFixed(1)+'px;width:'+n.w.toFixed(1)+'px;height:'+n.h.toFixed(1)+'px">'+safe(n.text)+'</button>').join('');
+  if(from?.startsWith('pin/'))[...layer.children].find(b=>b.dataset.go===from)?.focus({preventScroll:true});
+  return at;
+ }
+ // A map you can push around, opening on whoever is being played.
  chart(box){
-  const canvas=box.querySelector('canvas'),at=this.api.map(canvas,box.clientWidth||360);
+  const canvas=box.querySelector('canvas'),at=this.names(box);
   box.scrollLeft=at.x*canvas.clientWidth-box.clientWidth/2;box.scrollTop=at.y*canvas.clientHeight-box.clientHeight/2;
   box.onpointerdown=e=>{
-   if(e.pointerType!=='mouse')return;
-   const from={x:e.clientX+box.scrollLeft,y:e.clientY+box.scrollTop};box.setPointerCapture(e.pointerId);
-   box.onpointermove=m=>{box.scrollLeft=from.x-m.clientX;box.scrollTop=from.y-m.clientY;};
-   box.onpointerup=box.onpointercancel=()=>{box.onpointermove=null;};
+   if(e.pointerType!=='mouse'||e.button)return;
+   const from={x:e.clientX+box.scrollLeft,y:e.clientY+box.scrollTop},start={x:e.clientX,y:e.clientY};let moved=false;
+   box.onpointermove=m=>{
+    if(!moved&&Math.hypot(m.clientX-start.x,m.clientY-start.y)<6)return;
+    if(!moved){moved=true;box.setPointerCapture(e.pointerId);}
+    box.scrollLeft=from.x-m.clientX;box.scrollTop=from.y-m.clientY;
+   };
+   box.onpointerup=box.onpointercancel=box.onlostpointercapture=()=>{box.onpointermove=null;};
   };
  }
  // What changed is worked out once per visit, so it stays marked while Charlie
@@ -148,7 +167,7 @@ export class Handset{
   this.back=detail!==undefined?app:'Home';
   this.panel.dataset.app=app;el.removeAttribute('aria-labelledby');el.setAttribute('aria-label',app==='Home'?'Charlie’s phone':app);
   this.status.textContent='';s.scrollTop=0;
-  this.layer.querySelector('[data-go=close]').setAttribute('aria-label',app==='Home'?'Close phone':detail!==undefined?'Back to '+app:'Return to homescreen');
+  this.layer.querySelector('[data-go=close]').setAttribute('aria-label',app==='Home'?'Close phone':this.solo?'Close map':detail!==undefined?'Back to '+app:'Return to homescreen');
   this.api.seen(app);
   if(app==='Home'){
    const news=this.api.news(),now=this.api.now(),dock=['iMessage','Maps','iCar','Settings'];

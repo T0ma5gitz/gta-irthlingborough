@@ -1,5 +1,5 @@
-import {environmentAmbientBusy} from './environment-eggs.mjs?v=151';
-import {sayAmbient,ageAmbient} from './speech.mjs?v=149';
+import {environmentAmbientBusy} from './environment-eggs.mjs?v=161';
+import {sayAmbient,ageAmbient} from './speech.mjs?v=161';
 import {SOFA,drawSofa} from './heroji-sofa.mjs?v=149';
 import {BUILDINGS} from './borough-plan.mjs?v=148';
 const building=BUILDINGS.find(b=>b.id==='pub');

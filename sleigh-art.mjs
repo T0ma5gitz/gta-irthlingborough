@@ -1,6 +1,6 @@
 // Two hundred pounds, seen from above. Red and gold, on runners, and rather
 // more in it than there is room for.
-import {dot,line,oval,shape,hash} from './east-kit.mjs?v=139';
+import {dot,line,oval,shape,hash} from './east-kit.mjs?v=161';
 const TAU=Math.PI*2,MIX=['#ff3b3f','#45d468','#ffc23c','#4a8dff','#ff7ec2'],red='#b3202c',dark='#741320',gold='#f0bb45';
 const box=(c,x,y,w,h,f,r=2)=>{c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const PRESENTS=[[-44,-13,13,11,'#2f6f55','#f3efe4'],[-43,11,14,12,'#3b5f9c','#f2d68a'],[-29,16,11,9,'#e9e3d3','#c8322a'],[-28,-17,12,9,'#8a3f86','#f2d68a'],[22,14,13,11,'#c8322a','#f6f1e3'],[34,-13,12,12,'#e0b133','#c8322a'],[36,3,10,9,'#2f8f8a','#f6f1e3'],[23,-17,10,8,'#d9618c','#fff']];

@@ -2,7 +2,7 @@
 // event, and the drag race, which is one thumb and a needle.
 import {POSTER,CARDS} from './charlie-script.mjs?v=145';
 import {LENGTH,DRIFT_TARGET,showTime} from './charlie-plan.mjs?v=148';
-import {speechBubble} from './speech.mjs?v=149';
+import {speechBubble} from './speech.mjs?v=161';
 const TAU=Math.PI*2,PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
 const box=(c,x,y,w,h,k,r=3)=>{c.fillStyle=k;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 const dot=(c,x,y,r,k)=>{c.fillStyle=k;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};

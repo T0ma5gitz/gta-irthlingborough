@@ -1,5 +1,5 @@
 // What Charlie's mission needs drawing in the ordinary world.
-import {box,dot,line,oval,words,shape,shutter} from './east-kit.mjs?v=139';
+import {box,dot,line,oval,words,shape,shutter} from './east-kit.mjs?v=161';
 import {DOOR,POSTER,POD_DAY,GATES,DRIFT_LINE,PER_GATE,LANE_SHUT,ENTRY,TRACK} from './charlie-plan.mjs?v=148';
 import {drawBeast,drawSheet} from './pod-cars.mjs?v=151';
 import {PAD,BOWL} from './pod-plan.mjs?v=148';

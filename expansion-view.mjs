@@ -1,20 +1,20 @@
 import {tone} from './season.mjs?v=112';
 import {lawn,roadTexture} from './season-art.mjs?v=112';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS,pookieBefriended} from './completion-discoveries.mjs?v=151';
-import {GARAGE_IDS} from './home-garage.mjs?v=153';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS,pookieBefriended} from './completion-discoveries.mjs?v=161';
+import {GARAGE_IDS} from './home-garage.mjs?v=161';
 import {chipsLost} from './chips-easter-egg.mjs?v=148';
 import {ODD_JOBS,oddJobsJournal} from './odd-jobs.mjs?v=118';
 import {polishPitBuildings} from './building-exteriors.mjs?v=1';
 import {teaBagProgress,teaBagJournal,teaBagsReady} from './tea-bags.mjs?v=148';
-import {drawAmbientSpeech} from './speech.mjs?v=149';
-import {readableSize} from './text-legibility.mjs?v=71';
+import {drawAmbientSpeech} from './speech.mjs?v=161';
+import {readableSize} from './text-legibility.mjs?v=161';
 import {drawKartGround,drawKartCanopy} from './secret-rides.mjs?v=148';
 import {VEHICLES,VEHICLE_IDS,PANDA_CANOPY} from './vehicles.mjs?v=151';
-import {ACTIVITIES,JOBS,DISCOVERIES,DISCOVERY_POINTS,SECRETS} from './adventure.mjs?v=153';
-import {CIRCUIT,CIRCUIT_GATE,CIRCUIT_CAMPUS,trackPoints,trackPoint,sectorGates,raceTime,replayPose,LAP_TARGETS,CIRCUIT_OVERVIEW,clubRecord,nearestTrack,TRACK_EDGE,SECTOR_HALF_WIDTH,TYRE_WALLS,TYRE_RADIUS,RACE_IDS,raceVehicleInfo} from './circuit.mjs?v=153';
+import {ACTIVITIES,JOBS,DISCOVERIES,DISCOVERY_POINTS,SECRETS} from './adventure.mjs?v=161';
+import {CIRCUIT,CIRCUIT_GATE,CIRCUIT_CAMPUS,trackPoints,trackPoint,sectorGates,raceTime,replayPose,LAP_TARGETS,CIRCUIT_OVERVIEW,clubRecord,nearestTrack,TRACK_EDGE,SECTOR_HALF_WIDTH,TYRE_WALLS,TYRE_RADIUS,RACE_IDS,raceVehicleInfo} from './circuit.mjs?v=161';
 import {mapView,applyMapView} from './map-view.mjs?v=71';
 import {SPECIES,wildlifeJournal} from './compendium.mjs?v=148';
-import {inventoryPicture} from './inventory.mjs?v=151';
+import {inventoryPicture} from './inventory.mjs?v=161';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const medal=r=>r?`<span class="medal ${r.medal}">${esc(r.medal==='none'?'finished':r.medal)}${r.count>1?' · '+r.count+' runs':''}</span>`:'<span class="medal fresh">FRESH PAGE</span>';
 export function completionProgress(g){

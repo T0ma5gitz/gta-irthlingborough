@@ -1,6 +1,6 @@
 // Shared brushes for everything over the river, so the new places look like
 // one hand drew them.
-import {signText} from './text-legibility.mjs?v=71';
+import {signText} from './text-legibility.mjs?v=161';
 const TAU=Math.PI*2;
 export const box=(c,x,y,w,h,fill,r=2)=>{c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 export const line=(c,ax,ay,bx,by,colour,width=2)=>{c.strokeStyle=colour;c.lineWidth=width;c.beginPath();c.moveTo(ax,ay);c.lineTo(bx,by);c.stroke();};

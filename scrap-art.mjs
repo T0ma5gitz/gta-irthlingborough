@@ -2,7 +2,7 @@
 import {EAST_SIGNS} from './east-props.mjs?v=148';
 import {sceneryLayer} from './scenery-debris.mjs?v=128';
 import {SCRAP,TINS,SCRAP_OFFICE,CRANE,CRUSHER,HEAPS,SKIPS,CUBES,DIGGER,FORKLIFT,BUS,DOG,SCRAP_FLOODS,SCRAP_FENCES,RIG,cubeArt,craneAt} from './yards-plan.mjs?v=145';
-import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,hatch,block,pane,flood,signBoard,car} from './east-kit.mjs?v=139';
+import {box,line,dot,oval,shape,hash,seen,about,words,shade,slabs,hatch,block,pane,flood,signBoard,car} from './east-kit.mjs?v=161';
 const TAU=Math.PI*2,rust='#8f5a3a',yellow='#e2a52b';
 const at=(c,x,y,a,f)=>{c.save();c.translate(x,y);c.rotate(a);f();c.restore();};
 export function hulk(c,x,y,a,color,s=1){at(c,x,y,a,()=>{c.scale(s,s);box(c,-33,-14,66,28,shade(color,-.42),7);box(c,-31,-13,62,25,color,7);box(c,-16,-10,30,20,'#1f252b',4);box(c,-12,-8,20,16,shade(color,-.16),3);line(c,-24,-9,-28,8,rust,3);oval(c,20,3,8,5,rust);for(const u of [-21,20])for(const v of [-13,13])box(c,u-6,v-2.5,12,5,'#3a3230',1);});}

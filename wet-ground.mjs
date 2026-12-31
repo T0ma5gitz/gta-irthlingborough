@@ -3,7 +3,7 @@
 import {roads,junctionPatches,waters,pointOnRoad} from './terrain.mjs?v=148';
 import {PAVING,BUILDINGS} from './borough-plan.mjs?v=148';
 import {OUTSKIRT_PAVING,OUTSKIRT_BUILDINGS} from './outskirts-plan.mjs?v=142';
-import {trackPoints,CIRCUIT} from './circuit.mjs?v=153';
+import {trackPoints,CIRCUIT} from './circuit.mjs?v=161';
 import {RIVER} from './east-plan.mjs?v=148';
 import {ripple} from './rain-art.mjs?v=151';
 

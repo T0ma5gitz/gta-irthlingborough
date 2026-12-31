@@ -25,9 +25,3 @@ export function layoutMapLabels(labels,width,height,size,measure){
  }
  return placed;
 }
-export function drawMapLabels(c,labels){
- const size=readableSize(c,15,11);c.save();c.font=`700 ${size}px Arial,sans-serif`;c.textAlign='center';c.textBaseline='middle';
- const placed=layoutMapLabels(labels,c.canvas.width,c.canvas.height,size,s=>c.measureText(s).width);
- for(const p of placed){const x=p.x+p.w/2,y=p.y+p.h/2;if(Math.hypot(x-p.anchorX,y-p.anchorY)>size*.8){c.strokeStyle='#fce4dc88';c.lineWidth=1;c.beginPath();c.moveTo(p.anchorX,p.anchorY);c.lineTo(x,y);c.stroke();}c.fillStyle='#293448b8';c.beginPath();c.roundRect(p.x,p.y,p.w,p.h,3);c.fill();c.fillStyle='#fff1e7';c.fillText(p.text,x,y);}
- c.restore();return placed;
-}

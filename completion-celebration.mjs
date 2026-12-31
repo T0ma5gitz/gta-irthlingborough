@@ -1,6 +1,6 @@
-import {completionProgress} from './expansion-view.mjs?v=153';
-import {actTwoProgress} from './act-two.mjs?v=156';
-import {DAD_HISTORY} from './the-sting.mjs?v=153';
+import {completionProgress} from './expansion-view.mjs?v=161';
+import {actTwoProgress} from './act-two.mjs?v=161';
+import {DAD_HISTORY} from './the-sting.mjs?v=161';
 import {messageState} from './phone-message.mjs?v=107';
 export const COMPLETION_TURNS=[['100% completion?? Wow. Well done son! I’m very proud of you.','Thanks Dad, love you'],['Love you too. Hope you had fun. 👍🏻',null]];
 // The second time round there is some dispute about the arithmetic.

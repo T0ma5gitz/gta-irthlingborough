@@ -39,7 +39,7 @@ export function locate(g,id,{play,onScreen=()=>false,now=()=>performance.now(),l
 export function stepPin(g){
  const pin=g.adventure.pin;if(!pin||g.interior)return;
  if(pin.ride){const car=g[pin.ride];if(!rideOutside(g,pin.ride)||g.riding&&g.actor===car){g.adventure.pin=null;return;}pin.x=car.x;pin.y=car.y;}
- if(Math.hypot(pin.x-g.mapActor.x,pin.y-g.mapActor.y)<(pin.ride?170:140))g.adventure.pin=null;
+ if(Math.hypot(pin.x-g.mapActor.x,pin.y-g.mapActor.y)<(pin.near||(pin.ride?170:140)))g.adventure.pin=null;
 }
 export function drawLocator(c,g,now=performance.now()){
  for(const v of [...g.vehicles,...g.bikes]){

@@ -57,7 +57,7 @@
 @media(max-height:650px) and (min-width:650px){.touch-actions{right:max(21px,env(safe-area-inset-right));bottom:17px;width:128px;height:134px}#drivingPad .gas{width:54px;height:70px;font-size:12px}#drivingPad .brake{width:66px;height:54px;font-size:11px}#drivingPad .drift{width:54px;height:50px;font-size:11px}.pad-state{top:33px;width:62px;font-size:11px;letter-spacing:.5px}.pad-link.horizontal{left:56px;right:45px;bottom:26px}.pad-link.vertical{right:26px;top:43px;bottom:61px}.driving .touch-actions .action{left:-60px;bottom:60px;width:44px;height:44px;font-size:11px}.touch-mode.driving #carInfo{bottom:166px}}
 
 /* The minimap is a touch target above the floating joystick surface. */
-#mapDock{padding:0;text-align:initial;pointer-events:auto;z-index:6;cursor:zoom-in}#mapScreen{cursor:zoom-out}#mapScreen .modal{cursor:zoom-out}
+#mapDock{padding:0;text-align:initial;pointer-events:auto;z-index:6;cursor:pointer}
 
 #minimap{display:block;object-fit:fill;background:#26283f}
 #journalContent{scrollbar-width:thin;scrollbar-color:#83b4b4 #29263f}#journalContent::-webkit-scrollbar{width:6px}#journalContent::-webkit-scrollbar-track{background:#29263f}#journalContent::-webkit-scrollbar-thumb{background:#83b4b4;border-radius:8px}.medal-targets{font:11px/1.7 'Courier New',monospace!important;color:#aacfc9!important}.icon-btn.has-news{border-color:#8fe6d4;box-shadow:0 0 12px #87e2ca66;color:#a6ffe7}
@@ -288,8 +288,8 @@ body.motorcycling #carInfo .condition{display:block}
 .launch-staging :is(#objectiveNotice,#vehicleReveal){visibility:hidden}
 /* Sound shares the map/journal overlay language and leaves source playback intact. */
 .sound-modal{width:min(560px,100%);padding:30px}.sound-modal .map-header{align-items:flex-start}.sound-modal .eyebrow{color:#83cde7;text-transform:none;letter-spacing:.6px;margin-bottom:6px}.sound-modal h2{color:#fff3ed;font-size:38px;margin-bottom:0}.sound-modal .icon-btn{width:42px;height:42px;flex-shrink:0}.sound-controls{display:grid;grid-template-columns:1fr;gap:12px;margin:34px 0 8px}.sound-controls label{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px}.sound-controls output{font:700 13px 'Courier New',monospace;color:#9cd9e4}.sound-controls input{width:100%;margin:0 0 24px;height:44px;accent-color:#79d3dc;cursor:pointer;touch-action:pan-y}.sound-controls input:focus-visible{outline:2px solid #ffabc9;outline-offset:3px;border-radius:5px}.sound-controls input:last-child{margin-bottom:0}
-#mapLegend{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;line-height:1.5}.map-legend-items{display:flex;align-items:center;flex-wrap:nowrap;gap:18px}.map-legend-pair{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.map-return{display:block;color:#c8bdd1}
-@media(max-width:650px){.sound-modal{padding:24px}.sound-modal h2{font-size:32px}#mapLegend{font-size:11px}.map-legend-items{gap:13px}.map-legend-pair{gap:5px}}
+
+@media(max-width:650px){.sound-modal{padding:24px}.sound-modal h2{font-size:32px}}
 @media(max-width:650px) and (max-height:650px){.launch-staging.touch-mode.driving #carInfo{left:18px;right:auto;top:92px;bottom:auto;width:140px;text-align:left}.launch-staging #vehicleName{font-size:11px}.launch-staging.touch-mode #carInfo strong{font-size:38px}.launch-staging .condition{height:5px}}
 .dialog-portrait.face>svg{display:block;width:100%;height:100%}
 

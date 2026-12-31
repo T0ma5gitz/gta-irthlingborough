@@ -26,7 +26,7 @@ export class TouchGuard {
     if (held(session)) this.handlers.end(session, cancelled);
   }
   start(event){
-    this.reconcile(event);
+    this.reconcile(event);this.gliding=null;
     // Range inputs need their native touch/keyboard behaviour. Capturing and
     // cancelling their first touch freezes Safari's thumb before input fires.
     const touches=Array.from(event.changedTouches||[]),native=t=>(t.target||event.target)?.closest?.('input,select,textarea');
@@ -57,9 +57,30 @@ export class TouchGuard {
       const s=this.sessions.get('touch:'+t.identifier);if(!s)continue;
       if(Math.hypot(t.clientX-s.startX,t.clientY-s.startY)>12){s.moved=true;s.button?.classList?.remove('touch-pressed');}
       if(['stick','pedal','hold'].includes(s.kind))this.handlers.move(s,t.clientX,t.clientY);
+      else if(s.scroller?.dataset?.pan!==undefined)this.pan(s,t.clientX,t.clientY);
       else if(s.scroller){const horizontal=Math.abs(t.clientX-s.startX)>Math.abs(t.clientY-s.startY);let scroller=s.scroller;if(horizontal){while(scroller&&!(scroller.scrollWidth>scroller.clientWidth+1))scroller=scroller.parentElement;if(scroller)scroller.scrollLeft+=s.x-t.clientX;}else s.scroller.scrollTop+=s.y-t.clientY;}
       s.x=t.clientX;s.y=t.clientY;
     }
+  }
+  // A map follows the thumb both ways at once, and glides on a little when let go.
+  // Held from where the drag began: Safari rounds scroll positions as they are read.
+  pan(s,x,y){
+    const box=s.scroller,now=this.now();
+    if(!s.pan)s.pan={left:box.scrollLeft+s.x,top:box.scrollTop+s.y,vx:0,vy:0,at:now};
+    const p=s.pan,dt=Math.max(1,now-p.at),mix=Math.min(1,dt/40);
+    p.vx+=((s.x-x)/dt-p.vx)*mix;p.vy+=((s.y-y)/dt-p.vy)*mix;p.at=now;
+    box.scrollLeft=p.left-x;box.scrollTop=p.top-y;
+  }
+  glide(box,p){
+    if(typeof requestAnimationFrame!=='function'||this.now()-p.at>70||Math.hypot(p.vx,p.vy)<.12)return;
+    let left=box.scrollLeft,top=box.scrollTop,last=this.now();
+    const step=()=>{
+      if(this.gliding!==step||!box.isConnected)return;
+      const now=this.now(),dt=Math.min(40,now-last),slow=Math.exp(-dt/260);last=now;
+      left+=p.vx*dt;top+=p.vy*dt;p.vx*=slow;p.vy*=slow;box.scrollLeft=left;box.scrollTop=top;
+      if(Math.hypot(p.vx,p.vy)>.02)requestAnimationFrame(step);
+    };
+    this.gliding=step;requestAnimationFrame(step);
   }
   end(event,cancelled=false){
     const touches=Array.from(event.changedTouches||[]);
@@ -71,7 +92,7 @@ export class TouchGuard {
       if(!s)continue;
       s.x=t.clientX;s.y=t.clientY;
       s.moved ||= Math.hypot(s.x-s.startX,s.y-s.startY)>12;
-      this.release(s,cancelled);
+      this.release(s,cancelled);if(s.pan&&!cancelled)this.glide(s.scroller,s.pan);
       if(!held(s)&&!cancelled&&!s.moved){
         if(s.button&&this.handlers.canActivate(s.button,s.x,s.y))this.handlers.activate(s.button);
       }

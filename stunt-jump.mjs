@@ -1,7 +1,7 @@
 // Up one ramp, over three flattened cars, down the other. It takes a proper
 // run-up and wheels in both shoes, which narrows it down to one brother.
 import {STUNT,KICKERS} from './stunt-plan.mjs?v=142';
-import {cheerJump} from './jump-fans.mjs?v=151';
+import {cheerJump} from './jump-fans.mjs?v=161';
 const PI=Math.PI,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 export const ENOUGH=190,HOP=1.02;
 export const SHORT={

@@ -1,9 +1,9 @@
 // The magnet crane at work: what is lying in the yard, what is hanging in the
 // air, and one very small ice cream van.
-import {box,dot,line,oval,shape,words,hash,about,shade} from './east-kit.mjs?v=139';
+import {box,dot,line,oval,shape,words,hash,about,shade} from './east-kit.mjs?v=161';
 import {cover} from './season.mjs?v=112';
 import {CRANE,CRUSHER,RIG,cubeArt} from './yards-plan.mjs?v=145';
-import {festoon} from './pod-art.mjs?v=148';
+import {festoon} from './pod-art.mjs?v=161';
 import {ICECREAM} from './pod-plan.mjs?v=148';
 import {drawJobRing,jobWaiting} from './odd-jobs-two.mjs?v=145';
 import {MATTRESS,OUTLET,PIT,PITCH,PLUG,KENNEL,HOME_SPOT,CAB,TOUCH} from './crane-plan.mjs?v=145';
