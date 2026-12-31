@@ -8,7 +8,7 @@ import {VehicleAccess} from './vehicle-access.mjs?v=161';
 import {evade} from './pedestrian-hop.mjs?v=151';
 import {pathPose} from './pedestrians.mjs?v=148';
 import {CollisionEffects} from './collision-effects.mjs?v=151';
-import {Scenery} from './scenery.mjs?v=161';
+import {Scenery} from './scenery.mjs?v=162';
 import {restorePanels} from './vehicle-lights.mjs?v=95';
 import {repairState,advanceRepair} from './repair.mjs?v=161';
 import {resetGrip,steerVehicle,waterContact} from './tyre-dynamics.mjs?v=93';
@@ -84,7 +84,7 @@ import {ImpactPhysics,bodyShape,bodyContact,separateVehicleBodies,VEHICLE_CONTAC
 import {stepTraffic,lanePose,trafficRoad} from './traffic.mjs?v=148';
 import {GHOST_SECONDS,launchSmoke,TerrainTrails} from './vehicle-effects.mjs?v=103';
 import {CircuitSession,CIRCUIT_GATE,CIRCUIT_CAMPUS,circuitSurface,circuitBlocked} from './circuit.mjs?v=161';
-import {Adventure,JOBS} from './adventure.mjs?v=161';
+import {Adventure,JOBS} from './adventure.mjs?v=162';
 import {PURSUIT} from './pursuit.mjs?v=151';
 import {Wheelie} from './bike-stunts.mjs?v=71';
 export {W,H,ROAD,XS,YS,LAKES,roads,bigLake,waters,lake,lake2,inPoly,onRoad,surfaceAt,SURFACES,isWater,nodes,nearestNode,adjacent,roadPoint,route};

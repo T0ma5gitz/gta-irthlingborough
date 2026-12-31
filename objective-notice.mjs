@@ -7,7 +7,6 @@ export function objectiveIdentity(g){
  const a=g.adventure;
  if(a.job)return `job:${a.job.id}:${a.job.step}`;
  if(a.challenge){const c=a.challenge;return `challenge:${c.id}:${c.running}:${c.id==='lakes'?c.gate:''}`;}
- if(a.pin)return `pin:${a.pin.title}:${a.pin.x}:${a.pin.y}`;
  if(g.story?.present)return 'story:'+(g.story.identity||g.story.phase);
  return g.free?'free-roam':g.done?'complete':`story:${g.stage}`;
 }

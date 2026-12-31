@@ -87,7 +87,8 @@ export class Adventure {
  objective(g){
   if(this.job){const j=JOBS[this.job.id],t=this.jobTarget(g),door=t.indoor&&g.interior!==t.indoor?INTERIORS[t.indoor].door:null;return {...t,...(door?{...door,title:'Enter '+INTERIORS[t.indoor].name+'.'}:{}),tag:j.name,progress:this.job.step/j.targets.length};}
   if(this.challenge){const c=this.challenge;if(c.id==='lakes'){const p=c.running?RALLY_GATES[c.gate]:RALLY_START;return {...p,extra:true,mission:0,kind:'checkpoint',title:c.running?`Borough Loop · gate ${c.gate+1} / ${RALLY_GATES.length}`:'Borough Loop · reach the start.',hint:c.running?'Follow the mint markers on the minimap around the neighbourhood.':'Get in a car and reach the mint start marker on the minimap.',tag:'BOROUGH LOOP',progress:c.gate/RALLY_GATES.length};}return {...DRIFT_START,extra:true,mission:0,kind:c.running?'drift':'drive',title:c.running?`Sunset Slide · ${Math.ceil(Math.max(0,30-c.elapsed))} seconds`:'Sunset Slide · reach the start.',hint:c.running?`${Math.floor(c.score)} points · link slides on the winding road’s tarmac.`:'Bring a car to the winding road. DRIFT plus steering starts a slide.',tag:'SUNSET SLIDE',progress:c.elapsed/30};}
-  return this.pin?{...this.pin,extra:true,mission:0,kind:'drive',tag:'YOUR PIN',progress:0}:null;
+  // A waypoint is only ever a line on the map: it is nobody's objective.
+  return null;
  }
  start(id,g){
   if(['lakes','drift','circuit'].includes(id))return false;

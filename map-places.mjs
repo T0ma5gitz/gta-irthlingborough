@@ -21,6 +21,9 @@ export const MAP_PLACES=[...town,...food,...(eastOpen?east:[])].map(p=>({...p,id
 export const mapPlace=id=>MAP_PLACES.find(p=>p.id===id);
 // Only what has been driven or walked past gets a name.
 export const placesSeen=g=>MAP_PLACES.flatMap(p=>g.exploration.has(p.at)?[p]:g.exploration.has(p.go)?[{...p,at:p.go}]:[]);
+// A mission or a job owns the route while it lasts; the rest of the time it is the player's.
+export const canPin=g=>!g.circuit.active&&!g.story.active&&!g.adventure.busy&&!g.navigationObjective?.extra;
+export const waypoint=g=>canPin(g)?g.adventure.pin:null;
 const metres=n=>Math.round(n*.24/10)*10;
 export function routeMetres(from,to){
  const list=[from,roadPoint(from),...route(roadPoint(from),roadPoint(to)),roadPoint(to),to];
@@ -28,5 +31,5 @@ export function routeMetres(from,to){
 }
 // Some doors stand well back from the road: driving up outside counts as there.
 const reach=p=>{const r=roadPoint(p);return Math.max(140,Math.hypot(r.x-p.x,r.y-p.y)+30);};
-export const pinFor=p=>({...p.go,place:p.id,near:reach(p.go),title:p.title,hint:'Follow the route on the minimap.'});
+export const pinFor=p=>({...p.go,place:p.id,near:reach(p.go),title:p.title});
 export const alreadyThere=(g,p)=>Math.hypot(p.go.x-g.mapActor.x,p.go.y-g.mapActor.y)<reach(p.go);

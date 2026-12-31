@@ -1,7 +1,7 @@
 import {paintArrivalTitle} from './arrival.mjs?v=145';
 import {tone,winter,cover} from './season.mjs?v=112';
-import {rememberPhone} from './phone-fresh.mjs?v=161';
-import {Handset,appIcon} from './handset.mjs?v=161';
+import {rememberPhone} from './phone-fresh.mjs?v=162';
+import {Handset,appIcon} from './handset.mjs?v=162';
 import {MEMORIES,PhotoOffer,photosDue} from './memories.mjs?v=149';
 import {RecoveryView} from './recovery-view.mjs?v=128';
 import {drawPoliceCar} from './police-art.mjs?v=161';
@@ -15,10 +15,10 @@ import {repairCamera,repairPose,drawRepairs,mechanicSpeech} from './repair.mjs?v
 import {drawRain,spray,umbrella} from './rain-art.mjs?v=151';
 import {drawWetGround} from './wet-ground.mjs?v=161';
 import {updateShower} from './rain-audio.mjs?v=118';
-import {beginLighting,finishLighting} from './lighting.mjs?v=161';
+import {beginLighting,finishLighting} from './lighting.mjs?v=162';
 import {SHOW,SHOWN} from './pod-plan.mjs?v=148';
 import {stale} from './east-props.mjs?v=148';
-import {forgetSnow,drawSnow,drawMillSnow,dustGround,drawFlurry,drawPowder,tread,runners,snowStats} from './snow.mjs?v=161';
+import {forgetSnow,drawSnow,drawMillSnow,dustGround,drawFlurry,drawPowder,tread,runners,snowStats} from './snow.mjs?v=162';
 import {beginChristmas,drawYards,drawOverhead,drawSnowmen,stepSnowmen,drawPaperChains,drawChristmasGlow} from './christmas.mjs?v=161';
 import {ACT} from './act.mjs?v=112';
 import {winterCast,LOOKS,clothes,carrying,dressRider,portraitOf,HER_CLOTHES} from './brother-look.mjs?v=131';
@@ -26,8 +26,8 @@ import {BROTHERS,BROTHER_IDS} from './family.mjs?v=161';
 import {SwitchGesture,SwitchCamera,SwitchWind} from './brother-switch.mjs?v=161';
 import {openSurvey} from './ground-survey.mjs?v=112';
 import {HEELYS_PICTURE,switchDemo} from './brother-splash.mjs?v=131';
-import {openDeveloperMenu,takeLaunch,launch,DEV_PLACES} from './developer-menu.mjs?v=161';
-import {chapterSave} from './chapters.mjs?v=161';
+import {openDeveloperMenu,takeLaunch,launch,DEV_PLACES} from './developer-menu.mjs?v=162';
+import {chapterSave} from './chapters.mjs?v=162';
 import {BOARD as PLAN_BOARD,paintBoard} from './plan-board.mjs?v=131';
 import {drawCanoeOver} from './canoe-art.mjs?v=161';
 import {drawPizzaOver} from './pizza-art.mjs?v=161';
@@ -36,7 +36,7 @@ import {EAST_PLACES} from './act-two.mjs?v=161';
 import {freeDoor} from './vehicle-access.mjs?v=161';
 import {drawNooks} from './nook-art.mjs?v=142';
 import {linesAsPlayed} from './speech.mjs?v=161';
-import {wearOf,scarf,hat,breath,roofSnow,treeOnRoof,exhaust} from './winter-wear.mjs?v=161';
+import {wearOf,scarf,hat,breath,roofSnow,treeOnRoof,exhaust} from './winter-wear.mjs?v=162';
 import {SnowballFights} from './snowball-fight.mjs?v=161';
 import {seasonAir} from './season-art.mjs?v=112';
 import {DynamicStick} from './dynamic-stick.mjs?v=93';
@@ -44,7 +44,7 @@ import {watchViewport} from './viewport.mjs?v=90';
 import {visibleArea,inArea} from './frame-space.mjs?v=90';
 import {stepDrift,driftDialogueDone,drawDriftMarkers,driftBeforeActors,playCheckpointNote} from './thomas-drift.mjs?v=161';
 import {drawChipsGround} from './chips-easter-egg.mjs?v=148';
-import {CompletionPhone,CompletionFireworks,queueCompletion,completionAlerting,completionNotification,celebrationTwo} from './completion-celebration.mjs?v=161';
+import {CompletionPhone,CompletionFireworks,queueCompletion,completionAlerting,completionNotification,celebrationTwo} from './completion-celebration.mjs?v=162';
 import {LunchPhone,lunchNotification,drawLunchMarkers,lunchBeforeActors} from './sunday-lunch-ui.mjs?v=161';
 import {lunchAlerting,lunchData,lunchDialogueDone,startLunch,tickLunch} from './sunday-lunch.mjs?v=161';
 import {installStandaloneControls} from './standalone-controls.mjs?v=34';
@@ -54,7 +54,7 @@ import {drawOptionalWorld} from './optional-art.mjs?v=161';
 import {BUILDINGS} from './borough-plan.mjs?v=148';
 import {drawEnvironmentEggs,paintEnvironmentAmbient,environmentInteriorActors} from './environment-eggs.mjs?v=161';
 import {TeaBagHunt} from './tea-bags.mjs?v=148';
-import {installDeveloperMode} from './developer-mode.mjs?v=161';
+import {installDeveloperMode} from './developer-mode.mjs?v=162';
 import {createAldiTransformVoice} from './aldi-transform-audio.mjs?v=72';
 import {clioGeometry,drawClioKit,blendCarColour} from './clio-art.mjs?v=71';
 import {createClioVoice} from './clio-audio.mjs?v=118';
@@ -69,7 +69,7 @@ import {drawStingBossBlip} from './sting-map.mjs?v=71';
 import {dialoguePageCounter} from './dialogue-pages.mjs?v=71';
 import {StingUI} from './sting-ui.mjs?v=71';
 import {glide,tidy,VoiceDoor} from './audio-glide.mjs?v=118';
-import {drawStingGround,drawStingActors,drawStingForeground} from './sting-art.mjs?v=161';
+import {drawStingGround,drawStingActors,drawStingForeground} from './sting-art.mjs?v=162';
 import {createIntroSequence} from './irthlingborough-intro.js?v=1';
 import {actionVerb} from './action-verb.mjs?v=144';
 import {drawGrandmaHair} from './character-hair.mjs?v=71';
@@ -98,9 +98,8 @@ import {TrafficFlow} from './traffic-flow.mjs?v=153';
 import {stepPlanks} from './bridge-planks.mjs?v=151';
 import {Cyclists} from './cyclists.mjs?v=151';
 import {ChurchBells} from './church-bells.mjs?v=148';
-import {canPin} from './phone-pages.mjs?v=161';
-import {locate,summon,canSummon,stepPin,drawLocator} from './vehicle-locator.mjs?v=161';
-import {drawStoryProps,drawStoryActors} from './story-art.mjs?v=161';
+import {locate,summon,canSummon,stepPin,drawLocator} from './vehicle-locator.mjs?v=162';
+import {drawStoryProps,drawStoryActors} from './story-art.mjs?v=162';
 import {createKartVoice} from './kart-audio.mjs?v=151';
 import {drawGloboEncounter,drawGloboGlimpse} from './globo.mjs?v=161';
 import {animalPicture} from './compendium.mjs?v=148';
@@ -118,7 +117,7 @@ import {drawExplorationFog} from './exploration.mjs?v=112';
 import {drawWayfinding} from './wayfinding.mjs?v=148';
 import {createBoostVoice} from './boost-audio.mjs?v=118';
 import {readableSize,layoutMapLabels} from './text-legibility.mjs?v=161';
-import {mapPlace,placesSeen,pinFor,alreadyThere} from './map-places.mjs?v=161';
+import {canPin,waypoint,mapPlace,placesSeen,pinFor,alreadyThere} from './map-places.mjs?v=162';
 import {playHorseSound} from './horse-audio.mjs?v=71';
 import {drawKart,drawKartCanopy} from './secret-rides.mjs?v=148';
 import {drawFormulaWings} from './formula-aero.mjs?v=71';
@@ -128,7 +127,7 @@ import {BIKE,MOTO,bikeStats,drawBicycle} from './bicycle.mjs?v=161';
 import {createBicycleVoice,bicycleAudioSurface} from './bicycle-audio.mjs?v=161';
 import {AudioRecovery} from './audio-recovery.mjs?v=118';
 import {objectiveRing,drawObjectiveRing} from './objective-rings.mjs?v=135';
-import {SCENERY_BUSHES,SCENERY_TREES,PADDOCK_TREES,BoroughPainter,drawBoroughMap,drawBoroughDetails,drawWildlife,drawInterior,drawTreeCanopies,drawBoroughForeground} from './borough-view.mjs?v=161';
+import {SCENERY_BUSHES,SCENERY_TREES,PADDOCK_TREES,BoroughPainter,drawBoroughMap,drawBoroughDetails,drawWildlife,drawInterior,drawTreeCanopies,drawBoroughForeground} from './borough-view.mjs?v=162';
 import {HOME,districtName,isLakes} from './borough-layout.mjs?v=148';
 import {INTERIORS} from './interiors.mjs?v=161';
 import {VEHICLES,VEHICLE_IDS,VehicleCaption} from './vehicles.mjs?v=151';
@@ -139,17 +138,17 @@ import {PedalGesture,HeldButton} from './controls.mjs?v=93';
 import {drawFarMist} from './east-art.mjs?v=161';
 import {workwear} from './east-kit.mjs?v=161';
 import {sceneActors} from './east-scenes.mjs?v=161';
-import {Game,W,H,XS,YS,ROAD,buildings,lake,lake2,SHOP,GRANDMA,POLICE,POOKIE_HOME,DANDELIONS,CAST,conversations,dist,clamp,random,onRoad,roadPoint,route} from './world.mjs?v=161';
+import {Game,W,H,XS,YS,ROAD,buildings,lake,lake2,SHOP,GRANDMA,POLICE,POOKIE_HOME,DANDELIONS,CAST,conversations,dist,clamp,random,onRoad,roadPoint,route} from './world.mjs?v=162';
 import {MAP_W,roads,waters,bigLake,LAKES,surfaceAt,SURFACES,terrainPose,isWater} from './terrain.mjs?v=148';
 import {ghostOpacity,launchKickPose,boostKickPose,drawBoostFlame} from './vehicle-effects.mjs?v=103';
 import {createVersionSlam} from './version-slam.mjs?v=1';
 import {createGameMusic,LOOP as THEME_SECONDS} from './irthlingborough-theme.js?v=2';
 import {CIRCUIT,CIRCUIT_GATE,sectorGates,raceTime,clubRecord} from './circuit.mjs?v=161';
-import {DISCOVERY_POINTS,DISCOVERIES,LIVERIES,JOBS} from './adventure.mjs?v=161';
-import {circuitBackground,drawCircuitMap,drawCircuitDetails,drawAdventureWorld,drawSecrets,drawBarks,drawWorldForeground,drawCircuitOverview,drawCircuitRecordBoard} from './expansion-view.mjs?v=161';
+import {DISCOVERY_POINTS,DISCOVERIES,LIVERIES,JOBS} from './adventure.mjs?v=162';
+import {circuitBackground,drawCircuitMap,drawCircuitDetails,drawAdventureWorld,drawSecrets,drawBarks,drawWorldForeground,drawCircuitOverview,drawCircuitRecordBoard} from './expansion-view.mjs?v=162';
 import {cameraTarget} from './camera-view.mjs?v=161';
 import {drawGamingBrother} from './home-scene.mjs?v=145';
-import {SceneLayer} from './scene-layer.mjs?v=161';
+import {SceneLayer} from './scene-layer.mjs?v=162';
 import {ActTwoSound,NIGHT,fade} from './act-two-sound.mjs?v=154';
 import {drawWrecks,drawBeastFolk,drawBeastFlames,drawFinaleOver} from './finale-art.mjs?v=161';
 import {FinaleUI} from './finale-ui.mjs?v=131';
@@ -168,7 +167,7 @@ import {drawCraneOver} from './crane-art.mjs?v=161';
 import {jobDots} from './odd-jobs-two.mjs?v=145';
 import {drawActTwoGround,drawActTwoActors} from './act-two-art.mjs?v=161';
 import {mapView,lookaheadWidth} from './map-view.mjs?v=71';
-import {ObjectiveNotice,objectiveIdentity} from './objective-notice.mjs?v=119';
+import {ObjectiveNotice,objectiveIdentity} from './objective-notice.mjs?v=162';
 import {pursuitFrame,drawPursuit} from './pursuit.mjs?v=151';
 registerPursuitTrees([...SCENERY_TREES,...PADDOCK_TREES]);
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d',{alpha:false}),mini=$('minimap'),mc=mini.getContext('2d');
@@ -594,7 +593,7 @@ function updateHUD(){
  const verb=actionVerb(label,{onBike:g.onBike,inCar:g.inCar,nearVehicle:!!g.nearestVehicle()});$('touchAction').innerHTML=(verb.length>6?`<span class="long-verb">${verb}</span>`:verb)+'<br><small>ACTION</small>';
  g.touching=matchMedia('(pointer:coarse)').matches;$('drivingPad').hidden=!g.riding||!!g.repair||!!g.destroyed;$('touchHandbrake').style.visibility=g.inCar&&g.car?.model==='forklift'?'hidden':'';document.body.classList.toggle('driving',g.riding);if($('touchGas').dataset.bicycle!==(g.onBike?g.activeBike:'car')){$('touchGas').dataset.bicycle=g.onBike?g.activeBike:'car';$('touchGas').innerHTML=(g.onBike&&g.activeBike==='bicycle'?'PEDAL':'GAS');$('touchHandbrake').innerHTML='DRIFT';}
  paintAssist();paintExpansionHUD();patchUI.tick();
- $('distance').textContent=g.circuit.active||o?.bare?'':o&&!o.hideWaypoint&&(!g.free||g.impounded||o?.extra||o?.story)&&!g.interior?Math.round(dist(p,o)*.24)+' m':'';
+ const way=waypoint(g);$('distance').style.color=way?'#8de7d8':'';$('distance').textContent=way&&!g.interior?Math.round(dist(p,way)*.24)+' m':g.circuit.active||o?.bare?'':o&&!o.hideWaypoint&&(!g.free||g.impounded||o?.extra||o?.story)&&!g.interior?Math.round(dist(p,o)*.24)+' m':'';
  $('brakeCaption').textContent=g.onBike?'STOP':g.assist.staging?'HOLD FOR GO':g.braking.held&&!g.braking.reverse&&Math.abs(g.car.speed)<=.1?'LIFT · PRESS':'REVERSE';
  $('stickLabel').textContent=g.riding?'STEER':'MOVE';$('floatingJoystick').classList.toggle('steering',g.riding);syncObjectiveNotice();
 }
@@ -1001,14 +1000,15 @@ function mapBackground(){
 }
 function drawRoute(c,{project},o,full,pixelRatio){
  const size=n=>n*pixelRatio;
- const rt=o.bare?[]:[roadPoint(g.mapActor),...route(roadPoint(g.mapActor),roadPoint(o)),roadPoint(o),o];c.lineWidth=size(full?3.4:2);c.beginPath();rt.forEach((p,i)=>{const q=project(p);i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y);});if(full){c.save();c.lineJoin=c.lineCap='round';c.lineWidth=size(6.4);c.strokeStyle='#1d2440';c.stroke();c.restore();}c.strokeStyle=o.extra||o.place||o===g.adventure.pin?'#8de7d8':'#ff9ebf';c.stroke();const p=project(o);circle(c,p.x,p.y,size(full?8:5),'#ff96b7','#243a2d');
+ const rt=o.bare?[]:[roadPoint(g.mapActor),...route(roadPoint(g.mapActor),roadPoint(o)),roadPoint(o),o];c.lineWidth=size(full?3.4:2);c.beginPath();rt.forEach((p,i)=>{const q=project(p);i?c.lineTo(q.x,q.y):c.moveTo(q.x,q.y);});if(full){c.save();c.lineJoin=c.lineCap='round';c.lineWidth=size(6.4);c.strokeStyle='#1d2440';c.stroke();c.restore();}c.strokeStyle=o.extra||o===g.adventure.pin?'#8de7d8':'#ff9ebf';c.stroke();const p=project(o);circle(c,p.x,p.y,size(full?8:5),o===g.adventure.pin?'#8de7d8':'#ff96b7','#243a2d');
 }
 function mapDots(c,view,full=false,pixelRatio=1){
- const project=view.project,o=g.navigationObjective,size=n=>n*pixelRatio;
+ const project=view.project,o=g.navigationObjective,way=waypoint(g),size=n=>n*pixelRatio;
  const indoorTarget=g.interior&&(o?.room===g.interior||o?.indoor===g.interior);
  if(!indoorTarget&&o&&!o.hideWaypoint&&(!g.free||g.impounded||o?.extra||o?.story)&&o.kind!=='escape'){
-  drawRoute(c,view,o,full,pixelRatio);
+  drawRoute(c,view,way?{...o,bare:true}:o,full,pixelRatio);
  }
+ if(way)drawRoute(c,view,way,full,pixelRatio);
  const home=g.story.missionMarker;if(home){const p=project(home);circle(c,p.x,p.y,size(full?9:6),'#ff8fbd','#273045');}
  if(g.story.getaway)for(const car of g.missionVehicles){const p=project(car);circle(c,p.x,p.y,size(full?5:4),'#14151d','#f05c77');}
  for(const cop of [...g.cops,g.footChase?.officer]){if(!cop||cop.vacant)continue;const p=project(cop);circle(c,p.x,p.y,size(full?4:3),'#f49eb6');}
@@ -1040,7 +1040,7 @@ function drawPhoneMap(canvas,width,height){
  mapDots(c,view,true,ratio);drawExplorationFog(c,view,g.exploration);drawStingBossBlip(c,g,view,ratio,true);
  const pin=g.adventure.pin;
  // The way to a place that has been picked is drawn in full, fog or no fog.
- if(pin&&g.navigationObjective?.tag==='YOUR PIN')drawRoute(c,view,pin,true,ratio);
+ if(waypoint(g))drawRoute(c,view,pin,true,ratio);
  const list=placesSeen(g),on=pin&&(mapPlace(pin.place)?.id||'here');
  // A car that is being looked for, or anywhere else with a route, gets a name as well.
  if(on==='here')list.push({id:'here',name:pin.title.replace(/^(Visit|Find) |\.$/g,'').toUpperCase(),at:{x:pin.x,y:pin.y-45}});

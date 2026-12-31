@@ -1,6 +1,6 @@
 // The pages that used to be spread over the journal, map, sound and pause
 // screens. Everything here only reads the game; Handset handles the taps.
-import {completionProgress} from './expansion-view.mjs?v=161';
+import {completionProgress} from './expansion-view.mjs?v=162';
 import {actTwoGroups,actTwoProgress} from './act-two.mjs?v=161';
 import {COMPLETION_INTERIORS,COMPLETION_ITEMS,pookieBefriended} from './completion-discoveries.mjs?v=161';
 import {INTERIORS} from './interiors.mjs?v=161';
@@ -8,12 +8,12 @@ import {inventoryItem} from './inventory.mjs?v=161';
 import {SPECIES} from './compendium.mjs?v=148';
 import {teaBagProgress} from './tea-bags.mjs?v=148';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
-import {DISCOVERIES} from './adventure.mjs?v=161';
+import {DISCOVERIES} from './adventure.mjs?v=162';
 import {chipsLost} from './chips-easter-egg.mjs?v=148';
 import {missionNames} from './story.mjs?v=161';
 import {RACE_IDS,LAP_TARGETS,clubRecord,raceTime,raceVehicleInfo} from './circuit.mjs?v=161';
-import {routeMetres} from './map-places.mjs?v=161';
-import {direction} from './vehicle-locator.mjs?v=161';
+import {canPin,routeMetres} from './map-places.mjs?v=162';
+import {direction} from './vehicle-locator.mjs?v=162';
 export const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const row=(action,title,sub='',extra='')=>'<button class="hs-row" data-go="'+safe(action)+'" '+extra+'><strong>'+safe(title)+'</strong><small>'+safe(sub)+'</small><b>›</b></button>';
 export const para=t=>'<p>'+safe(t)+'</p>';
@@ -93,7 +93,6 @@ export function recordsPage(g){
 }
 
 // ---- Maps ----------------------------------------------------------------
-export const canPin=g=>!g.circuit.active&&!g.story.active&&!g.adventure.busy&&(!g.navigationObjective?.extra||!!g.adventure.pin);
 // The line under the title: what the map does, or what it is doing now.
 export function mapHint(g){
  if(g.circuit.active)return 'You’re on track. The full map is back when you leave.';

@@ -31,8 +31,8 @@ export function locate(g,id,{play,onScreen=()=>false,now=()=>performance.now(),l
  const name=rideName(g,id),metres=Math.round(away*.24);
  if(away<240||onScreen(car)){g.emit('toast',{text:name+' is right here.'});return true;}
  // An unfinished mission or job keeps its own route; say where the car is instead.
- const main=g.story.active||g.adventure.busy||g.navigationObjective?.extra&&!g.adventure.pin;
- if(!main)g.adventure.pin={x:car.x,y:car.y,title:'Find '+name+'.',hint:'Follow the route on the minimap.',ride:id};
+ const main=g.story.active||g.adventure.busy||g.navigationObjective?.extra;
+ if(!main)g.adventure.pin={x:car.x,y:car.y,title:'Find '+name+'.',ride:id};
  g.emit('toast',{text:name+' · '+metres+' m '+direction(me,car)});return true;
 }
 // Pins are finished with once Charlie arrives, or gets into the car he wanted.
