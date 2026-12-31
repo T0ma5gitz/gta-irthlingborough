@@ -2,7 +2,6 @@
 import {ACT} from './act.mjs?v=112';
 import {LEGENDS} from './compendium.mjs?v=148';
 import {EAST_TEA} from './tea-bags-east.mjs?v=148';
-import {NOOKS} from './nooks.mjs?v=142';
 import {PLACES} from './east-places.mjs?v=148';
 import {jobGroup} from './odd-jobs-two.mjs?v=145';
 import {INTERIORS} from './interiors.mjs?v=151';
@@ -22,14 +21,13 @@ export function lookAround(family,g){
  return null;
 }
 export function actTwoGroups(g){
- const beasts=Object.keys(LEGENDS).filter(id=>g.compendium.has(id)),f=g.family,passed=g.story?.two?.state.passed||[],places=EAST_PLACES.filter(p=>f.seen.has(p.id)),rooms=ACT_TWO_ROOMS.filter(id=>f.seen.has(id)),met=Object.keys(ACT_TWO_NAMES).filter(id=>f.met.has(id)),ways=NOOKS.filter(n=>f.nooks.has(n.id)),tea=EAST_TEA.filter(p=>(g.adventure.data.hiddenTeaBags||[]).includes(p.id));
+ const beasts=Object.keys(LEGENDS).filter(id=>g.compendium.has(id)),f=g.family,passed=g.story?.two?.state.passed||[],places=EAST_PLACES.filter(p=>f.seen.has(p.id)),rooms=ACT_TWO_ROOMS.filter(id=>f.seen.has(id)),met=Object.keys(ACT_TWO_NAMES).filter(id=>f.met.has(id)),tea=EAST_TEA.filter(p=>(g.adventure.data.hiddenTeaBags||[]).includes(p.id));
  return [
   {id:'act2-story',icon:'🎯',title:'Story',n:passed.length,total:ACT_TWO_MISSIONS.length,list:ACT_TWO_MISSIONS.map(m=>passed.includes(m)?[m,'','Passed','done']:['???','','Still to come','unknown'])},
   jobGroup(g),
   {id:'act2-brothers',icon:'👟',title:'Brothers played',n:met.length,total:3,list:Object.entries(ACT_TWO_NAMES).map(([id,name])=>[name,'',f.met.has(id)?'Played':'Not yet',f.met.has(id)?'done':''])},
-  {id:'act2-places',icon:'🌉',title:'Over the river',n:places.length,total:EAST_PLACES.length,list:places.map(p=>[p.name,'','Found','done']),rest:'place'},
-  {id:'act2-rooms',icon:'🚪',title:'New interiors',n:rooms.length,total:ACT_TWO_ROOMS.length,list:rooms.map(id=>[INTERIORS[id].name,'','Visited','done']),rest:'door'},
-  {id:'act2-ways',icon:'🕳️',title:'Isaac’s ways in',n:ways.length,total:NOOKS.length,list:ways.map(n=>[n.name,'','Found','done']),rest:'way in',many:'ways in'},
+  {id:'act2-places',icon:'🌉',title:'Places visited',n:places.length,total:EAST_PLACES.length,list:places.map(p=>[p.name,'','Visited','done']),rest:'place'},
+  {id:'act2-rooms',icon:'🚪',title:'Interiors visited',n:rooms.length,total:ACT_TWO_ROOMS.length,list:rooms.map(id=>[INTERIORS[id].name,'','Visited','done']),rest:'interior'},
   {id:'act2-tea',icon:'🫖',title:'Hidden tea bags',n:tea.length,total:EAST_TEA.length,list:tea.map(p=>[p.name,'','Found','done']),rest:'tea bag'},
   {id:'act2-wildlife',icon:'🐾',title:'Wildlife',n:beasts.length,total:Object.keys(LEGENDS).length,list:beasts.map(id=>[LEGENDS[id].name,LEGENDS[id].text,'Met','done']),rest:'creature'},
   {id:'act2-memories',icon:'📷',title:'Memories recreated',n:recreated(g).length,total:MEMORIES.length,list:recreated(g).map(m=>[m.clue,'','Recreated','done']),rest:'memory',many:'memories'}

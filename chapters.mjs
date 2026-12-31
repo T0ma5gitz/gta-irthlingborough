@@ -1,7 +1,7 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
 import {putAway} from './garage-store.mjs?v=151';
-import {Game} from './world.mjs?v=155';
+import {Game} from './world.mjs?v=156';
 import {DISCOVERIES,JOBS} from './adventure.mjs?v=153';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=148';
@@ -19,7 +19,7 @@ const FORECOURT={x:4180,y:2790,a:Math.PI};
 // Round the side of the garage, by the door.
 const SIDE={x:SIDE_DOOR.x-16,y:SIDE_DOOR.y+4,a:0},ALL=['You Alright, Larry?','Do Not Pull','A Day at the Pod'];
 import {MEMORIES} from './memories.mjs?v=149';
-import {EAST_PLACES} from './act-two.mjs?v=151';
+import {EAST_PLACES} from './act-two.mjs?v=156';
 import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=151';
 import {ODD_JOBS_TWO} from './odd-jobs-two.mjs?v=145';
 const WAYS_IN=['power','maze','scrap','works','lakes','transformers'];

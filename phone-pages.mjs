@@ -1,7 +1,7 @@
 // The pages that used to be spread over the journal, map, sound and pause
 // screens. Everything here only reads the game; Handset handles the taps.
 import {completionProgress} from './expansion-view.mjs?v=153';
-import {actTwoGroups,actTwoProgress} from './act-two.mjs?v=151';
+import {actTwoGroups,actTwoProgress} from './act-two.mjs?v=156';
 import {COMPLETION_INTERIORS,COMPLETION_ITEMS,pookieBefriended} from './completion-discoveries.mjs?v=151';
 import {INTERIORS} from './interiors.mjs?v=151';
 import {inventoryItem} from './inventory.mjs?v=151';
