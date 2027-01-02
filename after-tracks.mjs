@@ -2,9 +2,9 @@
 // loads both soles; each step after that leaves a bit less of it, until there is
 // none, or until he treads in some more. What the mark looks like depends on the
 // ground that takes it, the same as an ordinary footprint does.
-import {GOO,dot,oval} from './after-art.mjs?v=167';
+import {GOO,dot,oval} from './after-art.mjs?v=168';
 import {surfaceAt} from './terrain.mjs?v=148';
-import {snowAt} from './after-ground.mjs?v=167';
+import {snowAt} from './after-ground.mjs?v=168';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),LAST=75;
 // Anything he can carry on his soles. `glow` is how well it shows in the dark.
 export const COATS={goop:{deep:GOO.deep,body:GOO.body,light:GOO.light,halo:'201,204,40',glow:'#cfd838'},blood:{deep:'#3d0a0c',body:'#8d1518',light:'#c4302c',halo:'140,24,26',glow:null}};
@@ -24,7 +24,7 @@ export class Tracks{
   if(room)for(const o of room.goo)see('goop',{...o,size:o.q});else for(const {item:o} of this.w.low.query(x-8,y-8,x+8,y+8))see(o.k,o);
   return deep?{kind,deep}:null;
  }
- step(dt,p,{moving,room,sprint,hear}){
+ step(dt,p,{moving,room,sprint}){
   this.t+=dt;for(const q of this.spray)q.u+=dt*2.6;this.spray=this.spray.filter(q=>q.u<1);
   if(!this.at){this.at={x:p.x,y:p.y};return;}
   const d=Math.hypot(p.x-this.at.x,p.y-this.at.y);if(!moving||d<(sprint?19:14))return;
@@ -34,8 +34,7 @@ export class Tracks{
    // Three pairs of prints from a splash, five from the thick of it.
    const sets=3+Math.round(wet.deep*2);this.coat={kind:wet.kind,sets,left:sets*2,load:.72+wet.deep*.28};
    for(let i=0;i<4+wet.deep*6;i++){const e=a+Math.PI+(Math.random()-.5)*3.4,v=7+Math.random()*(13+wet.deep*11)*(sprint?1.4:1);this.spray.push({x,y,dx:Math.cos(e)*v,dy:Math.sin(e)*v,h:5+Math.random()*8,q:.8+Math.random()*1.5,u:0,kind:wet.kind});}
-   hear?.('squelch',{level:.5+wet.deep*.5});
-  }else if(this.coat){const c=this.coat,k=c.left/(c.sets*2);coat={kind:c.kind,k:k**1.15*c.load,worn:1-k};if(k>.55)hear?.('squelch',{level:k*.34});if(--c.left<=0)this.coat=null;}
+  }else if(this.coat){const c=this.coat,k=c.left/(c.sets*2);coat={kind:c.kind,k:k**1.15*c.load,worn:1-k};if(--c.left<=0)this.coat=null;}
   this.marks.push({x,y,a,s,ground,coat,kind:wet?.kind,t:this.t,n:Math.floor(Math.random()*1e6),big:sprint?1.1:1});if(this.marks.length>150)this.marks.shift();
  }
  draw(c){

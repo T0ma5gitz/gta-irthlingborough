@@ -16,13 +16,13 @@ import {beginLighting,finishLighting} from './lighting.mjs?v=167';
 import {blendColour} from './world-clock.mjs?v=127';
 import {visibleArea} from './frame-space.mjs?v=90';
 import {LOOKS,clothes} from './brother-look.mjs?v=131';
-import {makeWorld,taint} from './after-plan.mjs?v=167';
-import {AfterGround} from './after-ground.mjs?v=167';
-import {AfterRooms} from './after-rooms.mjs?v=167';
-import {Life,Sky,rainfall,fog,puff} from './after-life.mjs?v=167';
-import {Tall} from './after-tall.mjs?v=167';
-import {Tracks} from './after-tracks.mjs?v=167';
-import {dot,box} from './after-art.mjs?v=167';
+import {makeWorld,taint} from './after-plan.mjs?v=168';
+import {AfterGround} from './after-ground.mjs?v=168';
+import {AfterRooms} from './after-rooms.mjs?v=168';
+import {Life,Sky,rainfall,fog,puff} from './after-life.mjs?v=168';
+import {Tall} from './after-tall.mjs?v=168';
+import {Tracks} from './after-tracks.mjs?v=168';
+import {dot,box} from './after-art.mjs?v=168';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v);};
 export const PLACES=[['Home',HOME.x,HOME.y+40],['The Cross',CROSS.x,CROSS.y+330],['High Street',4130,1705],['Aldi',7050,3130],['School',3460,1100],['Bridge checkpoint',7560,1400],['Police station',5760,2520],['Lakes',3100,5900],['Industrial estate',6750,4300],['Prison',9640,6180],['Power station',9700,2220],['Farm',980,3700],['Tree farm',11440,6010]];
 // Late December: up after eight, gone by five, and properly black in between.
@@ -48,7 +48,7 @@ export class AfterWorld{
  step(dt,input){
   const g=this.g,p=g.player;this.time+=dt;g.time=this.time;this.minutes=(this.minutes+dt*this.rate)%1440;
   if(this.fade<.5)Game.prototype.walk.call(g,dt,input);else g.playerMoving=false;
-  this.tracks.step(dt,p,{moving:g.playerMoving,room:g.interior&&this.rooms,sprint:!!input.sprint,hear:this.hear});
+  this.tracks.step(dt,p,{moving:g.playerMoving,room:g.interior&&this.rooms,sprint:!!input.sprint});
   this.look+=Math.atan2(Math.sin(p.a-this.look),Math.cos(p.a-this.look))*(1-Math.exp(-dt*13));
   const night=this.dark>.45||!!g.interior;if(night!==this.wasNight){this.wasNight=night;if(this.auto)this.torch=night;}
   this.sky.step(dt,this.hear);

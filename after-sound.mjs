@@ -1,6 +1,6 @@
 // The sound of a town with nobody in it. Short noises made once in code, each
 // placed to the left or right and dulled by how far away it is.
-import {rng} from './after-plan.mjs?v=167';
+import {rng} from './after-plan.mjs?v=168';
 import {TOWER} from './church-bells.mjs?v=148';
 const RATE=22050,TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const make=(s,fn)=>{const n=Math.round(s*RATE),d=new Float32Array(n);fn(d,n);return d;};
@@ -33,7 +33,6 @@ const MAKE={
  hooves:()=>level(make(1.5,(d,n)=>{const r=rng(37),a=noise(r,.16);for(let k=0;k<8;k++){const at=Math.floor((k*.17+(k%2)*.05)*RATE);for(let i=0;i<2000&&at+i<n;i++)d[at+i]+=a()*Math.exp(-i/260)*2.4*(1-k*.09);}}),.6),
  // A torch switch: the press, and the smaller noise of it letting go.
  click:()=>level(make(.07,(d,n)=>{const r=rng(45),a=noise(r,.75);for(const [at,g,f] of [[0,1,2300],[.034,.45,3100]])for(let i=0;i<420&&at*RATE+i<n;i++)d[Math.floor(at*RATE)+i]+=(a()*.9+Math.sin(TAU*f*i/RATE)*.35+Math.sin(TAU*f*.31*i/RATE)*.5)*Math.exp(-i/52)*g;}),.5),
- squelch:()=>level(make(.3,(d,n)=>{const r=rng(47),a=noise(r,.16);let p=0;for(let i=0;i<n;i++){const u=i/n,f=150+330*u*u+60*Math.sin(u*40);p+=TAU*f/RATE;d[i]=(a()*1.9*(.5+.5*Math.sin(u*70))+Math.sin(p)*.34)*Math.sin(Math.min(1,u*5)*Math.PI/2)*(1-u)**1.5;}}),.55),
  step:()=>level(make(.22,(d,n)=>{const r=rng(39),a=noise(r,.22);for(let i=0;i<n;i++)d[i]=a()*(Math.exp(-i/420)+.6*Math.exp(-((i-1700)**2)/180000));}),.5),
  car:()=>level(make(.62,(d,n)=>{for(let i=0;i<n;i++){const t=i/RATE,f=t<.31?820:640,e=Math.min(1,(t%.31)*60)*Math.min(1,(.31-t%.31)*60);d[i]=(Math.sin(TAU*f*t)+.4*Math.sign(Math.sin(TAU*f*t))+.3*Math.sin(TAU*f*3*t))*e;}}),.5),
  horn:()=>level(make(1.9,(d,n)=>{for(let i=0;i<n;i++){const t=i/RATE,e=Math.min(1,t*40)*Math.min(1,(1.9-t)*16)*(t>1.2?.7+.3*Math.sin(t*61):1);let v=0;for(const f of [392,494])for(let h=1;h<6;h++)v+=Math.sin(TAU*f*h*t)/h;d[i]=v*e;}}),.5),
@@ -78,6 +77,6 @@ export class AfterSound{
   // Footsteps that stop just after yours do.
   else if(p.moving&&!room){const side=Math.random()<.5?-.6:.6,m=3+Math.floor(Math.random()*3);for(let i=0;i<m;i++)this.play('step',{level:.3-.03*i,pan:side,low:1500,wait:.2+i*.37});}
  }
- hear(kind,e){if(!this.live)return;if(kind==='squelch'){this.play('squelch',{level:.3*e.level,low:2600,rate:.85+Math.random()*.35});return;}if(kind==='click'){this.play('click',{level:.2,low:5200,rate:e.on?1:.86});return;}if(kind==='thunder'){this.later.push({kind,wait:e.wait,level:e.level*.95,low:900+e.level*3000});return;}if(kind==='crows'){this.at('flap',e.x,e.y,{level:.34,reach:700});if(Math.random()<.7)this.at('crow',e.x,e.y,{level:.26,reach:900});return;}const k={zap:'zap',hooves:'hooves',whine:'whine',hiss:'hiss',rats:'rats'}[kind];if(k)this.at(k,e.x,e.y,{level:k==='zap'?.34:.3,reach:620});}
+ hear(kind,e){if(!this.live)return;if(kind==='click'){this.play('click',{level:.2,low:5200,rate:e.on?1:.86});return;}if(kind==='thunder'){this.later.push({kind,wait:e.wait,level:e.level*.95,low:900+e.level*3000});return;}if(kind==='crows'){this.at('flap',e.x,e.y,{level:.34,reach:700});if(Math.random()<.7)this.at('crow',e.x,e.y,{level:.26,reach:900});return;}const k={zap:'zap',hooves:'hooves',whine:'whine',hiss:'hiss',rats:'rats'}[kind];if(k)this.at(k,e.x,e.y,{level:k==='zap'?.34:.3,reach:620});}
  stop(){for(const m of Object.values(this.loops))try{m.v.gain.setTargetAtTime(0,m.c.currentTime,.08);m.s.stop(m.c.currentTime+.5);}catch{}this.loops={};}
 }

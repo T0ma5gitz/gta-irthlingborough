@@ -14,9 +14,9 @@ import {waters,roads,isWater,onRoad,W,H} from './terrain.mjs?v=148';
 import {blocked} from './world.mjs?v=166';
 import {RIVER} from './east-plan.mjs?v=148';
 import {SNOWMEN} from './christmas.mjs?v=161';
-import {ART} from './after-art.mjs?v=167';
-import {taint,hash} from './after-plan.mjs?v=167';
-import {LEFT_OUT} from './after-tall.mjs?v=167';
+import {ART} from './after-art.mjs?v=168';
+import {taint,hash} from './after-plan.mjs?v=168';
+import {LEFT_OUT} from './after-tall.mjs?v=168';
 import {visibleArea} from './frame-space.mjs?v=90';
 // Where a patch of old snow lies, worked out the same way by whoever asks.
 const patch=(x,y)=>{if(hash(x,y,66)>.34)return null;const u=(x+hash(x,y,67))*96,v=(y+hash(x,y,68))*96,q=13+hash(x,y,69)**2*44;return onRoad(u,v,q*.8)||isWater(u,v)||blocked(u,v,q*.7)||taint(u,v)>.45?null:{x:u,y:v,size:q,a:hash(x,y,70)*.9-.45,n:Math.floor(hash(u,v,1)*1e6)};};
