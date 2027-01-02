@@ -16,14 +16,14 @@ import {beginLighting,finishLighting} from './lighting.mjs?v=169';
 import {blendColour} from './world-clock.mjs?v=127';
 import {visibleArea} from './frame-space.mjs?v=90';
 import {LOOKS,clothes} from './brother-look.mjs?v=131';
-import {makeWorld,taint} from './after-plan.mjs?v=170';
-import {AfterGround} from './after-ground.mjs?v=170';
-import {AfterRooms} from './after-rooms.mjs?v=170';
-import {Life,Sky,rainfall,fog,puff} from './after-life.mjs?v=170';
-import {Under,isUnder,UNDER_PLACES} from './after-under.mjs?v=170';
-import {Tall} from './after-tall.mjs?v=170';
-import {Tracks} from './after-tracks.mjs?v=170';
-import {dot,box} from './after-art.mjs?v=170';
+import {makeWorld,taint} from './after-plan.mjs?v=171';
+import {AfterGround} from './after-ground.mjs?v=171';
+import {AfterRooms} from './after-rooms.mjs?v=171';
+import {Life,Sky,rainfall,fog,puff} from './after-life.mjs?v=171';
+import {Under,isUnder,UNDER_PLACES} from './after-under.mjs?v=171';
+import {Tall} from './after-tall.mjs?v=171';
+import {Tracks} from './after-tracks.mjs?v=171';
+import {dot,box} from './after-art.mjs?v=171';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v);};
 export const PLACES=[['Home',HOME.x,HOME.y+40],['The Cross',CROSS.x,CROSS.y+330],['High Street',4130,1705],['Aldi',7050,3130],['School',3460,1100],['Bridge checkpoint',7560,1400],['Police station',5760,2520],['Lakes',3100,5900],['Industrial estate',6750,4300],['Prison',9640,6180],['Power station',9700,2220],['Farm',980,3700],['Tree farm',11440,6010],...UNDER_PLACES.map(([name,room,x,y,a])=>[name,x,y,a,room]),['Police cell',577,172,Math.PI/2,'police']];
 // Holes in the floor of the ordinary rooms.
@@ -68,7 +68,7 @@ export class AfterWorld{
   const g=this.g,p=g.player,c=this.camera,room=this.size,k=this.fresh?1:1-Math.exp(-dt*5);
   if(room){const z=isUnder(g.interior)&&!this.under.s.fit?clamp(Math.min(w/470,h/560),.76,1.3):Math.max(.75,Math.min(1.5,Math.min((w-36)/room.width,(h-120)/room.height)));c.zoom=this.fresh?z:c.zoom+(z-c.zoom)*k;const fit=(v,size,view)=>size<=view?size/2:clamp(v,view/2,size-view/2),lean=room===this.under&&!room.s.fit?(this.torch?46:18)/c.zoom:0,x=fit(p.x+Math.cos(this.look)*lean,room.width,w/c.zoom),y=fit(p.y+Math.sin(this.look)*lean,room.height,h/c.zoom);c.x+=(x-c.x)*k;c.y+=(y-c.y)*k;return;}
   // At night the view leans the way the torch is pointing.
-  const z=clamp(Math.min(w/820,h/600),.64,1.2),lead=(this.torch?62:26)/z*.8;c.zoom+=(z-c.zoom)*(this.fresh?1:k*.6);
+  const z=clamp(Math.min(w/820,h/600),.64,1.2)*(this.view==='far'?.78:1),lead=(this.torch?62:26)/z*.8;c.zoom+=(z-c.zoom)*(this.fresh?1:k*.6);
   c.x+=(clamp(p.x+Math.cos(this.look)*lead,WORLD_WEST,W)-c.x)*(this.fresh?1:k*.55);c.y+=(clamp(p.y+Math.sin(this.look)*lead,0,H)-c.y)*(this.fresh?1:k*.55);
  }
  // The colour the whole street is multiplied by.

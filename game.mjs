@@ -57,7 +57,7 @@ import {BUILDINGS} from './borough-plan.mjs?v=148';
 import {drawEnvironmentEggs,paintEnvironmentAmbient,environmentInteriorActors} from './environment-eggs.mjs?v=169';
 import {TeaBagHunt} from './tea-bags.mjs?v=148';
 import {installDeveloperMode} from './developer-mode.mjs?v=169';
-import {installAfter} from './after-mode.mjs?v=170';
+import {installAfter} from './after-mode.mjs?v=171';
 import {createAldiTransformVoice} from './aldi-transform-audio.mjs?v=72';
 import {clioGeometry,drawClioKit,blendCarColour} from './clio-art.mjs?v=71';
 import {createClioVoice} from './clio-audio.mjs?v=118';
@@ -1066,7 +1066,7 @@ function stepTeaBags(){const playing=started&&overlay==='game'&&!document.hidden
 // the existing started guard disables every normal save/visibility callback.
 let developerPreviousStarted=false;
 const developerMode=installDeveloperMode({logo:document.querySelector('.title-top .wardstar-mark'),menu:$('titleScreen'),canvas,context:ctx,painter:boroughPainter,drawPerson:person,readView:()=>({width:viewW,height:viewH,dpr}),available:()=>overlay==='title'&&!newGameDialog.open&&!document.getElementById('developerMenu'),choose(godMode){started=false;openDeveloperMenu({app:$('app'),godMode,locked:()=>afterMode.ask(),leave(){},build:document.documentElement.dataset.build});},onEnter(){developerPreviousStarted=started;started=false;},onExit(){started=developerPreviousStarted;$('newGame').focus({preventScroll:true});}});
-const afterMode=installAfter({canvas,context:ctx,audio,sound:a2Sound,menu:$('titleScreen'),reduced:()=>reducedMotion.matches,readView:()=>({width:viewW,height:viewH,dpr}),free(){boroughPainter.tiles?.clear?.();},halt(){started=false;audio.theme?.stop({fadeOut:1.2});audio.themeVolume=-1;if(audio.pianoTheme?.playing)audio.pianoTheme.stop();}});
+const afterMode=installAfter({canvas,context:ctx,audio,settings:soundSettings,sound:a2Sound,menu:$('titleScreen'),reduced:()=>reducedMotion.matches,readView:()=>({width:viewW,height:viewH,dpr}),free(){boroughPainter.tiles?.clear?.();},halt(){started=false;audio.theme?.stop({fadeOut:1.2});audio.themeVolume=-1;if(audio.pianoTheme?.playing)audio.pianoTheme.stop();}});
 // The living town: who is on the road, who is on a bike, and what time it is.
 const trafficFlow=new TrafficFlow(),bells=new ChurchBells();let cyclists=new Cyclists();
 const playEffect=(kind,options)=>audio.effects?.play(kind,options);
