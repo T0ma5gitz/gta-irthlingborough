@@ -1,11 +1,11 @@
 // The same rooms, after everybody left. Each one is painted once as you go in.
 import {INTERIORS,interiorBlocked} from './interiors.mjs?v=169';
 import {drawInterior} from './borough-view.mjs?v=169';
-import {ART,box,dot,oval,ln,pl,goop,veins,sacs,GOO} from './after-art.mjs?v=169';
-import {rng,hash,taint} from './after-plan.mjs?v=169';
-import {drain} from './after-ground.mjs?v=169';
-import {tornTape,MINE} from './after-mine-art.mjs?v=169';
-import {puff,stutter} from './after-life.mjs?v=169';
+import {ART,box,dot,oval,ln,pl,goop,veins,GOO} from './after-art.mjs?v=170';
+import {rng,hash,taint} from './after-plan.mjs?v=170';
+import {drain} from './after-ground.mjs?v=170';
+import {tornTape,MINE} from './after-mine-art.mjs?v=170';
+import {puff,stutter} from './after-life.mjs?v=170';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 // How each place was left: mess 0..1, what gives light, and anything particular.
 const LEFT={
@@ -13,7 +13,7 @@ const LEFT={
  'ward-workshop':{mess:.5,light:'strip'},'public-library':{mess:.45,light:'lantern',calm:1},'cross-cuts':{mess:.6,light:'strip'},'mot-shop':{mess:.5,light:'strip'},'nene-metalworks':{mess:.7,light:'strip'},'power-station':{mess:.6,light:'red'},'power-vents':{mess:.1,light:'dark'},
  prison:{mess:.85,light:'red'},'truck-stop':{mess:.7,light:'strip'},'farm-shop':{mess:.2,light:'lantern',calm:1},base:{mess:.14,light:'lantern',calm:1},police:{mess:.85,light:'red'},'farm-office':{mess:.3,light:'lantern'},subshop:{mess:.7,light:'strip'},school:{mess:.6,light:'strip'},cave:{mess:0,light:'goo',deep:1},wildward:{mess:.5,light:'strip'}
 };
-const SCRAPS={market:['tin','bread','bottle','box','bag','tin','glass','paper'],police:['paper','paper','bag','glass','suit','box'],school:['paper','paper','bag','clothes','ball','paper'],prison:['clothes','paper','bottle','tin','glass'],'public-library':['paper','paper','box','bag'],church:['clothes','paper','bag','bottle','tin']};
+const SCRAPS={market:['tin','bread','bottle','box','bag','tin','glass','paper'],police:['paper','paper','bag','glass','box'],school:['paper','paper','bag','clothes','ball','paper'],prison:['clothes','paper','bottle','tin','glass'],'public-library':['paper','paper','box','bag'],church:['clothes','paper','bag','bottle','tin']};
 const COMMON=['paper','clothes','bottle','glass','bag','tin','box','paper'];
 export class AfterRooms{
  constructor(g){this.g=g;}
@@ -41,7 +41,7 @@ export class AfterRooms{
   this.held=how.mess>.34&&!how.deep&&!a.secret;if(this.held)for(const s of [-1,1])if(free(a.exit.x+s*48,a.exit.y-6,4))at(a.exit.x+s*52,a.exit.y-4,()=>{c.rotate(s*.2);box(c,-16,-9,36,24,'#0d14174a');box(c,-18,-12,36,24,['#6b5b4a','#58686b'][s<0?0:1],2);for(let i=0;i<3;i++)ln(c,[-16,-6+i*7,16,-6+i*7],'#00000038',1.2);});
   if(how.mess>.4)for(let i=0;i<2;i++){const x=70+r()*(w-140);at(x,26,()=>ART.barricade(c,{w:58}));}
   // It is under here too, and in the cellar it is nearly all there is.
-  this.goo=[];const many=how.deep?34:Math.round(Math.max(0,sick-.18)*13);for(let i=0;i<many;i++){const p=spot(how.deep?4:9);if(!p)continue;const q=how.deep?12+r()*30:5+sick*16*r();if(r()<.34+sick*.2)at(...p,()=>{c.rotate(r()*TAU);veins(c,60+sick*140*r(),i+seed);});at(...p,()=>goop(c,q,i*13+Math.abs(seed%999)));this.goo.push({x:p[0],y:p[1],q,n:r()});if(how.deep&&r()<.45)at(p[0]+20,p[1]-14,()=>sacs(c,8+r()*9,i));}
+  this.goo=[];const many=how.deep?34:Math.round(Math.max(0,sick-.18)*13);for(let i=0;i<many;i++){const p=spot(how.deep?4:9);if(!p)continue;const q=how.deep?12+r()*30:5+sick*16*r();if(r()<.34+sick*.2)at(...p,()=>{c.rotate(r()*TAU);veins(c,60+sick*140*r(),i+seed);});at(...p,()=>goop(c,q,i*13+Math.abs(seed%999)));this.goo.push({x:p[0],y:p[1],q,n:r()});}
   if(id==='police')this.cell(c);
   c.restore();
   // Lights that run off something other than the mains.

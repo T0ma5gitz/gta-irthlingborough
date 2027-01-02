@@ -1,7 +1,7 @@
 // What was left below ground. The same rules as the town's: seen from above,
 // painted once, and the same every time.
-import {ART,box,dot,oval,ln,pl,blob,fillBlob,stain,words,goop,veins,sacs,hand,GOO} from './after-art.mjs?v=169';
-import {rng} from './after-plan.mjs?v=169';
+import {ART,box,dot,oval,ln,pl,blob,fillBlob,stain,words,goop,veins,hand,GOO} from './after-art.mjs?v=170';
+import {rng} from './after-plan.mjs?v=170';
 const TAU=Math.PI*2,SH='#07060588',WOOD=['#7a5d3e','#6a5036','#866a48','#5b452f'],IRON=['#6b665f','#57524c','#7b756c'],RUST=['#7a4a2c','#935a33','#5f3a26'],ORE=['#8a5a35','#6e452b','#a06c40','#54382a','#7c6a58'];
 // A thing with a height: its shadow, its front, and its top.
 const slab=(c,x,y,w,h,top,front,d=6,r=2)=>{box(c,x+3,y+4,w,h+d,SH,r+1);box(c,x,y+d,w,h,front,r);box(c,x,y,w,h,top,r);};
@@ -95,10 +95,7 @@ export const MINE={
  basin(c){slab(c,-24,-15,48,26,'#b0ada0','#7d7a6e',7,4);box(c,-19,-11,38,18,'#6f6d62',5);box(c,-17,-9,34,14,'#4b4a41',4);dot(c,0,-1,2,'#201d1a');ln(c,[0,-20,0,-10],'#a39a88',3);ln(c,[-5,-19,5,-19],'#a39a88',2);ln(c,[-14,2,-4,5],'#8a512f88',2);},
  crib(c,t){c.rotate(t.a);box(c,-4,-2,12,8,SH,2);box(c,-6,-5,12,8,'#8b8f86',2);ln(c,[-6,-1,6,-1],'#57524c',.9);},
  // ---- the yellow
- // Coming down a wall: threads, each with a bead at the end, and a pool below.
- drape(c,t){const r=rng(t.n),w=t.w,h=t.h;c.lineCap='round';const l=[];for(let x=-w/2;x<w/2;x+=6+r()*r()*17)l.push([x+r()*3,h*(.2+r()*r()*1.15)*(1-Math.abs(x/w)*.7),2.2+r()*r()*8.5]);for(const [o,k,col] of [[1.8,1.5,'#1f220a66'],[0,1.25,'#5b6007'],[0,.95,GOO.edge],[-.5,.5,GOO.body]])for(const [x,y,q] of l){c.strokeStyle=c.fillStyle=col;c.lineWidth=q*k;c.beginPath();c.moveTo(x+o,-h);c.quadraticCurveTo(x+o+Math.sin(x*3)*3,-h+y*.5,x+o,-h+y);c.stroke();c.beginPath();c.ellipse(x+o,-h+y,q*.72*k,q*.95*k,0,0,TAU);c.fill();}for(const [x,y,q] of l){ln(c,[x-q*.2,-h+3,x-q*.2,-h+y*.8],GOO.light,q*.18);dot(c,x-q*.18,-h+y-.5,q*.2,GOO.shine);}for(const [o,q,col] of [[2,8,'#1f220a66'],[0,7,'#5b6007'],[-.5,5,GOO.edge],[-1.5,2.4,GOO.body]]){c.strokeStyle=col;c.lineWidth=q;c.beginPath();c.moveTo(-w/2,-h+o);c.quadraticCurveTo(-w*.2,-h+4+o,0,-h+o+1);c.quadraticCurveTo(w*.25,-h-3+o,w/2,-h+2+o);c.stroke();}},
  goop(c,t){c.rotate(t.n%6);goop(c,t.size,t.n,{thin:t.thin});},
- sacs(c,t){sacs(c,t.size,t.n);},
  veins(c,t){c.rotate(t.a);veins(c,t.size,t.n);},
  hand(c,t){c.globalAlpha=t.al||.85;hand(c,0,0,t.a,t.s||1);},
  // Five fingers that did not want to let go.
@@ -114,7 +111,6 @@ export const MINE={
   c.save();line();c.clip();const g=c.createLinearGradient(0,-s*1.3,0,0);g.addColorStop(0,'#55590a');g.addColorStop(.3,'#d9d827');g.addColorStop(.62,'#fdfcb4');g.addColorStop(1,'#e6e432');c.fillStyle=g;c.fillRect(-90,-s*1.4,180,s*1.5);for(let i=0;i<13;i++){const x=-50+i*8+r()*5;ln(c,[x*.3,-s*(1.1-r()*.3),x*.7+(r()-.5)*9,-s*.6,x*1.1,-s*.1],['#8f940caa','#fffee0aa','#b9ba14aa'][i%3],1.5+r()*4);}c.restore();line();c.strokeStyle='#150c06';c.lineWidth=3;c.stroke();c.save();c.translate(-1.5,-1.5);line();c.strokeStyle='#a06c4077';c.lineWidth=1.3;c.stroke();c.restore();
   // Over the lip of it, where it is still hot enough to hurt to look at.
   const q=c.createRadialGradient(0,-s*.12,4,0,-s*.04,s*.62);q.addColorStop(0,'#fffdd0ee');q.addColorStop(.3,'#f4f25a99');q.addColorStop(1,'#e8e81000');c.save();c.scale(1,.8);c.fillStyle=q;c.fillRect(-s,-s*.5,s*2,s*1.3);c.restore();
-  for(const [x,y,q] of [[-s*.86,-s*.42,19],[s*.9,-s*.38,22],[-s*.52,-s*.8,12],[s*.56,-s*.78,14],[s*1.16,s*.3,15],[-s*1.14,s*.34,17]]){c.save();c.translate(x,y);sacs(c,q,t.n+Math.round(x));c.restore();}
  },
  // ---- Grandma's way out
  // The hole she came up through, or the one she started from.
@@ -158,7 +154,7 @@ export function web(c,t,time){
  c.save();c.translate(t.x,t.y);c.rotate(t.a);const r=rng(t.n+3),sway=Math.sin(time*.7+t.n)*2;
  // Thick where it holds on, and hardly there in the middle.
  const strand=(x,y,u,v,q,b)=>{for(const [o,k,col] of [[1.6,1.3,'#1f210455'],[0,1,'#7f840b'],[-.5,.45,GOO.light]]){c.fillStyle=col;const m=(x+u)/2+b+sway,n=(y+v)/2,w=q*.16*k;c.beginPath();c.moveTo(x-q*2.2*k+o,y);c.bezierCurveTo(x-q*.3*k+o,y+(n-y)*.3,m-w+o,y+(n-y)*.6,m-w+o,n);c.bezierCurveTo(m-w+o,n+(v-n)*.4,u-q*.3*k+o,n+(v-n)*.7,u-q*2*k+o,v);c.lineTo(u+q*2*k+o,v);c.bezierCurveTo(u+q*.3*k+o,n+(v-n)*.7,m+w+o,n+(v-n)*.4,m+w+o,n);c.bezierCurveTo(m+w+o,y+(n-y)*.6,x+q*.3*k+o,y+(n-y)*.3,x+q*2.2*k+o,y);c.closePath();c.fill();}};
- const n=2+Math.floor(r()*2);for(let i=0;i<n;i++){const x=(r()-.5)*t.w*1.3,u=x+(r()-.5)*t.w,q=2.4+r()*3.4,b=(r()<.5?-1:1)*(9+r()*19);strand(x,-t.l/2,u,t.l/2,q,b);const X=(x+u)/2+b+sway,Y=(r()-.5)*14;oval(c,X+1,Y+1.6,2.5+q*.2,4,'#4c5006');oval(c,X,Y,2+q*.2,3.5,GOO.body);dot(c,X-.6,Y-1.2,.8,GOO.shine);}
+ const n=2+Math.floor(r()*2);for(let i=0;i<n;i++){const x=(r()-.5)*t.w*1.3,u=x+(r()-.5)*t.w,q=2.4+r()*3.4,b=(r()<.5?-1:1)*(9+r()*19);strand(x,-t.l/2,u,t.l/2,q,b);}
  c.restore();
 }
 // Police tape, after somebody came up through the middle of it.

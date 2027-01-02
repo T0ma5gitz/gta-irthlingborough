@@ -69,14 +69,14 @@ export function makeWorld(){
  put('crown',cx,cy-4,{z:4,r:210});
  for(let i=0;i<15;i++){const a=i/15*TAU+.2+r()*.2,l=230+r()*340;put('veins',cx+Math.cos(a)*62,cy+Math.sin(a)*58,{z:1,a,r:l*1.25,size:l});}
  for(let i=0;i<34;i++){const a=r()*TAU,d=110+Math.pow(r(),.8)*520,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*.92;if(!blocked(x,y,8))goo(x,y,13+(1-d/640)*34*r()+6);}
- for(let i=0;i<30;i++){const a=r()*TAU,d=190+r()*460,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!onRoad(x,y,8)&&!blocked(x,y,22)&&room(x,y,22)){put('sacs',x,y,{z:3,r:46,size:9+r()*9});post(x,y,13);take(x,y,22);act('motes',x,y,{r:90});}}
+ for(let i=0;i<30;i++){const a=r()*TAU,d=190+r()*460,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;if(!onRoad(x,y,8)&&!blocked(x,y,22)&&room(x,y,22)){put('goop',x,y,{z:1,r:60,size:12+r()*12});take(x,y,22);act('motes',x,y,{r:90});}}
  // What was meant to hold it in.
  car(5060,1688,.42,{model:'army',sure:true,open:1,goop:.7});car(5352,2068,-2.2,{model:'army',sure:true,goop:.8,glass:1});
  car(5006,2010,2.5,{model:'patrol',sure:true,blues:1,open:3,goop:.5});car(5420,1770,.1,{model:'ambulance',sure:true,open:4,goop:.7,hazard:1});
  for(const [x,y,a] of [[4906,1742,1.4],[4914,1888,1.75],[5390,1716,-.5],[5090,2170,.1],[5330,2166,-.15],[5126,1628,-.35]])hard('barrier',x,y,16,62,a+Math.PI/2);
  for(const [x,y] of [[4962,1650],[5500,1926]]){hard('tent',x,y,86,112,.06,{tall:34,r:100});put('tentTop',x,y,{z:4,a:.06,r:100,torn:1});}
  for(const [x,y,a] of [[4936,1700,0],[5478,1836,2.9],[5120,2212,-1.2]]){post(x,y,12);put('flood',x,y,{z:4,a,r:90,dead:a>2});if(a<2)act('floodlight',x,y,{a:Math.atan2(cy-y,cx-x),r:330});}
- mess(4990,1690,120,16,['suit','mask','kit','bag','paper','crate','cone']);mess(5440,1990,120,14,['suit','mask','kit','stretcher','paper','bag']);
+ mess(4990,1690,120,16,['mask','kit','bag','paper','crate','cone']);mess(5440,1990,120,14,['mask','kit','stretcher','paper','bag']);
  put('hazardSign',4884,1690,{z:3});put('hazardSign',5482,1740,{z:3});put('hazardSign',5266,2190,{z:3});
  act('tape',4884,1790,{to:[4900,1862],r:120});act('tape',5392,1850,{to:[5420,1960],r:120});
  // The helicopter, just short of the police station.
@@ -131,8 +131,8 @@ export function makeWorld(){
  // ---- Police, school, prison, power ------------------------------------------
  for(const [x,y,a,o] of [[5600,2460,.9,{blues:1,open:1}],[5874,2480,2.3,{open:3,glass:1}],[6010,2610,1.5,{}]])car(x,y,a,{model:'patrol',sure:true,...o});
  for(const [x,y] of [[5560,2428],[5640,2422],[5860,2424]])hard('sandbags',x,y,24,66,Math.PI/2,{});
- mess(5760,2480,150,16,['paper','suit','box','cone','glass','mask','crate']);
- hard('tent',3330,1060,86,112,0,{tall:34,r:100});put('tentTop',3330,1060,{z:4,r:100});car(3560,1052,.1,{model:'ambulance',sure:true,open:4,blues:1});put('stretcher',3480,1072,{z:3,a:.2});put('wheelchair',3628,1098,{z:3,a:.6});post(3628,1098,8);mess(3440,1060,150,14,['suit','mask','kit','paper','bag','crate']);
+ mess(5760,2480,150,16,['paper','box','cone','glass','mask','crate']);
+ hard('tent',3330,1060,86,112,0,{tall:34,r:100});put('tentTop',3330,1060,{z:4,r:100});car(3560,1052,.1,{model:'ambulance',sure:true,open:4,blues:1});put('stretcher',3480,1072,{z:3,a:.2});put('wheelchair',3628,1098,{z:3,a:.6});post(3628,1098,8);mess(3440,1060,150,14,['mask','kit','paper','bag','crate']);
  for(const [x,y] of [[3190,1010],[3260,1010]])hard('crates',x,y,40,46,0);
  for(const [x,y,a,o] of [[9560,6080,1.7,{model:'army',open:1,head:1}],[9660,6250,.4,{glass:1}],[9990,2130,.1,{model:'engine',open:1}]])car(x,y,a,{sure:true,...o});
 
@@ -245,7 +245,7 @@ export function makeWorld(){
   if(k<.4)put('tuft',u,v,{r:26,size:10+hash(x,y,34)*13});else if(k<.56)put('mud',u,v,{z:0,r:90,size:26+hash(x,y,35)*44});else if(k<.63)put('branch',u,v,{a:k*80,r:40});else if(k<.7)put('leaves',u,v,{z:0,r:44});
   else if(k<.712&&room(u,v,40)){put('log',u,v,{z:3,a:k*900,r:80});wall(u,v,16,76,k*900);take(u,v,40);}
   else if(k<.75)put('puddle',u,v,{z:0,r:60,size:14+hash(x,y,36)*26,a:k*9,ice:k<.735});
-  if(t>.16&&hash(x,y,37)<t*.8){put('blight',u,v,{z:0,r:110,size:34+t*66});if(t>.3&&hash(x,y,38)<t*.75){if(hash(x,y,39)<.5&&room(u,v,18)){put('sacs',u,v,{z:3,r:40,size:6+t*9});post(u,v,9);act('motes',u,v,{r:80});}else put('fungus',u,v,{r:30,size:5+t*6});}}
+  if(t>.16&&hash(x,y,37)<t*.8){put('blight',u,v,{z:0,r:110,size:34+t*66});if(t>.3&&hash(x,y,38)<t*.75){if(hash(x,y,39)<.5&&room(u,v,18)){put('goop',u,v,{z:1,r:50,size:9+t*14});act('motes',u,v,{r:80});}else put('fungus',u,v,{r:30,size:5+t*6});}}
  }
  // ---- What still lives here ------------------------------------------------------
  const beasts=[];const birds=(x,y,n)=>act('crows',x,y,{n2:n,r:40});
