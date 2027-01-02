@@ -1,6 +1,6 @@
 // Everything out here that still moves: fire, wind, water, animals, and it.
-import {box,dot,oval,ln,pl,blob,hull,vehicle,GOO} from './after-art.mjs?v=173';
-import {SIZES,hash,rng,taint} from './after-plan.mjs?v=173';
+import {box,dot,oval,ln,pl,blob,hull,vehicle,GOO} from './after-art.mjs?v=174';
+import {SIZES,hash,rng,taint} from './after-plan.mjs?v=174';
 import {isWater} from './terrain.mjs?v=148';
 import {blocked} from './world.mjs?v=169';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
