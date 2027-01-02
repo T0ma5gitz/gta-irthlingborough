@@ -2,7 +2,7 @@
 // passages and rooms, run together and roughened, and everything else follows
 // from how far a point is from the nearest wall: where he can walk, the outline
 // of the floor, the face of rock standing behind it, and what stops the light.
-import {hash} from './after-plan.mjs?v=176';
+import {hash} from './after-plan.mjs?v=177';
 const sm=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t;
 export const noise=(x,y,s,k=0)=>{x/=s;y/=s;const i=Math.floor(x),j=Math.floor(y),u=sm(x-i),v=sm(y-j);return mix(mix(hash(i,j,k),hash(i+1,j,k),u),mix(hash(i,j+1,k),hash(i+1,j+1,k),u),v);};
 export class Field{

@@ -1,7 +1,7 @@
 // The goop as a surface with a thickness to it. Every couple of units it has a
 // height, and the light comes from the top left, so lumps have a bright side and
 // a dark one and anything wet enough catches a highlight.
-import {rng} from './after-plan.mjs?v=176';
+import {rng} from './after-plan.mjs?v=177';
 const N=256,S=2,clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 let lumps=null,sheet=null,height=null,wide=null;
 // Domes of every size, overlapping, on a tile that repeats without a join.

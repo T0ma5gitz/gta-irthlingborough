@@ -2,7 +2,7 @@
 // lands on the front of them and nobody is lost for good round the back.
 import {COOLING,CHIMNEY} from './power-plan.mjs?v=122';
 import {coolingTower,chimney} from './power-art.mjs?v=161';
-import {drain} from './after-ground.mjs?v=176';
+import {drain} from './after-ground.mjs?v=177';
 const TAU=Math.PI*2,LEGS=26,waist=v=>v<.68?1-.39*Math.sin(v/.68*Math.PI/2):.61+.075*(1-Math.cos((v-.68)/.32*Math.PI/2));
 const ring=(x,y,rx,ry)=>Array.from({length:12},(_,i)=>[x+Math.cos(i/12*TAU)*rx,y+Math.sin(i/12*TAU)*ry]);
 const tower=t=>{const {x,y,rx,ry,h}=t;return {id:'tower',x,y,w:rx*2+20,h:h+ry+68,top:h+54,foot:ring(x,y,rx,ry),tall:h,base:y+10,box:[x-rx,y-h-ry,x+rx,y+ry],paint:c=>coolingTower(c,t),

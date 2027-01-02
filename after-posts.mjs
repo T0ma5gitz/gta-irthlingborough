@@ -2,7 +2,7 @@
 // hardly anybody near home, one or two to a street, and too many at the Cross.
 import {roads,isWater} from './terrain.mjs?v=148';
 import {HOME,CROSS} from './borough-layout.mjs?v=148';
-import {harm,taint,rng} from './after-plan.mjs?v=176';
+import {harm,taint,rng} from './after-plan.mjs?v=177';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),far=(a,b,c,d)=>Math.hypot(a-c,b-d);
 // Places where somebody still keeps a fire going, and the lane with nothing in it at all.
 const QUIET=[[980,3640,820],[11440,5960,620],[2860,5185,430],[HOME.x,HOME.y,560],[4740,4600,330]];

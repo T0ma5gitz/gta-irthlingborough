@@ -1,5 +1,5 @@
 // What they look like, from straight above. Nothing in here knows what it is doing.
-import {puff} from './after-life.mjs?v=176';
+import {puff} from './after-life.mjs?v=177';
 const TAU=Math.PI*2,sin=Math.sin,cos=Math.cos,clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k),ramp=(t,a,b)=>ease(clamp((t-a)/(b-a)));
 export const rnd=n=>{const s=sin(n*127.1+11.7)*43758.5453;return s-Math.floor(s);};
 export const dot=(c,x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,Math.max(0,r),0,TAU);c.fill();};

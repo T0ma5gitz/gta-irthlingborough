@@ -83,6 +83,8 @@ export const VOICES={
  drop:()=>level(make(.7,d=>{const r=rng(213);thud(d,.16,130,46,.3,1);hiss(d,r,.16,.18,.02,.28,1.4,u=>exp(-u*6));thud(d,.31,170,80,.16,.5);hiss(d,r,0,.3,.04,.3,.35,u=>bump(u,0,1));}),.7),
  reload:()=>level(make(.22,d=>{const r=rng(215);hiss(d,r,0,.16,.06,.45,.7,u=>bump(u,0,1)**2);thud(d,.1,900,600,.05,.4);}),.3),
  stow:()=>level(make(.3,d=>{const r=rng(217);hiss(d,r,0,.26,.05,.35,1,u=>bump(u,0,1)**2*(.7+.3*sin(u*30)));thud(d,.17,420,210,.08,.5);}),.4),
+ // Wood creaks, rubber goes tight, and for once something good has happened.
+ gain:()=>level(make(2.3,d=>{const r=rng(231);let p=0;for(let i=0;i<RATE*.34;i++){const u=i/(RATE*.34);p+=mix(90,260,u*u)/RATE;if(p>=1)p-=1;d[i]+=(p<.25?1:-.2)*.16*edge(u,.1,.1);}thud(d,.36,170,60,.4,.9);[[146.83,.36],[220,.44],[293.66,.52],[349.23,.62],[440,.74]].forEach(([f,s],k)=>{const o=Math.round(s*RATE);for(let i=o;i<d.length;i++){const t=(i-o)/RATE;d[i]+=(sin(TAU*f*t)+.45*sin(TAU*f*2.003*t)*exp(-t*4)+.25*sin(TAU*f*3.01*t)*exp(-t*9))*Math.min(1,t*160)*exp(-t*2.1)*(.34-k*.03);}});hiss(d,r,.34,.3,.1,.5,.5,u=>exp(-u*6));}),.5),
  // The moment you see what it is.
  meet:()=>level(make(3.2,d=>{thud(d,0,72,24,1.8,1.5);for(const [f,g] of [[55,.5],[58.3,.45],[110,.22],[116.5,.2],[164.8,.14],[233,.1],[246.9,.09]]){let p=0;for(let i=0;i<d.length;i++){const t=i/RATE;p+=TAU*f*(1-.012*t)/RATE;d[i]+=(sin(p)+.4*sin(p*2)+.25*sin(p*3))*g*Math.min(1,t*12)*exp(-t*1.35);}}}),.85)
 };

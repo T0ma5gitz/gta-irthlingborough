@@ -1,7 +1,7 @@
 // One wheel: who he is along the top, what he is holding along the bottom.
 // Opened the way changing brother is: hold on him, slide, let go. Or C.
 import {SwitchGesture} from './brother-switch.mjs?v=169';
-import {THINGS,picture} from './after-hand.mjs?v=176';
+import {THINGS,picture} from './after-hand.mjs?v=177';
 const TEAM=[['lewis','Lewis'],['charlie','Charlie'],['isaac','Isaac']],R=112,rad=Math.PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Five to a ring, and another ring outside it when there is that much to carry.
 export const ring=n=>Array.from({length:n},(_,i)=>{const row=Math.floor(i/5),m=Math.min(5,n-row*5),k=i%5,gap=row?30:m>4?40:m>2?46:58;return [90-(k-(m-1)/2)*gap,R+row*86];});

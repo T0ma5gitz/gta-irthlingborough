@@ -1,9 +1,9 @@
 // The infected: what each kind notices, what it does about it, and what happens to
 // whoever is in the way. They keep to the dark. A torch in the face is the same as
 // daylight to anything that can still see.
-import {shambler,runner,screamer,bloater,bloaterBall,abomination,fallen,splat,spray,mist,dust,slash,blood,rings,takeLights,blobby,dot,line,rnd} from './after-bodies.mjs?v=176';
-import {makePosts,lights,glare,INDOORS,BELOW} from './after-posts.mjs?v=176';
-import {puff} from './after-life.mjs?v=176';
+import {shambler,runner,screamer,bloater,bloaterBall,abomination,fallen,splat,spray,mist,dust,slash,blood,rings,takeLights,blobby,dot,line,rnd} from './after-bodies.mjs?v=177';
+import {makePosts,lights,glare,INDOORS,BELOW} from './after-posts.mjs?v=177';
+import {puff} from './after-life.mjs?v=177';
 const TAU=Math.PI*2,{sin,cos,hypot,atan2,min,max,random}=Math,clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k,ramp=(t,a,b)=>{t=clamp((t-a)/(b-a));return t*t*(3-2*t);},turn=(a,b)=>atan2(sin(b-a),cos(b-a)),pick=l=>l[Math.floor(random()*l.length)];
 const KIND={shambler:{r:11,hp:1,tall:30,wide:7},runner:{r:11,hp:1,tall:30,wide:7},screamer:{r:11,hp:1,tall:32,wide:6},bloater:{r:22,hp:1,tall:42,wide:24},abomination:{r:30,hp:3,tall:52,wide:32}};
 const CELL=26,SPAN=33,SIDE=SPAN*2+1,MOST=42;

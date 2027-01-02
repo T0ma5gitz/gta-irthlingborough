@@ -1,8 +1,8 @@
 // The sound of a town with nobody in it. Short noises made once in code, each
 // placed to the left or right and dulled by how far away it is.
-import {rng} from './after-plan.mjs?v=176';
+import {rng} from './after-plan.mjs?v=177';
 import {TOWER} from './church-bells.mjs?v=148';
-import {VOICES,CARRY,LOOPED} from './after-voices.mjs?v=176';
+import {VOICES,CARRY,LOOPED} from './after-voices.mjs?v=177';
 const RATE=22050,TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const make=(s,fn)=>{const n=Math.round(s*RATE),d=new Float32Array(n);fn(d,n);return d;};
 // Filtered noise: lo and hi are rough cut-offs between 0 and 1.
@@ -45,7 +45,7 @@ const REACH={fire:[330,.5],hum:[230,.24],static:[170,.3],goo:[560,.55],car:[1500
 export class AfterSound{
  constructor(audio){this.audio=audio;this.made={};this.loops={};this.next=6;this.quiet=0;this.todo=Object.keys(MAKE);this.later=[];this.hire();}
  // Voices take a while to make, so somebody else does it while he walks about.
- hire(){const fail=()=>{this.alone=true;this.todo.push(...Object.keys(VOICES).filter(k=>!this.made[k]));};try{const w=this.hand=new Worker(new URL('./after-voices.mjs?v=176',import.meta.url),{type:'module'});w.onmessage=e=>{if(e.data.k)this.made[e.data.k]={d:e.data.d};else w.terminate();};w.onerror=()=>{w.terminate();fail();};}catch{fail();}}
+ hire(){const fail=()=>{this.alone=true;this.todo.push(...Object.keys(VOICES).filter(k=>!this.made[k]));};try{const w=this.hand=new Worker(new URL('./after-voices.mjs?v=177',import.meta.url),{type:'module'});w.onmessage=e=>{if(e.data.k)this.made[e.data.k]={d:e.data.d};else w.terminate();};w.onerror=()=>{w.terminate();fail();};}catch{fail();}}
  get live(){const c=this.audio.ctx;return c&&this.audio.sfx&&c.state!=='closed'?c:null;}
  buffer(k){const c=this.live;if(!c)return null;const was=this.made[k];if(was?.ctx===c)return was.b;const d=was?.d||(MAKE[k]?MAKE[k]():this.alone?VOICES[k]():null);if(!d)return null;const b=c.createBuffer(1,d.length,RATE);b.getChannelData(0).set(d);this.made[k]={d,b,ctx:c};return b;}
  chain(pan,low,gain){const c=this.live,v=c.createGain(),f=c.createBiquadFilter(),p=c.createStereoPanner?.();f.type='lowpass';f.frequency.value=low;v.gain.value=gain;f.connect(v);if(p){p.pan.value=pan;v.connect(p);p.connect(this.out());}else v.connect(this.out());return {v,f,p,end:p||v};}
@@ -83,6 +83,6 @@ export class AfterSound{
   // Footsteps that stop just after yours do.
   else if(p.moving&&!room){const side=Math.random()<.5?-.6:.6,m=3+Math.floor(Math.random()*3);for(let i=0;i<m;i++)this.play('step',{level:.3-.03*i,pan:side,low:1500,wait:.2+i*.37});}
  }
- hear(kind,e){if(!this.live)return;if(kind==='voice'){const [level,reach]=CARRY[e.k]||[.5,500];this.at(e.k,e.x,e.y,{level:level*(e.level||1)*(this.room?1.7:1),reach,rate:e.rate||1});return;}if(kind==='meet'){this.play('meet',{level:.6});return;}if(kind==='down'){[0,.95,2.1].forEach((wait,i)=>this.play('heart',{level:(this.room?1.6:.8)*(1-i*.25),wait,low:900,rate:1-i*.1}));return;}if(kind==='click'){this.play('click',{level:.2,low:5200,rate:e.on?1:.86});return;}if(kind==='thunder'){this.later.push({kind,wait:e.wait,level:e.level*.95,low:900+e.level*3000});return;}if(kind==='crows'){this.at('flap',e.x,e.y,{level:.34,reach:700});if(Math.random()<.7)this.at('crow',e.x,e.y,{level:.26,reach:900});return;}const k={zap:'zap',hooves:'hooves',whine:'whine',hiss:'hiss',rats:'rats'}[kind];if(k)this.at(k,e.x,e.y,{level:k==='zap'?.34:.3,reach:620});}
+ hear(kind,e){if(!this.live)return;if(kind==='voice'){const [level,reach]=CARRY[e.k]||[.5,500];this.at(e.k,e.x,e.y,{level:level*(e.level||1)*(this.room?1.7:1),reach,rate:e.rate||1});return;}if(kind==='gain'){this.play('gain',{level:.5});return;}if(kind==='meet'){this.play('meet',{level:.6});return;}if(kind==='down'){[0,.95,2.1].forEach((wait,i)=>this.play('heart',{level:(this.room?1.6:.8)*(1-i*.25),wait,low:900,rate:1-i*.1}));return;}if(kind==='click'){this.play('click',{level:.2,low:5200,rate:e.on?1:.86});return;}if(kind==='thunder'){this.later.push({kind,wait:e.wait,level:e.level*.95,low:900+e.level*3000});return;}if(kind==='crows'){this.at('flap',e.x,e.y,{level:.34,reach:700});if(Math.random()<.7)this.at('crow',e.x,e.y,{level:.26,reach:900});return;}const k={zap:'zap',hooves:'hooves',whine:'whine',hiss:'hiss',rats:'rats'}[kind];if(k)this.at(k,e.x,e.y,{level:k==='zap'?.34:.3,reach:620});}
  stop(){for(const m of Object.values(this.loops))try{m.v.gain.setTargetAtTime(0,m.c.currentTime,.08);m.s.stop(m.c.currentTime+.5);}catch{}this.loops={};}
 }

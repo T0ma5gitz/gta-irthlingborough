@@ -1,5 +1,5 @@
 // What he is holding. One thing at a time: whatever it is, both hands are busy with it.
-import {dot,line} from './after-bodies.mjs?v=176';
+import {dot,line} from './after-bodies.mjs?v=177';
 import {isWater} from './terrain.mjs?v=148';
 const {sin,cos,hypot,min,max,exp,random}=Math,TAU=Math.PI*2,clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k;
 export const PULL=.5,COOL=2,RANGE=600,SPEED=780;
@@ -7,7 +7,7 @@ const WOOD='stroke-linecap="round" stroke-linejoin="round" fill="none"',stick=(d
 // Everything that can be in the bag, and so on the wheel.
 export const THINGS={
  torch:{name:'Torch',text:'Still working. Point yourself at whatever you want to see.',art:'<path d="M20 52h50l20-15h16a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H90L70 76H20a5 5 0 0 1-5-5V57a5 5 0 0 1 5-5z" fill="#3b4347"/><path d="M90 37h12v54H90L70 76V52z" fill="#566166"/><path d="M102 37h4a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5h-4z" fill="#f4eeb4"/><path d="M24 52v24m8-24v24m8-24v24" stroke="#252b2e" stroke-width="3"/><rect x="51" y="47" width="13" height="8" rx="3" fill="#e8e810"/>'},
- rocket:{name:'Wrist rocket',text:'Pull it back, wait for it to go tight, let go. The long bit sits along your forearm so it doesn’t wobble. Any old stone will do.',art:
+ rocket:{name:'Wrist rocket',splash:'./assets/after-6.webp',text:'Pull it back, wait for it to go tight, let go. The long bit sits along your forearm so it doesn’t wobble. Any old stone will do.',art:
   // The far band, the brace and its cuff, then the fork, then the near band and the stone.
   '<path d="M28 20Q62 29 95 41" fill="none" stroke="#1d1715" stroke-width="5"/><path d="M28 20Q62 29 95 41" fill="none" stroke="#b5532f" stroke-width="2.4"/>'+
   stick('M46 84Q66 99 84 99L106 98',8)+
@@ -20,11 +20,13 @@ export const THINGS={
 };
 export const picture=id=>'<svg viewBox="0 0 128 128" aria-hidden="true">'+THINGS[id].art+'</svg>';
 export class Hand{
- constructor(w){this.w=w;this.item='torch';this.stones=[];this.charge=0;this.cool=0;this.up=0;this.snap=9;this.held=this.want=false;}
+ constructor(w){this.w=w;this.item='torch';this.stones=[];this.charge=0;this.cool=0;this.up=0;this.snap=9;this.held=this.want=false;this.known=new Set();}
+ // Picking something up puts it in the bag, and says so once.
+ find(id){const w=this.w;if(!w.bag.includes(id))w.bag.push(id);this.known.add(id);w.gain?.(id);}
  get armed(){return this.item==='rocket';}
  get free(){const w=this.w;return !w.horde.down&&w.fade<.5;}
  say(k,x=this.w.g.player.x,y=this.w.g.player.y,o={}){this.w.hear?.('voice',{k,x,y,...o});}
- equip(id){const w=this.w;if(id===this.item||!w.bag.includes(id)||!this.free)return false;this.cancel();this.item=id;w.torch=id==='torch'&&(w.dark>.45||!!w.g.interior);this.say('stow');return true;}
+ equip(id){const w=this.w;if(id===this.item||!w.bag.includes(id)||!this.free)return false;this.cancel();this.item=id;w.torch=id==='torch'&&(w.dark>.45||!!w.g.interior);this.say('stow');if(THINGS[id].splash&&!this.known.has(id))this.find(id);return true;}
  press(){this.want=true;if(!this.armed||this.cool>0||this.held||!this.free)return false;this.held=true;this.charge=0;this.say('draw');return true;}
  cancel(){this.held=this.want=false;this.charge=0;}
  release(){this.want=false;if(!this.held)return;const tight=this.charge>=1;this.held=false;this.charge=0;if(tight&&this.free)this.fire();}
