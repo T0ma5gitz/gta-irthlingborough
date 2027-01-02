@@ -12,8 +12,8 @@ import {mapView,lookaheadWidth} from './map-view.mjs?v=71';
 import {layoutMapLabels} from './text-legibility.mjs?v=161';
 import {drawIndoorMap,PLANNED_ROOMS} from './indoor-map.mjs?v=169';
 import {INTERIORS} from './interiors.mjs?v=169';
-import {paintGlass,Fault} from './after-glass.mjs?v=174';
-import {Journal,journalPage,SECTIONS} from './after-journal.mjs?v=174';
+import {paintGlass,Fault} from './after-glass.mjs?v=175';
+import {Journal,journalPage,SECTIONS} from './after-journal.mjs?v=175';
 const OPEN=['Home','Bag','Maps','Journal','Settings'],HUE='#e8e810',WAY='#8de7d8';
 const BATTERY='<svg class="ap-battery" width="27" height="17" viewBox="21 0 24 15" role="img" aria-label="Battery low" fill="currentColor"><rect x="24" y="3.5" width="17" height="9" rx="2" fill="none" stroke="currentColor"/><path d="M42 6.500h2v3h-2z"/><path d="M26 5.500h2.400v5H26z" fill="#ff3b30"/></svg>',SIGNAL='<span class="ap-signal">NO SIGNAL</span>';
 const JOURNAL='<i class="hs-icon" style="--swatch:#6d4428"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h16a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H8z" fill="#f1e4c8" stroke="none"/><path d="M6 4h5v24H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" fill="#3a2314" stroke="none"/><path d="M15 10.500h7M15 15h7M15 19.500h4.500" stroke="#6b5540"/><path d="M20 28v-5.500h3.500V31l-1.750-1.600L20 31z" fill="#e8e810" stroke="none"/></svg></i>';
@@ -110,7 +110,7 @@ export class AfterPhone extends Handset{
   else if(detail==='menu')s.innerHTML='<h2>Settings</h2>'+para('Return to the main menu?')+'<div class="hs-list">'+row('menu-confirm','Return to Main Menu')+row('Settings','Cancel')+'</div>';
   else{
    const pick=(mode,label,now,l)=>'<div><span>'+label+'</span><div class="hs-segment" role="group" aria-label="'+label+'" data-camera="'+mode+'" data-value="'+now+'">'+l.map(n=>'<button data-zoom="'+n.toLowerCase()+'" aria-pressed="'+(now===n.toLowerCase())+'">'+n+'</button>').join('')+'</div></div>';
-   s.innerHTML='<h2>Settings</h2><div class="hs-list">'+row('Settings/controls','Controls & tips')+row('Settings/menu','Return to Main Menu')+'</div><section class="hs-group">'+[['sfx','Effects volume'],['music','Music volume']].map(([k,l])=>'<label>'+l+'<input type="range" min="0" max="1" step=".01" data-volume="'+k+'" value="'+this.api.settings.values[k]+'"></label>').join('')+'</section><section class="hs-group hs-cameras">'+pick('walk','Camera',w.view,['Close','Far'])+pick('time','Time of Day',this.api.game().clock.mode,['DYNAMIC','DAY','NIGHT'])+'</section>';
+   s.innerHTML='<h2>Settings</h2><div class="hs-list">'+row('Settings/controls','Controls & tips')+row('Settings/menu','Return to Main Menu')+'</div><section class="hs-group">'+[['sfx','Effects volume'],['music','Music volume']].map(([k,l])=>'<label>'+l+'<input type="range" min="0" max="1" step=".01" data-volume="'+k+'" value="'+this.api.settings.values[k]+'"></label>').join('')+'</section><section class="hs-group hs-cameras">'+pick('walk','Camera',w.view,['Close','Far'])+'</section>';
   }
  }
  hint(){

@@ -3,13 +3,13 @@
 // piece, so there is no door between one chamber of the mine and the next.
 import {INTERIORS} from './interiors.mjs?v=169';
 import {drawTreasureInterior} from './treasure-art.mjs?v=71';
-import {Hollow,Field,track,noise} from './after-rock.mjs?v=174';
-import {Sheets} from './after-ground.mjs?v=174';
-import {ART,box,dot,oval,ln,goop,GOO} from './after-art.mjs?v=174';
-import {MINE,beam,web,phone,rock} from './after-mine-art.mjs?v=174';
-import {rng,hash} from './after-plan.mjs?v=174';
-import {slime} from './after-slime.mjs?v=174';
-import {puff} from './after-life.mjs?v=174';
+import {Hollow,Field,track,noise} from './after-rock.mjs?v=175';
+import {Sheets} from './after-ground.mjs?v=175';
+import {ART,box,dot,oval,ln,goop,GOO} from './after-art.mjs?v=175';
+import {MINE,beam,web,phone,rock} from './after-mine-art.mjs?v=175';
+import {rng,hash} from './after-plan.mjs?v=175';
+import {slime} from './after-slime.mjs?v=175';
+import {puff} from './after-life.mjs?v=175';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),near=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const LOOK={
  cave:{top:'#1b1922',edge:'#2c2935',face:['#322e3c','#433d4f','#544c61','#645b72'],line:'#1b192299',floor:'#786d82',blot:['#8d8196','#5f566b','#6d6a62'],stone:['#8a8096','#6f667c','#a095a8','#5f566b'],tone:'#33332c'},

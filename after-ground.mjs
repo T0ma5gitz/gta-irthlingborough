@@ -16,9 +16,9 @@ import {RIVER,BRIDGE,bridgePoint} from './east-plan.mjs?v=148';
 import {NATURE} from './borough-layout.mjs?v=148';
 import {JETTY} from './yards-plan.mjs?v=145';
 import {SNOWMEN} from './christmas.mjs?v=169';
-import {ART} from './after-art.mjs?v=174';
-import {taint,hash} from './after-plan.mjs?v=174';
-import {LEFT_OUT} from './after-tall.mjs?v=174';
+import {ART} from './after-art.mjs?v=175';
+import {taint,hash} from './after-plan.mjs?v=175';
+import {LEFT_OUT} from './after-tall.mjs?v=175';
 import {visibleArea} from './frame-space.mjs?v=90';
 // Where a patch of old snow lies, worked out the same way by whoever asks.
 // Whatever crosses the water stands over it, and does not go dark with it.

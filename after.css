@@ -64,3 +64,6 @@
 @media(max-height:650px) and (min-width:650px){#afterMode{--map-w:132px;--map-h:102px;--edge:max(21px,env(safe-area-inset-right));--top:max(13px,env(safe-area-inset-top))}}
 .am-map{position:absolute;top:var(--top);right:var(--edge);width:var(--map-w);height:var(--map-h);min-width:0;margin:0;padding:0;overflow:hidden;background:#11150ed9;border:2px solid #e8e8107a;border-radius:7px;box-shadow:0 5px 20px #0007;cursor:pointer;touch-action:manipulation}
 .am-map canvas{display:block;width:100%;height:100%}.am-map :is(span,em){position:absolute;right:8px;font:700 11px 'Courier New',monospace;text-shadow:0 1px 4px #000;pointer-events:none}.am-map span{top:7px;color:#eef0d2}.am-map em{bottom:6px;font-size:12px;color:#8de7d8}
+.am-card{position:absolute;inset:0;z-index:5;display:block;width:100%;max-width:none;height:100%;margin:0;padding:0;border:0;border-radius:0;background:#050705;overflow:hidden;cursor:pointer;animation:am-card .28s ease-out}
+.am-card img{position:absolute;inset:0;width:100%;height:100%}.am-near{object-fit:contain}.am-far{object-fit:cover;filter:blur(26px) brightness(.45);transform:scale(1.1)}
+@keyframes am-card{from{opacity:0;transform:scale(1.05)}}@media(prefers-reduced-motion:reduce){.am-card{animation:none}}

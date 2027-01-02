@@ -1,7 +1,8 @@
 // The sound of a town with nobody in it. Short noises made once in code, each
 // placed to the left or right and dulled by how far away it is.
-import {rng} from './after-plan.mjs?v=174';
+import {rng} from './after-plan.mjs?v=175';
 import {TOWER} from './church-bells.mjs?v=148';
+import {VOICES,CARRY,LOOPED} from './after-voices.mjs?v=175';
 const RATE=22050,TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const make=(s,fn)=>{const n=Math.round(s*RATE),d=new Float32Array(n);fn(d,n);return d;};
 // Filtered noise: lo and hi are rough cut-offs between 0 and 1.
@@ -42,9 +43,11 @@ const MAKE={
 // How far each of them carries, and how loud it is standing next to it.
 const REACH={fire:[330,.5],hum:[230,.24],static:[170,.3],goo:[560,.55],car:[1500,.5],horn:[1300,.6]};
 export class AfterSound{
- constructor(audio){this.audio=audio;this.made={};this.loops={};this.next=6;this.quiet=0;this.todo=Object.keys(MAKE);this.later=[];}
+ constructor(audio){this.audio=audio;this.made={};this.loops={};this.next=6;this.quiet=0;this.todo=Object.keys(MAKE);this.later=[];this.hire();}
+ // Voices take a while to make, so somebody else does it while he walks about.
+ hire(){const fail=()=>{this.alone=true;this.todo.push(...Object.keys(VOICES).filter(k=>!this.made[k]));};try{const w=this.hand=new Worker(new URL('./after-voices.mjs?v=175',import.meta.url),{type:'module'});w.onmessage=e=>{if(e.data.k)this.made[e.data.k]={d:e.data.d};else w.terminate();};w.onerror=()=>{w.terminate();fail();};}catch{fail();}}
  get live(){const c=this.audio.ctx;return c&&this.audio.sfx&&c.state!=='closed'?c:null;}
- buffer(k){const c=this.live;if(!c)return null;const was=this.made[k];if(was?.ctx===c)return was.b;const d=was?.d||MAKE[k](),b=c.createBuffer(1,d.length,RATE);b.getChannelData(0).set(d);this.made[k]={d,b,ctx:c};return b;}
+ buffer(k){const c=this.live;if(!c)return null;const was=this.made[k];if(was?.ctx===c)return was.b;const d=was?.d||(MAKE[k]?MAKE[k]():this.alone?VOICES[k]():null);if(!d)return null;const b=c.createBuffer(1,d.length,RATE);b.getChannelData(0).set(d);this.made[k]={d,b,ctx:c};return b;}
  chain(pan,low,gain){const c=this.live,v=c.createGain(),f=c.createBiquadFilter(),p=c.createStereoPanner?.();f.type='lowpass';f.frequency.value=low;v.gain.value=gain;f.connect(v);if(p){p.pan.value=pan;v.connect(p);p.connect(this.out());}else v.connect(this.out());return {v,f,p,end:p||v};}
  out(){const c=this.live;if(this.bus?.context!==c){this.bus=c.createGain();this.bus.gain.value=this.room?.42:1;this.bus.connect(this.audio.sfx);}return this.bus;}
  // Where something is, as a place between the ears, a loudness and a dullness.
@@ -53,12 +56,12 @@ export class AfterSound{
  play(kind,{level=1,pan=0,low=9000,rate=1,wait=0}={}){const c=this.live,b=this.buffer(kind);if(!b)return;const s=c.createBufferSource(),q=this.chain(pan,low,level);s.buffer=b;s.playbackRate.value=rate*(.95+Math.random()*.1);s.connect(q.f);s.start(c.currentTime+wait);s.onended=()=>{s.disconnect();q.f.disconnect();q.v.disconnect();q.end.disconnect();};}
  loop(id,kind,gain,pan=0,low=9000){
   const c=this.live;let m=this.loops[id];if(m&&m.c!==c){delete this.loops[id];m=null;}if(!c)return;
-  if(!m){if(gain<.004)return;const b=this.buffer(kind),s=c.createBufferSource(),q=this.chain(pan,low,0);s.buffer=b;s.loop=true;s.connect(q.f);s.start(0,Math.random()*b.duration);m=this.loops[id]={...q,s,c};}
+  if(!m){if(gain<.004)return;const b=this.buffer(kind);if(!b)return;const s=c.createBufferSource(),q=this.chain(pan,low,0);s.buffer=b;s.loop=true;s.connect(q.f);s.start(0,Math.random()*b.duration);m=this.loops[id]={...q,s,c};}
   const t=c.currentTime;m.v.gain.setTargetAtTime(gain,t,.25);m.f.frequency.setTargetAtTime(low,t,.25);m.p?.pan.setTargetAtTime(pan,t,.2);
   if(gain<.004){m.idle=(m.idle||0)+1;if(m.idle>14){try{m.s.stop(t+1);}catch{}delete this.loops[id];}}else m.idle=0;
  }
  // Called about ten times a second, which is plenty for things that stand still.
- step(dt,p,fx,sky,dark,room){
+ step(dt,p,fx,sky,dark,room,near=[]){
   if(!this.live)return;this.x=p.x;this.y=p.y;if(this.room!==!!room){this.room=!!room;this.out().gain.setTargetAtTime(room?.42:1,this.live.currentTime,.15);}
   if(this.todo.length)this.buffer(this.todo.shift());
   const w=sky.now;const deep=!!room?.deep;this.loop('wind','wind',deep?.2:.13+w.wind*.34,Math.sin(performance.now()/9000)*.3,deep?170:room?500:900+w.wind*2600);this.loop('rain','rain',deep?0:w.rain*.34,0,room?900:6500);
@@ -67,6 +70,7 @@ export class AfterSound{
    if(f.k==='drip'&&Math.random()<dt*(room?.deep?.34:.2))this.at('drip',f.x,f.y,{level:room?.deep?.5:.22,reach:room?.deep?520:260,rate:.8+Math.random()*.5});}
   for(const k of ['fire','hum','goo']){const q=best[k];this.loop(k,k,q?q.gain*REACH[k][1]:0,q?.pan||0,q?.low||800);}
   this.loop('static','static',room?.radio||0,.3,3200);
+  for(const k in LOOPED){const e=near.find(q=>q[0]===k)?.[1],q=e&&this.place(e.x,e.y,LOOPED[k][1]);this.loop(k,k,q?q.gain*LOOPED[k][0]*(room?1.7:1):0,q?.pan||0,q?.low||600);}
   for(let i=this.later.length-1;i>=0;i--)if((this.later[i].wait-=dt)<=0){const [q]=this.later.splice(i,1);this.play(q.kind,q);}
   // Mostly nothing. Then, a long way off, something.
   if((this.next-=dt)>0)return;this.next=room?16+Math.random()*26:7+Math.random()*19;
@@ -79,6 +83,6 @@ export class AfterSound{
   // Footsteps that stop just after yours do.
   else if(p.moving&&!room){const side=Math.random()<.5?-.6:.6,m=3+Math.floor(Math.random()*3);for(let i=0;i<m;i++)this.play('step',{level:.3-.03*i,pan:side,low:1500,wait:.2+i*.37});}
  }
- hear(kind,e){if(!this.live)return;if(kind==='click'){this.play('click',{level:.2,low:5200,rate:e.on?1:.86});return;}if(kind==='thunder'){this.later.push({kind,wait:e.wait,level:e.level*.95,low:900+e.level*3000});return;}if(kind==='crows'){this.at('flap',e.x,e.y,{level:.34,reach:700});if(Math.random()<.7)this.at('crow',e.x,e.y,{level:.26,reach:900});return;}const k={zap:'zap',hooves:'hooves',whine:'whine',hiss:'hiss',rats:'rats'}[kind];if(k)this.at(k,e.x,e.y,{level:k==='zap'?.34:.3,reach:620});}
+ hear(kind,e){if(!this.live)return;if(kind==='voice'){const [level,reach]=CARRY[e.k]||[.5,500];this.at(e.k,e.x,e.y,{level:level*(e.level||1)*(this.room?1.7:1),reach,rate:e.rate||1});return;}if(kind==='meet'){this.play('meet',{level:.6});return;}if(kind==='down'){[0,.95,2.1].forEach((wait,i)=>this.play('heart',{level:(this.room?1.6:.8)*(1-i*.25),wait,low:900,rate:1-i*.1}));return;}if(kind==='click'){this.play('click',{level:.2,low:5200,rate:e.on?1:.86});return;}if(kind==='thunder'){this.later.push({kind,wait:e.wait,level:e.level*.95,low:900+e.level*3000});return;}if(kind==='crows'){this.at('flap',e.x,e.y,{level:.34,reach:700});if(Math.random()<.7)this.at('crow',e.x,e.y,{level:.26,reach:900});return;}const k={zap:'zap',hooves:'hooves',whine:'whine',hiss:'hiss',rats:'rats'}[kind];if(k)this.at(k,e.x,e.y,{level:k==='zap'?.34:.3,reach:620});}
  stop(){for(const m of Object.values(this.loops))try{m.v.gain.setTargetAtTime(0,m.c.currentTime,.08);m.s.stop(m.c.currentTime+.5);}catch{}this.loops={};}
 }
