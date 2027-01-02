@@ -1,4 +1,4 @@
-import {walkingPath} from './following-trail.mjs?v=161';
+import {walkingPath} from './following-trail.mjs?v=169';
 import {POOKIE_POINT,FLOWER_POINT} from './borough-layout.mjs?v=148';
 export const POOKIE_HOME=POOKIE_POINT;
 export const DANDELIONS=FLOWER_POINT;

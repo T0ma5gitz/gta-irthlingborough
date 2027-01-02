@@ -5,7 +5,7 @@ import {footRoute,clearFootSegment} from './foot-route.mjs?v=96';
 import {withinVehicle,stepWalk,distance} from './walk-clearance.mjs?v=151';
 import {streetKey,streetProfiles,trafficFinish} from './traffic-models.mjs?v=151';
 import {hopLift} from './pedestrian-hop.mjs?v=151';
-import {sayAmbient} from './speech.mjs?v=161';
+import {sayAmbient} from './speech.mjs?v=169';
 
 import {makeTrailer,tow} from './towing.mjs?v=139';
 import {EAST_PARKED} from './parked-east.mjs?v=148';

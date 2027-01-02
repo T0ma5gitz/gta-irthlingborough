@@ -1,6 +1,6 @@
 // A winter farm shop: warm boards, a hot stove, and nothing without a light on it.
 import {box,line,dot,oval,shape,hash,words,shade} from './east-kit.mjs?v=161';
-import {firTree,wreath} from './christmas.mjs?v=161';
+import {firTree,wreath} from './christmas.mjs?v=169';
 import {lamp,glowOf} from './sleigh-art.mjs?v=161';
 import {drawJobRing} from './odd-jobs-two.mjs?v=145';
 import {FARM_SHOP} from './farm-shop-room.mjs?v=145';

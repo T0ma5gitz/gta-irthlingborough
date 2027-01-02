@@ -2,7 +2,7 @@
 // the name sits once that part of the map has been seen; until then it waits at the gate.
 import {DISTRICTS,SUB_DOOR,ISAAC} from './borough-layout.mjs?v=148';
 import {OUTSKIRT_PLACES} from './outskirts-plan.mjs?v=142';
-import {INTERIORS} from './interiors.mjs?v=161';
+import {INTERIORS} from './interiors.mjs?v=169';
 import {roadPoint,route} from './terrain.mjs?v=148';
 import {eastOpen} from './act.mjs?v=112';
 const say={HOME:'Go home.','GRANDMA’S HOUSE':'Visit Grandma’s house.',HUXLOW:'Visit Huxlow.','ST PETER’S':'Visit St Peter’s.','THE CROSS':'Visit the Cross.','HIGH STREET':'Visit the High Street.','THE REC':'Visit the Rec.','THE LAKES':'Visit the lakes.','BOROUGH POLICE':'Visit Borough Police.','WARD AUTOS':'Visit Ward Autos.',Aldi:'Visit Aldi.','WHILTON MILL':'Visit Whilton Mill.',WILDWARD:'Visit WildWard.','CROSS WAY FARM':'Visit Cross Way Farm.','NENE WORKS':'Visit Nene Works.'};

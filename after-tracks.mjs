@@ -2,9 +2,9 @@
 // loads both soles; each step after that leaves a bit less of it, until there is
 // none, or until he treads in some more. What the mark looks like depends on the
 // ground that takes it, the same as an ordinary footprint does.
-import {GOO,dot,oval} from './after-art.mjs?v=168';
+import {GOO,dot,oval} from './after-art.mjs?v=169';
 import {surfaceAt} from './terrain.mjs?v=148';
-import {snowAt} from './after-ground.mjs?v=168';
+import {snowAt} from './after-ground.mjs?v=169';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),LAST=75;
 // Anything he can carry on his soles. `glow` is how well it shows in the dark.
 export const COATS={goop:{deep:GOO.deep,body:GOO.body,light:GOO.light,halo:'201,204,40',glow:'#cfd838'},blood:{deep:'#3d0a0c',body:'#8d1518',light:'#c4302c',halo:'140,24,26',glow:null}};
@@ -21,7 +21,7 @@ export class Tracks{
  move(){this.marks=[];this.spray=[];this.at=null;}
  mess(x,y,room){
   let deep=0,kind='goop';const see=(k,o)=>{const q=IN[k]?.(o,x,y)||0;if(q>deep){deep=q;kind=o.coat||'goop';}};
-  if(room)for(const o of room.goo)see('goop',{...o,size:o.q});else for(const {item:o} of this.w.low.query(x-8,y-8,x+8,y+8))see(o.k,o);
+  if(room?.wet){deep=room.wet(x,y);}else if(room)for(const o of room.goo)see('goop',{...o,size:o.q});else for(const {item:o} of this.w.low.query(x-8,y-8,x+8,y+8))see(o.k,o);
   return deep?{kind,deep}:null;
  }
  step(dt,p,{moving,room,sprint}){
@@ -29,7 +29,7 @@ export class Tracks{
   if(!this.at){this.at={x:p.x,y:p.y};return;}
   const d=Math.hypot(p.x-this.at.x,p.y-this.at.y);if(!moving||d<(sprint?19:14))return;
   const a=Math.atan2(p.y-this.at.y,p.x-this.at.x),s=this.side=-this.side,x=p.x-Math.sin(a)*4.2*s,y=p.y+Math.cos(a)*4.2*s;this.at={x:p.x,y:p.y};if(d>70)return;
-  const wet=this.mess(x,y,room),snow=!room&&!wet&&snowAt(this.w,x,y),ground=wet?'mess':room?'floor':snow?'snow':['road','track'].includes(surfaceAt(x,y))?'road':'grass';let coat=null;
+  const wet=this.mess(x,y,room),snow=!room&&!wet&&snowAt(this.w,x,y),ground=wet?'mess':room?room.deep?'road':'floor':snow?'snow':['road','track'].includes(surfaceAt(x,y))?'road':'grass';let coat=null;
   if(wet){
    // Three pairs of prints from a splash, five from the thick of it.
    const sets=3+Math.round(wet.deep*2);this.coat={kind:wet.kind,sets,left:sets*2,load:.72+wet.deep*.28};

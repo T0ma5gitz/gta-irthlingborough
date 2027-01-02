@@ -1,18 +1,18 @@
 // The drawing Act 2's opening needs inside the ordinary world: the hole in the
 // cave wall, the welcome at the Cross, and Charlie in his armchair.
 import {drawCanoeWater,drawCanoe} from './canoe-art.mjs?v=161';
-import {TUNNEL,LADDER} from './act-two-story.mjs?v=164';
-import {drawSideDoor} from './base-art.mjs?v=161';
+import {TUNNEL,LADDER} from './act-two-story.mjs?v=169';
+import {drawSideDoor} from './base-art.mjs?v=169';
 import {ACT} from './act.mjs?v=112';
 import {drawCharlieGround,drawCharlieActors} from './charlie-art.mjs?v=161';
 import {drawIsaacActors} from './isaac-art.mjs?v=161';
-import {drawFinaleGround,drawFinaleActors} from './finale-art.mjs?v=161';
-import {drawBridgeCrew} from './bridge-crew.mjs?v=161';
-import {drawFans} from './jump-fans.mjs?v=161';
+import {drawFinaleGround,drawFinaleActors} from './finale-art.mjs?v=169';
+import {drawBridgeCrew} from './bridge-crew.mjs?v=169';
+import {drawFans} from './jump-fans.mjs?v=169';
 import {drawLarryGround,drawLarryActors} from './larry-art.mjs?v=161';
 import {drawJobGround,drawJobActors} from './larry-job-art.mjs?v=161';
 import {drawPizzaActors} from './pizza-art.mjs?v=166';
-import {drawWorthGround,drawWorthActors} from './worth-art.mjs?v=161';
+import {drawWorthGround,drawWorthActors} from './worth-art.mjs?v=169';
 import {drawCraneGround,drawCraneActors} from './crane-art.mjs?v=166';
 import {drawObjectiveRing} from './objective-rings.mjs?v=135';
 import {EVENT} from './pod-replay-script.mjs?v=151';

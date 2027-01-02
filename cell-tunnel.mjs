@@ -14,5 +14,6 @@ export function drawCellTunnel(c){
  for(let i=0;i<3;i++){box(c,x-17+i,y+27-i*2.2,13,9,'#5b666d',1);box(c,x-17+i,y+26-i*2.2,13,8,'#b9c2c4',1);}
  c.fillStyle='#3a271c';c.beginPath();c.ellipse(x,y,15,17,0,0,TAU);c.fill();const g=c.createRadialGradient(x-2,y-3,1,x,y,16);g.addColorStop(0,'#050303');g.addColorStop(.7,'#120b08');g.addColorStop(1,'#2a1a12');c.fillStyle=g;c.beginPath();c.ellipse(x,y+.5,12.6,14.4,0,0,TAU);c.fill();
  c.strokeStyle='#a98a69';c.lineWidth=1.4;c.beginPath();c.ellipse(x,y,15,17,0,2.6,5.4);c.stroke();
+ if(c.torn)return;
  tape(c,x-18,y-17,x+17,y+18);tape(c,x+17,y-17,x-18,y+17);
 }

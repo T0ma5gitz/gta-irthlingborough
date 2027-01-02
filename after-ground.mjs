@@ -1,22 +1,22 @@
 // The town's own artwork, drained and weathered as each square is painted, so
 // that none of the grading costs anything once it is down.
-import {BoroughPainter,drawBoroughDetails,drawTreeCanopies,drawBoroughForeground} from './borough-view.mjs?v=166';
-import {drawFarmGround,drawFarmCrops} from './farm-art.mjs?v=161';
+import {BoroughPainter,drawBoroughDetails,drawTreeCanopies,drawBoroughForeground} from './borough-view.mjs?v=169';
+import {drawFarmGround,drawFarmCrops} from './farm-art.mjs?v=169';
 import {drawTrackAccess} from './track-access.mjs?v=148';
-import {drawStingGround,drawStingForeground} from './sting-art.mjs?v=166';
+import {drawStingGround,drawStingForeground} from './sting-art.mjs?v=169';
 import {drawBoatActors} from './boat-art.mjs?v=161';
 import {drawWayfinding} from './wayfinding.mjs?v=148';
-import {drawWorldForeground} from './expansion-view.mjs?v=162';
-import {drawYards,drawOverhead,beginChristmas} from './christmas.mjs?v=161';
-import {dustGround} from './snow.mjs?v=167';
+import {drawWorldForeground} from './expansion-view.mjs?v=169';
+import {drawYards,drawOverhead,beginChristmas} from './christmas.mjs?v=169';
+import {dustGround} from './snow.mjs?v=169';
 import {cover} from './season.mjs?v=112';
 import {waters,roads,isWater,onRoad,W,H} from './terrain.mjs?v=148';
-import {blocked} from './world.mjs?v=166';
+import {blocked} from './world.mjs?v=169';
 import {RIVER} from './east-plan.mjs?v=148';
-import {SNOWMEN} from './christmas.mjs?v=161';
-import {ART} from './after-art.mjs?v=168';
-import {taint,hash} from './after-plan.mjs?v=168';
-import {LEFT_OUT} from './after-tall.mjs?v=168';
+import {SNOWMEN} from './christmas.mjs?v=169';
+import {ART} from './after-art.mjs?v=169';
+import {taint,hash} from './after-plan.mjs?v=169';
+import {LEFT_OUT} from './after-tall.mjs?v=169';
 import {visibleArea} from './frame-space.mjs?v=90';
 // Where a patch of old snow lies, worked out the same way by whoever asks.
 const patch=(x,y)=>{if(hash(x,y,66)>.34)return null;const u=(x+hash(x,y,67))*96,v=(y+hash(x,y,68))*96,q=13+hash(x,y,69)**2*44;return onRoad(u,v,q*.8)||isWater(u,v)||blocked(u,v,q*.7)||taint(u,v)>.45?null:{x:u,y:v,size:q,a:hash(x,y,70)*.9-.45,n:Math.floor(hash(u,v,1)*1e6)};};
@@ -32,7 +32,7 @@ export function drain(p,w,h,{grey=.34,wash='#c3c6ab',lift='#171d26'}={}){
  p.globalCompositeOperation='multiply';p.globalAlpha=1;p.fillStyle=wash;p.fillRect(0,0,w,h);
  p.globalCompositeOperation='lighten';p.fillStyle=lift;p.fillRect(0,0,w,h);p.restore();
 }
-class Sheets{
+export class Sheets{
  constructor(draw,alpha,scale){this.draw=draw;this.alpha=alpha;this.scale=scale;this.px=Math.round(SIZE*scale);this.side=this.px+BLEED*2;this.tiles=new Map();this.limit=12;this.next=[];this.made=0;}
  cells(a){const l=[];for(let y=Math.max(0,Math.floor(a.top/SIZE));y<=Math.min(Math.ceil(H/SIZE)-1,Math.floor(a.bottom/SIZE));y++)for(let x=Math.max(0,Math.floor(a.left/SIZE));x<=Math.min(Math.ceil(W/SIZE)-1,Math.floor(a.right/SIZE));x++)l.push({key:x+','+y,x:x*SIZE,y:y*SIZE});return l;}
  tile({key,x,y}){

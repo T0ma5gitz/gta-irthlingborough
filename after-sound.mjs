@@ -1,6 +1,6 @@
 // The sound of a town with nobody in it. Short noises made once in code, each
 // placed to the left or right and dulled by how far away it is.
-import {rng} from './after-plan.mjs?v=168';
+import {rng} from './after-plan.mjs?v=169';
 import {TOWER} from './church-bells.mjs?v=148';
 const RATE=22050,TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const make=(s,fn)=>{const n=Math.round(s*RATE),d=new Float32Array(n);fn(d,n);return d;};
@@ -61,10 +61,10 @@ export class AfterSound{
  step(dt,p,fx,sky,dark,room){
   if(!this.live)return;this.x=p.x;this.y=p.y;if(this.room!==!!room){this.room=!!room;this.out().gain.setTargetAtTime(room?.42:1,this.live.currentTime,.15);}
   if(this.todo.length)this.buffer(this.todo.shift());
-  const w=sky.now;this.loop('wind','wind',.13+w.wind*.34,Math.sin(performance.now()/9000)*.3,room?500:900+w.wind*2600);this.loop('rain','rain',w.rain*.34,0,room?900:6500);
+  const w=sky.now;const deep=!!room?.deep;this.loop('wind','wind',deep?.2:.13+w.wind*.34,Math.sin(performance.now()/9000)*.3,deep?170:room?500:900+w.wind*2600);this.loop('rain','rain',deep?0:w.rain*.34,0,room?900:6500);
   const best={};for(const f of fx||[]){const k=f.k==='heart'||f.k==='pulse'&&f.size>30?'goo':f.k==='floodlight'||f.k==='neon'||f.k==='lamp'?'hum':f.k==='alarm'||f.k==='horn'?null:f.k;if(k&&REACH[k]&&k!=='static'){const q=this.place(f.x,f.y,REACH[k][0]*(f.k==='heart'?1.9:1));if(!best[k]||q.gain>best[k].gain)best[k]=q;}
    if(f.k==='alarm'||f.k==='horn'){f.at??=4+Math.random()*30;f.at-=dt;if(f.at<0){const q=this.place(f.x,f.y,1500);if(f.k==='horn'){f.at=11+Math.random()*24;this.play('horn',{level:.55*q.gain,pan:q.pan,low:q.low*.7});}else{f.at=40+Math.random()*60;for(let i=0;i<13;i++)this.play('car',{level:.4*q.gain,pan:q.pan,low:q.low*.7,wait:i*.64});}}}
-   if(f.k==='drip'&&Math.random()<dt*.2)this.at('drip',f.x,f.y,{level:.22,reach:260,rate:.8+Math.random()*.5});}
+   if(f.k==='drip'&&Math.random()<dt*(room?.deep?.34:.2))this.at('drip',f.x,f.y,{level:room?.deep?.5:.22,reach:room?.deep?520:260,rate:.8+Math.random()*.5});}
   for(const k of ['fire','hum','goo']){const q=best[k];this.loop(k,k,q?q.gain*REACH[k][1]:0,q?.pan||0,q?.low||800);}
   this.loop('static','static',room?.radio||0,.3,3200);
   for(let i=this.later.length-1;i>=0;i--)if((this.later[i].wait-=dt)<=0){const [q]=this.later.splice(i,1);this.play(q.kind,q);}
@@ -72,6 +72,8 @@ export class AfterSound{
   if((this.next-=dt)>0)return;this.next=room?16+Math.random()*26:7+Math.random()*19;
   const far=(kind,level,o={})=>this.play(kind,{level,pan:Math.random()*1.7-.85,low:700+Math.random()*900,...o}),n=Math.random();
   if(Math.random()<.24){this.next+=18;return;}
+  // Under all that rock there is only the timber settling, and whatever else is down there.
+  if(deep){if(n<.4)far('creak',.24,{rate:.45+Math.random()*.3,low:1100});else if(n<.62)far('crash',.16,{rate:.5,low:300});else if(n<.8)far('rats',.16,{low:2600});else far('moan',.2,{rate:.66+Math.random()*.25,low:480});return;}
   if(n<.19)far('creak',.17,{rate:.7+Math.random()*.5,low:1800});else if(n<.33)far('rattle',.13,{low:2400});else if(n<.5)dark<.6&&!room?far('crow',.2,{low:2400,rate:.9+Math.random()*.2}):far('dog',.12);else if(n<.6)far('dog',.13);else if(n<.69)far('crash',.2);else if(n<.77)far('glass',.13,{low:3000});else if(n<.88)far('moan',.14+dark*.08,{rate:.8+Math.random()*.35,low:650});
   else if(n<.94){const q=this.place(TOWER.x,TOWER.y,9000);this.play('bell',{level:.1+.3*q.gain,pan:q.pan*.8,low:600+q.gain*2500,rate:.98});}
   // Footsteps that stop just after yours do.

@@ -1,9 +1,9 @@
 // Where everything was left. Geometry only: nothing in here draws, and nothing
 // in here is random from one visit to the next.
 import {W,H,roads,nodes,waters,isWater,surfaceAt,nearestRoad,onRoad} from './terrain.mjs?v=148';
-import {blocked} from './world.mjs?v=166';
-import {INTERIORS} from './interiors.mjs?v=161';
-import {buildings} from './lighting.mjs?v=167';
+import {blocked} from './world.mjs?v=169';
+import {INTERIORS} from './interiors.mjs?v=169';
+import {buildings} from './lighting.mjs?v=169';
 import {poles} from './street-fixtures.mjs?v=148';
 import {CROSS,NATURE,REC_PITCH} from './borough-layout.mjs?v=148';
 import {riverAt,onBridge,bridgePoint,BRIDGE} from './east-plan.mjs?v=148';

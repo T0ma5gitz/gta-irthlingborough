@@ -1,6 +1,6 @@
 // Lights out at HMP Nene View. Everybody comes out for a look round, sits down
 // and behaves, right up until Grandma gets involved.
-import {interiorBlocked} from './interiors.mjs?v=161';
+import {interiorBlocked} from './interiors.mjs?v=169';
 import {cellAt,TIER,PONG} from './prison-rooms.mjs?v=145';
 import {footRoute} from './foot-route.mjs?v=96';
 import {FIN_SAYS} from './finale-script.mjs?v=130';

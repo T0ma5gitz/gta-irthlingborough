@@ -1,10 +1,11 @@
 // The same rooms, after everybody left. Each one is painted once as you go in.
-import {INTERIORS,interiorBlocked} from './interiors.mjs?v=161';
-import {drawInterior} from './borough-view.mjs?v=166';
-import {ART,box,dot,oval,ln,pl,goop,veins,sacs,GOO} from './after-art.mjs?v=168';
-import {rng,hash,taint} from './after-plan.mjs?v=168';
-import {drain} from './after-ground.mjs?v=168';
-import {puff,stutter} from './after-life.mjs?v=168';
+import {INTERIORS,interiorBlocked} from './interiors.mjs?v=169';
+import {drawInterior} from './borough-view.mjs?v=169';
+import {ART,box,dot,oval,ln,pl,goop,veins,sacs,GOO} from './after-art.mjs?v=169';
+import {rng,hash,taint} from './after-plan.mjs?v=169';
+import {drain} from './after-ground.mjs?v=169';
+import {tornTape,MINE} from './after-mine-art.mjs?v=169';
+import {puff,stutter} from './after-life.mjs?v=169';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 // How each place was left: mess 0..1, what gives light, and anything particular.
 const LEFT={
@@ -20,7 +21,7 @@ export class AfterRooms{
   const a=INTERIORS[id],how=this.how=LEFT[id]||{mess:.5,light:'strip'},seed=[...id].reduce((n,s)=>n*31+s.charCodeAt(0)|0,7),r=rng(seed);this.id=id;this.a=a;this.t=0;this.seed=Math.abs(seed%97)/97;
   const k=Math.min(1.7,2000/a.width,2000/a.height),s=this.sheet??=document.createElement('canvas');this.k=k;s.width=Math.ceil(a.width*k);s.height=Math.ceil(a.height*k);const c=s.getContext('2d',{alpha:false});
   c.fillStyle='#15161a';c.fillRect(0,0,s.width,s.height);c.save();c.scale(k,k);
-  c.save();drawInterior(c,this.g,0,(q,p)=>{if(!p||p===this.g.player||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;q.beginPath();q.rect(-10000,-10000,20000,20000);q.rect(p.x-16,p.y-18,32,36);q.clip('evenodd');},()=>{},()=>{});c.restore();
+  c.torn=true;c.save();drawInterior(c,this.g,0,(q,p)=>{if(!p||p===this.g.player||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;q.beginPath();q.rect(-10000,-10000,20000,20000);q.rect(p.x-16,p.y-18,32,36);q.clip('evenodd');},()=>{},()=>{});c.restore();
   drain(c,s.width,s.height,{grey:how.calm?.3:.46,wash:how.calm?'#cfcab6':'#b9b7a2'});
   const sick=how.deep?1:a.door?taint(a.door.x,a.door.y):0,w=a.width,h=a.height,free=(x,y,q=8)=>!interiorBlocked(id,x,y,q,0),spot=(q=9)=>{for(let i=0;i<30;i++){const x=34+r()*(w-68),y=34+r()*(h-68);if(free(x,y,q)&&Math.hypot(x-a.exit.x,y-a.exit.y)>44)return [x,y];}return null;};
   const at=(x,y,fn)=>{c.save();c.translate(x,y);fn();c.restore();};
@@ -41,11 +42,22 @@ export class AfterRooms{
   if(how.mess>.4)for(let i=0;i<2;i++){const x=70+r()*(w-140);at(x,26,()=>ART.barricade(c,{w:58}));}
   // It is under here too, and in the cellar it is nearly all there is.
   this.goo=[];const many=how.deep?34:Math.round(Math.max(0,sick-.18)*13);for(let i=0;i<many;i++){const p=spot(how.deep?4:9);if(!p)continue;const q=how.deep?12+r()*30:5+sick*16*r();if(r()<.34+sick*.2)at(...p,()=>{c.rotate(r()*TAU);veins(c,60+sick*140*r(),i+seed);});at(...p,()=>goop(c,q,i*13+Math.abs(seed%999)));this.goo.push({x:p[0],y:p[1],q,n:r()});if(how.deep&&r()<.45)at(p[0]+20,p[1]-14,()=>sacs(c,8+r()*9,i));}
+  if(id==='police')this.cell(c);
   c.restore();
   // Lights that run off something other than the mains.
   this.lamps=[];const red=how.light==='red',some=Math.max(1,Math.min(red?14:5,Math.round(w*h/(red?130000:170000))));for(let i=0;i<(how.light==='candles'?6:how.light==='dark'||how.light==='goo'?0:some);i++){const p=how.light==='strip'||how.light==='red'||how.light==='neon'?red?[(i%Math.ceil(some/2)+.5)*w/Math.ceil(some/2),h*(i<some/2?.3:.76)]:[(i+.5)*w/some,h*(.3+hash(i,seed,4)*.4)]:spot(12);if(p)this.lamps.push({x:p[0],y:p[1],n:hash(i,seed,6),bad:hash(i,seed,8)>.22});}
   if(how.light==='lamp')this.lamps=[{x:w*.3,y:h*.34,n:.3,bad:0}];
   this.radio=id==='police'||id==='farm-office'||id==='truck-stop'||id==='base'?.16:0;
+ }
+ // Whatever came up through the floor of the cell went out by the front door.
+ cell(c){
+  const put=(k,x,y,o={})=>{c.save();c.translate(x,y);MINE[k](c,{a:0,n:Math.round(x*3+y),...o});c.restore();},X=541,Y=147,wet=(x,y,q)=>{put('goop',x,y,{size:q});this.goo.push({x,y,q,n:hash(x,y)});};
+  tornTape(c,X,Y);
+  for(const [x,y,a,w] of [[543,166,1.2,74],[556,150,.35,62],[530,166,2.1,40]])put('veins',x,y,{a,size:w});
+  wet(528,132,9);wet(560,164,13);wet(602,118,10);wet(626,196,11);wet(572,196,8);
+  for(const [x,y,a,s] of [[531,166,2.7,1.15],[546,169,3.3,1.15],[558,160,2.1,1.1],[524,142,-1.6,1.1],[561,138,1.3,1.1],[549,127,.2,1.1],[536,126,-.3,1.1],[590,101,.3,1.1],[606,106,-.2,1],[521,190,-1.3,1.2],[636,140,1.5,1.2],[637,162,1.3,1.1],[604,213,.1,1.2],[543,213,-.2,1.2]])put('hand',x,y,{a,s});
+  put('clawed',566,176,{a:.95,len:46});put('clawed',584,206,{a:1.45,len:84});put('clawed',546,172,{a:1.1,len:40});put('feet',584,226,{a:1.75,count:9});put('feet',556,372,{a:2.6,count:10});put('clawed',500,420,{a:2.75,len:66});put('hand',372,478,{a:.2,s:1.2});put('hand',334,482,{a:-.3,s:1.1});
+  for(const [x,y,q] of [[566,284,12],[540,392,10],[438,446,14]])wet(x,y,q);
  }
  draw(c,t,still){
   const {a,how}=this;c.drawImage(this.sheet,0,0,a.width,a.height);

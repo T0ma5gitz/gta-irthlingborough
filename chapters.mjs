@@ -1,11 +1,11 @@
 // Ready-made saves for the developer menu: any point in the story, built from
 // the real game so nothing here can drift from it. Never used by normal play.
 import {putAway} from './garage-store.mjs?v=151';
-import {Game} from './world.mjs?v=166';
-import {DISCOVERIES,JOBS} from './adventure.mjs?v=162';
+import {Game} from './world.mjs?v=169';
+import {DISCOVERIES,JOBS} from './adventure.mjs?v=169';
 import {ODD_JOBS} from './odd-jobs.mjs?v=118';
 import {SPECIES} from './compendium.mjs?v=148';
-import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=161';
+import {COMPLETION_INTERIORS,COMPLETION_ITEMS} from './completion-discoveries.mjs?v=169';
 import {TEA_BAG_REQUIREMENTS} from './tea-bag-manifest.mjs?v=39';
 import {WAYFINDING} from './wayfinding.mjs?v=148';
 import {CHIP_FAN} from './chips-easter-egg.mjs?v=148';
@@ -19,8 +19,8 @@ const FORECOURT={x:4180,y:2790,a:Math.PI};
 // Round the side of the garage, by the door.
 const SIDE={x:SIDE_DOOR.x-16,y:SIDE_DOOR.y+4,a:0},ALL=['You Alright, Larry?','Do Not Pull','A Day at the Pod'];
 import {MEMORIES} from './memories.mjs?v=149';
-import {EAST_PLACES} from './act-two.mjs?v=161';
-import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=161';
+import {EAST_PLACES} from './act-two.mjs?v=169';
+import {ACT_TWO_ROOMS} from './completion-discoveries.mjs?v=169';
 import {ODD_JOBS_TWO} from './odd-jobs-two.mjs?v=145';
 const WAYS_IN=['power','maze','scrap','works','lakes','transformers'];
 export const CHAPTERS=[

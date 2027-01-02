@@ -1,20 +1,20 @@
 // What is lying about, painted once into the ground. Nothing here moves.
 import {drawTraffic} from './traffic-art.mjs?v=161';
 import {drawPoliceCar} from './police-art.mjs?v=161';
-import {rng} from './after-plan.mjs?v=168';
+import {rng} from './after-plan.mjs?v=169';
 const TAU=Math.PI*2;
 export const box=(c,x,y,w,h,col,r=1)=>{c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 export const dot=(c,x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};
 export const oval=(c,x,y,rx,ry,col,a=0)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,a,0,TAU);c.fill();};
 export const ln=(c,p,col,w=1)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(let i=0;i<p.length;i+=2)i?c.lineTo(p[i],p[i+1]):c.moveTo(p[i],p[i+1]);c.stroke();};
 export const pl=(c,p,col)=>{c.fillStyle=col;c.beginPath();for(let i=0;i<p.length;i+=2)i?c.lineTo(p[i],p[i+1]):c.moveTo(p[i],p[i+1]);c.closePath();c.fill();};
-const words=(c,s,x,y,size,col,a=0,font='800')=>{c.save();c.translate(x,y);c.rotate(a);c.font=font+' '+size+'px Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(s,0,0);c.restore();};
+export const words=(c,s,x,y,size,col,a=0,font='800')=>{c.save();c.translate(x,y);c.rotate(a);c.font=font+' '+size+'px Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(s,0,0);c.restore();};
 // An uneven closed edge, the same every time for the same seed.
 export function blob(c,rx,ry,seed,n=14,rough=.24){const r=rng(seed),p=[];for(let i=0;i<n;i++){const a=i/n*TAU,k=1-rough+r()*rough*2;p.push([Math.cos(a)*rx*k,Math.sin(a)*ry*k]);}c.beginPath();for(let i=0;i<=n;i++){const a=p[i%n],b=p[(i+1)%n],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];i?c.quadraticCurveTo(a[0],a[1],...m):c.moveTo(...m);}c.closePath();}
-const fillBlob=(c,rx,ry,seed,col,n,rough)=>{blob(c,rx,ry,seed,n,rough);c.fillStyle=col;c.fill();};
+export const fillBlob=(c,rx,ry,seed,col,n,rough)=>{blob(c,rx,ry,seed,n,rough);c.fillStyle=col;c.fill();};
 
 // A stain with no edge to speak of.
-const stain=(c,rx,ry,seed,rgb,a)=>{const r=rng(seed);for(let i=0;i<7;i++){const q=rx*(i?.34+r()*.3:.8),x=i?(r()-.5)*rx*1.25:0,y=i?(r()-.5)*ry*1.2:0,k=ry/rx;c.save();c.translate(x,y);c.scale(1,k);const g=c.createRadialGradient(0,0,0,0,0,q);g.addColorStop(0,'rgba('+rgb+','+(a*.62).toFixed(3)+')');g.addColorStop(.55,'rgba('+rgb+','+(a*.34).toFixed(3)+')');g.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=g;c.beginPath();c.arc(0,0,q,0,TAU);c.fill();c.restore();}};
+export const stain=(c,rx,ry,seed,rgb,a)=>{const r=rng(seed);for(let i=0;i<7;i++){const q=rx*(i?.34+r()*.3:.8),x=i?(r()-.5)*rx*1.25:0,y=i?(r()-.5)*ry*1.2:0,k=ry/rx;c.save();c.translate(x,y);c.scale(1,k);const g=c.createRadialGradient(0,0,0,0,0,q);g.addColorStop(0,'rgba('+rgb+','+(a*.62).toFixed(3)+')');g.addColorStop(.55,'rgba('+rgb+','+(a*.34).toFixed(3)+')');g.addColorStop(1,'rgba('+rgb+',0)');c.fillStyle=g;c.beginPath();c.arc(0,0,q,0,TAU);c.fill();c.restore();}};
 
 // ---- The yellow ---------------------------------------------------------------
 export const GOO={deep:'#6d7208',edge:'#a3a70c',body:'#d3d312',light:'#ebe83a',shine:'#fbfac0'};
@@ -31,7 +31,7 @@ export function goop(c,size,seed,{thin=false}={}){
  for(let i=0;i<1+size/9;i++){const a=r()*TAU,d=size*(.95+r()*.55),q=.6+r()*1.6,x=Math.cos(a)*d,y=Math.sin(a)*d*.86;dot(c,x+.4,y+.6,q+.45,'#5b6007');dot(c,x,y,q,GOO.body);}
  for(let i=0;i<size/11;i++){const a=r()*TAU,d=r()*size*.34,q=1.2+r()*size*.05,x=Math.cos(a)*d,y=Math.sin(a)*d*.86;c.strokeStyle='#8f9410';c.lineWidth=.9;c.beginPath();c.arc(x,y,q,0,TAU);c.stroke();dot(c,x-q*.3,y-q*.35,q*.28,GOO.shine);}
 }
-function hand(c,x,y,a,k=1){c.save();c.translate(x,y);c.rotate(a);c.scale(k,k);oval(c,0,0,2.7,3,GOO.body);for(let i=0;i<4;i++){const u=-2.3+i*1.5;c.strokeStyle=GOO.body;c.lineWidth=1.15;c.lineCap='round';c.beginPath();c.moveTo(u,-2.2);c.lineTo(u*1.35,-6.2+Math.abs(i-1.5)*.8);c.stroke();}c.beginPath();c.moveTo(2.3,.4);c.lineTo(4.6,-1.7);c.stroke();ln(c,[-1,2.6,-1.4,8],GOO.edge,1);ln(c,[1,2.6,.8,6],GOO.edge,.8);c.restore();}
+export function hand(c,x,y,a,k=1){c.save();c.translate(x,y);c.rotate(a);c.scale(k,k);oval(c,0,0,2.7,3,GOO.body);for(let i=0;i<4;i++){const u=-2.3+i*1.5;c.strokeStyle=GOO.body;c.lineWidth=1.15;c.lineCap='round';c.beginPath();c.moveTo(u,-2.2);c.lineTo(u*1.35,-6.2+Math.abs(i-1.5)*.8);c.stroke();}c.beginPath();c.moveTo(2.3,.4);c.lineTo(4.6,-1.7);c.stroke();ln(c,[-1,2.6,-1.4,8],GOO.edge,1);ln(c,[1,2.6,.8,6],GOO.edge,.8);c.restore();}
 export function veins(c,len,seed){
  const r=rng(seed),seg=[];const grow=(x,y,a,l,w)=>{if(w<.5||l<6)return;let u=x,v=y;const n=4;for(let i=0;i<n;i++){a+=(r()-.5)*.55;const p=u+Math.cos(a)*l/n,q=v+Math.sin(a)*l/n,ww=w*(1-i/n*.4);seg.push([u,v,p,q,ww]);u=p;v=q;if(r()<.52)grow(u,v,a+(r()<.5?-1:1)*(.5+r()*.7),l*(.3+r()*.25),ww*.52);}grow(u,v,a,l*.56,w*.56);};
  grow(0,0,0,len*.62,Math.min(9,2.2+len*.022));c.lineCap='round';
