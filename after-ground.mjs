@@ -12,13 +12,17 @@ import {dustGround} from './snow.mjs?v=169';
 import {cover} from './season.mjs?v=112';
 import {waters,roads,isWater,onRoad,W,H} from './terrain.mjs?v=148';
 import {blocked} from './world.mjs?v=169';
-import {RIVER} from './east-plan.mjs?v=148';
+import {RIVER,BRIDGE,bridgePoint} from './east-plan.mjs?v=148';
+import {NATURE} from './borough-layout.mjs?v=148';
+import {JETTY} from './yards-plan.mjs?v=145';
 import {SNOWMEN} from './christmas.mjs?v=169';
-import {ART} from './after-art.mjs?v=172';
-import {taint,hash} from './after-plan.mjs?v=172';
-import {LEFT_OUT} from './after-tall.mjs?v=172';
+import {ART} from './after-art.mjs?v=173';
+import {taint,hash} from './after-plan.mjs?v=173';
+import {LEFT_OUT} from './after-tall.mjs?v=173';
 import {visibleArea} from './frame-space.mjs?v=90';
 // Where a patch of old snow lies, worked out the same way by whoever asks.
+// Whatever crosses the water stands over it, and does not go dark with it.
+const flat=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]],DECKS=[flat(NATURE.bridge.x-NATURE.bridge.w/2,NATURE.bridge.y,NATURE.bridge.w,NATURE.bridge.h),...[JETTY.deck,JETTY.head].map(b=>flat(b.x,b.y,b.w,b.h)),[[-60,-1],[BRIDGE.length+60,-1],[BRIDGE.length+60,1],[-60,1]].map(([d,s])=>{const p=bridgePoint(d,s*BRIDGE.half);return [p.x,p.y];})];
 const patch=(x,y)=>{if(hash(x,y,66)>.34)return null;const u=(x+hash(x,y,67))*96,v=(y+hash(x,y,68))*96,q=13+hash(x,y,69)**2*44;return onRoad(u,v,q*.8)||isWater(u,v)||blocked(u,v,q*.7)||taint(u,v)>.45?null:{x:u,y:v,size:q,a:hash(x,y,70)*.9-.45,n:Math.floor(hash(u,v,1)*1e6)};};
 const within=(t,x,y,k)=>{const c=Math.cos(t.a),s=Math.sin(t.a),u=(x-t.x)*c+(y-t.y)*s,v=(y-t.y)*c-(x-t.x)*s;return (u/t.size)**2+(v/t.size/k)**2<.92;};
 export function snowAt(world,x,y){for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const t=patch(Math.floor(x/96)+i,Math.floor(y/96)+j);if(t&&within(t,x,y,.55))return true;}for(const {item:t} of world.low.query(x-4,y-4,x+4,y+4))if(t.k==='bank'&&within(t,x,y,8.5/t.size))return true;return false;}
@@ -82,7 +86,11 @@ export class AfterGround{
   // The last of the snow, where nobody trod and the sun never reached.
   for(let y=Math.floor(a.top/96)-2;y<=a.bottom/96+1;y++)for(let x=Math.floor(a.left/96)-2;x<=a.right/96+1;x++){const t=patch(x,y);if(!t)continue;p.save();p.translate(t.x,t.y);ART.melt(p,t);p.restore();}
  }
- water(p,a){for(const l of [...waters,...RIVER]){if(!l.some(q=>q.x>a.left-700&&q.x<a.right+700&&q.y>a.top-700&&q.y<a.bottom+700))continue;p.save();p.beginPath();l.forEach((q,i)=>i?p.lineTo(q.x,q.y):p.moveTo(q.x,q.y));p.closePath();p.globalCompositeOperation='multiply';p.fillStyle='#56645a';p.fill();p.globalCompositeOperation='source-over';p.clip();for(let y=Math.floor(a.top/90)-1;y<=a.bottom/90+1;y++)for(let x=Math.floor(a.left/120)-1;x<=a.right/120+1;x++){const u=(x+hash(x,y,71))*120,v=(y+hash(x,y,72))*90;p.fillStyle=hash(x,y,73)<.5?'#1d28242e':'#6d725433';p.beginPath();p.ellipse(u,v,30+hash(x,y,74)*60,8+hash(x,y,75)*16,0,0,7);p.fill();}p.restore();}}
+ water(p,a){
+  p.save();for(const d of DECKS){if(!d.some(([x,y])=>x>a.left-1200&&x<a.right+1200&&y>a.top-400&&y<a.bottom+400))continue;p.beginPath();p.rect(a.left-50,a.top-50,a.right-a.left+100,a.bottom-a.top+100);d.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();p.clip('evenodd');}
+  for(const l of [...waters,...RIVER]){if(!l.some(q=>q.x>a.left-700&&q.x<a.right+700&&q.y>a.top-700&&q.y<a.bottom+700))continue;p.save();p.beginPath();l.forEach((q,i)=>i?p.lineTo(q.x,q.y):p.moveTo(q.x,q.y));p.closePath();p.globalCompositeOperation='multiply';p.fillStyle='#56645a';p.fill();p.globalCompositeOperation='source-over';p.clip();for(let y=Math.floor(a.top/90)-1;y<=a.bottom/90+1;y++)for(let x=Math.floor(a.left/120)-1;x<=a.right/120+1;x++){const u=(x+hash(x,y,71))*120,v=(y+hash(x,y,72))*90;p.fillStyle=hash(x,y,73)<.5?'#1d28242e':'#6d725433';p.beginPath();p.ellipse(u,v,30+hash(x,y,74)*60,8+hash(x,y,75)*16,0,0,7);p.fill();}p.restore();}
+  p.restore();
+ }
  // Trees, signs, wires and roofs over your head.
  above(p,a,k,side){
   const {g}=this,cam={x:(a.left+a.right)/2,y:(a.top+a.bottom)/2,zoom:1},w=a.right-a.left,h=a.bottom-a.top;

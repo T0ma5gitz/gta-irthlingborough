@@ -1,11 +1,11 @@
 // The same rooms, after everybody left. Each one is painted once as you go in.
 import {INTERIORS,interiorBlocked} from './interiors.mjs?v=169';
 import {drawInterior} from './borough-view.mjs?v=169';
-import {ART,box,dot,oval,ln,pl,goop,veins,GOO} from './after-art.mjs?v=172';
-import {rng,hash,taint} from './after-plan.mjs?v=172';
-import {drain} from './after-ground.mjs?v=172';
-import {tornTape,MINE} from './after-mine-art.mjs?v=172';
-import {puff,stutter} from './after-life.mjs?v=172';
+import {ART,box,dot,oval,ln,pl,goop,veins,GOO} from './after-art.mjs?v=173';
+import {rng,hash,taint} from './after-plan.mjs?v=173';
+import {drain} from './after-ground.mjs?v=173';
+import {tornTape,MINE} from './after-mine-art.mjs?v=173';
+import {puff,stutter} from './after-life.mjs?v=173';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 // How each place was left: mess 0..1, what gives light, and anything particular.
 const LEFT={

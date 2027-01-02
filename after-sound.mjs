@@ -1,6 +1,6 @@
 // The sound of a town with nobody in it. Short noises made once in code, each
 // placed to the left or right and dulled by how far away it is.
-import {rng} from './after-plan.mjs?v=172';
+import {rng} from './after-plan.mjs?v=173';
 import {TOWER} from './church-bells.mjs?v=148';
 const RATE=22050,TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const make=(s,fn)=>{const n=Math.round(s*RATE),d=new Float32Array(n);fn(d,n);return d;};
