@@ -32,7 +32,7 @@ import {BOARD as PLAN_BOARD,paintBoard} from './plan-board.mjs?v=131';
 import {drawCanoeOver} from './canoe-art.mjs?v=161';
 import {drawPizzaOver} from './pizza-art.mjs?v=161';
 import {headsetOut} from './headset.mjs?v=164';
-import {SoonScreen} from './soon-screen.mjs?v=164';
+import {SoonScreen} from './soon-screen.mjs?v=165';
 import {SEAT_SPLASH,OPEN_SPLASH,drawSeatMarker,actTwoSave,laterCard} from './armchair.mjs?v=161';
 import {EAST_PLACES} from './act-two.mjs?v=161';
 import {freeDoor} from './vehicle-access.mjs?v=161';
@@ -66,7 +66,7 @@ import {registerPursuitTrees} from './pursuit-navigation.mjs?v=151';
 import {drawLaunchGauge,launchReadyPose} from './launch-gauge.mjs?v=71';
 import {revealMenu} from './menu-transition.mjs?v=71';
 import {PianoNotes} from './piano-notes.mjs?v=71';
-import {PianoThemePlayer} from './piano-theme.mjs?v=71';
+import {PianoThemePlayer} from './piano-theme.mjs?v=165';
 import {drawStingBossBlip} from './sting-map.mjs?v=71';
 import {dialoguePageCounter} from './dialogue-pages.mjs?v=71';
 import {StingUI} from './sting-ui.mjs?v=71';
@@ -706,15 +706,19 @@ const audio={theme:null,ctx:null,master:null,muted:false,pause:true,beat:0,engin
   if(!th.playing){if(cinematicActive||document.hidden)return;th.start({mood,fadeIn:2});this.themeVolume=-1;}
   th.setMood(mood);
   const volume=.35*level/2.4;
-  if(Math.abs(volume-this.themeVolume)>.0005){th.setVolume(volume,{fade:this.themeVolume<0?.05:.5});this.themeVolume=volume;}
+  if(Math.abs(volume-this.themeVolume)>.0005){th.setVolume(volume,{fade:this.themeVolume<0?.05:this.handover?1.35:.5});this.themeVolume=volume;}
  },
+ // Into the headset and back out of it: one tune fades into the other at the same bar.
+ get handover(){return overlay==='soon'||!!this.ctx&&this.ctx.currentTime<(this.handback||0);},
+ themePlace(){return !this.ctx||this.muted?null:this.pianoTheme?.playing?this.pianoTheme.position:this.theme?.playing?this.theme.position:null;},
+ themeFrom(place){if(!this.ctx)return;this.handback=this.ctx.currentTime+2;if(place!=null&&this.pianoTheme?.playing){this.pianoTheme.stop();this.pianoTheme.start(place);}},
  syncPiano(){
   if(!this.ctx||!this.pianoTheme)return false;
   const m=g.story.sting,wanted=started&&g.story.fifth&&(m.phase==='credits'||m.complete&&g.interior==='home'&&(!g.story.two||g.story.two.piano));
   // The same wanted=true state and level straddle the credits->home boundary.
   // Mute hides output while keeping its playhead; backgrounding pauses it.
   if(wanted&&!document.hidden&&!this.pianoTheme.playing)this.pianoTheme.start(m.state.pianoPosition||0);
-  const wasPlaying=this.pianoTheme.playing;this.pianoTheme.update(wanted&&!this.muted?Math.round((g.story.seat?.piano??1)*20)/20:0,wanted&&!document.hidden);
+  const wasPlaying=this.pianoTheme.playing;this.pianoTheme.update(wanted&&!this.muted&&overlay!=='soon'?Math.round((g.story.seat?.piano??1)*20)/20:0,wanted&&!document.hidden,this.handover?.45:.045);
   if(wanted||wasPlaying)m.state.pianoPosition=this.pianoTheme.position;
   if(this.themeGate.shut!==wanted){this.themeGate.shut=wanted;this.themeGate.gain.setValueAtTime(wanted?0:1,this.ctx.currentTime);}
   Object.assign(canvas.dataset,{pianoPosition:this.pianoTheme.position.toFixed(3),pianoStarts:String(this.pianoTheme.starts),pianoActive:String(wanted&&this.pianoTheme.playing),pianoVoices:String(this.pianoTheme.activeVoices),pianoNotes:String(this.pianoTheme.scheduled),themeSuppressed:String(wanted)});
@@ -749,7 +753,7 @@ const audio={theme:null,ctx:null,master:null,muted:false,pause:true,beat:0,engin
 const menuOverlay=()=>['intro','title','tutorial'].includes(overlay);
 const a2Sound=new ActTwoSound(audio),vanChimes=new VanChimes(a2Sound),podSound=new PodSound(audio);
 const sceneLayer=new SceneLayer({parent:$('app'),sound:a2Sound,audio,reduced:()=>reducedMotion.matches,touch:()=>touch,view:()=>camera,done:kind=>{g.story.two?.sceneDone(kind,g);setOverlay('game');processEvents();updateHUD();save();canvas.focus();}});
-const soonScreen=new SoonScreen({mixer:()=>audio,reduced:()=>reducedMotion.matches,onClose:()=>{setOverlay('game');updateHUD();canvas.focus();}});
+const soonScreen=new SoonScreen({mixer:()=>audio,from:()=>audio.themePlace(),reduced:()=>reducedMotion.matches,onClose:place=>{audio.themeFrom(place);setOverlay('game');updateHUD();canvas.focus();}});
 const finaleUI=new FinaleUI({parent:$('app'),canvas,reduced:()=>reducedMotion.matches,onCreditsDone:()=>{a2Sound.stopCredits();setOverlay('game');g.story.two?.finale?.creditsDone(g);processEvents();updateHUD();save();canvas.focus();}});
 const stingUI=new StingUI({parent:$('app'),picture:garagePicture,onDismiss:kind=>{if(!g.story.sting.dismissPrompt(kind,g))return false;setOverlay('game');processEvents();updateHUD();save();canvas.focus();},onCreditsDone:()=>{g.story.sting.finishCredits(g);setOverlay('game');processEvents();updateHUD();save();}});let stingClock=performance.now();
 const patchUI=new PatchUI({game:()=>g,camera:()=>({...camera}),overlay:()=>overlay,setOverlay,process:processEvents,update:updateHUD,save,audio,picture:garagePicture});

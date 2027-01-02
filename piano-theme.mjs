@@ -87,12 +87,12 @@ export class PianoThemePlayer {
   const buffer=this.prepare();if(!buffer)return;const source=this.ctx.createBufferSource();source.buffer=buffer;source.loop=true;source.loopStart=0;source.loopEnd=buffer.duration??PIANO_THEME_SECONDS;source.connect(this.bus);
   this.startedAt=this.ctx.currentTime;this.playing=true;this.source=source;this.starts++;source.onended=()=>{source.disconnect();if(this.source===source)this.source=null;};source.start(this.startedAt,this.offset);
  }
- update(level=0,playing=true){
+ update(level=0,playing=true,ease=.045){
   if(this.destroyed)return;level=clamp(Number.isFinite(level)?level:0,0,2);
   const wasPlaying=this.playing;
   if(playing)this.start();else this.stop();
   // Do not reschedule ramps on every render frame or at the credits boundary.
-  if(level!==this.level||playing&&!wasPlaying){this.level=level;this.bus.gain.setTargetAtTime(playing?level:0,this.ctx.currentTime,.045);}
+  if(level!==this.level||playing&&!wasPlaying){this.level=level;this.bus.gain.setTargetAtTime(playing?level:0,this.ctx.currentTime,ease);}
  }
  stop(){
   if(!this.playing)return;this.offset=this.position;this.playing=false;this.bus.gain.setTargetAtTime(0,this.ctx.currentTime,.018);
