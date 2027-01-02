@@ -15,14 +15,15 @@ import {TerrainCache} from './terrain-cache.mjs?v=112';
 import {drawOptionalInterior,drawOptionalDoors} from './optional-art.mjs?v=161';
 import {polishBuilding} from './building-exteriors.mjs?v=1';
 import {drawBaseInterior} from './base-art.mjs?v=161';
-import {drawCaveScene,drawCaveDust,drawArmchairCharlie} from './act-two-art.mjs?v=163';
-import {drawStingActors,drawStingHomePlayer} from './sting-art.mjs?v=163';
+import {drawCaveScene,drawCaveDust,drawArmchairCharlie} from './act-two-art.mjs?v=164';
+import {drawStingActors,drawStingHomePlayer} from './sting-art.mjs?v=164';
 import {drawAudiRoomProps,drawAudiPlayer} from './audi-art.mjs?v=114';
 import {WORLD_WEST,shadeWorldPerimeter} from './world-bounds.mjs?v=71';
 import {drawFarmOffice,drawFarmActors} from './farm-art.mjs?v=161';
 import {drawArmchair,drawHomeTV,drawFloorController,drawHomePlayer} from './home-scene.mjs?v=145';
+import {drawHeadset} from './headset.mjs?v=164';
 import {drawGrandmaDetails,drawPoliceDetails} from './mission-rooms.mjs?v=161';
-import {drawStoryInterior} from './story-art.mjs?v=163';
+import {drawStoryInterior} from './story-art.mjs?v=164';
 import {GLOBO_TREES,globoSceneryClear} from './globo.mjs?v=161';
 import {drawHiroji,drawHerojiEntrance} from './hiroji.mjs?v=161';
 import {drawFlourishGround,flourishSceneryClear} from './living-world-art.mjs?v=161';
@@ -378,7 +379,7 @@ export function drawInterior(c,g,time,person,rabbit,body){if(drawOptionalInterio
   }
   for(const f of a.furniture){if(id==='home'&&f.kind==='tv')drawHomeTV(c,f,time);else if(f.kind!=='prison-bed')cozyFurniture(c,f);}
   if(winter&&id==='home')indoorTree(c,HOME_TREE.x,HOME_TREE.y,id);
-  drawAudiRoomProps(c,g);if(id==='home')drawFloorController(c,g);if(id==='grandma')drawGrandmaDetails(c);if(id==='police')drawPoliceDetails(c,a,person,g);
+  drawAudiRoomProps(c,g);if(id==='home'){drawFloorController(c,g);drawHeadset(c,g,time);}if(id==='grandma')drawGrandmaDetails(c);if(id==='police')drawPoliceDetails(c,a,person,g);
   c.lineWidth=1;
   if(id==='wildward'){
    a.furniture.filter(f=>f.kind==='bistro').forEach((f,i)=>{

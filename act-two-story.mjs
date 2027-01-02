@@ -11,6 +11,7 @@ const crewVoices=()=>[...bridgeVoices(),...fanVoices()];
 import {CROSS,HOME} from './borough-layout.mjs?v=148';
 import {INTERIORS} from './interiors.mjs?v=161';
 import {ARMCHAIR_POSE,risePose} from './home-scene.mjs?v=145';
+import {nearHeadset,TRY} from './headset.mjs?v=164';
 import {Weather} from './weather.mjs?v=112';
 import {footRoute} from './foot-route.mjs?v=96';
 import {A2_LINES,BANTER,OVERHEARD,SKETCH,GATE_CALL} from './act-two-script.mjs?v=145';
@@ -456,6 +457,7 @@ export class ActTwoStory{
   if(this.phase==='cave')return dist(g.player,LADDER)<88?'CLIMB THE LADDER':'';
   if(this.nearGarage(g))return 'GO INTO THE GARAGE';
   if(this.atBoard(g))return LOOK;
+  if(nearHeadset(g))return TRY;
   if(g.interior==='power-vents'&&!this.powerShut&&dist(g.player,VENT_END)<44)return 'DROP DOWN';
   if(this.phase==='drive'&&g.interior==='prison'&&dist(g.player,PLACES.desk)<70)return 'TALK TO THE GUARD';
   if(this.phase==='through'&&g.interior==='prison'&&g.player.y>1126&&dist(g.player,BOOTH.marker)<62)return 'SIT DOWN';
@@ -463,7 +465,7 @@ export class ActTwoStory{
  }
  act(g){
   if(this.duty)return this.quest.act(g);
-  const label=this.actionLabel(g);if(!label)return false;if(label==='TALK'&&this.worth.near(g))return this.worth.talk(g);if(label==='TALK'){const at=this.scrap.near(g)?this.scrap:this.sad;if(g.family.active===(at===this.sad?'lewis':'charlie')&&this.quest)this.dropQuest(g);return at.talk(g);}
+  const label=this.actionLabel(g);if(!label)return false;if(label===TRY){g.emit('headset');return true;}if(label==='TALK'&&this.worth.near(g))return this.worth.talk(g);if(label==='TALK'){const at=this.scrap.near(g)?this.scrap:this.sad;if(g.family.active===(at===this.sad?'lewis':'charlie')&&this.quest)this.dropQuest(g);return at.talk(g);}
   if(this.model.label(g)===label&&g.interior==='power-station')return this.model.act(g);
   if(label==='USE THE CRANE')return this.scrap.use(g);
   if(label===ORDER)return this.pizzeria.order(g);if(label===HOP_IN)return this.canoe.board(g);if(this.pod.label(g)===label)return this.pod.act(g);

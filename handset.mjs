@@ -11,8 +11,8 @@ import {DAD_HISTORY} from './the-sting.mjs?v=161';
 import {LUNCH_HISTORY} from './sunday-lunch.mjs?v=161';
 import {VEHICLE_NOTES} from './home-garage.mjs?v=161';
 import {MEMORIES,LOCKED,photosOpen,recreated} from './memories.mjs?v=149';
-import {whereabouts,progressionPage,recordsPage,mapsPage,mapHint,controlsPage,safe,row,para,back} from './phone-pages.mjs?v=163';
-import {openFresh} from './phone-fresh.mjs?v=163';
+import {whereabouts,progressionPage,recordsPage,mapsPage,mapHint,controlsPage,safe,row,para,back} from './phone-pages.mjs?v=164';
+import {openFresh} from './phone-fresh.mjs?v=164';
 import {canLocate,canSummon,laidUp,rideOutside,rideName} from './vehicle-locator.mjs?v=162';
 function displayRows(timeOfDay,touch){
  const rows=[['foot','On-foot camera',cameras.foot],['vehicle','In-vehicle camera',cameras.vehicle],['time','Time of Day',timeOfDay],['touch','Touch controls',touch?'on':'off']];
