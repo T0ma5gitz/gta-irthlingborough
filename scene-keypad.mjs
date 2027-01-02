@@ -28,7 +28,7 @@ export class KeypadScene{
   if(k==='x'){this.l.sound.play('panelUp');this.away();return;}
   if(k==='c'){this.l.sound.play('beep',{rate:.7});this.typed='';this.show();return;}
   this.l.sound.play('beep',{rate:.88+(+k||10)*.03});this.typed+=k;this.show();if(this.typed.length<4)return;
-  if(this.typed===CODE){this.solved=.001;this.pad.classList.add('right');}else{this.wait=.95;this.bad=false;}
+  if(this.typed===(this.code||CODE)){this.solved=.001;this.pad.classList.add('right');}else{this.wait=.95;this.bad=false;}
  }
  away(){this.gone=.001;this.pad.classList.remove('up');this.note.classList.remove('on');}
  key(e,down){

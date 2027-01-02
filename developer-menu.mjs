@@ -1,6 +1,6 @@
 // The menu behind the three-second hold on the WardStar logo. Everything it
 // changes is a saved game: the save that was there first is always kept aside.
-import {CHAPTERS,chapterSave} from './chapters.mjs?v=164';
+import {CHAPTERS,chapterSave} from './chapters.mjs?v=166';
 import {heaviest} from './weather.mjs?v=112';
 import {ACT,SAVE_KEY} from './act.mjs?v=112';
 const PROFILE_KEY='ward-collection-v1',KEPT='ward-dev-saves-v1',MADE='ward-dev-made-v1',CLOCK='ward-irth-v2-time-mode',LAUNCH='ward-launch';
@@ -29,13 +29,14 @@ export function takeLaunch(){try{const raw=sessionStorage.getItem(LAUNCH);sessio
 export function launch(how){try{sessionStorage.setItem(LAUNCH,JSON.stringify(how));}catch{}location.reload();}
 const describe=s=>s?'Act '+(s.act===2?2:1)+(s.story?.mission5?.phase==='complete'?', story finished':'')+' · '+String(Math.floor((s.worldMinutes||0)/60)).padStart(2,'0')+':'+String(Math.floor((s.worldMinutes||0)%60)).padStart(2,'0'):'none';
 
-export function openDeveloperMenu({app,godMode,leave,build}){
+export function openDeveloperMenu({app,godMode,locked,leave,build}){
  const root=document.createElement('section');root.id='developerMenu';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Developer menu');
  const mine=read(SAVE_KEY),kept=Array.isArray(read(KEPT))?read(KEPT):[];let pick=mine?'save':'start';
  const option=(id,name,sub='')=>'<button type="button" class="dm-row" data-pick="'+id+'"><strong>'+name+'</strong><small>'+sub+'</small></button>';
  const select=(id,label,list)=>'<label>'+label+'<select data-set="'+id+'">'+list.map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')+'</select></label>';
  root.innerHTML='<article><header><div><strong>DEVELOPER MENU</strong><small>Version '+build+'</small></div><button type="button" data-do="close" aria-label="Close">×</button></header><div class="dm-body">'+
   '<button type="button" class="dm-god" data-do="god"><strong>God mode</strong><small>Fly the camera round the Act '+ACT+' map</small></button>'+
+  (locked?'<button type="button" class="dm-god dm-locked" data-do="locked"><strong>Locked</strong><small>PIN needed</small></button>':'')+
   '<h3>Start from</h3><div class="dm-list">'+(mine?option('save','The current save',describe(mine)):'')+CHAPTERS.map(c=>option(c.id,c.name)).join('')+'</div>'+
   '<h3>With</h3><div class="dm-set">'+select('place','Place',[])+select('time','Time and weather',TIMES)+select('who','Play as',[['','Charlie'],['lewis','Lewis'],['isaac','Isaac']])+'</div>'+
   '<h3>Saves put aside</h3>'+(kept.length?'<div class="dm-list">'+kept.map((k,i)=>[k,i]).reverse().map(([k,i])=>'<button type="button" class="dm-row dm-kept" data-do="swap" data-n="'+i+'"><strong>'+(k.made?'Go back to this test game':'Go back to my own save')+'</strong><small>'+describe(k.save)+' · put aside '+k.when+'</small></button>').join('')+'</div>':'<p class="dm-note">Your own save is put aside here before anything changes, ready to go back to.</p>')+
@@ -59,7 +60,7 @@ export function openDeveloperMenu({app,godMode,leave,build}){
  root.onclick=e=>{
   const p=e.target.closest('[data-pick]');if(p){pick=p.dataset.pick;paint();return;}
   const what=e.target.closest('[data-do]')?.dataset.do;
-  if(what==='close')close();if(what==='god'){close();godMode();}if(what==='play')play();
+  if(what==='close')close();if(what==='god'){close();godMode();}if(what==='locked'){close();locked();}if(what==='play')play();
   if(what==='swap'){const n=Number(e.target.closest('[data-n]').dataset.n),k=kept[n];try{aside(kept.filter((_,i)=>i!==n));put(MADE,k.made?true:null);put(SAVE_KEY,k.save);put(PROFILE_KEY,k.profile);}catch(error){sorry(error);return;}launch({how:'resume'});}
  };
  root.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close();});

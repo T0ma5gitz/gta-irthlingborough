@@ -4,7 +4,7 @@
 import {roads,junctionPatches,waters,isWater,surfaceAt} from './terrain.mjs?v=148';
 import {NATURE,CROSS,SCHOOL_FIELD} from './borough-layout.mjs?v=148';
 import {RIVER,RIVERSIDE} from './east-plan.mjs?v=148';
-import {eastBare,eastSnow} from './east-art.mjs?v=161';
+import {eastBare,eastSnow} from './east-art.mjs?v=166';
 import {EAST_LANES} from './east-places.mjs?v=148';
 import {CONTAINERS,TYRE_ISLANDS} from './outskirts-plan.mjs?v=142';
 import {INTERIORS} from './interiors.mjs?v=161';
@@ -13,7 +13,7 @@ import {bodyShape} from './impact-physics.mjs?v=151';
 import {random,seed} from './summer.mjs?v=103';
 import {ripple} from './rain-art.mjs?v=151';
 import {snowyShrub} from './winter.mjs?v=112';
-import {buildings} from './lighting.mjs?v=164';
+import {buildings} from './lighting.mjs?v=166';
 import {WORLD_WEST} from './world-bounds.mjs?v=71';
 const TAU=Math.PI*2,clamp=n=>n<0?0:n>1?1:n;
 const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};

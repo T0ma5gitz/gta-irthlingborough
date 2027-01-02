@@ -8,7 +8,7 @@ import {box,line,dot,oval,shape,hash,seen,about,words,shade,tarmac,block,bricks,
 const TAU=Math.PI*2,ink='#191c22',cream='#f6f1e3';
 const coats=['#c14a3f','#3f6c9c','#5a8f63','#d99a3a','#6d5a8c','#38424c','#b9b3a4','#d8693f','#4f8f96','#8f4766','#2f3b57','#c7ad63'];
 const hair=['#4b3527','#2b2320','#8a6239','#c9a566','#6d4a33','#a8a49c'];
-const fan=(c,x,y,i,lift=0)=>{if(lift)oval(c,x,y+1,5,3,'#00000030');box(c,x-4.6,y-4.4-lift,9.2,9,coats[i%12],3);dot(c,x+1,y-lift,3.1,hair[(i>>2)%6]);};
+const fan=(c,x,y,i,lift=0)=>{if(c.deserted)return;if(lift)oval(c,x,y+1,5,3,'#00000030');box(c,x-4.6,y-4.4-lift,9.2,9,coats[i%12],3);dot(c,x+1,y-lift,3.1,hair[(i>>2)%6]);};
 export function logo(c,x,y,s=1){c.save();c.translate(x,y);c.scale(s,s);c.font='italic 900 30px Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle='#fff';c.lineWidth=6;c.strokeText('Santa Pod',0,-7);c.fillStyle='#d5261f';c.fillText('Santa Pod',0,-7);box(c,-74,10,148,17,'#1f3f8f',2);c.font='italic 900 13px Arial,sans-serif';c.fillStyle='#fff';c.fillText('R A C E W A Y',0,19);c.restore();}
 function tyreRing(c,x,y,r){dot(c,x+3,y+5,r+2,'#0000002e');for(let i=0,n=Math.round(r*TAU/17);i<n;i++){const a=i*TAU/n;dot(c,x+Math.cos(a)*r*.82,y+Math.sin(a)*r*.82,9,'#24282d');dot(c,x+Math.cos(a)*r*.82,y+Math.sin(a)*r*.82,4.4,i%2?'#e8e4d8':'#c93a2e');}dot(c,x,y,r*.55,winter?'#83937a':'#7f9a5c');}
 // ---- Ground ------------------------------------------------------------------------
