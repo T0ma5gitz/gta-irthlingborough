@@ -16,15 +16,16 @@ import {beginLighting,finishLighting} from './lighting.mjs?v=169';
 import {blendColour} from './world-clock.mjs?v=127';
 import {visibleArea} from './frame-space.mjs?v=90';
 import {LOOKS,clothes} from './brother-look.mjs?v=131';
-import {makeWorld,taint} from './after-plan.mjs?v=175';
-import {AfterGround} from './after-ground.mjs?v=175';
-import {AfterRooms} from './after-rooms.mjs?v=175';
-import {Life,Sky,rainfall,fog,puff} from './after-life.mjs?v=175';
-import {Under,isUnder,UNDER_PLACES} from './after-under.mjs?v=175';
-import {Tall} from './after-tall.mjs?v=175';
-import {Tracks} from './after-tracks.mjs?v=175';
-import {dot,box} from './after-art.mjs?v=175';
-import {Horde} from './after-horde.mjs?v=175';
+import {makeWorld,taint} from './after-plan.mjs?v=176';
+import {AfterGround} from './after-ground.mjs?v=176';
+import {AfterRooms} from './after-rooms.mjs?v=176';
+import {Life,Sky,rainfall,fog,puff} from './after-life.mjs?v=176';
+import {Under,isUnder,UNDER_PLACES} from './after-under.mjs?v=176';
+import {Tall} from './after-tall.mjs?v=176';
+import {Tracks} from './after-tracks.mjs?v=176';
+import {dot,box} from './after-art.mjs?v=176';
+import {Horde} from './after-horde.mjs?v=176';
+import {Hand} from './after-hand.mjs?v=176';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=(a,b,v)=>{v=clamp((v-a)/(b-a));return v*v*(3-2*v);};
 export const PLACES=[['Home',HOME.x,HOME.y+40],['The Cross',CROSS.x,CROSS.y+330],['High Street',4130,1705],['Aldi',7050,3130],['School',3460,1100],['Bridge checkpoint',7560,1400],['Police station',5760,2520],['Lakes',3100,5900],['Industrial estate',6750,4300],['Prison',9640,6180],['Power station',9700,2220],['Farm',980,3700],['Tree farm',11440,6010],...UNDER_PLACES.map(([name,room,x,y,a])=>[name,x,y,a,room]),['Police cell',577,172,Math.PI/2,'police']];
 // Holes in the floor of the ordinary rooms.
@@ -42,7 +43,7 @@ export class AfterWorld{
   g.custody={active:false,open:1,step(){},snapshot(){return null;}};this.under=new Under(dpr);
   this.ground=new AfterGround(this.map,g,dpr);this.rooms=new AfterRooms(g);this.life=new Life(this.map,(k,e)=>this.hear?.(k,e));this.sky=new Sky();this.tall=new Tall();this.tracks=new Tracks(this.map);
   this.minutes=925;this.rate=1;this.torch=false;this.auto=true;this.time=0;this.camera={x:g.player.x,y:g.player.y,zoom:.8};this.fade=1;this.fresh=true;this.look=g.player.a;
-  this.horde=new Horde(this);this.tracks.fresh=(x,y)=>this.horde.wet(x,y);this.horde.arrive();
+  this.bag=['torch','rocket'];this.crew=['charlie'];this.hand=new Hand(this);this.horde=new Horde(this);this.tracks.fresh=(x,y)=>this.horde.wet(x,y);this.horde.arrive();
   BLACKOUT.room=(n,room)=>this.rooms.light(n,room,this.time);
  }
  get dark(){return clamp(darkness(this.minutes));}
@@ -54,24 +55,24 @@ export class AfterWorld{
  get place(){const id=this.g.interior;return id?isUnder(id)?this.under:this.rooms:null;}
  get size(){const id=this.g.interior;return id?isUnder(id)?this.under:INTERIORS[id]:null;}
  get way(){const g=this.g,p=g.player;return isUnder(g.interior)?this.under.near(p):HOLES[g.interior]?.find(w=>Math.hypot(w.x-p.x,w.y-p.y)<w.reach)||null;}
- arrive(){this.fade=1;this.fresh=true;this.look=this.g.player.a;this.life.litter=[];this.tracks.move();this.area=null;this.horde.arrive();}
+ arrive(){this.fade=1;this.fresh=true;this.look=this.g.player.a;this.life.litter=[];this.tracks.move();this.area=null;this.hand.cancel();this.hand.stones=[];this.horde.arrive();}
  get action(){const g=this.g;if(this.fade>.5||this.horde.down)return '';if(g.interior){const w=this.way;if(w)return w.label;const e=INTERIORS[g.interior]?.exit;return e&& Math.hypot(g.player.x-e.x,g.player.y-e.y)<EXIT_REACH?'GO OUTSIDE':'';}const d=doorNear(g.player);return d&&!this.sealed(d)?'GO IN':'';}
  sealed(id){return id==='power-vents';}
  act(){const g=this.g;if(!this.action)return false;const w=this.way;if(w){this.enter(w.to,w.tx,w.ty,w.ta);return true;}this.emit('door',{entering:!g.interior});if(g.interior){const p=INTERIORS[g.interior].door;g.interior=null;Object.assign(g.player,this.clear(p.x,p.y),{a:Math.PI/2});}else{const id=doorNear(g.player),e=INTERIORS[id].entry;this.enter(id,e.x,e.y,-Math.PI/2);}this.arrive();return true;}
  step(dt,input){
-  const g=this.g,p=g.player;input=this.horde.pace(input,dt);this.time+=dt;g.time=this.time;this.minutes=(this.minutes+dt*this.rate)%1440;
+  const g=this.g,p=g.player;input=this.hand.pace(this.horde.pace(input,dt));this.time+=dt;g.time=this.time;this.minutes=(this.minutes+dt*this.rate)%1440;
   if(this.fade<.5)Game.prototype.walk.call(g,dt,input);else g.playerMoving=false;
   this.horde.step(dt,input,this.area);
   this.tracks.step(dt,p,{moving:g.playerMoving,room:this.place,sprint:!!input.sprint});
   this.look+=Math.atan2(Math.sin(p.a-this.look),Math.cos(p.a-this.look))*(1-Math.exp(-dt*13));
-  const night=this.dark>.45||!!g.interior;if(night!==this.wasNight){this.wasNight=night;if(this.auto)this.torch=night;}
+  const night=this.dark>.45||!!g.interior;if(night!==this.wasNight){this.wasNight=night;if(this.auto&&!this.hand.armed)this.torch=night;}this.hand.step(dt);
   this.sky.step(dt,this.hear);
  }
  follow(w,h,dt){
   const g=this.g,p=g.player,c=this.camera,room=this.size,k=this.fresh?1:1-Math.exp(-dt*5);
-  if(room){const z=isUnder(g.interior)&&!this.under.s.fit?clamp(Math.min(w/470,h/560),.76,1.3):Math.max(.75,Math.min(1.5,Math.min((w-36)/room.width,(h-120)/room.height)));c.zoom=this.fresh?z:c.zoom+(z-c.zoom)*k;const fit=(v,size,view)=>size<=view?size/2:clamp(v,view/2,size-view/2),lean=room===this.under&&!room.s.fit?(this.torch?46:18)/c.zoom:0,x=fit(p.x+Math.cos(this.look)*lean,room.width,w/c.zoom),y=fit(p.y+Math.sin(this.look)*lean,room.height,h/c.zoom);c.x+=(x-c.x)*k;c.y+=(y-c.y)*k;return;}
+  if(room){const z=isUnder(g.interior)&&!this.under.s.fit?clamp(Math.min(w/470,h/560),.76,1.3):Math.max(.75,Math.min(1.5,Math.min((w-36)/room.width,(h-120)/room.height)));c.zoom=this.fresh?z:c.zoom+(z-c.zoom)*k;const fit=(v,size,view)=>size<=view?size/2:clamp(v,view/2,size-view/2),lean=room===this.under&&!room.s.fit?(this.torch||this.hand.armed?46:18)/c.zoom:0,x=fit(p.x+Math.cos(this.look)*lean,room.width,w/c.zoom),y=fit(p.y+Math.sin(this.look)*lean,room.height,h/c.zoom);c.x+=(x-c.x)*k;c.y+=(y-c.y)*k;return;}
   // At night the view leans the way the torch is pointing.
-  const z=clamp(Math.min(w/820,h/600),.64,1.2)*(this.view==='far'?.78:1),lead=(this.torch?62:26)/z*.8;c.zoom+=(z-c.zoom)*(this.fresh?1:k*.6);
+  const z=clamp(Math.min(w/820,h/600),.64,1.2)*(this.view==='far'?.78:1),lead=(this.torch||this.hand.armed?62:26)/z*.8;c.zoom+=(z-c.zoom)*(this.fresh?1:k*.6);
   c.x+=(clamp(p.x+Math.cos(this.look)*lead,WORLD_WEST,W)-c.x)*(this.fresh?1:k*.55);c.y+=(clamp(p.y+Math.sin(this.look)*lead,0,H)-c.y)*(this.fresh?1:k*.55);
  }
  // The colour the whole street is multiplied by.
@@ -116,12 +117,13 @@ export class AfterWorld{
  // Whatever is hanging in the air shows up in the beam.
  dust(c,night,still){if(!this.torch||night<.2)return;const p=this.g.player,t=this.time,s=this.sky.now,was=c.globalCompositeOperation;c.globalCompositeOperation='lighter';c.save();c.translate(p.x,p.y);c.rotate(this.look);for(let i=0;i<5;i++)puff(c,'150,152,140',60+i*64,0,30+i*20,(.05+s.mist*.05)*night*(1-i*.16),14+i*18);if(!still)for(let i=0;i<22;i++){const u=(i*.137+t*.013*(1+i%3))%1,d=26+u*300,v=Math.sin(i*7.3+t*.5)*(.12+d*.3);dot(c,d,v*.9,.8+i%3*.3,'rgba(255,248,214,'+(.5*(1-u)*night).toFixed(2)+')');}c.restore();c.globalCompositeOperation=was;}
  // Him, and everybody else, nearest the bottom of the picture last.
- folk(c){const p=this.g.player,h=this.horde;h.bodies(c,false,p);this.charlie(c);h.bodies(c,true,p);h.air(c);c.night?.powered(()=>h.light(c.night));}
+ folk(c){const p=this.g.player,h=this.horde,q=this.hand;q.ground(c);h.bodies(c,false,p);this.charlie(c);h.bodies(c,true,p);h.air(c);q.air(c);c.night?.powered(()=>{h.light(c.night);q.light(c.night);});}
  charlie(c){
   if(this.horde.down)return this.fallen(c);
   const p=this.g.player,look=LOOKS.charlie,walk=Math.sin(p.walk||0)*3;c.night?.person(p,true);c.save();c.translate(p.x,p.y);c.scale(1.12,1.12);dot(c,4,6,12,'#10161a66');c.rotate(this.look);
   box(c,-7,-8-walk,12,6,look.trim,3);box(c,-7,3+walk,12,6,look.trim,3);box(c,-8,-10,15,20,look.color,6);c.strokeStyle='#3a2a20';c.lineWidth=1;c.beginPath();c.roundRect(-8,-10,15,20,6);c.stroke();clothes(c,'charlie');
   if(this.torch){c.strokeStyle='#d2621d';c.lineWidth=4.4;c.lineCap='round';c.beginPath();c.moveTo(1,8);c.lineTo(9,6.500);c.stroke();dot(c,10,6.4,2.4,'#d5b28a');box(c,9,4.9,8,3.2,'#23282b',1);box(c,15.600,4.4,2.400,4.2,'#f6efcf',1);}
+  if(this.hand.armed)this.hand.wield(c,look);
   dot(c,4,0,7,'#d5b28a');dot(c,5,-1,5.4,look.hair);c.restore();
   if(!this.g.interior){const u=(this.time*.42)%1;if(u<.55)puff(c,'214,224,228',p.x+Math.cos(this.look)*(13+u*20),p.y+Math.sin(this.look)*(13+u*20)-u*6,3+u*11,.34*(1-u/.55));}
  }

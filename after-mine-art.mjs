@@ -1,7 +1,7 @@
 // What was left below ground. The same rules as the town's: seen from above,
 // painted once, and the same every time.
-import {ART,box,dot,oval,ln,pl,blob,fillBlob,stain,words,goop,veins,hand,GOO} from './after-art.mjs?v=175';
-import {rng} from './after-plan.mjs?v=175';
+import {ART,box,dot,oval,ln,pl,blob,fillBlob,stain,words,goop,veins,hand,GOO} from './after-art.mjs?v=176';
+import {rng} from './after-plan.mjs?v=176';
 const TAU=Math.PI*2,SH='#07060588',WOOD=['#7a5d3e','#6a5036','#866a48','#5b452f'],IRON=['#6b665f','#57524c','#7b756c'],RUST=['#7a4a2c','#935a33','#5f3a26'],ORE=['#8a5a35','#6e452b','#a06c40','#54382a','#7c6a58'];
 // A thing with a height: its shadow, its front, and its top.
 const slab=(c,x,y,w,h,top,front,d=6,r=2)=>{box(c,x+3,y+4,w,h+d,SH,r+1);box(c,x,y+d,w,h,front,r);box(c,x,y,w,h,top,r);};

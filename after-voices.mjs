@@ -72,11 +72,22 @@ export const VOICES={
  flinch:()=>level(make(.62,d=>throat(d,{seed:191,len:.6,f:u=>150+190*sin(u*2.2),env:u=>edge(u,.05,.6),form:u=>[[700+500*u,1,180],[1900,.8,300],[3300,.4,500]],breath:.82,jit:.2,flap:.6,rate:43,drive:3.6})),.55),
  hurt:()=>level(make(.3,d=>{const r=rng(193);thud(d,0,170,58,.22,1);hiss(d,r,0,.08,.05,.5,.8,u=>exp(-u*6));}),.7),
  heart:()=>level(make(.84,d=>{thud(d,0,74,42,.2,1);thud(d,.23,62,38,.2,.7);}),.8),
+ // ---- Wood, rubber and a stone
+ draw:()=>level(make(.56,d=>{const r=rng(201);let p=0,q=0,h=0;for(let i=0;i<d.length;i++){const u=i/d.length,f=mix(95,310,u*u);p+=f/RATE;if(p>=1){p-=1+ (r()-.5)*.3;h=.5+r()*.5;}h*=.992;q+=TAU*mix(620,1150,u)/RATE;d[i]=(sin(q)*.5+sin(q*1.52)*.3+(r()*2-1)*.3)*h*edge(u,.08,.12)*(.4+.6*u);}}),.3),
+ ready:()=>level(make(.09,d=>{for(let i=0;i<d.length;i++){const t=i/RATE;d[i]=(sin(TAU*1650*t)+.5*sin(TAU*2710*t))*exp(-t*90);}}),.35),
+ loose:()=>level(make(.5,d=>{const r=rng(203);let p=0;for(let i=0;i<d.length;i++){const t=i/RATE,f=168+210*exp(-t*26)+14*sin(TAU*31*t);p+=f/RATE;const s=p%1;d[i]+=(s*2-1)*.55*exp(-t*15)+sin(TAU*p*2)*.45*exp(-t*11);}hiss(d,r,0,.03,.2,.9,1.6,u=>1-u);hiss(d,r,.02,.34,.08,.4,.9,u=>bump(u,0,1)**2);}),.62),
+ thock:()=>level(make(.34,d=>{const r=rng(205);thud(d,0,320,120,.16,1);thud(d,.004,760,420,.05,.6);hiss(d,r,0,.03,.2,.9,1.1,u=>1-u);rip(d,r,.01,.1,.4,12,240,1500);}),.8),
+ thup:()=>level(make(.4,d=>{const r=rng(207);thud(d,0,150,58,.26,1);hiss(d,r,.01,.16,.02,.16,1.5,u=>exp(-u*5));}),.6),
+ clack:()=>level(make(.75,d=>{const r=rng(209);let t=0,g=1;for(let k=0;k<6;k++){const f=1150+r()*900,s=Math.round(t*RATE);for(let i=0;i<900&&s+i<d.length;i++){const q=i/RATE;d[s+i]+=(sin(TAU*f*q)+.6*sin(TAU*f*1.73*q))*exp(-q*170)*g+(r()*2-1)*exp(-q*900)*g*.8;}t+=.17*.66**k+.02;g*=.58;}}),.5),
+ plop:()=>level(make(.5,d=>{const r=rng(211);let p=0;for(let i=0;i<d.length;i++){const t=i/RATE,f=230+900*Math.min(1,t*9)**2;p+=TAU*f/RATE;d[i]+=sin(p)*exp(-t*17)*Math.min(1,t*200);}hiss(d,r,0,.2,.1,.5,.5,u=>exp(-u*6));}),.5),
+ drop:()=>level(make(.7,d=>{const r=rng(213);thud(d,.16,130,46,.3,1);hiss(d,r,.16,.18,.02,.28,1.4,u=>exp(-u*6));thud(d,.31,170,80,.16,.5);hiss(d,r,0,.3,.04,.3,.35,u=>bump(u,0,1));}),.7),
+ reload:()=>level(make(.22,d=>{const r=rng(215);hiss(d,r,0,.16,.06,.45,.7,u=>bump(u,0,1)**2);thud(d,.1,900,600,.05,.4);}),.3),
+ stow:()=>level(make(.3,d=>{const r=rng(217);hiss(d,r,0,.26,.05,.35,1,u=>bump(u,0,1)**2*(.7+.3*sin(u*30)));thud(d,.17,420,210,.08,.5);}),.4),
  // The moment you see what it is.
  meet:()=>level(make(3.2,d=>{thud(d,0,72,24,1.8,1.5);for(const [f,g] of [[55,.5],[58.3,.45],[110,.22],[116.5,.2],[164.8,.14],[233,.1],[246.9,.09]]){let p=0;for(let i=0;i<d.length;i++){const t=i/RATE;p+=TAU*f*(1-.012*t)/RATE;d[i]+=(sin(p)+.4*sin(p*2)+.25*sin(p*3))*g*Math.min(1,t*12)*exp(-t*1.35);}}}),.85)
 };
 // Standing right next to it, how loud; and how far away it has gone.
-export const CARRY={breathA:[.4,420],breathB:[.4,420],breathC:[.4,420],groan:[.5,760],bite:[.75,500],scuff:[.13,260],pant:[.34,480],shriekA:[.6,1100],shriekB:[.6,1100],shriekC:[.6,1200],claw:[.5,420],maul:[.55,620],click:[.6,620],gasp:[.75,700],scream:[.95,2600],heavy:[.34,420],flop:[.7,800],swell:[.75,700],burst:[1,2200],many:[.65,1000],manyB:[.65,1000],roar:[.95,1500],stomp:[.45,760],tear:[.7,700],whoosh:[.5,700],splat:[.85,1000],slam:[1,1300],flinch:[.42,460],hurt:[.5,400]};
+export const CARRY={breathA:[.4,420],breathB:[.4,420],breathC:[.4,420],groan:[.5,760],bite:[.75,500],scuff:[.13,260],pant:[.34,480],shriekA:[.6,1100],shriekB:[.6,1100],shriekC:[.6,1200],claw:[.5,420],maul:[.55,620],click:[.6,620],gasp:[.75,700],scream:[.95,2600],heavy:[.34,420],flop:[.7,800],swell:[.75,700],burst:[1,2200],many:[.65,1000],manyB:[.65,1000],roar:[.95,1500],stomp:[.45,760],tear:[.7,700],whoosh:[.5,700],splat:[.85,1000],slam:[1,1300],flinch:[.42,460],hurt:[.5,400],heart:[.5,400],draw:[.3,300],ready:[.22,300],loose:[.55,500],thock:[.75,760],thup:[.6,700],clack:[.4,620],plop:[.35,460],drop:[.5,520],reload:[.2,300],stow:[.3,300]};
 export const LOOPED={wheeze:[.42,380],roll:[.8,760],mutter:[.55,640]};
 // Started as a worker, it makes the lot and hands them back one at a time.
 if(typeof WorkerGlobalScope!=='undefined'&&globalThis instanceof WorkerGlobalScope){for(const k in VOICES){const d=VOICES[k]();postMessage({k,d},[d.buffer]);}postMessage({done:true});close();}

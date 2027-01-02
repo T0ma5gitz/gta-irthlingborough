@@ -67,3 +67,20 @@
 .am-card{position:absolute;inset:0;z-index:5;display:block;width:100%;max-width:none;height:100%;margin:0;padding:0;border:0;border-radius:0;background:#050705;overflow:hidden;cursor:pointer;animation:am-card .28s ease-out}
 .am-card img{position:absolute;inset:0;width:100%;height:100%}.am-near{object-fit:contain}.am-far{object-fit:cover;filter:blur(26px) brightness(.45);transform:scale(1.1)}
 @keyframes am-card{from{opacity:0;transform:scale(1.05)}}@media(prefers-reduced-motion:reduce){.am-card{animation:none}}
+/* The wheel, and the button for whatever needs both hands. */
+#app #game{transition:filter .2s ease}#app.after-choosing #game{filter:blur(3px) brightness(.72)}
+#afterMode.choosing>:not(.am-wheel,.am-walk){opacity:.2;pointer-events:none}
+.am-wheel{position:absolute;inset:0;z-index:3;pointer-events:none}
+.am-hub{position:absolute;left:var(--cx);top:var(--cy);width:150px;height:150px;margin:-75px;border-radius:50%;background:linear-gradient(#e8e81000 49.4%,#e8e81055 49.4% 50.6%,#e8e81000 50.6%);-webkit-mask:linear-gradient(90deg,transparent,#000 30% 70%,transparent);mask:linear-gradient(90deg,transparent,#000 30% 70%,transparent)}
+#afterMode .am-pick{position:absolute;left:calc(var(--cx) + var(--x));top:calc(var(--cy) + var(--y));width:70px;height:70px;min-width:0;margin:-35px 0 0 -35px;padding:0;border:3px solid #e8e81066;border-radius:50%;background:#171b12;color:#eef0d2;box-shadow:0 3px 18px #000a;pointer-events:auto;overflow:visible;transition:transform .1s,border-color .1s;animation:am-pick .24s cubic-bezier(.22,.7,.25,1) both}
+.am-pick img,.am-pick svg{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none}.am-pick svg{padding:9px}
+.am-pick span{position:absolute;left:50%;top:100%;translate:-50% 5px;font:700 13px/1.2 Arial,sans-serif;white-space:nowrap;text-shadow:0 1px 4px #000,0 0 8px #000}
+#afterMode .am-pick.now{border-color:#e8e810}#afterMode .am-pick.selected{transform:scale(1.14);border-color:#fbfbd0;box-shadow:0 0 0 5px #e8e81045,0 4px 22px #000a}
+#afterMode .am-pick:disabled{opacity:1;border-color:#ffffff24;color:#ffffff66}.am-pick:disabled img{filter:grayscale(1) brightness(.34)}
+@keyframes am-pick{from{opacity:0;translate:calc(var(--x)*-.9) calc(var(--y)*-.9);scale:.3}}
+#afterMode .am-shoot{position:relative;width:78px;height:78px;padding:0;border:0;border-radius:50%;background:#11150ed9;touch-action:none}
+.am-shoot i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#e8e810 calc(var(--k,0)*360deg),#e8e81038 0);-webkit-mask:radial-gradient(circle,transparent 33.500px,#000 34.500px);mask:radial-gradient(circle,transparent 33.500px,#000 34.500px)}
+.am-shoot svg{position:absolute;inset:12px;width:54px;height:54px;pointer-events:none;transition:opacity .12s,transform .12s}
+#afterMode .am-shoot[data-s=pull] svg{transform:scale(.94)}#afterMode .am-shoot[data-s=tight]{background:#4a4d0f;box-shadow:0 0 22px #e8e81077}
+.am-shoot[data-s=cool] svg{opacity:.35}.am-shoot[data-s=cool] i{background:conic-gradient(#8f9482 calc(var(--k,0)*360deg),#ffffff1f 0)}
+@media(prefers-reduced-motion:reduce){#afterMode .am-pick{animation:none}#app #game{transition:none}}

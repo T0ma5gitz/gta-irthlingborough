@@ -1,9 +1,9 @@
 // The infected: what each kind notices, what it does about it, and what happens to
 // whoever is in the way. They keep to the dark. A torch in the face is the same as
 // daylight to anything that can still see.
-import {shambler,runner,screamer,bloater,bloaterBall,abomination,splat,spray,mist,dust,slash,blood,rings,takeLights,blobby,dot,line,rnd} from './after-bodies.mjs?v=175';
-import {makePosts,lights,glare,INDOORS,BELOW} from './after-posts.mjs?v=175';
-import {puff} from './after-life.mjs?v=175';
+import {shambler,runner,screamer,bloater,bloaterBall,abomination,fallen,splat,spray,mist,dust,slash,blood,rings,takeLights,blobby,dot,line,rnd} from './after-bodies.mjs?v=176';
+import {makePosts,lights,glare,INDOORS,BELOW} from './after-posts.mjs?v=176';
+import {puff} from './after-life.mjs?v=176';
 const TAU=Math.PI*2,{sin,cos,hypot,atan2,min,max,random}=Math,clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k,ramp=(t,a,b)=>{t=clamp((t-a)/(b-a));return t*t*(3-2*t);},turn=(a,b)=>atan2(sin(b-a),cos(b-a)),pick=l=>l[Math.floor(random()*l.length)];
 const KIND={shambler:{r:11,hp:1,tall:30,wide:7},runner:{r:11,hp:1,tall:30,wide:7},screamer:{r:11,hp:1,tall:32,wide:6},bloater:{r:22,hp:1,tall:42,wide:24},abomination:{r:30,hp:3,tall:52,wide:32}};
 const CELL=26,SPAN=33,SIDE=SPAN*2+1,MOST=42;
@@ -22,7 +22,7 @@ export class Horde{
   this.w=w;this.hit=(x,y,r)=>{const g=w.g;return g.interior?g.isBlocked(x,y,r):g.worldBlocked(x,y,r);};
   this.posts=makePosts(w.map,(x,y,r)=>w.g.worldBlocked(x,y,r));this.lamps=lights(w.map.fx);this.when='night';this.safe=false;this.met=new Set();this.night=0;this.list=[];this.marks=[];this.fx=[];this.due=[];this.t=0;this.hp=100;this.hush=0;this.clear();
  }
- clear(){for(const e of this.list)if(e.post)e.post.on=false;this.list=[];this.marks=[];this.fx=[];this.due=[];this.small=new Way(this.hit,13);this.big=new Way(this.hit,24);this.push={x:0,y:0};this.held=0;this.shake=0;this.quiet=this.w.time||0;}
+ clear(){for(const e of this.list)if(e.post)e.post.on=false;this.list=[];this.marks=[];this.fx=[];this.due=[];this.dead=[];this.small=new Way(this.hit,13);this.big=new Way(this.hit,24);this.push={x:0,y:0};this.held=0;this.shake=0;this.quiet=this.w.time||0;}
  // He has just come through a door, or been put down somewhere.
  arrive(){
   const w=this.w,g=w.g,p=g.player;this.clear();this.fresh=true;this.gate={x:p.x,y:p.y};const id=g.interior;this.haven={id,x:p.x,y:p.y,a:p.a};if(this.when==='none')return;
@@ -48,8 +48,8 @@ export class Horde{
   if(bulb&&!['bite','maul','charge','roll','fuse'].includes(e.mode)){const a=atan2(e.y-bulb.y,e.x-bulb.x);this.move(e,cos(a)*34,sin(a)*34,dt);}
   e.beam=in_;e.lit=clamp(e.lit+dt*(in_||bulb?4.2:-1.6));
  }
- loud(x,y,reach){const n=this.noise;if(n&&this.t-n.t<.2&&n.reach>reach)return;this.noise={x,y,reach,t:this.t};}
- heard(e,k=1){const n=this.noise;return n&&this.t-n.t<.25&&hypot(n.x-e.x,n.y-e.y)<n.reach*k;}
+ loud(x,y,reach,stone=false){const n=this.noise;if(n&&this.t-n.t<.2&&n.reach>reach)return;this.noise={x,y,reach,stone,t:this.t};}
+ heard(e,k=1){const n=this.noise;return n&&(!n.stone||e.k==='screamer')&&this.t-n.t<.25&&hypot(n.x-e.x,n.y-e.y)<n.reach*k;}
  // ---- Getting about
  move(e,vx,vy,dt){const r=e.r-2;let hit=false;const x=e.x+vx*dt,y=e.y+vy*dt;if(!this.hit(x,e.y,r))e.x=x;else hit=true;if(!this.hit(e.x,y,r))e.y=y;else hit=true;return hit;}
  face(e,a,k,dt){e.a+=clamp(turn(e.a,a),-k*dt,k*dt);}
@@ -82,7 +82,7 @@ export class Horde{
   if(this.hp<50&&!this.down&&(this.beat=(this.beat||0)-dt)<0){this.beat=.86;this.say('heart',p);}
   this.crowd(dt,p);
   if(this.list.some(e=>e.chase)){this.small.aim(p.x,p.y);if(this.list.some(e=>e.chase&&e.r>16))this.big.aim(p.x,p.y);}
-  for(const e of this.list){if(e.dead)continue;this.sense(e,dt);e.t+=dt;e.cool-=dt;e.say-=dt;if(e.fling){const f=e.fling;this.move(e,f.x,f.y,dt);const k=Math.exp(-dt*4);f.x*=k;f.y*=k;if(hypot(f.x,f.y)<8)e.fling=null;}this[e.k](e,dt,p);}
+  for(const e of this.list){if(e.dead)continue;this.sense(e,dt);e.t+=dt;e.cool-=dt;e.say-=dt;if(e.knock)e.knock=max(0,e.knock-dt);if(e.stones&&(e.leak=(e.leak||0)-dt)<0){e.leak=.5/e.stones;this.mark({k:'splat',x:e.x+(random()-.5)*26,y:e.y+(random()-.5)*26,r:3+random()*4,n:random()*99,life:22});}if(e.fling){const f=e.fling;this.move(e,f.x,f.y,dt);const k=Math.exp(-dt*4);f.x*=k;f.y*=k;if(hypot(f.x,f.y)<8)e.fling=null;}this[e.k](e,dt,p);}
   // Nobody stands inside anybody else, and he cannot walk through them either.
   const l=this.list;for(let i=0;i<l.length;i++){const a=l[i];if(a.dead)continue;for(let j=i+1;j<l.length;j++){const b=l[j];if(b.dead)continue;const q=(a.r+b.r)*.92,dx=b.x-a.x,dy=b.y-a.y,d=hypot(dx,dy);if(d<q&&d>.01){const o=(q-d)/2,m=a.r/(a.r+b.r),ux=dx/d,uy=dy/d;if(!this.hit(a.x-ux*o*(1-m)*2,a.y-uy*o*(1-m)*2,a.r-2)){a.x-=ux*o*(1-m)*2;a.y-=uy*o*(1-m)*2;}if(!this.hit(b.x+ux*o*m*2,b.y+uy*o*m*2,b.r-2)){b.x+=ux*o*m*2;b.y+=uy*o*m*2;}}}
    const q=a.r+(a.k==='runner'?15:7),dx=p.x-a.x,dy=p.y-a.y,d=hypot(dx,dy);if(!this.down&&d<q&&d>.01&&a.mode!=='roll'&&a.mode!=='charge'){const o=q-d,ux=dx/d,uy=dy/d;if(!this.hit(p.x+ux*o,p.y+uy*o,10)){p.x+=ux*o;p.y+=uy*o;}}}
@@ -177,6 +177,19 @@ export class Horde{
   else if(e.mode==='fuse'){if(!e.wound){e.wound=true;this.say('swell',e);e.ball=e.roll!==undefined;}e.full=clamp(e.t/.98);if(e.t>=.98)this.boom(e);}
   if(e.mode!=='fuse'&&e.mode!=='tuck')e.wound=false;
  }
+ // ---- A stone, going that way, has just hit this one.
+ strike(e,a,x,y){
+  if(e.dead)return;const n=random()*99;
+  // There is nothing in there to hurt. It just goes in.
+  if(e.k==='abomination'){this.say('thup',e);this.later(1.6,(c,u)=>spray(c,x,y,u,6,n,{speed:46,up:60,size:1.7,dir:a+Math.PI,span:1.8,keep:.6}));e.sure=14;if(!e.chase){e.chase=true;e.cool=1.3;this.say('roar',e);this.go(e,'hunt');}return;}
+  this.say('thock',e);this.later(2.4,(c,u)=>{spray(c,x,y,u,9,n,{speed:74,up:76,size:2,dir:a+Math.PI,span:2.4,keep:1});spray(c,x,y,u,8,n+30,{speed:120,up:60,size:2,dir:a+Math.PI,span:1.6,kind:2});});
+  if(e.k==='bloater'){e.stones=(e.stones||0)+1;e.knock=.4;this.jolt(x,y,1.4);this.mark({k:'splat',x:x-cos(a)*14,y:y-sin(a)*14,r:8+e.stones*3,n});if(e.stones>=3){this.boom(e);return;}this.say('groan',e,{rate:.6});e.sure=10;if(!e.chase){e.chase=true;e.cool=1;if(e.mode==='idle')this.go(e,'hunt');}return;}
+  this.fell(e,a);
+ }
+ fell(e,a){
+  const back=Math.abs(turn(e.a,a))<Math.PI/2;this.die(e);this.say('drop',e);if(e.k!=='screamer')this.say(e.k==='runner'?'flinch':'groan',e,{rate:e.k==='runner'?.72:1.15,level:.8});
+  this.dead.push({k:e.k,who:e.who,x:e.x,y:e.y,a,back,n:e.seed,t:this.t});if(this.dead.length>26)this.dead.shift();
+ }
  // Something small is in the way of something big.
  gore(e,dir){if(e.dead)return;const {x,y,seed:n}=e;this.die(e);this.say('splat',e,{rate:1.3,level:.6});this.mark({k:'splat',x,y,r:15,n});this.later(3.6,(c,u)=>{spray(c,x,y,u,16,n,{speed:95,up:95,size:2.3,keep:2,dir,span:2.6});spray(c,x,y,u,7,n+40,{speed:70,up:110,size:3,kind:1,keep:2.4,col:['#4d6672','#3f4658','#dcc08f']});});}
  blast(x,y,near,wide,from){
@@ -234,6 +247,7 @@ export class Horde{
  // ---- Drawing. What is on the ground, who is standing on it, and what is in the air.
  seen(x,y,q){const v=this.view;return !v||x>v.left-q&&x<v.right+q&&y>v.top-q&&y<v.bottom+q;}
  under(c){
+  for(const d of this.dead){const t=this.t-d.t,left=clamp((80-t)/8),s=26*(1-Math.exp(-t*7));if(!left||!this.seen(d.x,d.y,70))continue;c.globalAlpha=left;this.base=c.getTransform();fallen(c,{...d,t,x:d.x+cos(d.a)*s,y:d.y+sin(d.a)*s});c.globalAlpha=1;}
   const slick=this.marks.filter(m=>m.k==='slick'&&this.seen(m.x,m.y,40));
   for(const m of this.marks)if(m.k==='scorch'&&this.seen(m.x,m.y,110)){c.globalAlpha=.55*this.left(m);c.fillStyle='#14120a';blobby(c,m.x,m.y,m.r,m.n,16,.1);c.fill();c.globalAlpha=1;}
   for(const [f,o] of [['#6f690b',1.4],['#c3bb1b',0]])for(const m of slick){const k=this.left(m);if(k<=0)continue;if(m.px!==undefined&&hypot(m.x-m.px,m.y-m.py)<50)line(c,[[m.px,m.py],[m.x,m.y]],f,(m.r*1.1+o*2)*k);dot(c,m.x+sin(m.n)*3,m.y+cos(m.n*1.3)*3,(m.r*.72+o)*k,f);}
@@ -249,7 +263,7 @@ export class Horde{
    if(e.k==='shambler')shambler(c,{...s,who:e.who,reach:max(e.reach,(e.cower||0)*1.1),a:e.a+sin(e.walk*.5)*.14,jit:(e.cower||0)*sin(t*37)*.22+(sin(t*.9+e.seed)>.86?sin(t*41)*.34:0)});
    else if(e.k==='runner')runner(c,{...s,who:e.who%4,a:e.a+sin(e.walk*.33)*.07+(e.mode==='idle'&&sin(t*1.3+e.seed)>.8?sin(t*47)*.16:0),pull:e.mode==='idle'?.2+.2*sin(t*3+e.seed):e.skid?1.2:.5+.5*cos(e.walk*.667),claw:e.mode==='maul'?e.claw:e.skid?.2:undefined});
    else if(e.k==='screamer')screamer(c,{...s,a:e.a+(e.mode==='still'?sin(t*5)*.05:0),still:!['idle'].includes(e.mode),bow:e.bow,up:e.up,open:e.open,click:t-(e.clicked??-9)<.45});
-   else if(e.k==='bloater'){const q=e.full||0,j=e.mode==='fuse'?q*q*1.8:0;if(e.mode==='roll'||e.mode==='fuse'&&e.ball)bloaterBall(c,{x:e.x+sin(t*70)*j,y:e.y+cos(t*63)*j,a:e.a,roll:e.roll,full:q*q*1.3+(q&&sin(t*(18+q*16))>0?.16:0)});else bloater(c,{...s,x:e.x+sin(t*70)*j,y:e.y+cos(t*63)*j,still:e.still,fall:e.fall,grab:e.grab,quake:(e.quake||0)+j*.6});}
+   else if(e.k==='bloater'){const q=e.full||0,j=max(e.mode==='fuse'?q*q*1.8:0,(e.knock||0)*5);if(e.mode==='roll'||e.mode==='fuse'&&e.ball)bloaterBall(c,{x:e.x+sin(t*70)*j,y:e.y+cos(t*63)*j,a:e.a,roll:e.roll,full:q*q*1.3+(q&&sin(t*(18+q*16))>0?.16:0)});else bloater(c,{...s,x:e.x+sin(t*70)*j,y:e.y+cos(t*63)*j,still:e.still,fall:e.fall,grab:e.grab,quake:(e.quake||0)+j*.6});}
    else abomination(c,{...s,x:e.x+(e.shudder||0),k:e.half?.74:1,seed:e.part||0,squash:e.squash,reach:e.reach});
    c.globalAlpha=1;}
  }

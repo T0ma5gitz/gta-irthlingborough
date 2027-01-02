@@ -1,5 +1,5 @@
 // What they look like, from straight above. Nothing in here knows what it is doing.
-import {puff} from './after-life.mjs?v=175';
+import {puff} from './after-life.mjs?v=176';
 const TAU=Math.PI*2,sin=Math.sin,cos=Math.cos,clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v,mix=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k),ramp=(t,a,b)=>ease(clamp((t-a)/(b-a)));
 export const rnd=n=>{const s=sin(n*127.1+11.7)*43758.5453;return s-Math.floor(s);};
 export const dot=(c,x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,Math.max(0,r),0,TAU);c.fill();};
@@ -165,3 +165,22 @@ function abomHead(c,x,y,a,k,u){
  dot(c,-7,2,1.400,'#c9a95c');dot(c,-7,2,.75,FL.pus);dot(c,1,8.500,1.200,'#c9a95c');c.restore();
 }
 export const rings=(c,x,y,u,n,far,col='243,245,106',span=null)=>{for(let i=0;i<n;i++){const q=u*1.500-i/n*.9;if(q<=0||q>=1)continue;c.strokeStyle=`rgba(${col},${(.75*(1-q)).toFixed(3)})`;c.lineWidth=1+4*(1-q);c.lineCap='round';c.beginPath();span?c.arc(x,y,8+q*far,span-.55,span+.55):c.arc(x,y,8+q*far,0,TAU);c.stroke();}};
+// Down for good. They go the way the stone was going: on their backs if it came from
+// in front, on their faces if it did not. `a` is where the head ends up.
+export function fallen(c,p){
+ const {k,t}=p,d=ramp(t,0,.34),pool=ramp(t,.25,3.2),face=p.back?1:0,S=k==='screamer',R=k==='runner',L=(R?TORN:PEOPLE)[p.who||0]||PEOPLE[0],coat=S?'#a9b9ad':L.coat,ink=S?'#3f4a42':L.ink,skin=S?'#d3cb2a':L.skin,leg=S?skin:R?'#2f3138':L.trim,hair=S?'#1d1a17':L.hair,w=i=>(rnd(p.n+i)-.5);
+ c.save();c.translate(p.x,p.y);c.rotate(p.a);
+ if(pool>0)splat(c,4+w(1)*8,w(2)*8,19+w(3)*5,p.n,pool);
+ c.scale(1.12,1.12);c.fillStyle='#10161a55';c.beginPath();c.ellipse(-4*d,4,13+11*d,11,0,0,TAU);c.fill();
+ for(const s of [-1,1]){const u=-5-17*d+w(4+s)*3,v=s*(4.5+2.4*d)+w(7+s)*3;line(c,[[-5,s*4],[u,v]],'#17150f',7.2);line(c,[[-5,s*4],[u,v]],leg,5.6);if(!S){line(c,[[u-1,v],[u-3.5,v+s*1.2]],'#17150f',6.4);line(c,[[u-1,v],[u-3.5,v+s*1.2]],R?'#a13c34':'#2a2622',4.8);}else dot(c,u-1,v,2.4,skin);}
+ for(const s of [-1,1]){const wide=s>0?1:.55+rnd(p.n+9)*.5;arm(c,[[5,s*8],[5+w(10+s)*9*d,s*(8+7*d*wide)],[mix(13,2+w(12+s)*22,d),s*(6+14*d*wide)]],R||S?skin:coat,skin,S?3.2:4.4);}
+ box(c,-9,-10,19,20,coat,6,ink);c.save();c.beginPath();c.roundRect(-9,-10,19,20,6);c.clip();
+ if(S){for(const [x,y] of [[-6,-5],[2,5],[-4,7]])box(c,x-2.5,y-2,5,4,skin,1,ink);}else if(R){c.fillStyle=skin;c.beginPath();c.moveTo(-5,-3);c.lineTo(-1,-6);c.lineTo(3,-1);c.lineTo(0,4);c.lineTo(-5,3);c.fill();}else if(!face)line(c,[[-9,0],[9,0]],ink,1.1);if(L.vis&&!S&&!R)for(const y of [-6.2,6.2])line(c,[[-10,y],[11,y]],'#d9dcc8',2.4);
+ if(!face&&t>.1){dot(c,3,w(20)*6,3.2*min1(t*3),'#6f690b');dot(c,3,w(20)*6,2.3*min1(t*3),'#d8d019');}c.fillStyle='#0d100838';c.fillRect(-10,4,24,8);c.restore();
+ c.save();c.translate(mix(8,15.5,d),w(15)*3);c.rotate(w(16)*1.3*d);if(S||L.long&&!R)for(let i=0;i<9;i++){const q=(i-4)*.33;line(c,[[2,q*5],[9+rnd(p.n+i)*8,q*17]],i%3?hair:'#37322b',1.7);}
+ dot(c,0,0,7.3,'#1c1912');dot(c,0,0,6.6,face?hair:skin);if(face){line(c,[[-3,-3],[1,-4]],'#ffffff1e',1.4);}else{c.fillStyle=hair;c.beginPath();c.arc(1.2,0,6.1,-1.25,1.25);c.quadraticCurveTo(1.5,0,3.1,-5.8);c.fill();for(const y of [-2.5,2.5]){dot(c,-.8,y,1.5,'#4d4309');dot(c,-.8,y,1.05,t<1?'#fbf75a':'#8d8636');if(t<1)lit(c,-.8,y,8*(1-t),.5*(1-t));}c.fillStyle='#35150f';c.beginPath();c.ellipse(-4,0,1.1,1.9,0,0,TAU);c.fill();}
+ if(L.hat&&!S&&!R&&d<.9){dot(c,2,0,6.3,L.hat);}c.restore();
+ if(L.hat&&!S&&!R&&d>=.9){dot(c,26,9,6.6,'#1c1912');dot(c,26,9,5.8,L.hat);line(c,[[21,9],[31,9]],'#ffffff22',1.5);}
+ c.restore();
+}
+const min1=v=>v<1?v:1;

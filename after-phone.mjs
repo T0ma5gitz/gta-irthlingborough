@@ -1,5 +1,6 @@
 // His phone, afterwards. The same one, in the same place, working the same way;
 // most of what was on it just has nothing left to talk to. Nothing is saved here.
+import {THINGS,picture} from './after-hand.mjs?v=176';
 import {Handset,appIcon} from './handset.mjs?v=169';
 import {liftPhone,lowerPhone} from './phone-lift.mjs?v=107';
 import {safe,row,para,back} from './phone-pages.mjs?v=169';
@@ -12,15 +13,13 @@ import {mapView,lookaheadWidth} from './map-view.mjs?v=71';
 import {layoutMapLabels} from './text-legibility.mjs?v=161';
 import {drawIndoorMap,PLANNED_ROOMS} from './indoor-map.mjs?v=169';
 import {INTERIORS} from './interiors.mjs?v=169';
-import {paintGlass,Fault} from './after-glass.mjs?v=175';
-import {Journal,journalPage,SECTIONS} from './after-journal.mjs?v=175';
+import {paintGlass,Fault} from './after-glass.mjs?v=176';
+import {Journal,journalPage,SECTIONS} from './after-journal.mjs?v=176';
 const OPEN=['Home','Bag','Maps','Journal','Settings'],HUE='#e8e810',WAY='#8de7d8';
 const BATTERY='<svg class="ap-battery" width="27" height="17" viewBox="21 0 24 15" role="img" aria-label="Battery low" fill="currentColor"><rect x="24" y="3.5" width="17" height="9" rx="2" fill="none" stroke="currentColor"/><path d="M42 6.500h2v3h-2z"/><path d="M26 5.500h2.400v5H26z" fill="#ff3b30"/></svg>',SIGNAL='<span class="ap-signal">NO SIGNAL</span>';
 const JOURNAL='<i class="hs-icon" style="--swatch:#6d4428"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h16a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H8z" fill="#f1e4c8" stroke="none"/><path d="M6 4h5v24H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" fill="#3a2314" stroke="none"/><path d="M15 10.500h7M15 15h7M15 19.500h4.500" stroke="#6b5540"/><path d="M20 28v-5.500h3.500V31l-1.750-1.600L20 31z" fill="#e8e810" stroke="none"/></svg></i>';
 // What he can be carrying, and what it looks like in the bag.
-const THINGS={torch:{name:'Torch',text:'Still working. Point yourself at whatever you want to see.',art:'<path d="M20 52h50l20-15h16a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H90L70 76H20a5 5 0 0 1-5-5V57a5 5 0 0 1 5-5z" fill="#3b4347"/><path d="M90 37h12v54H90L70 76V52z" fill="#566166"/><path d="M102 37h4a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5h-4z" fill="#f4eeb4"/><path d="M24 52v24m8-24v24m8-24v24" stroke="#252b2e" stroke-width="3"/><rect x="51" y="47" width="13" height="8" rx="3" fill="#e8e810"/>'}};
-const picture=id=>'<svg viewBox="0 0 128 128" aria-hidden="true">'+THINGS[id].art+'</svg>';
-const CONTROLS=[['On foot','Move with your left thumb, or WASD / the arrow keys. Push all the way out, or hold Shift, to run. The yellow button, or E, goes in and out of places.'],['Torch','Tap the torch, or press F. It points wherever you’re facing.'],['Your phone','Press I to open it and Escape to put it away. M goes straight to the map.'],['Finding your way','The minimap shows where you are and your route. Tap it to open the whole map, then tap a place to set a waypoint.']];
+const CONTROLS=[['On foot','Move with your left thumb, or WASD / the arrow keys. Push all the way out, or hold Shift, to run. The yellow button, or E, goes in and out of places.'],['Torch','Tap the torch, or press F. It points wherever you’re facing.'],['What you’re holding','Press and hold on Charlie, slide down to what you want and let go. C and the arrow keys do the same. You can only hold one thing at a time.'],['Wrist rocket','Hold the button, or Space, until it’s pulled tight, then let go. The stone goes wherever you’re facing.'],['Your phone','Press I to open it and Escape to put it away. M goes straight to the map.'],['Finding your way','The minimap shows where you are and your route. Tap it to open the whole map, then tap a place to set a waypoint.']];
 let base=null;
 // The same map, with the colour gone out of it.
 function town(){
@@ -59,7 +58,7 @@ export class AfterPhone extends Handset{
     const end=()=>{if(motion!==m)return;motion=null;this.panel.inert=false;done();};m.finished.then(end,end);
    },
    close:where=>{el.hidden=true;if(where==='title')api.leave();else api.closed();}});
-  this.el=el;this.world=world;this.own=api;this.fault=new Fault(this.layer,this.screen,api.reduced);this.journal=world.journal??=new Journal();world.bag??=['torch'];world.view??='close';
+  this.el=el;this.world=world;this.own=api;this.fault=new Fault(this.layer,this.screen,api.reduced);this.journal=world.journal??=new Journal();world.view??='close';
   this.layer.addEventListener('click',e=>{const b=e.target.closest('[data-camera=walk] button');if(b)world.view=b.dataset.zoom;});
   let from=null;this.screen.addEventListener('pointerdown',e=>{from=e.target.closest('.jn-page')?{x:e.clientX,y:e.clientY}:null;});
   this.screen.addEventListener('pointerup',e=>{if(!from)return;const dx=e.clientX-from.x,dy=e.clientY-from.y;from=null;if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(dy)*1.6)this.leaf(dx<0?1:-1);});
