@@ -1,7 +1,7 @@
 // What is lying about, painted once into the ground. Nothing here moves.
 import {drawTraffic} from './traffic-art.mjs?v=161';
 import {drawPoliceCar} from './police-art.mjs?v=161';
-import {rng} from './after-plan.mjs?v=171';
+import {rng} from './after-plan.mjs?v=172';
 const TAU=Math.PI*2;
 export const box=(c,x,y,w,h,col,r=1)=>{c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
 export const dot=(c,x,y,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,TAU);c.fill();};

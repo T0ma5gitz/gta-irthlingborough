@@ -2,9 +2,9 @@
 // loads both soles; each step after that leaves a bit less of it, until there is
 // none, or until he treads in some more. What the mark looks like depends on the
 // ground that takes it, the same as an ordinary footprint does.
-import {GOO,dot,oval} from './after-art.mjs?v=171';
+import {GOO,dot,oval} from './after-art.mjs?v=172';
 import {surfaceAt} from './terrain.mjs?v=148';
-import {snowAt} from './after-ground.mjs?v=171';
+import {snowAt} from './after-ground.mjs?v=172';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),LAST=75;
 // Anything he can carry on his soles. `glow` is how well it shows in the dark.
 export const COATS={goop:{deep:GOO.deep,body:GOO.body,light:GOO.light,halo:'201,204,40',glow:'#cfd838'},blood:{deep:'#3d0a0c',body:'#8d1518',light:'#c4302c',halo:'140,24,26',glow:null}};

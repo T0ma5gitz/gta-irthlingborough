@@ -9,7 +9,7 @@ const TORCH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8v4l-2 4v
 const COG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 export function installAfter(api){
  let s=null,pad=null;
- const css=()=>{if(document.getElementById('afterCss'))return;const l=document.createElement('link');l.id='afterCss';l.rel='stylesheet';l.href=new URL('./after.css?v=171',import.meta.url);document.head.append(l);};
+ const css=()=>{if(document.getElementById('afterCss'))return;const l=document.createElement('link');l.id='afterCss';l.rel='stylesheet';l.href=new URL('./after.css?v=172',import.meta.url);document.head.append(l);};
  function ask(){
   if(s||pad)return;css();const root=document.createElement('section');root.className='after-pin';document.body.append(root);const layer={root,audio:api.audio,sound:api.sound,finish(){const ok=scene.solved;gone();if(ok)pass();}};
   const scene=new KeypadScene(layer,'keypad',null);scene.code='6767';scene.note.remove();scene.pad.setAttribute('aria-label','PIN');let last=performance.now();
@@ -22,15 +22,15 @@ export function installAfter(api){
  const waiting=()=>{try{const on=sessionStorage.getItem(PASS);sessionStorage.removeItem(PASS);return !!on&&ACT===2;}catch{return false;}};
  async function enter(){
   if(s)return;css();api.halt();const root=document.createElement('section');root.id='afterMode';root.className='busy';root.setAttribute('aria-label','Town');
-  root.innerHTML='<div class="am-walk"></div><div class="am-stick" hidden><i></i></div><div class="am-hands"><button type="button" class="am-torch" data-do="torch" aria-label="Torch">'+TORCH+'</button><button type="button" class="am-act" data-do="act" hidden></button></div><button type="button" class="am-menu" data-do="menu" aria-label="Test options">'+COG+'</button><button type="button" class="am-phone" data-do="phone" aria-label="Open phone" aria-haspopup="dialog" aria-keyshortcuts="I"></button><div class="am-panel" hidden></div><div class="am-wait"><i></i></div>';
+  root.innerHTML='<div class="am-walk"></div><div class="am-stick" hidden><i></i></div><div class="am-hands"><button type="button" class="am-torch" data-do="torch" aria-label="Torch">'+TORCH+'</button><button type="button" class="am-act" data-do="act" hidden></button></div><button type="button" class="am-menu" data-do="menu" aria-label="Test options">'+COG+'</button><button type="button" class="am-phone" data-do="phone" aria-label="Open phone" aria-haspopup="dialog" aria-keyshortcuts="I"></button><button type="button" class="am-map" data-do="map" aria-label="Open the map" aria-keyshortcuts="M"><canvas></canvas><span>N ↑</span><em></em></button><div class="am-panel" hidden></div><div class="am-wait"><i></i></div>';
   const app=api.canvas.parentElement,keys=new Set(),stick=new FloatingStick(58,.1),find=q=>root.querySelector(q);s={root,keys,stick,last:performance.now(),full:0,ready:false};api.menu.hidden=true;api.menu.inert=true;app.classList.add('after-active');document.body.append(root);
-  api.free();const [{AfterWorld,PLACES},{AfterSound},{SKIES},{AfterPhone}]=await Promise.all([import('./after-world.mjs?v=171'),import('./after-sound.mjs?v=171'),import('./after-life.mjs?v=171'),import('./after-phone.mjs?v=171')]);await new Promise(r=>setTimeout(r,60));
+  api.free();const [{AfterWorld,PLACES},{AfterSound},{SKIES},{AfterPhone}]=await Promise.all([import('./after-world.mjs?v=172'),import('./after-sound.mjs?v=172'),import('./after-life.mjs?v=172'),import('./after-phone.mjs?v=172')]);await new Promise(r=>setTimeout(r,60));
   const sound=s.sound=new AfterSound(api.audio),world=s.world=new AfterWorld({reduced:api.reduced,dpr:api.readView().dpr,emit:(type,e)=>{if(type==='footstep')api.audio.footstep(e);if(type==='door')api.audio.door({entering:e.entering});}});world.hear=(k,e)=>sound.hear(k,e);globalThis.__A=world;
   const option=(k,l)=>'<label>'+k[1]+'<select data-set="'+k[0]+'">'+l.map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')+'</select></label>';
   const panel=find('.am-panel');panel.innerHTML='<strong>Test options</strong>'+option(['go','Jump to'],[['','Stay here'],...PLACES.map((p,i)=>[i,p[0]])])+option(['time','Time'],[['','As it is'],['490','Dawn'],['730','Midday'],['1000','Dusk'],['1320','Night']])+option(['sky','Weather'],[['auto','Changing'],...Object.entries(SKIES).map(([k,v])=>[k,v.name])])+'<label class="am-check"><input type="checkbox" data-set="hold"> Stop the clock</label><div><button type="button" data-do="leave">Leave</button><button type="button" data-do="menu">Done</button></div>';
   panel.addEventListener('change',e=>{const k=e.target.dataset.set,v=e.target.value;if(k==='go'&&v!==''){const [,x,y,a,room]=PLACES[v];world.go(x,y,a,room);s.shown=false;e.target.value='';panel.hidden=true;}if(k==='time'&&v!==''){world.minutes=+v;e.target.value='';}if(k==='sky')world.sky.pick(v,v!=='auto');if(k==='hold')world.rate=e.target.checked?0:1;});
   const act=()=>{if(world.act())s.shown=false;},torch=()=>{world.auto=false;world.torch=!world.torch;sound.hear('click',{on:world.torch});};
-  root.addEventListener('click',e=>{const w=e.target.closest('[data-do]')?.dataset.do;if(w==='act')act();if(w==='torch')torch();if(w==='phone')call();if(w==='menu')panel.hidden=!panel.hidden;if(w==='leave')leave();});
+  root.addEventListener('click',e=>{const w=e.target.closest('[data-do]')?.dataset.do;if(w==='act')act();if(w==='torch')torch();if(w==='phone')call();if(w==='map')call('Maps',true);if(w==='menu')panel.hidden=!panel.hidden;if(w==='leave')leave();});
   // The same button and the same phone, which has not had a good time of it.
   const icon=document.querySelector('#handsetButton svg').cloneNode(true),hands=[...root.children];icon.insertAdjacentHTML('beforeend','<path d="M24 29 17 26l-3-8-7-5M17 26l-6 4-5 1M17 26l-1 9M14 18l6-4 4-1" stroke="#0c0e10" stroke-width="2"/><path d="M23.600 28.400 17 25.500l-3-8-7-5M17 25.500l-6 4-5 1M17 25.500l-1 9M14 17.500l6-4 4-1" stroke="#f3f6ee" stroke-width=".9"/><path d="M22 31l3 5-4 2z" fill="#8c1216"/>');find('.am-phone').append(icon);
   const phone=s.phone=world.phone=new AfterPhone(root,{world,audio:api.audio,settings:api.settings,reduced:api.reduced,leave,closed(){for(const e of hands)e.inert=false;s.last=performance.now();}});
@@ -41,7 +41,7 @@ export function installAfter(api){
   root.addEventListener('contextmenu',e=>e.preventDefault());for(const k of ['touchstart','touchmove'])zone.addEventListener(k,e=>e.preventDefault(),{passive:false});
   window.addEventListener('keydown',e=>{e.stopPropagation();if(phone.on){phone.key(e);return;}if(e.target.closest?.('select,input'))return;if(KEYS[e.code]){e.preventDefault();keys.add(e.code);}if(e.repeat)return;if(['KeyE','Enter'].includes(e.code)){e.preventDefault();act();}if(e.code==='KeyF')torch();if(e.code==='Escape'||e.code==='KeyI'){e.preventDefault();call();}if(e.code==='KeyM')call('Maps',true);},true);
   window.addEventListener('keyup',e=>{e.stopPropagation();keys.delete(e.code);},true);window.addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{clear();if(document.hidden)sound.stop();});
-  s.act=find('.am-act');s.torch=find('.am-torch');s.ready=true;
+  s.act=find('.am-act');s.torch=find('.am-torch');s.map=find('.am-map');s.ready=true;
  }
  function leave(){if(s)s.ready=false;s?.sound?.stop();s?.world?.drop();location.replace(location.pathname);}
  function frame(t){
@@ -53,7 +53,7 @@ export function installAfter(api){
   const q=s.stick,input={axisX:q.axisX,axisY:q.axisY};for(const k of s.keys)input[KEYS[k]]=true;
   // Pushed all the way out, he runs.
   s.full=Math.hypot(q.knobX,q.knobY)>=q.radius*.98?s.full+dt:0;if(s.full>.22)input.sprint=true;
-  w.step(dt,input);w.draw(c,v,dt);s.root.classList.remove('busy');
+  w.step(dt,input);w.draw(c,v,dt);s.phone.mini(s.map,v,w.camera.zoom);s.root.classList.remove('busy');
   if((s.beat=(s.beat||0)+dt)>.1){const g=w.g,p=g.player,room=w.place;s.sound.step(s.beat,{x:p.x,y:p.y,moving:g.playerMoving},room?room.fx||[]:w.life.near({left:p.x-1500,right:p.x+1500,top:p.y-1500,bottom:p.y+1500}),w.sky,w.dark,room||null);if(room)w.life.seen=[];s.beat=0;const a=w.action;if(s.act.textContent!==a){s.act.textContent=a;}s.act.hidden=!a;s.torch.classList.toggle('on',w.torch);s.phone.step();}
  }
  const mode={get active(){return !!s;},ask,enter,frame};if(waiting())setTimeout(enter,0);return mode;

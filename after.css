@@ -10,7 +10,7 @@
 .am-torch{width:54px;height:54px;padding:13px;border-radius:50%}.am-torch.on{background:#e8e810;color:#171a08;box-shadow:0 0 20px #e8e81055}.am-torch svg{display:block;width:100%;height:100%}
 .am-act{order:-1;min-height:50px;padding:0 20px;border-radius:25px;font:800 15px Arial,sans-serif;letter-spacing:.5px;background:#e8e810!important;color:#171a08!important}
 .am-menu{position:absolute;top:max(12px,calc(env(safe-area-inset-top) + 6px));right:max(14px,calc(env(safe-area-inset-right) + 8px));width:44px;height:44px;padding:11px;border-radius:12px;opacity:.72}.am-menu svg{display:block;width:100%;height:100%}
-.am-panel{position:absolute;top:calc(max(12px,env(safe-area-inset-top) + 6px) + 52px);right:max(14px,calc(env(safe-area-inset-right) + 8px));width:min(290px,calc(100% - 28px));max-height:calc(100% - 90px);overflow:auto;padding:14px;border-radius:14px;border:1.5px solid #e8e81044;background:#10130ef2;display:grid;gap:10px}
+.am-panel{position:absolute;z-index:2;top:calc(var(--top) + var(--map-h) + 8px);right:var(--edge);width:min(290px,calc(100% - 28px));max-height:calc(100% - var(--top) - var(--map-h) - 20px);overflow:auto;padding:14px;border-radius:14px;border:1.5px solid #e8e81044;background:#10130ef2;display:grid;gap:10px}
 .am-panel strong{color:#e8e810;font-size:15px}.am-panel label{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:8px}.am-panel .am-check{display:flex}
 .am-panel select{min-width:0;min-height:42px;padding:0 8px;border-radius:8px;border:1px solid #e8e81044;background:#1d2219;color:#eef0d2;font:600 16px Arial,sans-serif}.am-panel input{width:20px;height:20px;accent-color:#e8e810}
 .am-panel div{display:flex;gap:8px}.am-panel button{flex:1;min-height:44px;min-width:0;border:1px solid #e8e81044;border-radius:8px;background:#242a1e;color:#eef0d2;font:700 14px Arial,sans-serif}
@@ -19,9 +19,9 @@
 @keyframes am-wait{50%{opacity:.2;transform:scale(.7)}}
 @media(prefers-reduced-motion:reduce){.am-wait i{animation:none}}
 /* The phone. Everything it shares with the one in the game is styled there. */
-.am-phone{position:absolute;top:max(12px,calc(env(safe-area-inset-top) + 6px));right:max(14px,calc(env(safe-area-inset-right) + 8px));display:grid;place-items:center;width:46px;height:46px;padding:0;margin:0;min-width:0;background:#11150ed9;border:2px solid #e8e8107a;border-radius:8px;box-shadow:0 5px 20px #0007;touch-action:manipulation;transition:transform .12s}
+.am-phone{position:absolute;top:var(--top);right:calc(var(--edge) + var(--map-w) + 8px);display:grid;place-items:center;width:46px;height:46px;padding:0;margin:0;min-width:0;background:#11150ed9;border:2px solid #e8e8107a;border-radius:8px;box-shadow:0 5px 20px #0007;touch-action:manipulation;transition:transform .12s}
 .am-phone:active{transform:scale(.93)}.am-phone svg{display:block;width:25px;height:36px;transform:rotate(-7deg)}.am-phone svg>:nth-child(-n+6){filter:saturate(.35) brightness(.72)}
-#afterMode .am-menu{right:calc(max(14px,env(safe-area-inset-right) + 8px) + 56px);width:46px;height:46px}
+#afterMode .am-menu{top:var(--top);right:calc(var(--edge) + var(--map-w) + 62px);width:46px;height:46px}
 #afterMode #hsLayer{text-align:left}#afterMode .phone-screen{background:#07090bb8}
 .ap-signal{font:750 10.5px/1 system-ui;letter-spacing:.35px;white-space:nowrap}.ap-battery{flex:none}
 .hs-status .ap-signal{margin-right:-3px}.lock-status .ap-signal{margin-left:auto;margin-right:7px}
@@ -58,3 +58,9 @@
 #hsLayer .jn-foot button{width:54px;height:36px;border:0;border-radius:12px;background:#ffffff14;color:#f0e2c6;font:400 25px/1 system-ui;padding:0 0 4px}#hsLayer .jn-foot button:disabled{opacity:.28}
 @media(orientation:landscape) and (max-height:510px){.jn-page{display:block}.jn-foot{height:38px;padding-top:6px}#hsLayer .jn-foot button{height:30px}.jn-card{max-width:250px;float:left;margin:2px 22px 8px 0;width:44%}.jn-full{min-height:150px}.jn-ink{padding-top:12px}#hsLayer .jn-tabs button{padding:5px 4px 8px}.jn-full svg{max-height:52vh}}
 #afterMode .hs-key{justify-content:flex-end}
+/* The corner is laid out as it is in the game: the map, and the phone beside it. */
+#afterMode{--map-w:190px;--map-h:132px;--edge:max(24px,env(safe-area-inset-right));--top:max(20px,env(safe-area-inset-top))}
+@media(max-width:650px){#afterMode{--map-w:126px;--map-h:110px;--edge:max(14px,env(safe-area-inset-right));--top:max(16px,env(safe-area-inset-top))}}
+@media(max-height:650px) and (min-width:650px){#afterMode{--map-w:132px;--map-h:102px;--edge:max(21px,env(safe-area-inset-right));--top:max(13px,env(safe-area-inset-top))}}
+.am-map{position:absolute;top:var(--top);right:var(--edge);width:var(--map-w);height:var(--map-h);min-width:0;margin:0;padding:0;overflow:hidden;background:#11150ed9;border:2px solid #e8e8107a;border-radius:7px;box-shadow:0 5px 20px #0007;cursor:pointer;touch-action:manipulation}
+.am-map canvas{display:block;width:100%;height:100%}.am-map :is(span,em){position:absolute;right:8px;font:700 11px 'Courier New',monospace;text-shadow:0 1px 4px #000;pointer-events:none}.am-map span{top:7px;color:#eef0d2}.am-map em{bottom:6px;font-size:12px;color:#8de7d8}

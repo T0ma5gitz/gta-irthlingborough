@@ -1,6 +1,6 @@
 // What has happened to the phone: the glass, what is on it, and the screen behind
 // it giving up now and then. Drawn once for a size, the same way every time.
-import {rng} from './after-plan.mjs?v=171';
+import {rng} from './after-plan.mjs?v=172';
 const TAU=Math.PI*2;
 // A blow: rays out from a point, joined up by rings, which is how glass goes.
 function blow(c,x,y,{rays,reach,seed,near=7,grow=1.42,from=0,to=TAU}){

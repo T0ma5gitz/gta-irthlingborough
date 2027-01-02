@@ -7,18 +7,19 @@ import {drawBoroughMap} from './borough-view.mjs?v=169';
 import {MAP_PLACES,mapPlace,pinFor,alreadyThere,routeMetres} from './map-places.mjs?v=169';
 import {MAP_W,roadPoint,route} from './terrain.mjs?v=148';
 import {H} from './world.mjs?v=169';
-import {mapView} from './map-view.mjs?v=71';
+import {mapView,lookaheadWidth} from './map-view.mjs?v=71';
 import {layoutMapLabels} from './text-legibility.mjs?v=161';
+import {drawIndoorMap,PLANNED_ROOMS} from './indoor-map.mjs?v=169';
 import {INTERIORS} from './interiors.mjs?v=169';
-import {paintGlass,Fault} from './after-glass.mjs?v=171';
-import {Journal,journalPage,SECTIONS} from './after-journal.mjs?v=171';
+import {paintGlass,Fault} from './after-glass.mjs?v=172';
+import {Journal,journalPage,SECTIONS} from './after-journal.mjs?v=172';
 const OPEN=['Home','Bag','Maps','Journal','Settings'],HUE='#e8e810',WAY='#8de7d8';
 const BATTERY='<svg class="ap-battery" width="27" height="17" viewBox="21 0 24 15" role="img" aria-label="Battery low" fill="currentColor"><rect x="24" y="3.5" width="17" height="9" rx="2" fill="none" stroke="currentColor"/><path d="M42 6.500h2v3h-2z"/><path d="M26 5.500h2.400v5H26z" fill="#ff3b30"/></svg>',SIGNAL='<span class="ap-signal">NO SIGNAL</span>';
 const JOURNAL='<i class="hs-icon" style="--swatch:#6d4428"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h16a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H8z" fill="#f1e4c8" stroke="none"/><path d="M6 4h5v24H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z" fill="#3a2314" stroke="none"/><path d="M15 10.500h7M15 15h7M15 19.500h4.500" stroke="#6b5540"/><path d="M20 28v-5.500h3.500V31l-1.750-1.600L20 31z" fill="#e8e810" stroke="none"/></svg></i>';
 // What he can be carrying, and what it looks like in the bag.
 const THINGS={torch:{name:'Torch',text:'Still working. Point yourself at whatever you want to see.',art:'<path d="M20 52h50l20-15h16a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5H90L70 76H20a5 5 0 0 1-5-5V57a5 5 0 0 1 5-5z" fill="#3b4347"/><path d="M90 37h12v54H90L70 76V52z" fill="#566166"/><path d="M102 37h4a5 5 0 0 1 5 5v44a5 5 0 0 1-5 5h-4z" fill="#f4eeb4"/><path d="M24 52v24m8-24v24m8-24v24" stroke="#252b2e" stroke-width="3"/><rect x="51" y="47" width="13" height="8" rx="3" fill="#e8e810"/>'}};
 const picture=id=>'<svg viewBox="0 0 128 128" aria-hidden="true">'+THINGS[id].art+'</svg>';
-const CONTROLS=[['On foot','Move with your left thumb, or WASD / the arrow keys. Push all the way out, or hold Shift, to run. The yellow button, or E, goes in and out of places.'],['Torch','Tap the torch, or press F. It points wherever you’re facing.'],['Your phone','Press I to open it and Escape to put it away. M goes straight to the map.']];
+const CONTROLS=[['On foot','Move with your left thumb, or WASD / the arrow keys. Push all the way out, or hold Shift, to run. The yellow button, or E, goes in and out of places.'],['Torch','Tap the torch, or press F. It points wherever you’re facing.'],['Your phone','Press I to open it and Escape to put it away. M goes straight to the map.'],['Finding your way','The minimap shows where you are and your route. Tap it to open the whole map, then tap a place to set a waypoint.']];
 let base=null;
 // The same map, with the colour gone out of it.
 function town(){
@@ -32,6 +33,15 @@ function spot(g){
  if(id==='dig')return on(Math.max(0,Math.min(1,(p.x-165)/2115)));const hole=on(.4);return {x:hole.x+(p.x-1000)*.3,y:hole.y+(p.y-545)*.3};
 }
 const below=g=>['cave','dig','mine'].includes(g.interior);
+// The way to somewhere, and him, drawn the same on both maps.
+function trace(c,view,me,pin,q,wide){
+ const a=roadPoint(me),b=roadPoint(pin);c.lineJoin=c.lineCap='round';c.beginPath();[me,a,...route(a,b),b,pin].forEach((p,i)=>{const z=view.project(p);i?c.lineTo(z.x,z.y):c.moveTo(z.x,z.y);});for(const [col,l] of [['#14181c',wide*1.9],[WAY,wide]]){c.strokeStyle=col;c.lineWidth=l*q;c.stroke();}
+ const z=view.project(pin);c.beginPath();c.arc(z.x,z.y,wide*2.35*q,0,7);c.fillStyle=WAY;c.fill();c.strokeStyle='#14181c';c.lineWidth=1.6*q;c.stroke();
+}
+function marker(c,at,look,r,q,rough){
+ c.save();c.translate(at.x,at.y);if(rough){c.fillStyle='#e8e81033';c.strokeStyle='#e8e81099';c.lineWidth=1.4*q;c.setLineDash([5*q,4*q]);c.beginPath();c.arc(0,0,r*2.4,0,7);c.fill();c.stroke();c.setLineDash([]);}
+ c.rotate(look);c.beginPath();c.moveTo(r,0);c.lineTo(-r*.7,-r*.7);c.lineTo(-r*.4,0);c.lineTo(-r*.7,r*.7);c.closePath();c.fillStyle=HUE;c.strokeStyle='#14181c';c.lineWidth=1.8*q;c.stroke();c.fill();c.restore();
+}
 export class AfterPhone extends Handset{
  constructor(root,api){
   // The page's own phone steps aside, so there is only ever one with its name on.
@@ -103,15 +113,23 @@ export class AfterPhone extends Handset{
  pin(id,say){const w=this.world,p=mapPlace(id);if(!p)return;if(w.pin?.place===id){w.pin=null;say('');return;}if(alreadyThere({mapActor:spot(w.g)},p)){say('You’re already there.');return;}w.pin=pinFor(p);say('');}
  // Once he is there, the line has done its job.
  step(){const w=this.world,p=w.pin;if(p&&!w.g.interior&&Math.hypot(p.x-w.g.player.x,p.y-w.g.player.y)<p.near)w.pin=null;}
+ // The one in the corner, which follows him about.
+ mini(box,v,zoom){
+  const w=this.world,g=w.g,canvas=box.firstElementChild,q=v.dpr,W=Math.round(box.clientWidth*q),T=Math.round(box.clientHeight*q);if(!W)return;if(canvas.width!==W||canvas.height!==T){canvas.width=W;canvas.height=T;}
+  const c=canvas.getContext('2d'),text=w.pin&&!g.interior?Math.round(Math.hypot(w.pin.x-g.player.x,w.pin.y-g.player.y)*.24)+' m':'',far=box.lastElementChild;if(far.textContent!==text)far.textContent=text;
+  if(PLANNED_ROOMS.has(g.interior)){const view=drawIndoorMap(c,W,T,g,q);c.save();c.globalCompositeOperation='saturation';c.globalAlpha=.66;c.fillStyle='#808080';c.fillRect(0,0,W,T);c.globalCompositeOperation='multiply';c.globalAlpha=1;c.fillStyle='#bcc0b2';c.fillRect(0,0,W,T);c.restore();marker(c,view.project(g.player),w.look,7*q,q);return;}
+  const me=spot(g),view=mapView(W,T,{actor:me,bounds:{width:MAP_W,height:H},visibleWidth:lookaheadWidth(v.width,v.height,zoom,W/T)});
+  c.fillStyle='#1d201f';c.fillRect(0,0,W,T);c.drawImage(town(),view.x,view.y,MAP_W*view.scale,H*view.scale);if(w.pin)trace(c,view,me,w.pin,q,2);marker(c,view.project(me),w.look,7*q,q,below(g));
+ }
  map(canvas,width,height){
   const c=canvas.getContext('2d'),q=1.6,aspect=MAP_W/H,w=Math.round(Math.max(width*1.45,height*1.55*aspect,900*MAP_W/8000)),h=Math.round(w/aspect),me=spot(this.world.g),pin=this.world.pin;
   canvas.width=w*q;canvas.height=h*q;canvas.style.width=w+'px';canvas.style.height=h+'px';
   const view=mapView(canvas.width,canvas.height,{actor:me,bounds:{width:MAP_W,height:H},full:true,padding:12}),at=view.project(me);
   c.fillStyle='#1d201f';c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(town(),view.x,view.y,MAP_W*view.scale,H*view.scale);
-  if(pin){const a=roadPoint(me),b=roadPoint(pin);c.lineJoin=c.lineCap='round';c.beginPath();[me,a,...route(a,b),b,pin].forEach((p,i)=>{const z=view.project(p);i?c.lineTo(z.x,z.y):c.moveTo(z.x,z.y);});for(const [col,l] of [['#14181c',6.4],[WAY,3.4]]){c.strokeStyle=col;c.lineWidth=l*q;c.stroke();}const z=view.project(pin);c.beginPath();c.arc(z.x,z.y,8*q,0,7);c.fillStyle=WAY;c.fill();c.strokeStyle='#14181c';c.lineWidth=1.6*q;c.stroke();}
+  if(pin)trace(c,view,me,pin,q,3.4);
   c.save();c.font='700 11.5px system-ui,sans-serif';const ids=new Map(MAP_PLACES.map(p=>[p.name,p.id])),names=layoutMapLabels(MAP_PLACES.map(p=>{const z=view.project(p.at);return {x:z.x/q,y:z.y/q-6,text:p.name};}),w,h,15,s=>c.measureText(s).width+8);
   c.scale(q,q);for(const n of names){const x=n.x+n.w/2,y=n.y+n.h/2;if(Math.hypot(x-n.anchorX,y-n.anchorY)>11){c.strokeStyle='#d9ddc8aa';c.lineWidth=1.2;c.beginPath();c.moveTo(n.anchorX,n.anchorY+6);c.lineTo(x,y);c.stroke();}}c.restore();
-  const r=10*q;c.save();c.translate(at.x,at.y);if(below(this.world.g)){c.fillStyle='#e8e81033';c.strokeStyle='#e8e81099';c.lineWidth=1.4*q;c.setLineDash([5*q,4*q]);c.beginPath();c.arc(0,0,24*q,0,7);c.fill();c.stroke();c.setLineDash([]);}c.rotate(this.world.look);c.beginPath();c.moveTo(r,0);c.lineTo(-r*.7,-r*.7);c.lineTo(-r*.4,0);c.lineTo(-r*.7,r*.7);c.closePath();c.fillStyle=HUE;c.strokeStyle='#14181c';c.lineWidth=1.8*q;c.stroke();c.fill();c.restore();
+  marker(c,at,this.world.look,10*q,q,below(this.world.g));
   return {x:at.x/canvas.width,y:at.y/canvas.height,names:names.map(n=>({...n,id:ids.get(n.text),on:ids.get(n.text)===pin?.place}))};
  }
 }
