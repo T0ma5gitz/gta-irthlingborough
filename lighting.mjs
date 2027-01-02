@@ -26,7 +26,7 @@ const inView=(p,v,r)=>p.x+r>v.x&&p.x-r<v.x+v.w&&p.y+r>v.y&&p.y-r<v.y+v.h;
 // additive layer keeps luminous lenses and haze visible against dark materials.
 const amber='#ffc17a',ivory='#fff1cd',ice='#bce2ff',red='#ff2418',blue='#2699ff';
 const stamps=new Map(),motion=new WeakMap();
-let diffuse,glare,tile,fixtures;
+let diffuse,glare,plain,fixtures;
 function surface(old,w,h){
  if(!old){
   const canvas=typeof OffscreenCanvas==='function'?new OffscreenCanvas(w,h):document.createElement('canvas');
@@ -66,16 +66,60 @@ function spot(m,x,y,w,h,color,power){
  m.globalAlpha=Math.min(1,power);m.drawImage(stamp(color),x-w,y-h,w*2,h*2);
 }
 
+// The outline a tree throws on the ground, lying down: u runs from the trunk to
+// the top of the crown, v is half a crown's width either way. Three of each.
+const TREE=new Map();
+function treeOutline(kind,seed){
+ const key=kind+(seed%3);if(TREE.has(key))return TREE.get(key);
+ const p=new Path2D();let n=seed%3*7919+17;const r=()=>(n=Math.imul(n^(n>>>15),1103515245)+12345>>>0)/4294967296;
+ const limb=(x,y,u,v,w,e)=>{const d=Math.hypot(u-x,v-y)||1,a=-(v-y)/d,b=(u-x)/d;p.moveTo(x+a*w*.4,y+b*w);p.lineTo(u+a*e*.4,v+b*e);p.lineTo(u-a*e*.4,v-b*e);p.lineTo(x-a*w*.4,y-b*w);p.closePath();};
+ if(kind==='fir'){
+  p.rect(0,-.06,.2,.12);
+  // Tier over tier, each with a ragged hem.
+  for(const [from,to,w] of [[.1,.5,1],[.28,.68,.8],[.46,.84,.58],[.64,1,.37]]){p.moveTo(to,0);for(let i=0;i<=8;i++){const v=w*(1-i/4);p.lineTo(from+(i%2?.055:0)+r()*.02+Math.abs(v)*.05,v);}p.closePath();}
+ }else{
+  limb(0,0,.46,.02,.105,.07);
+  const bough=(x,y,a,l,w,deep)=>{const u=x+Math.cos(a)*l*.55,v=y+Math.sin(a)*l*1.25;limb(x,y,u,v,w,w*.55);if(deep<3)for(let i=0;i<(deep?2:3);i++)bough(u,v,a+(i-(deep?.5:1))*(.5+r()*.3)+(r()-.5)*.2,l*(.56+r()*.16),w*.55,deep+1);if(deep<2&&r()<.8)bough(x+(u-x)*.6,y+(v-y)*.6,a+(r()<.5?-1:1)*(.7+r()*.3),l*.5,w*.45,deep+1);};
+  for(let i=0;i<5;i++)bough(.26+i%3*.08,0,(i-2)*.52+(r()-.5)*.2,.4+r()*.1,.06,1);bough(.44,0,0,.42,.065,1);
+  if(kind==='leaf'){const puff=(u,v,q)=>{p.moveTo(u+q*.34,v);p.ellipse(u,v,q*.34,q,0,0,Math.PI*2);};puff(.66,0,.66);for(let i=0;i<11;i++){const a=i/11*Math.PI*2+r()*.3;puff(.66+Math.cos(a)*.22,Math.sin(a)*.62,.27+r()*.15);}}
+ }
+ TREE.set(key,p);return p;
+}
+function treeShadow(m,l,o,dist,nx,ny){
+ const {r,kind,seed}=o.tree;if(dist<r*.3)return;
+ const k=Math.min(3.5,Math.max(o.height,r*1.8)*(l.beam?2.7:1)/dist),long=Math.max(dist*k,r*1.15),wide=r*Math.min(1.9,.82+k*.5);
+ m.save();
+ // A full crown is above its own shadow, so the shadow starts at the edge of it.
+ if(kind!=='bare'){m.beginPath();m.rect(l.x-3000,l.y-3000,6000,6000);m.arc(o.x,o.y,r*.86,0,Math.PI*2);m.clip('evenodd');}
+ m.translate(o.x,o.y);m.transform(nx*long,ny*long,-ny*wide,nx*wide,0,0);m.globalAlpha=(l.beam?.91:.7)*(kind==='bare'?.86:1);m.fill(treeOutline(kind,seed));m.restore();
+}
+// Something that stands up off the ground is lit from in front like a wall. What
+// falls behind it never climbs over it, and light from the far side stops there.
+const overlap=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+function walled(m,l,casters,faces){
+ const near=faces.filter(f=>f.owner!==l.owner&&overlap(f.box,[l.x-l.radius,l.y-l.radius,l.x+l.radius,l.y+l.radius])),lit=near.filter(f=>l.y>f.base);
+ for(const o of casters){
+  let hold=lit.filter(f=>f.owner===o.owner||o.y<f.base);
+  if(!hold.length){shadow(m,l,o,true);continue;}
+  const reach=l.radius;hold=hold.filter(f=>f.owner===o.owner||overlap(f.box,[Math.min(o.x,l.x-reach*(l.x<o.x?0:1))-90,Math.min(o.y,l.y-reach)-90,Math.max(o.x,l.x+reach*(l.x<o.x?1:0))+90,Math.max(o.y,l.y+reach)+90]));
+  m.save();for(const f of hold){m.beginPath();m.rect(l.x-3000,l.y-3000,6000,6000);f.trace(m);m.clip('evenodd');}shadow(m,l,o,true);m.restore();
+ }
+ for(const f of near){const on=l.y>f.base,inside=l.x>f.box[0]&&l.x<f.box[2]&&l.y>f.box[1]&&l.y<f.box[3];if(inside&&f.roof)continue;
+  if(f.roof){const [x,y,u,v]=f.box;if(on){const g=m.createLinearGradient(0,f.roof,0,f.roof-54);g.addColorStop(0,'#0000');g.addColorStop(1,'#000');m.globalAlpha=.66;m.fillStyle=g;m.fillRect(x,y,u-x,f.roof-y);m.fillStyle='#000';}else{m.globalAlpha=.8;m.fillRect(x,f.roof,u-x,v-f.roof);}}
+  else if(!on){m.globalAlpha=.94;m.beginPath();f.trace(m);m.fill();}}
+}
+
 // Road samples are in world coordinates. Keep the four existing lamp posts
 // on the High Street, then alternate the other pools along public streets.
 const makeFixtures=()=>new StaticGrid(streetFixtures,p=>({x:p.x-160,y:p.y-160,w:320,h:320}));
 // Project the silhouette away from this source only. Overlapping lights can
 // fill each other's shadows. Rectangles use their rotated extremal corners.
-function shadow(m,l,o){
+function shadow(m,l,o,upright=false){
  const dx=o.x-l.x,dy=o.y-l.y,dist=Math.hypot(dx,dy);
  if(dist<1||dist>l.radius+o.extent||l.owner===o.owner)return;
  const nx=dx/dist,ny=dy/dist;
  if(l.beam&&(dx*l.cos+dy*l.sin<-o.extent||Math.abs(dx*l.sin-dy*l.cos)>dist*.49+o.extent+18))return;
+ if(o.tree)return treeShadow(m,l,o,dist,nx,ny);
  let ax=o.x+ny*o.radius,ay=o.y-nx*o.radius,bx=o.x-ny*o.radius,by=o.y+nx*o.radius;
  if(o.corners){
   let lo=Infinity,hi=-Infinity;
@@ -85,20 +129,22 @@ function shadow(m,l,o){
    if(slope>hi){hi=slope;bx=x;by=y;}
   }
  }else if(dist<o.radius)return;
- const k=Math.min(3.5,o.height*(l.beam?2.7:1)/dist);
+ const k=upright&&o.height>=90?16:Math.min(3.5,o.height*(l.beam?2.7:1)/dist);
  m.beginPath();m.moveTo(ax,ay);m.lineTo(bx,by);
  m.lineTo(bx+(bx-l.x)*k,by+(by-l.y)*k);m.lineTo(ax+(ax-l.x)*k,ay+(ay-l.y)*k);m.closePath();
  m.globalAlpha=l.beam?.91:.7;m.fill();
 }
-function project(l,casters,cast){
+let fine;
+function project(l,casters,cast,faces){
  const w=l.radius,h=l.beam?w*.53:w,x=l.beam?0:-w;
  let image=stamp(l.color,l.beam,l.sides);
  if(cast){
-  tile??=surface(null,144,144);
-  tile.setTransform(1,0,0,1,0,0);tile.globalCompositeOperation='copy';tile.globalAlpha=1;tile.drawImage(image,0,0);
+  // Close work under a torch is worth twice the detail.
+  const n=faces&&l.beam?288:144,tile=n===288?fine??=surface(null,288,288):plain??=surface(null,144,144);
+  tile.setTransform(1,0,0,1,0,0);tile.globalCompositeOperation='copy';tile.globalAlpha=1;tile.drawImage(image,0,0,n,n);
   tile.globalCompositeOperation='destination-out';
-  tile.translate(l.beam?0:72,72);tile.scale(144/(w-x),72/h);tile.rotate(-l.angle);tile.translate(-l.x,-l.y);
-  for(const o of casters)shadow(tile,l,o);
+  tile.translate(l.beam?0:n/2,n/2);tile.scale(n/(w-x),n/2/h);tile.rotate(-l.angle);tile.translate(-l.x,-l.y);
+  tile.fillStyle='#000';if(faces)walled(tile,l,casters,faces);else for(const o of casters)shadow(tile,l,o);
   image=tile.canvas;
  }
  for(const m of [diffuse,glare]){
@@ -107,6 +153,7 @@ function project(l,casters,cast){
   m.drawImage(image,x,-h,w-x,h*2);m.restore();
  }
 }
+const frontOf=b=>b.front||(b.type==='church'?400:/garageSmall|house|cottage|barn|warehouse/.test(b.type)?52:b.type==='home'||b.type==='grandma'?60:108);
 class Lighting{
  constructor(c,g,time,room){
   this.dark=g.clock.light.dark;
@@ -145,6 +192,9 @@ class Lighting{
  }
  caster(x,y,radius,height){
   if(this.casters.length<420&&inView({x,y},this.view,radius+80))this.casters.push({x,y,radius,height,extent:radius});
+ }
+ tree(t){
+  if(this.casters.length<420&&inView(t,this.view,t.r+190))this.casters.push({x:t.x,y:t.y,radius:5,height:59,extent:t.r,tree:{r:t.r,seed:Math.abs(Math.round(t.x*7+t.y*13)),kind:t.christmas?'fir':winter?bare(t)?'bare':'fir':'leaf'}});
  }
  block(x,y,w,h,angle,height,owner){
   const u=Math.cos(angle)*w/2,v=Math.sin(angle)*w/2,s=-Math.sin(angle)*h/2,t=Math.cos(angle)*h/2;
@@ -332,10 +382,12 @@ class Lighting{
   const v=this.view,x=v.x+v.w/2,y=v.y+v.h/2;
   for(const l of this.sources)l.rank=(l.owner===this.g.actor?-1e9:l.beam?-1e8:0)+(l.x-x)**2+(l.y-y)**2;
   this.sources.sort((a,b)=>a.rank-b.rank);
+  // Fronts of buildings, and whatever else stands up, for anyone who asks for them.
+  const faces=this.upright&&[...this.upright];if(faces)for(const o of this.casters){const b=o.owner;if(b?.panes&&o.corners){const [[x,y],,[u,v]]=o.corners;faces.push({owner:b,base:v,box:[x,y,u,v],roof:v-Math.min(v-y,frontOf(b)),trace:m=>m.rect(x,y,u-x,v-y)});}}
   const budget=this.distant?4:24;
   let used=0;
   for(const l of this.sources){
-   const cast=used<budget&&l.radius>100&&this.casters.some(o=>l.owner!==o.owner&&Math.abs(o.x-l.x)<l.radius+o.extent&&Math.abs(o.y-l.y)<l.radius+o.extent);
+   const cast=used<budget&&l.radius>100&&(faces&&faces.some(f=>f.owner!==l.owner&&overlap(f.box,[l.x-l.radius,l.y-l.radius,l.x+l.radius,l.y+l.radius]))||this.casters.some(o=>l.owner!==o.owner&&Math.abs(o.x-l.x)<l.radius+o.extent&&Math.abs(o.y-l.y)<l.radius+o.extent));
    if(cast){l.cast=true;used++;}
   }
   // Rank shadow detail by proximity, then composite in sprite order.
@@ -343,7 +395,7 @@ class Lighting{
    if(l.r){
     spot(diffuse,l.x,l.y,l.r,l.h,l.color,this.lamps*Math.min(1,.12+l.power*2.45));
     spot(glare,l.x,l.y,l.r,l.h,l.color,this.lamps*l.power);
-   }else project(l,this.casters,l.cast);
+   }else project(l,this.casters,l.cast,faces);
   }
   c.save();c.setTransform(1,0,0,1,0,0);c.imageSmoothingEnabled=true;
   c.globalCompositeOperation='multiply';c.drawImage(diffuse.canvas,0,0,c.canvas.width,c.canvas.height);
@@ -444,7 +496,7 @@ export function beginLighting(c,g,time,area,handbrake=false,reduced=false){
  if(right>8000){sceneLights(n,g,area,time);craneLights(n,g,area,time);}charlieLights(n,g);finaleLights(n,g);
  n.ground(c);
  for(const b of blocks){n.roof(b,b.parts);n.facade(c,b);}
- for(const {item:t} of groves)n.caster(t.x,t.y,Math.max(5,t.r*.22),59);
+ for(const {item:t} of groves)n.tree(t);
 }
 
 export function finishLighting(c,g){

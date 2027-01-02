@@ -1,6 +1,6 @@
 // Everything out here that still moves: fire, wind, water, animals, and it.
-import {box,dot,oval,ln,pl,blob,hull,vehicle,GOO} from './after-art.mjs?v=166';
-import {SIZES,hash,rng,taint} from './after-plan.mjs?v=166';
+import {box,dot,oval,ln,pl,blob,hull,vehicle,GOO} from './after-art.mjs?v=167';
+import {SIZES,hash,rng,taint} from './after-plan.mjs?v=167';
 import {isWater} from './terrain.mjs?v=148';
 import {blocked} from './world.mjs?v=166';
 const TAU=Math.PI*2,clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
@@ -66,7 +66,7 @@ export function fog(c,a,sky,t,lake){
 // ---- Things in their places ---------------------------------------------------------
 const LIT={fire:1,beam:1};
 export class Life{
- constructor(world,emit){this.w=world;this.emit=emit;this.t=0;this.litter=[];this.prints=[];this.walk=0;}
+ constructor(world,emit){this.w=world;this.emit=emit;this.t=0;this.litter=[];}
  near(a,pad=0){return this.seen=this.w.live.query(a.left-pad,a.top-pad,a.right+pad,a.bottom+pad).map(e=>e.item);}
  step(dt,p,sky,dark,a){
   this.t+=dt;const t=this.t,wind=sky.now.wind;this.wind=wind*(.75+.25*Math.sin(t*.4)+.18*Math.sin(t*1.3));
@@ -91,13 +91,10 @@ export class Life{
   // Paper and leaves that come past on the wind.
   const want=Math.round(3+wind*9);while(this.litter.length<want)this.litter.push(this.scrap(a,true));
   for(let i=this.litter.length-1;i>=0;i--){const q=this.litter[i],gust=this.wind*(.6+.5*Math.sin(t*.7+q.n*9)),lift=Math.max(0,Math.sin(t*1.3+q.n*20));q.x+=(18+gust*150)*q.v*dt;q.y+=(Math.sin(t*1.1+q.n*13)*26+6)*dt*(.4+gust);q.a+=dt*(1+gust*5)*q.v;q.z=lift*13*gust;if(q.x>a.right+70||q.y<a.top-80||q.y>a.bottom+80||q.x<a.left-90){if(this.litter.length>want)this.litter.splice(i,1);else this.litter[i]=this.scrap(a);}}
-  // Somebody has walked through the wet.
-  if(p.step!==this.walk){this.walk=p.step;if(!p.indoors){const s=p.step%2?1:-1;this.prints.push({x:p.x-Math.sin(p.a)*4.5*s,y:p.y+Math.cos(p.a)*4.5*s,a:p.a,t,goo:taint(p.x,p.y)>.55});if(this.prints.length>70)this.prints.shift();}}
  }
  scrap(a,any=false){const n=Math.random();return {x:any?a.left+Math.random()*(a.right-a.left):a.left-50,y:a.top+Math.random()*(a.bottom-a.top),a:n*6,n,v:.6+Math.random()*.8,z:0,leaf:n>.45};}
  under(c,a,sky,dark){
   const t=this.t,wind=this.wind||0;
-  for(const q of this.prints){const k=1-(t-q.t)/60;if(k<=0)continue;c.globalAlpha=k*(q.goo?.7:.34);c.save();c.translate(q.x,q.y);c.rotate(q.a);oval(c,1,0,4.4,2.3,q.goo?GOO.body:'#1b1f1e');c.restore();}c.globalAlpha=1;
   for(const f of this.seen||[]){const n=f.n;
    if(f.k==='heart')this.heart(c,f,t);
    else if(f.k==='pulse'){const k=.5+.5*Math.sin(t*1.5+n*9),s=f.size;puff(c,'238,236,70',f.x,f.y,s*(.5+k*.22),.34+k*.2,s*(.4+k*.16));for(let i=0;i<2;i++){const u=(t*.34+i*.5+n)%1,q=u*4.5,X=f.x+Math.cos(i*3+Math.floor(t*.34+i*.5+n)*2.4)*s*.32,Y=f.y+Math.sin(i*5+Math.floor(t*.34+i*.5+n))*s*.22;if(u<.93){c.fillStyle='#f6f4a070';c.strokeStyle='#8b8f10';c.lineWidth=1;c.beginPath();c.arc(X,Y,q,0,TAU);c.fill();c.stroke();}}}
@@ -152,7 +149,9 @@ export class Life{
   const t=this.t;n.powered(()=>{for(const f of this.seen||[]){const q=f.n;
    if(f.k==='fire'){const k=.82+.12*Math.sin(t*9+q*9)+.08*Math.sin(t*17+q*30);n.point(f.x,f.y-8,210*Math.sqrt(f.size)*(f.camp?1.25:1),'#ff9a45',k);n.glow(f.x,f.y-14*f.size,64*f.size,'#ff8a35',.3*k);}
    else if(f.k==='beam'){const c=f.car,k=(f.weak?.55:.9)*(f.weak?stutter(t,q,1):1);if(k>.03){n.point(f.x,f.y,270,'#fff1cd',k,f.a,c,c?.n%3===0?1:3);n.glow(f.x,f.y,20,'#fff1cd',.5*k);}}
-   else if(f.k==='hazard'){if((t*1.2+q)%1<.5){const c=f.car;for(const [u,v] of [[-1,-1],[-1,1],[1,-1],[1,1]]){const X=f.x+Math.cos(f.a)*u*c.length*.46-Math.sin(f.a)*v*c.width*.38,Y=f.y+Math.sin(f.a)*u*c.length*.46+Math.cos(f.a)*v*c.width*.38;n.glow(X,Y,17,'#ffab2e',.6);}n.point(f.x,f.y,92,'#ffab2e',.42,null,f.car);}}
+   else if(f.k==='hazard'){const u=(t*1.2+q)%1,k=Math.min(1,u*9)*clamp((.58-u)*9);if(k>.02){const c=f.car,C=Math.cos(f.a),S=Math.sin(f.a);for(const [u,v] of [[-1,-1],[-1,1],[1,-1],[1,1]]){const X=f.x+Math.cos(f.a)*u*c.length*.46-Math.sin(f.a)*v*c.width*.38,Y=f.y+Math.sin(f.a)*u*c.length*.46+Math.cos(f.a)*v*c.width*.38;n.glow(X,Y,17,'#ffab2e',.6*k);}
+    // Each flash spills over the road and whatever is standing near.
+    for(const e of [-1,1]){const X=f.x+C*e*c.length*.56,Y=f.y+S*e*c.length*.56;n.point(X,Y,200,'#ff8f26',.46*k,null,c);n.glow(X,Y,84,'#ff8f26',.075*k);}}}
    else if(f.k==='blues'){const s=Math.sin(t*(7+q)+q*9)>0?1:-1,X=f.x-Math.sin(f.a)*s*18,Y=f.y+Math.cos(f.a)*s*18;n.point(X,Y,175,'#2f7dff',.8,null,f.car);n.glow(X,Y,38,'#5aa0ff',.55);}
    else if(f.k==='floodlight'){const k=f.sick?stutter(t,q,1):.95;if(k>.03){const X=f.x+Math.cos(f.a)*20,Y=f.y-44+Math.sin(f.a)*20;n.point(X,Y+30,330,'#dbe8ec',.86*k,f.a,f,3);n.glow(f.x,f.y-51,30,'#f2f7f4',.7*k);n.point(f.x,f.y,80,'#dbe8ec',.4*k);}}
    else if(f.k==='lamp'){const k=f.on??stutter(t,q,f.bad);if(k>.03){n.point(f.x,f.y+14,190,'#ffc27c',.95*k);n.glow(f.x,f.y,12,'#fff1cd',.9*k);n.glow(f.x,f.y,40,'#ffc27c',.3*k);}}

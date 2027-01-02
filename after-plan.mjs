@@ -3,7 +3,7 @@
 import {W,H,roads,nodes,waters,isWater,surfaceAt,nearestRoad,onRoad} from './terrain.mjs?v=148';
 import {blocked} from './world.mjs?v=166';
 import {INTERIORS} from './interiors.mjs?v=161';
-import {buildings} from './lighting.mjs?v=166';
+import {buildings} from './lighting.mjs?v=167';
 import {poles} from './street-fixtures.mjs?v=148';
 import {CROSS,NATURE,REC_PITCH} from './borough-layout.mjs?v=148';
 import {riverAt,onBridge,bridgePoint,BRIDGE} from './east-plan.mjs?v=148';
@@ -74,14 +74,14 @@ export function makeWorld(){
  car(5060,1688,.42,{model:'army',sure:true,open:1,goop:.7});car(5352,2068,-2.2,{model:'army',sure:true,goop:.8,glass:1});
  car(5006,2010,2.5,{model:'patrol',sure:true,blues:1,open:3,goop:.5});car(5420,1770,.1,{model:'ambulance',sure:true,open:4,goop:.7,hazard:1});
  for(const [x,y,a] of [[4906,1742,1.4],[4914,1888,1.75],[5390,1716,-.5],[5090,2170,.1],[5330,2166,-.15],[5126,1628,-.35]])hard('barrier',x,y,16,62,a+Math.PI/2);
- for(const [x,y] of [[4962,1650],[5462,2010]]){hard('tent',x,y,86,112,.06,{tall:34,r:100});put('tentTop',x,y,{z:4,a:.06,r:100,torn:1});}
+ for(const [x,y] of [[4962,1650],[5500,1926]]){hard('tent',x,y,86,112,.06,{tall:34,r:100});put('tentTop',x,y,{z:4,a:.06,r:100,torn:1});}
  for(const [x,y,a] of [[4936,1700,0],[5478,1836,2.9],[5120,2212,-1.2]]){post(x,y,12);put('flood',x,y,{z:4,a,r:90,dead:a>2});if(a<2)act('floodlight',x,y,{a:Math.atan2(cy-y,cx-x),r:330});}
  mess(4990,1690,120,16,['suit','mask','kit','bag','paper','crate','cone']);mess(5440,1990,120,14,['suit','mask','kit','stretcher','paper','bag']);
  put('hazardSign',4884,1690,{z:3});put('hazardSign',5482,1740,{z:3});put('hazardSign',5266,2190,{z:3});
  act('tape',4884,1790,{to:[4900,1862],r:120});act('tape',5392,1850,{to:[5420,1960],r:120});
  // The helicopter, just short of the police station.
- hard('heli',5520,1990,44,150,-.62,{r:190,tall:30});act('rotor',5520,1990,{a:-.62,r:170});act('smoke',5560,1960,{size:1.5,r:160});act('fire',5486,2016,{size:.7,r:160});put('scorch',5524,1992,{z:0,r:170,s:2.1});put('skid',5650,1900,{z:0,a:-.62+Math.PI,r:200,len:170,wide:30});
- mess(5530,1990,130,10,['panel','panel','glass','crate']);
+ hard('heli',5690,1985,44,150,-.62,{r:190,tall:30});act('rotor',5690,1985,{a:-.62,r:170});act('smoke',5730,1955,{size:1.5,r:160});act('fire',5656,2011,{size:.7,r:160});put('scorch',5694,1987,{z:0,r:170,s:2.1});put('skid',5820,1895,{z:0,a:-.62+Math.PI,r:200,len:170,wide:30});take(5690,1985,125);
+ mess(5700,1985,130,10,['panel','panel','glass','crate']);
 
  // ---- High Street ----------------------------------------------------------
  const high=[[3920,1660,.35,{open:3,boot:1}],[4040,1742,-.14,{model:'van',burnt:1,smoke:.8}],[4214,1664,Math.PI-.5,{glass:1}],[4330,1738,.1,{model:'hatchback',hazard:1,open:1}],[4440,1660,Math.PI+.2,{model:'suv',color:'#3f5b74',glass:1}],[4560,1744,-.45,{model:'coupe',rolled:1}],[4705,1664,2.75,{model:'patrol',blues:1,open:1}],[4806,1752,.3,{burnt:1,fire:.9}]];

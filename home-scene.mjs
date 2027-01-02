@@ -1,4 +1,4 @@
-import {drawBlockGame,GAME_SIZE} from './block-game.mjs?v=145';
+import {drawBlockGame,GAME_SIZE} from './block-game.mjs?v=167';
 import {drawCharacterName} from './character-names.mjs?v=130';
 // Permanent living-room furniture; only the seated pose is mission-scripted.
 export const HOME_ARMCHAIR={kind:'armchair',x:216,y:294,w:58,h:66,color:'#8e9eae',facing:Math.PI};

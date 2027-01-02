@@ -8,15 +8,20 @@ import {drawBoatActors} from './boat-art.mjs?v=161';
 import {drawWayfinding} from './wayfinding.mjs?v=148';
 import {drawWorldForeground} from './expansion-view.mjs?v=162';
 import {drawYards,drawOverhead,beginChristmas} from './christmas.mjs?v=161';
-import {dustGround} from './snow.mjs?v=166';
+import {dustGround} from './snow.mjs?v=167';
 import {cover} from './season.mjs?v=112';
 import {waters,roads,isWater,onRoad,W,H} from './terrain.mjs?v=148';
 import {blocked} from './world.mjs?v=166';
 import {RIVER} from './east-plan.mjs?v=148';
 import {SNOWMEN} from './christmas.mjs?v=161';
-import {ART} from './after-art.mjs?v=166';
-import {taint,hash} from './after-plan.mjs?v=166';
+import {ART} from './after-art.mjs?v=167';
+import {taint,hash} from './after-plan.mjs?v=167';
+import {LEFT_OUT} from './after-tall.mjs?v=167';
 import {visibleArea} from './frame-space.mjs?v=90';
+// Where a patch of old snow lies, worked out the same way by whoever asks.
+const patch=(x,y)=>{if(hash(x,y,66)>.34)return null;const u=(x+hash(x,y,67))*96,v=(y+hash(x,y,68))*96,q=13+hash(x,y,69)**2*44;return onRoad(u,v,q*.8)||isWater(u,v)||blocked(u,v,q*.7)||taint(u,v)>.45?null:{x:u,y:v,size:q,a:hash(x,y,70)*.9-.45,n:Math.floor(hash(u,v,1)*1e6)};};
+const within=(t,x,y,k)=>{const c=Math.cos(t.a),s=Math.sin(t.a),u=(x-t.x)*c+(y-t.y)*s,v=(y-t.y)*c-(x-t.x)*s;return (u/t.size)**2+(v/t.size/k)**2<.92;};
+export function snowAt(world,x,y){for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const t=patch(Math.floor(x/96)+i,Math.floor(y/96)+j);if(t&&within(t,x,y,.55))return true;}for(const {item:t} of world.low.query(x-4,y-4,x+4,y+4))if(t.k==='bank'&&within(t,x,y,8.5/t.size))return true;return false;}
 const SIZE=512,BLEED=4;
 const canvasOf=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
 const idle=fn=>typeof requestIdleCallback==='function'?requestIdleCallback(fn,{timeout:400}):setTimeout(fn,40);
@@ -75,13 +80,13 @@ export class AfterGround{
   for(let y=Math.floor(a.top/150)-1;y<=a.bottom/150+1;y++)for(let x=Math.floor(a.left/150)-1;x<=a.right/150+1;x++){const u=(x+hash(x,y,61))*150,v=(y+hash(x,y,62))*150,t=taint(u,v),q=50+hash(x,y,63)*90,sick=hash(x,y,64)<t*1.1,d=p.createRadialGradient(u,v,0,u,v,q),col=sick?'150,150,24':hash(x,y,65)<.5?'44,40,28':'30,38,44';d.addColorStop(0,'rgba('+col+','+(sick?.15+t*.2:.11)+')');d.addColorStop(1,'rgba('+col+',0)');p.fillStyle=d;p.fillRect(u-q,v-q,q*2,q*2);}
   p.restore();
   // The last of the snow, where nobody trod and the sun never reached.
-  for(let y=Math.floor(a.top/96)-2;y<=a.bottom/96+1;y++)for(let x=Math.floor(a.left/96)-2;x<=a.right/96+1;x++){if(hash(x,y,66)>.34)continue;const u=(x+hash(x,y,67))*96,v=(y+hash(x,y,68))*96,q=13+hash(x,y,69)**2*44;if(onRoad(u,v,q*.8)||isWater(u,v)||blocked(u,v,q*.7)||taint(u,v)>.45)continue;p.save();p.translate(u,v);ART.melt(p,{size:q,a:hash(x,y,70)*.9-.45,n:Math.floor(hash(u,v,1)*1e6)});p.restore();}
+  for(let y=Math.floor(a.top/96)-2;y<=a.bottom/96+1;y++)for(let x=Math.floor(a.left/96)-2;x<=a.right/96+1;x++){const t=patch(x,y);if(!t)continue;p.save();p.translate(t.x,t.y);ART.melt(p,t);p.restore();}
  }
  water(p,a){for(const l of [...waters,...RIVER]){if(!l.some(q=>q.x>a.left-700&&q.x<a.right+700&&q.y>a.top-700&&q.y<a.bottom+700))continue;p.save();p.beginPath();l.forEach((q,i)=>i?p.lineTo(q.x,q.y):p.moveTo(q.x,q.y));p.closePath();p.globalCompositeOperation='multiply';p.fillStyle='#56645a';p.fill();p.globalCompositeOperation='source-over';p.clip();for(let y=Math.floor(a.top/90)-1;y<=a.bottom/90+1;y++)for(let x=Math.floor(a.left/120)-1;x<=a.right/120+1;x++){const u=(x+hash(x,y,71))*120,v=(y+hash(x,y,72))*90;p.fillStyle=hash(x,y,73)<.5?'#1d28242e':'#6d725433';p.beginPath();p.ellipse(u,v,30+hash(x,y,74)*60,8+hash(x,y,75)*16,0,0,7);p.fill();}p.restore();}}
  // Trees, signs, wires and roofs over your head.
  above(p,a,k,side){
   const {g}=this,cam={x:(a.left+a.right)/2,y:(a.top+a.bottom)/2,zoom:1},w=a.right-a.left,h=a.bottom-a.top;
-  this.steady(()=>{p.still=p.deserted=true;drawFarmCrops(p,g,0,cam,w,h);drawStingForeground(p,g,0);drawTreeCanopies(p,g,cam,w,h);drawBoroughForeground(p,g,cam,w,h);drawWayfinding(p,g.woodenSigns,true);drawWorldForeground(p,g);drawOverhead(p,g,a);});
+  const felled=g.felled;g.felled=LEFT_OUT;this.steady(()=>{p.still=p.deserted=true;drawFarmCrops(p,g,0,cam,w,h);drawStingForeground(p,g,0);drawTreeCanopies(p,g,cam,w,h);drawBoroughForeground(p,g,cam,w,h);drawWayfinding(p,g.woodenSigns,true);drawWorldForeground(p,g);drawOverhead(p,g,a);});g.felled=felled;
   const keep=this.mask??=canvasOf(side,side),m=keep.getContext('2d');m.globalCompositeOperation='copy';m.drawImage(p.canvas,0,0);
   drain(p,side,side,{grey:.5,wash:'#bdbda8'});p.save();p.setTransform(1,0,0,1,0,0);p.globalCompositeOperation='destination-in';p.drawImage(keep,0,0);p.restore();
   for(const {item:t} of this.world.high.query(a.left,a.top,a.right,a.bottom)){p.save();p.translate(t.x,t.y);ART[t.k]?.(p,t);p.restore();}
